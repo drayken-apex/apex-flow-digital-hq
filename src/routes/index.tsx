@@ -23,6 +23,8 @@ import {
   Section,
   SectionHeader,
 } from "@/components/site/Section";
+import { TrustStats } from "@/components/site/TrustStats";
+import { Compass, Calculator } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -401,6 +403,59 @@ function Home() {
           ))}
         </div>
       </section>
+
+      {/* ---------- INTERACTIVE TOOLS ---------- */}
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
+          eyebrow="Interactive"
+          title="Two tools. Zero sales call required."
+          description="See your fit and your numbers before you ever talk to us."
+        />
+        <div className="mt-12 grid gap-5 lg:grid-cols-2">
+          <Link
+            to="/build"
+            className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[oklch(0.13_0.01_252)] to-[oklch(0.08_0.006_252)] p-8 transition-all hover:-translate-y-1 hover:border-primary/40 md:p-10"
+          >
+            <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/15 blur-3xl transition-opacity group-hover:opacity-150" />
+            <div className="relative">
+              <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                <Compass className="h-6 w-6" />
+              </div>
+              <h3 className="mt-6 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+                Build Your Apex Solution
+              </h3>
+              <p className="mt-3 max-w-md text-silver-dim">
+                Four guided questions. A personalized recommendation of the services, timeline, and next step that fit your business.
+              </p>
+              <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                Start the builder <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </div>
+          </Link>
+          <Link
+            to="/roi-calculator"
+            className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[oklch(0.13_0.01_252)] to-[oklch(0.08_0.006_252)] p-8 transition-all hover:-translate-y-1 hover:border-primary/40 md:p-10"
+          >
+            <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/15 blur-3xl transition-opacity group-hover:opacity-150" />
+            <div className="relative">
+              <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/15 text-primary">
+                <Calculator className="h-6 w-6" />
+              </div>
+              <h3 className="mt-6 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+                ROI Calculator
+              </h3>
+              <p className="mt-3 max-w-md text-silver-dim">
+                See exactly what missed calls are costing you — and the revenue Apex can realistically recover each month.
+              </p>
+              <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                Calculate impact <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </div>
+            </div>
+          </Link>
+        </div>
+      </Section>
+
+      <TrustStats />
 
       {/* ---------- TESTIMONIAL / PROOF ---------- */}
       <Section>

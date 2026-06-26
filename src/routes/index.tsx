@@ -84,15 +84,16 @@ function Home() {
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <div className="chip-blue mb-5">About Apex</div>
+            <div className="chip-blue mb-5">The Apex thesis</div>
             <h2 className="text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
-              Built for organizations that take themselves seriously.
+              Businesses shouldn't have to stitch together their own software stack.
             </h2>
             <p className="mt-5 text-pretty text-lg leading-relaxed text-silver-dim">
-              We work with startups, small businesses, growing companies,
-              nonprofits, churches, schools, healthcare and community
-              organizations — anyone who wants modern systems without the
-              agency markup. Missouri-registered, founder-led, U.S.-operated.
+              The modern business runs on twenty disconnected tools that don't
+              talk to each other. Apex replaces that fragmentation with one
+              intelligent operating platform — engineered to the standards of
+              the software companies you admire, operated like a long-term
+              partner.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link

@@ -113,6 +113,24 @@ function Portal() {
                   </div>
                 </div>
               </Link>
+              <Link to="/portal/agreements" className="block rounded-2xl surface-card p-5 transition-colors hover:bg-white/[0.04]">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/12 text-primary"><FileSignature className="h-5 w-5" /></div>
+                  <div>
+                    <div className="font-display text-base font-semibold text-silver-bright">Agreements</div>
+                    <div className="text-xs text-silver-dim">Review and sign agreements.</div>
+                  </div>
+                </div>
+              </Link>
+              <Link to="/portal/billing" className="block rounded-2xl surface-card p-5 transition-colors hover:bg-white/[0.04]">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/12 text-primary"><Receipt className="h-5 w-5" /></div>
+                  <div>
+                    <div className="font-display text-base font-semibold text-silver-bright">Billing</div>
+                    <div className="text-xs text-silver-dim">Invoices and payments.</div>
+                  </div>
+                </div>
+              </Link>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">

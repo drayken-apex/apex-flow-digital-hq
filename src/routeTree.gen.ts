@@ -47,13 +47,21 @@ import { Route as ServicesAiAutomationRouteImport } from './routes/services.ai-a
 import { Route as ExperienceWebsiteBuildRouteImport } from './routes/experience.website-build'
 import { Route as ExperienceAutomationFlowRouteImport } from './routes/experience.automation-flow'
 import { Route as ExperienceAiCallRouteImport } from './routes/experience.ai-call'
-import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
+import { Route as AuthenticatedPortalRouteRouteImport } from './routes/_authenticated/portal/route'
+import { Route as AuthenticatedEmployeeRouteRouteImport } from './routes/_authenticated/employee/route'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
+import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
+import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedEmployeeProjectsRouteImport } from './routes/_authenticated/employee/projects'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
+import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
+import { Route as AuthenticatedAdminProjectsIndexRouteImport } from './routes/_authenticated/admin/projects.index'
 import { Route as AuthenticatedAdminOrganizationsIndexRouteImport } from './routes/_authenticated/admin/organizations.index'
 import { Route as AuthenticatedAdminLeadsIndexRouteImport } from './routes/_authenticated/admin/leads.index'
+import { Route as AuthenticatedPortalProjectsIdRouteImport } from './routes/_authenticated/portal/projects.$id'
+import { Route as AuthenticatedAdminProjectsIdRouteImport } from './routes/_authenticated/admin/projects.$id'
 import { Route as AuthenticatedAdminOrganizationsIdRouteImport } from './routes/_authenticated/admin/organizations.$id'
 import { Route as AuthenticatedAdminLeadsIdRouteImport } from './routes/_authenticated/admin/leads.$id'
 
@@ -249,21 +257,46 @@ const ExperienceAiCallRoute = ExperienceAiCallRouteImport.update({
   path: '/experience/ai-call',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
-  id: '/portal',
-  path: '/portal',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedPortalRouteRoute =
+  AuthenticatedPortalRouteRouteImport.update({
+    id: '/portal',
+    path: '/portal',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedEmployeeRouteRoute =
+  AuthenticatedEmployeeRouteRouteImport.update({
+    id: '/employee',
+    path: '/employee',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedPortalIndexRoute =
+  AuthenticatedPortalIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
+const AuthenticatedEmployeeIndexRoute =
+  AuthenticatedEmployeeIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedEmployeeRouteRoute,
+  } as any)
 const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedEmployeeProjectsRoute =
+  AuthenticatedEmployeeProjectsRouteImport.update({
+    id: '/projects',
+    path: '/projects',
+    getParentRoute: () => AuthenticatedEmployeeRouteRoute,
+  } as any)
 const AuthenticatedAdminTestimonialsRoute =
   AuthenticatedAdminTestimonialsRouteImport.update({
     id: '/testimonials',
@@ -276,6 +309,18 @@ const AuthenticatedAdminCaseStudiesRoute =
     path: '/case-studies',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedPortalProjectsIndexRoute =
+  AuthenticatedPortalProjectsIndexRouteImport.update({
+    id: '/projects/',
+    path: '/projects/',
+    getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
+const AuthenticatedAdminProjectsIndexRoute =
+  AuthenticatedAdminProjectsIndexRouteImport.update({
+    id: '/projects/',
+    path: '/projects/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminOrganizationsIndexRoute =
   AuthenticatedAdminOrganizationsIndexRouteImport.update({
     id: '/organizations/',
@@ -286,6 +331,18 @@ const AuthenticatedAdminLeadsIndexRoute =
   AuthenticatedAdminLeadsIndexRouteImport.update({
     id: '/leads/',
     path: '/leads/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedPortalProjectsIdRoute =
+  AuthenticatedPortalProjectsIdRouteImport.update({
+    id: '/projects/$id',
+    path: '/projects/$id',
+    getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
+const AuthenticatedAdminProjectsIdRoute =
+  AuthenticatedAdminProjectsIdRouteImport.update({
+    id: '/projects/$id',
+    path: '/projects/$id',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminOrganizationsIdRoute =
@@ -329,7 +386,8 @@ export interface FileRoutesByFullPath {
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
-  '/portal': typeof AuthenticatedPortalRoute
+  '/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
+  '/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -343,11 +401,18 @@ export interface FileRoutesByFullPath {
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/employee/': typeof AuthenticatedEmployeeIndexRoute
+  '/portal/': typeof AuthenticatedPortalIndexRoute
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
+  '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
+  '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/admin/leads/': typeof AuthenticatedAdminLeadsIndexRoute
   '/admin/organizations/': typeof AuthenticatedAdminOrganizationsIndexRoute
+  '/admin/projects/': typeof AuthenticatedAdminProjectsIndexRoute
+  '/portal/projects/': typeof AuthenticatedPortalProjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -376,7 +441,6 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
-  '/portal': typeof AuthenticatedPortalRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -390,11 +454,18 @@ export interface FileRoutesByTo {
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/employee': typeof AuthenticatedEmployeeIndexRoute
+  '/portal': typeof AuthenticatedPortalIndexRoute
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
+  '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
+  '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/admin/leads': typeof AuthenticatedAdminLeadsIndexRoute
   '/admin/organizations': typeof AuthenticatedAdminOrganizationsIndexRoute
+  '/admin/projects': typeof AuthenticatedAdminProjectsIndexRoute
+  '/portal/projects': typeof AuthenticatedPortalProjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -426,7 +497,8 @@ export interface FileRoutesById {
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
-  '/_authenticated/portal': typeof AuthenticatedPortalRoute
+  '/_authenticated/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
+  '/_authenticated/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -440,11 +512,18 @@ export interface FileRoutesById {
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/_authenticated/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/employee/': typeof AuthenticatedEmployeeIndexRoute
+  '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
   '/_authenticated/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/_authenticated/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
+  '/_authenticated/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
+  '/_authenticated/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/_authenticated/admin/leads/': typeof AuthenticatedAdminLeadsIndexRoute
   '/_authenticated/admin/organizations/': typeof AuthenticatedAdminOrganizationsIndexRoute
+  '/_authenticated/admin/projects/': typeof AuthenticatedAdminProjectsIndexRoute
+  '/_authenticated/portal/projects/': typeof AuthenticatedPortalProjectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -476,6 +555,7 @@ export interface FileRouteTypes {
     | '/transformation'
     | '/why-apex'
     | '/admin'
+    | '/employee'
     | '/portal'
     | '/experience/ai-call'
     | '/experience/automation-flow'
@@ -490,11 +570,18 @@ export interface FileRouteTypes {
     | '/services/website-development'
     | '/admin/case-studies'
     | '/admin/testimonials'
+    | '/employee/projects'
     | '/admin/'
+    | '/employee/'
+    | '/portal/'
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
+    | '/admin/projects/$id'
+    | '/portal/projects/$id'
     | '/admin/leads/'
     | '/admin/organizations/'
+    | '/admin/projects/'
+    | '/portal/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -523,7 +610,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transformation'
     | '/why-apex'
-    | '/portal'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -537,11 +623,18 @@ export interface FileRouteTypes {
     | '/services/website-development'
     | '/admin/case-studies'
     | '/admin/testimonials'
+    | '/employee/projects'
     | '/admin'
+    | '/employee'
+    | '/portal'
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
+    | '/admin/projects/$id'
+    | '/portal/projects/$id'
     | '/admin/leads'
     | '/admin/organizations'
+    | '/admin/projects'
+    | '/portal/projects'
   id:
     | '__root__'
     | '/'
@@ -572,6 +665,7 @@ export interface FileRouteTypes {
     | '/transformation'
     | '/why-apex'
     | '/_authenticated/admin'
+    | '/_authenticated/employee'
     | '/_authenticated/portal'
     | '/experience/ai-call'
     | '/experience/automation-flow'
@@ -586,11 +680,18 @@ export interface FileRouteTypes {
     | '/services/website-development'
     | '/_authenticated/admin/case-studies'
     | '/_authenticated/admin/testimonials'
+    | '/_authenticated/employee/projects'
     | '/_authenticated/admin/'
+    | '/_authenticated/employee/'
+    | '/_authenticated/portal/'
     | '/_authenticated/admin/leads/$id'
     | '/_authenticated/admin/organizations/$id'
+    | '/_authenticated/admin/projects/$id'
+    | '/_authenticated/portal/projects/$id'
     | '/_authenticated/admin/leads/'
     | '/_authenticated/admin/organizations/'
+    | '/_authenticated/admin/projects/'
+    | '/_authenticated/portal/projects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -898,7 +999,14 @@ declare module '@tanstack/react-router' {
       id: '/_authenticated/portal'
       path: '/portal'
       fullPath: '/portal'
-      preLoaderRoute: typeof AuthenticatedPortalRouteImport
+      preLoaderRoute: typeof AuthenticatedPortalRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/employee': {
+      id: '/_authenticated/employee'
+      path: '/employee'
+      fullPath: '/employee'
+      preLoaderRoute: typeof AuthenticatedEmployeeRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin': {
@@ -908,12 +1016,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/portal/': {
+      id: '/_authenticated/portal/'
+      path: '/'
+      fullPath: '/portal/'
+      preLoaderRoute: typeof AuthenticatedPortalIndexRouteImport
+      parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
+    '/_authenticated/employee/': {
+      id: '/_authenticated/employee/'
+      path: '/'
+      fullPath: '/employee/'
+      preLoaderRoute: typeof AuthenticatedEmployeeIndexRouteImport
+      parentRoute: typeof AuthenticatedEmployeeRouteRoute
+    }
     '/_authenticated/admin/': {
       id: '/_authenticated/admin/'
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/employee/projects': {
+      id: '/_authenticated/employee/projects'
+      path: '/projects'
+      fullPath: '/employee/projects'
+      preLoaderRoute: typeof AuthenticatedEmployeeProjectsRouteImport
+      parentRoute: typeof AuthenticatedEmployeeRouteRoute
     }
     '/_authenticated/admin/testimonials': {
       id: '/_authenticated/admin/testimonials'
@@ -929,6 +1058,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCaseStudiesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/portal/projects/': {
+      id: '/_authenticated/portal/projects/'
+      path: '/projects'
+      fullPath: '/portal/projects/'
+      preLoaderRoute: typeof AuthenticatedPortalProjectsIndexRouteImport
+      parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
+    '/_authenticated/admin/projects/': {
+      id: '/_authenticated/admin/projects/'
+      path: '/projects'
+      fullPath: '/admin/projects/'
+      preLoaderRoute: typeof AuthenticatedAdminProjectsIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/organizations/': {
       id: '/_authenticated/admin/organizations/'
       path: '/organizations'
@@ -941,6 +1084,20 @@ declare module '@tanstack/react-router' {
       path: '/leads'
       fullPath: '/admin/leads/'
       preLoaderRoute: typeof AuthenticatedAdminLeadsIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/portal/projects/$id': {
+      id: '/_authenticated/portal/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/portal/projects/$id'
+      preLoaderRoute: typeof AuthenticatedPortalProjectsIdRouteImport
+      parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
+    '/_authenticated/admin/projects/$id': {
+      id: '/_authenticated/admin/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/admin/projects/$id'
+      preLoaderRoute: typeof AuthenticatedAdminProjectsIdRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/organizations/$id': {
@@ -966,8 +1123,10 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminLeadsIdRoute: typeof AuthenticatedAdminLeadsIdRoute
   AuthenticatedAdminOrganizationsIdRoute: typeof AuthenticatedAdminOrganizationsIdRoute
+  AuthenticatedAdminProjectsIdRoute: typeof AuthenticatedAdminProjectsIdRoute
   AuthenticatedAdminLeadsIndexRoute: typeof AuthenticatedAdminLeadsIndexRoute
   AuthenticatedAdminOrganizationsIndexRoute: typeof AuthenticatedAdminOrganizationsIndexRoute
+  AuthenticatedAdminProjectsIndexRoute: typeof AuthenticatedAdminProjectsIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
@@ -978,9 +1137,11 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminLeadsIdRoute: AuthenticatedAdminLeadsIdRoute,
     AuthenticatedAdminOrganizationsIdRoute:
       AuthenticatedAdminOrganizationsIdRoute,
+    AuthenticatedAdminProjectsIdRoute: AuthenticatedAdminProjectsIdRoute,
     AuthenticatedAdminLeadsIndexRoute: AuthenticatedAdminLeadsIndexRoute,
     AuthenticatedAdminOrganizationsIndexRoute:
       AuthenticatedAdminOrganizationsIndexRoute,
+    AuthenticatedAdminProjectsIndexRoute: AuthenticatedAdminProjectsIndexRoute,
   }
 
 const AuthenticatedAdminRouteRouteWithChildren =
@@ -988,14 +1149,51 @@ const AuthenticatedAdminRouteRouteWithChildren =
     AuthenticatedAdminRouteRouteChildren,
   )
 
+interface AuthenticatedEmployeeRouteRouteChildren {
+  AuthenticatedEmployeeProjectsRoute: typeof AuthenticatedEmployeeProjectsRoute
+  AuthenticatedEmployeeIndexRoute: typeof AuthenticatedEmployeeIndexRoute
+}
+
+const AuthenticatedEmployeeRouteRouteChildren: AuthenticatedEmployeeRouteRouteChildren =
+  {
+    AuthenticatedEmployeeProjectsRoute: AuthenticatedEmployeeProjectsRoute,
+    AuthenticatedEmployeeIndexRoute: AuthenticatedEmployeeIndexRoute,
+  }
+
+const AuthenticatedEmployeeRouteRouteWithChildren =
+  AuthenticatedEmployeeRouteRoute._addFileChildren(
+    AuthenticatedEmployeeRouteRouteChildren,
+  )
+
+interface AuthenticatedPortalRouteRouteChildren {
+  AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
+  AuthenticatedPortalProjectsIdRoute: typeof AuthenticatedPortalProjectsIdRoute
+  AuthenticatedPortalProjectsIndexRoute: typeof AuthenticatedPortalProjectsIndexRoute
+}
+
+const AuthenticatedPortalRouteRouteChildren: AuthenticatedPortalRouteRouteChildren =
+  {
+    AuthenticatedPortalIndexRoute: AuthenticatedPortalIndexRoute,
+    AuthenticatedPortalProjectsIdRoute: AuthenticatedPortalProjectsIdRoute,
+    AuthenticatedPortalProjectsIndexRoute:
+      AuthenticatedPortalProjectsIndexRoute,
+  }
+
+const AuthenticatedPortalRouteRouteWithChildren =
+  AuthenticatedPortalRouteRoute._addFileChildren(
+    AuthenticatedPortalRouteRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
-  AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
+  AuthenticatedEmployeeRouteRoute: typeof AuthenticatedEmployeeRouteRouteWithChildren
+  AuthenticatedPortalRouteRoute: typeof AuthenticatedPortalRouteRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
-  AuthenticatedPortalRoute: AuthenticatedPortalRoute,
+  AuthenticatedEmployeeRouteRoute: AuthenticatedEmployeeRouteRouteWithChildren,
+  AuthenticatedPortalRouteRoute: AuthenticatedPortalRouteRouteWithChildren,
 }
 
 const AuthenticatedRouteRouteWithChildren =

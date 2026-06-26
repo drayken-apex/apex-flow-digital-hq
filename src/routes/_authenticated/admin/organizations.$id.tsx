@@ -263,7 +263,7 @@ function EmployeesCard({ orgId, employees, onChange }: { orgId: string; employee
 
 function ProjectsCard({ orgId, projects, onChange }: { orgId: string; projects: Project[]; onChange: () => void }) {
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState({ name: "", description: "", status: "planned" });
+  const [draft, setDraft] = useState<{ name: string; description: string; status: "planned" | "in_progress" | "review" | "completed" | "on_hold" | "cancelled" }>({ name: "", description: "", status: "planned" });
   const add = async () => {
     if (!draft.name.trim()) return;
     await supabase.from("organization_projects").insert({
@@ -280,8 +280,8 @@ function ProjectsCard({ orgId, projects, onChange }: { orgId: string; projects: 
         <div className="rounded-xl border border-white/10 p-3 grid gap-2">
           <Input label="Project name" value={draft.name} onChange={(v) => setDraft({ ...draft, name: v })} />
           <Textarea label="Description" value={draft.description} onChange={(v) => setDraft({ ...draft, description: v })} />
-          <SelectField label="Status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })}>
-            {["planned", "in_progress", "delivered", "on_hold", "cancelled"].map((s) => (
+          <SelectField label="Status" value={draft.status} onChange={(v) => setDraft({ ...draft, status: v as typeof draft.status })}>
+            {(["planned", "in_progress", "review", "completed", "on_hold", "cancelled"] as const).map((s) => (
               <option key={s} value={s} className="bg-[#0b0f14]">{s.replace(/_/g, " ")}</option>
             ))}
           </SelectField>

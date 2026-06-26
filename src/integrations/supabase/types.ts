@@ -306,6 +306,38 @@ export type Database = {
           },
         ]
       }
+      organization_members: {
+        Row: {
+          created_at: string
+          id: string
+          member_role: string
+          organization_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          member_role?: string
+          organization_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          member_role?: string
+          organization_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_notes: {
         Row: {
           author_id: string | null
@@ -342,36 +374,51 @@ export type Database = {
         Row: {
           completed_at: string | null
           created_at: string
+          created_by: string | null
           description: string | null
+          flow_pillar: Database["public"]["Enums"]["flow_pillar"] | null
           id: string
+          internal_notes: string | null
           name: string
           organization_id: string
+          priority: Database["public"]["Enums"]["project_priority"]
+          project_type: Database["public"]["Enums"]["project_type"]
           start_date: string | null
-          status: string
+          status: Database["public"]["Enums"]["project_status"]
           target_date: string | null
           updated_at: string
         }
         Insert: {
           completed_at?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
+          flow_pillar?: Database["public"]["Enums"]["flow_pillar"] | null
           id?: string
+          internal_notes?: string | null
           name: string
           organization_id: string
+          priority?: Database["public"]["Enums"]["project_priority"]
+          project_type?: Database["public"]["Enums"]["project_type"]
           start_date?: string | null
-          status?: string
+          status?: Database["public"]["Enums"]["project_status"]
           target_date?: string | null
           updated_at?: string
         }
         Update: {
           completed_at?: string | null
           created_at?: string
+          created_by?: string | null
           description?: string | null
+          flow_pillar?: Database["public"]["Enums"]["flow_pillar"] | null
           id?: string
+          internal_notes?: string | null
           name?: string
           organization_id?: string
+          priority?: Database["public"]["Enums"]["project_priority"]
+          project_type?: Database["public"]["Enums"]["project_type"]
           start_date?: string | null
-          status?: string
+          status?: Database["public"]["Enums"]["project_status"]
           target_date?: string | null
           updated_at?: string
         }
@@ -542,6 +589,219 @@ export type Database = {
         }
         Relationships: []
       }
+      project_areas: {
+        Row: {
+          area: string
+          created_at: string
+          id: string
+          project_id: string
+        }
+        Insert: {
+          area: string
+          created_at?: string
+          id?: string
+          project_id: string
+        }
+        Update: {
+          area?: string
+          created_at?: string
+          id?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_areas_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_documents: {
+        Row: {
+          created_at: string
+          description: string | null
+          document_kind: string
+          file_type: string | null
+          file_url: string | null
+          id: string
+          name: string
+          organization_id: string
+          project_id: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          document_kind?: string
+          file_type?: string | null
+          file_url?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          project_id: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          document_kind?: string
+          file_type?: string | null
+          file_url?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          project_id?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_documents_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_employees: {
+        Row: {
+          created_at: string
+          id: string
+          project_id: string
+          role_label: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          project_id: string
+          role_label?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          project_id?: string
+          role_label?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_employees_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_milestones: {
+        Row: {
+          assigned_employee_id: string | null
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          project_id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_employee_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          project_id: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_employee_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          project_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_milestones_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_timeline: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          description: string
+          event_type: Database["public"]["Enums"]["timeline_event_type"]
+          id: string
+          metadata: Json
+          occurred_at: string
+          organization_id: string
+          project_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          description: string
+          event_type: Database["public"]["Enums"]["timeline_event_type"]
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          organization_id: string
+          project_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          description?: string
+          event_type?: Database["public"]["Enums"]["timeline_event_type"]
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          organization_id?: string
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_timeline_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_timeline_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       testimonials: {
         Row: {
           author_name: string
@@ -632,9 +892,18 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_assigned_employee: {
+        Args: { _project_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_org_member: {
+        Args: { _organization_id: string; _user_id: string }
+        Returns: boolean
+      }
+      project_org: { Args: { _project_id: string }; Returns: string }
     }
     Enums: {
-      app_role: "admin" | "customer" | "partner" | "referrer"
+      app_role: "admin" | "customer" | "partner" | "referrer" | "employee"
       flow_pillar:
         | "flow_foundation"
         | "flow_growth"
@@ -665,6 +934,27 @@ export type Database = {
         | "real_estate"
         | "trades"
         | "other"
+      project_priority: "low" | "medium" | "high" | "critical"
+      project_status:
+        | "planned"
+        | "discovery"
+        | "in_progress"
+        | "waiting_on_organization"
+        | "review"
+        | "completed"
+        | "on_hold"
+        | "cancelled"
+      project_type:
+        | "website"
+        | "ai_receptionist"
+        | "communications"
+        | "automation"
+        | "crm"
+        | "strategy"
+        | "analytics"
+        | "seo"
+        | "custom_development"
+        | "other"
       relationship_status:
         | "lead"
         | "discovery"
@@ -688,6 +978,11 @@ export type Database = {
         | "contact_added"
         | "employee_assigned"
         | "custom"
+        | "project_status_changed"
+        | "project_completed"
+        | "project_assigned"
+        | "milestone_added"
+        | "milestone_completed"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -815,7 +1110,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "customer", "partner", "referrer"],
+      app_role: ["admin", "customer", "partner", "referrer", "employee"],
       flow_pillar: [
         "flow_foundation",
         "flow_growth",
@@ -850,6 +1145,29 @@ export const Constants = {
         "trades",
         "other",
       ],
+      project_priority: ["low", "medium", "high", "critical"],
+      project_status: [
+        "planned",
+        "discovery",
+        "in_progress",
+        "waiting_on_organization",
+        "review",
+        "completed",
+        "on_hold",
+        "cancelled",
+      ],
+      project_type: [
+        "website",
+        "ai_receptionist",
+        "communications",
+        "automation",
+        "crm",
+        "strategy",
+        "analytics",
+        "seo",
+        "custom_development",
+        "other",
+      ],
       relationship_status: [
         "lead",
         "discovery",
@@ -874,6 +1192,11 @@ export const Constants = {
         "contact_added",
         "employee_assigned",
         "custom",
+        "project_status_changed",
+        "project_completed",
+        "project_assigned",
+        "milestone_added",
+        "milestone_completed",
       ],
     },
   },

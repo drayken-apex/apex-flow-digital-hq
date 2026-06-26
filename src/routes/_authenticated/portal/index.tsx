@@ -1,16 +1,10 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LogOut, Phone, MessageSquare, BarChart3, Settings } from "lucide-react";
+import { LogOut, Phone, MessageSquare, BarChart3, Settings, FolderKanban } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHero, Section } from "@/components/site/Section";
 
-export const Route = createFileRoute("/_authenticated/portal")({
-  head: () => ({
-    meta: [
-      { title: "Client Portal — Apex Flow Solutions" },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+export const Route = createFileRoute("/_authenticated/portal/")({
   component: Portal,
 });
 
@@ -48,17 +42,28 @@ function Portal() {
     <>
       <PageHero
         eyebrow="Client portal"
-        title={
-          <>
-            Welcome{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}.
-          </>
-        }
-        description="Your unified control center for everything Apex builds for you. More modules ship soon — automations, lead pipeline, billing, and analytics."
+        title={<>Welcome{profile?.full_name ? `, ${profile.full_name.split(" ")[0]}` : ""}.</>}
+        description="Your unified control center for everything Apex builds for you."
       />
 
       <Section>
         <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
           <div className="space-y-6">
+            <Link
+              to="/portal/projects"
+              className="block rounded-2xl surface-card p-6 transition-colors hover:bg-white/[0.04]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/12 text-primary">
+                  <FolderKanban className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="font-display text-lg font-semibold text-silver-bright">Projects</div>
+                  <div className="text-sm text-silver-dim">View progress, milestones, documents, and timeline.</div>
+                </div>
+              </div>
+            </Link>
+
             <div className="grid gap-4 sm:grid-cols-2">
               {[
                 { icon: Phone, label: "AI Phone calls", value: "—", note: "Connects after onboarding" },
@@ -70,35 +75,17 @@ function Portal() {
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/12 text-primary">
                     <card.icon className="h-5 w-5" />
                   </div>
-                  <div className="mt-4 text-xs uppercase tracking-[0.14em] text-silver-dim">
-                    {card.label}
-                  </div>
-                  <div className="mt-1 font-display text-3xl font-semibold text-silver-bright">
-                    {card.value}
-                  </div>
+                  <div className="mt-4 text-xs uppercase tracking-[0.14em] text-silver-dim">{card.label}</div>
+                  <div className="mt-1 font-display text-3xl font-semibold text-silver-bright">{card.value}</div>
                   <div className="mt-1 text-xs text-silver-dim">{card.note}</div>
                 </div>
               ))}
-            </div>
-
-            <div className="rounded-2xl surface-card p-8">
-              <h2 className="font-display text-xl font-semibold text-silver-bright">
-                What's next
-              </h2>
-              <ul className="mt-4 space-y-3 text-sm text-silver-dim">
-                <li>· Lead inbox with real-time notifications</li>
-                <li>· Live call transcripts and AI phone analytics</li>
-                <li>· Automation builder and approval queue</li>
-                <li>· Invoices, contracts, and account settings</li>
-              </ul>
             </div>
           </div>
 
           <aside className="space-y-4">
             <div className="rounded-2xl surface-card p-6">
-              <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">
-                Account
-              </div>
+              <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Account</div>
               <div className="mt-3 space-y-2 text-sm text-silver-bright">
                 <Row label="Name" value={profile?.full_name ?? "—"} />
                 <Row label="Email" value={email} />
@@ -122,9 +109,7 @@ function Portal() {
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4 border-b border-white/[0.06] pb-2 last:border-none">
-      <span className="text-xs uppercase tracking-[0.14em] text-silver-dim">
-        {label}
-      </span>
+      <span className="text-xs uppercase tracking-[0.14em] text-silver-dim">{label}</span>
       <span className="truncate text-right">{value}</span>
     </div>
   );

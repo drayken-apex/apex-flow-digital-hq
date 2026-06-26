@@ -53,6 +53,7 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
 import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedEmployeeProjectsRouteImport } from './routes/_authenticated/employee/projects'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
@@ -290,6 +291,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedEmployeeProjectsRoute =
+  AuthenticatedEmployeeProjectsRouteImport.update({
+    id: '/projects',
+    path: '/projects',
+    getParentRoute: () => AuthenticatedEmployeeRouteRoute,
+  } as any)
 const AuthenticatedAdminTestimonialsRoute =
   AuthenticatedAdminTestimonialsRouteImport.update({
     id: '/testimonials',
@@ -394,6 +401,7 @@ export interface FileRoutesByFullPath {
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/portal/': typeof AuthenticatedPortalIndexRoute
@@ -446,6 +454,7 @@ export interface FileRoutesByTo {
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/employee': typeof AuthenticatedEmployeeIndexRoute
   '/portal': typeof AuthenticatedPortalIndexRoute
@@ -503,6 +512,7 @@ export interface FileRoutesById {
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/_authenticated/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
@@ -560,6 +570,7 @@ export interface FileRouteTypes {
     | '/services/website-development'
     | '/admin/case-studies'
     | '/admin/testimonials'
+    | '/employee/projects'
     | '/admin/'
     | '/employee/'
     | '/portal/'
@@ -612,6 +623,7 @@ export interface FileRouteTypes {
     | '/services/website-development'
     | '/admin/case-studies'
     | '/admin/testimonials'
+    | '/employee/projects'
     | '/admin'
     | '/employee'
     | '/portal'
@@ -668,6 +680,7 @@ export interface FileRouteTypes {
     | '/services/website-development'
     | '/_authenticated/admin/case-studies'
     | '/_authenticated/admin/testimonials'
+    | '/_authenticated/employee/projects'
     | '/_authenticated/admin/'
     | '/_authenticated/employee/'
     | '/_authenticated/portal/'
@@ -1024,6 +1037,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/employee/projects': {
+      id: '/_authenticated/employee/projects'
+      path: '/projects'
+      fullPath: '/employee/projects'
+      preLoaderRoute: typeof AuthenticatedEmployeeProjectsRouteImport
+      parentRoute: typeof AuthenticatedEmployeeRouteRoute
+    }
     '/_authenticated/admin/testimonials': {
       id: '/_authenticated/admin/testimonials'
       path: '/testimonials'
@@ -1130,11 +1150,13 @@ const AuthenticatedAdminRouteRouteWithChildren =
   )
 
 interface AuthenticatedEmployeeRouteRouteChildren {
+  AuthenticatedEmployeeProjectsRoute: typeof AuthenticatedEmployeeProjectsRoute
   AuthenticatedEmployeeIndexRoute: typeof AuthenticatedEmployeeIndexRoute
 }
 
 const AuthenticatedEmployeeRouteRouteChildren: AuthenticatedEmployeeRouteRouteChildren =
   {
+    AuthenticatedEmployeeProjectsRoute: AuthenticatedEmployeeProjectsRoute,
     AuthenticatedEmployeeIndexRoute: AuthenticatedEmployeeIndexRoute,
   }
 

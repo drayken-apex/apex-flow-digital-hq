@@ -37,6 +37,15 @@ function PricingRequestsAdmin() {
       .select("id, organization_id, capability_id, status, message, internal_notes, converted_project_id, created_at, capabilities(name), organizations(name)")
       .order("created_at", { ascending: false });
     setRows((data ?? []) as unknown as Row[]);
+
+    const { data: oData } = await supabase
+      .from("organizations")
+      .select("id, name, relationship_status, organization_pricing_access(enabled)")
+      .order("name");
+    setOrgs(((oData ?? []) as any[]).map((o) => ({
+      id: o.id, name: o.name, relationship_status: o.relationship_status,
+      access_enabled: !!o.organization_pricing_access?.[0]?.enabled || !!o.organization_pricing_access?.enabled,
+    })));
     setLoading(false);
   };
   useEffect(() => { void load(); }, []);
@@ -55,11 +64,45 @@ function PricingRequestsAdmin() {
     await supabase.from("pricing_requests").update({ internal_notes }).eq("id", id);
   };
 
+  const toggleAccess = async (orgId: string, enabled: boolean) => {
+    await supabase.from("organization_pricing_access").upsert(
+      { organization_id: orgId, enabled },
+      { onConflict: "organization_id" },
+    );
+    void load();
+  };
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-semibold text-silver-bright">Pricing Requests</h1>
         <p className="text-sm text-silver-dim">Capability requests from approved organizations.</p>
+      </div>
+
+      <div className="rounded-2xl surface-card p-5">
+        <div className="mb-3 flex items-center gap-2 text-silver-bright">
+          <ShieldCheck className="h-4 w-4 text-primary" />
+          <h2 className="font-display text-lg">Private pricing access</h2>
+        </div>
+        <p className="mb-3 text-xs text-silver-dim">
+          Toggle to grant or revoke private pricing for an organization. Access only takes effect when the relationship is Discovery, Planning, Active, Growing, or Optimizing.
+        </p>
+        <div className="divide-y divide-white/[0.06]">
+          {orgs.map((o) => (
+            <label key={o.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+              <div>
+                <div className="text-silver-bright">{o.name}</div>
+                <div className="text-xs text-silver-dim capitalize">{o.relationship_status}</div>
+              </div>
+              <input
+                type="checkbox"
+                checked={o.access_enabled}
+                onChange={(e) => toggleAccess(o.id, e.target.checked)}
+              />
+            </label>
+          ))}
+          {orgs.length === 0 && <div className="py-3 text-sm text-silver-dim">No organizations yet.</div>}
+        </div>
       </div>
       <div className="rounded-2xl surface-card overflow-hidden">
         {loading ? (

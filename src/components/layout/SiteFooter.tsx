@@ -28,8 +28,11 @@ const cols: { title: string; links: { to: string; label: string }[] }[] = [
     ],
   },
   {
-    title: "Resources",
+    title: "Tools & Resources",
     links: [
+      { to: "/build", label: "Build Your Solution" },
+      { to: "/roi-calculator", label: "ROI Calculator" },
+      { to: "/transformation", label: "Transformation" },
       { to: "/resources", label: "Resource Library" },
       { to: "/blog", label: "Blog" },
       { to: "/faq", label: "FAQ" },

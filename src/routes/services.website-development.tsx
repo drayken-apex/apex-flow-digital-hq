@@ -1,6 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Gauge, Search, ShieldCheck, Smartphone, Zap } from "lucide-react";
+import {
+  Check,
+  Gauge,
+  Search,
+  ShieldCheck,
+  Smartphone,
+  Zap,
+  Monitor,
+  Tablet,
+  ArrowRight,
+} from "lucide-react";
+import dashboardAsset from "@/assets/apex-dashboard.png.asset.json";
 import { CTAButton, PageHero, Section, SectionHeader } from "@/components/site/Section";
+import { ExecutiveSummary } from "@/components/site/ExecutiveSummary";
+import { AnimatedCounter } from "@/components/site/AnimatedCounter";
 
 export const Route = createFileRoute("/services/website-development")({
   head: () => ({
@@ -32,21 +45,25 @@ const process = [
     n: "01",
     title: "Discovery & strategy",
     body: "We map your audience, offers, and competition. You leave the call knowing exactly what we're building and why.",
+    days: "Week 1",
   },
   {
     n: "02",
     title: "Design direction",
     body: "Three premium directions, your choice. Brand-aligned, conversion-led, never templated.",
+    days: "Week 1–2",
   },
   {
     n: "03",
     title: "Engineering & integration",
     body: "Hand-built front-end, wired to your CRM, calendar, payments, and analytics from day one.",
+    days: "Week 2–4",
   },
   {
     n: "04",
     title: "Launch & optimization",
     body: "Sub-second performance, real SEO foundations, ongoing measurement and refinement.",
+    days: "Week 4+",
   },
 ];
 
@@ -84,6 +101,22 @@ const tiers = [
   },
 ];
 
+const stack = [
+  { t: "TanStack Start", c: "Full-stack React framework" },
+  { t: "Tailwind v4", c: "Design-token-driven styling" },
+  { t: "Edge hosting", c: "Cloudflare workers, global CDN" },
+  { t: "TypeScript", c: "End-to-end type safety" },
+  { t: "PostgreSQL", c: "Production database" },
+  { t: "Structured data", c: "Schema.org JSON-LD" },
+];
+
+const beforeAfter = [
+  { label: "Lighthouse performance", before: 48, after: 98, suffix: "/100" },
+  { label: "Largest contentful paint", before: 4.2, after: 0.9, suffix: "s", dec: 1 },
+  { label: "SEO score", before: 62, after: 100, suffix: "/100" },
+  { label: "Accessibility", before: 71, after: 100, suffix: "/100" },
+];
+
 function WebDevPage() {
   return (
     <>
@@ -100,8 +133,30 @@ function WebDevPage() {
         </div>
       </PageHero>
 
-      {/* Why */}
-      <Section>
+      <ExecutiveSummary
+        problem="Most SMB websites are templated, slow, and invisible to search — they cost the business deals every day they're live."
+        beneficiary="Companies that depend on inbound, take their brand seriously, and want a site they own outright."
+        timeline="Launch tier in 2–3 weeks. Growth tier 3–5 weeks. Custom builds scoped per engagement."
+        outcomes="Sub-second load times, measurable conversion lift, real SEO foundation, and integrated CRM / booking from day one."
+        edge="Hand-built — no themes, no plugins, no vendor lock-in. The same engineering standards a software company would apply to its own product."
+      />
+
+      {/* DEVICE SHOWCASE */}
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
+          eyebrow="Showcase"
+          title="Designed once. Polished for every screen."
+          description="Every Apex site is engineered mobile-first, then refined for tablet and desktop. Same content, same speed, no compromise."
+        />
+        <div className="mt-12 grid items-end gap-6 lg:grid-cols-[2fr_1.3fr_0.9fr]">
+          <DeviceFrame variant="desktop" />
+          <DeviceFrame variant="tablet" />
+          <DeviceFrame variant="mobile" />
+        </div>
+      </Section>
+
+      {/* WHY */}
+      <Section className="border-t border-white/[0.06]">
         <SectionHeader
           eyebrow="What you actually get"
           title="A premium-feeling website, engineered like a product."
@@ -126,13 +181,56 @@ function WebDevPage() {
         </div>
       </Section>
 
-      {/* Process */}
+      {/* BEFORE / AFTER */}
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
+          eyebrow="Before & after"
+          title="Measurable improvement. Every metric."
+          description="Representative gains we target for a typical SMB site rebuild — performance, SEO, and accessibility all elevated together."
+        />
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {beforeAfter.map((m) => (
+            <div key={m.label} className="rounded-2xl surface-card p-6">
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-silver-dim">
+                {m.label}
+              </div>
+              <div className="mt-5 flex items-end justify-between gap-3">
+                <div>
+                  <div className="text-xs text-silver-dim">Before</div>
+                  <div className="font-display text-2xl font-semibold text-silver-dim">
+                    {m.before}
+                    {m.suffix}
+                  </div>
+                </div>
+                <ArrowRight className="mb-2 h-4 w-4 text-primary" />
+                <div className="text-right">
+                  <div className="text-xs text-primary/80">After</div>
+                  <div className="font-display text-3xl font-semibold text-silver-bright">
+                    <AnimatedCounter
+                      value={m.after}
+                      suffix={m.suffix}
+                      decimals={m.dec ?? 0}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* PROCESS / TIMELINE */}
       <Section className="border-t border-white/[0.06]">
         <SectionHeader eyebrow="Process" title="Four phases. No surprises." />
         <ol className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {process.map((p) => (
-            <li key={p.n} className="rounded-2xl surface-card p-7">
-              <div className="font-mono text-sm text-primary/70">{p.n}</div>
+            <li key={p.n} className="rounded-2xl surface-card surface-card-hover p-7">
+              <div className="flex items-center justify-between">
+                <div className="font-mono text-sm text-primary/70">{p.n}</div>
+                <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">
+                  {p.days}
+                </div>
+              </div>
               <div className="mt-3 font-display text-lg font-semibold text-silver-bright">
                 {p.title}
               </div>
@@ -142,7 +240,29 @@ function WebDevPage() {
         </ol>
       </Section>
 
-      {/* Pricing */}
+      {/* TECH STACK */}
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
+          eyebrow="Technology stack"
+          title="The same stack a modern software company would use."
+          description="No PageBuilders, no plugin sprawl. Just professional infrastructure built to last."
+        />
+        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {stack.map((s) => (
+            <div
+              key={s.t}
+              className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5"
+            >
+              <div className="font-display text-base font-semibold text-silver-bright">
+                {s.t}
+              </div>
+              <div className="mt-1 text-sm text-silver-dim">{s.c}</div>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      {/* PRICING */}
       <Section className="border-t border-white/[0.06]">
         <SectionHeader eyebrow="Pricing" title="Transparent. Tiered. No retainers required." />
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
@@ -181,7 +301,7 @@ function WebDevPage() {
         </div>
       </Section>
 
-      {/* Included */}
+      {/* INCLUDED */}
       <Section className="border-t border-white/[0.06]">
         <div className="grid gap-12 lg:grid-cols-2">
           <SectionHeader
@@ -221,5 +341,54 @@ function WebDevPage() {
         </div>
       </Section>
     </>
+  );
+}
+
+function DeviceFrame({ variant }: { variant: "desktop" | "tablet" | "mobile" }) {
+  if (variant === "desktop") {
+    return (
+      <div className="relative">
+        <div className="mb-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-silver-dim">
+          <Monitor className="h-3.5 w-3.5 text-primary" /> Desktop
+        </div>
+        <div className="relative rounded-2xl border border-white/[0.10] bg-gradient-to-b from-[oklch(0.14_0.01_252)] to-[oklch(0.08_0.006_252)] p-3 shadow-elevated">
+          <div className="flex items-center gap-1.5 px-2 pb-2">
+            <span className="h-2 w-2 rounded-full bg-red-400/70" />
+            <span className="h-2 w-2 rounded-full bg-amber-400/70" />
+            <span className="h-2 w-2 rounded-full bg-emerald-400/70" />
+          </div>
+          <div className="overflow-hidden rounded-lg border border-white/[0.06]">
+            <img src={dashboardAsset.url} alt="Desktop website mockup" className="block w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (variant === "tablet") {
+    return (
+      <div className="relative">
+        <div className="mb-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-silver-dim">
+          <Tablet className="h-3.5 w-3.5 text-primary" /> Tablet
+        </div>
+        <div className="relative rounded-3xl border border-white/[0.10] bg-gradient-to-b from-[oklch(0.14_0.01_252)] to-[oklch(0.08_0.006_252)] p-3 shadow-elevated">
+          <div className="overflow-hidden rounded-2xl border border-white/[0.06]">
+            <img src={dashboardAsset.url} alt="Tablet website mockup" className="block w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="relative">
+      <div className="mb-3 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-silver-dim">
+        <Smartphone className="h-3.5 w-3.5 text-primary" /> Mobile
+      </div>
+      <div className="relative mx-auto w-full max-w-[220px] rounded-[2rem] border border-white/[0.10] bg-gradient-to-b from-[oklch(0.14_0.01_252)] to-[oklch(0.08_0.006_252)] p-2 shadow-elevated">
+        <div className="mx-auto mb-1.5 h-1 w-12 rounded-full bg-white/20" />
+        <div className="overflow-hidden rounded-[1.5rem] border border-white/[0.06]">
+          <img src={dashboardAsset.url} alt="Mobile website mockup" className="block w-full" />
+        </div>
+      </div>
+    </div>
   );
 }

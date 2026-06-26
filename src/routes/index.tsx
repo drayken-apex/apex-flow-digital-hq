@@ -193,8 +193,8 @@ function Home() {
               else.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <CTAButton to="/consultation">Start Discovery</CTAButton>
-              <CTAButton to="/how-it-works" variant="ghost">See how it works</CTAButton>
+              <CTAButton to="/build">Build Your Platform</CTAButton>
+              <CTAButton to="/ecosystem" variant="ghost">See the Ecosystem</CTAButton>
             </div>
           </div>
         </div>

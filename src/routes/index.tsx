@@ -58,20 +58,20 @@ function Home() {
           <div className="mx-auto max-w-3xl text-center animate-float-up">
             <div className="chip mb-6 inline-flex">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
-              A premium intelligent business platform
+              The operational intelligence platform
             </div>
             <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-silver-bright md:text-6xl lg:text-7xl">
-              The systems your organization{" "}
-              <span className="text-gradient-blue">runs on tomorrow.</span>
+              One Platform.{" "}
+              <span className="text-gradient-blue">Every system your business needs.</span>
             </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
-              Apex Flow Solutions partners with organizations of every size to
-              improve presence, communications, operations, and intelligence —
-              with software-company standards and a relationship-first
-              philosophy.
+              Apex unifies AI, automation, communications, CRM, analytics,
+              websites, customer experiences, and custom software into one
+              connected business operating platform — replacing the dozens of
+              disconnected subscriptions you stitched together to get here.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              <CTAButton to="/consultation">Start Discovery</CTAButton>
+              <CTAButton to="/build">Build Your Platform</CTAButton>
               <CTAButton to="/capabilities" variant="ghost">
                 Explore Capabilities
               </CTAButton>

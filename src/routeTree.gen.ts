@@ -53,6 +53,7 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
 import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedPortalDiscoveryRouteImport } from './routes/_authenticated/portal/discovery'
 import { Route as AuthenticatedEmployeeProjectsRouteImport } from './routes/_authenticated/employee/projects'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
@@ -295,6 +296,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedPortalDiscoveryRoute =
+  AuthenticatedPortalDiscoveryRouteImport.update({
+    id: '/discovery',
+    path: '/discovery',
+    getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
 const AuthenticatedEmployeeProjectsRoute =
   AuthenticatedEmployeeProjectsRouteImport.update({
     id: '/projects',
@@ -430,6 +437,7 @@ export interface FileRoutesByFullPath {
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
+  '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/portal/': typeof AuthenticatedPortalIndexRoute
@@ -487,6 +495,7 @@ export interface FileRoutesByTo {
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
+  '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/employee': typeof AuthenticatedEmployeeIndexRoute
   '/portal': typeof AuthenticatedPortalIndexRoute
@@ -549,6 +558,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/_authenticated/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
+  '/_authenticated/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
@@ -611,6 +621,7 @@ export interface FileRouteTypes {
     | '/admin/case-studies'
     | '/admin/testimonials'
     | '/employee/projects'
+    | '/portal/discovery'
     | '/admin/'
     | '/employee/'
     | '/portal/'
@@ -668,6 +679,7 @@ export interface FileRouteTypes {
     | '/admin/case-studies'
     | '/admin/testimonials'
     | '/employee/projects'
+    | '/portal/discovery'
     | '/admin'
     | '/employee'
     | '/portal'
@@ -729,6 +741,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/case-studies'
     | '/_authenticated/admin/testimonials'
     | '/_authenticated/employee/projects'
+    | '/_authenticated/portal/discovery'
     | '/_authenticated/admin/'
     | '/_authenticated/employee/'
     | '/_authenticated/portal/'
@@ -1089,6 +1102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/portal/discovery': {
+      id: '/_authenticated/portal/discovery'
+      path: '/discovery'
+      fullPath: '/portal/discovery'
+      preLoaderRoute: typeof AuthenticatedPortalDiscoveryRouteImport
+      parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
     '/_authenticated/employee/projects': {
       id: '/_authenticated/employee/projects'
       path: '/projects'
@@ -1255,6 +1275,7 @@ const AuthenticatedEmployeeRouteRouteWithChildren =
   )
 
 interface AuthenticatedPortalRouteRouteChildren {
+  AuthenticatedPortalDiscoveryRoute: typeof AuthenticatedPortalDiscoveryRoute
   AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
   AuthenticatedPortalProjectsIdRoute: typeof AuthenticatedPortalProjectsIdRoute
   AuthenticatedPortalProjectsIndexRoute: typeof AuthenticatedPortalProjectsIndexRoute
@@ -1262,6 +1283,7 @@ interface AuthenticatedPortalRouteRouteChildren {
 
 const AuthenticatedPortalRouteRouteChildren: AuthenticatedPortalRouteRouteChildren =
   {
+    AuthenticatedPortalDiscoveryRoute: AuthenticatedPortalDiscoveryRoute,
     AuthenticatedPortalIndexRoute: AuthenticatedPortalIndexRoute,
     AuthenticatedPortalProjectsIdRoute: AuthenticatedPortalProjectsIdRoute,
     AuthenticatedPortalProjectsIndexRoute:

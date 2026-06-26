@@ -71,6 +71,92 @@ export type Database = {
         }
         Relationships: []
       }
+      discoveries: {
+        Row: {
+          areas_of_improvement: string | null
+          assigned_employee_id: string | null
+          budget_range: Database["public"]["Enums"]["budget_range"] | null
+          challenges: string | null
+          completed_at: string | null
+          created_at: string
+          created_by: string | null
+          current_technology: string | null
+          flow_pillar: Database["public"]["Enums"]["flow_pillar"] | null
+          goals: string | null
+          id: string
+          internal_notes: string | null
+          organization_id: string
+          relationship_preference:
+            | Database["public"]["Enums"]["relationship_preference"]
+            | null
+          scheduled_at: string | null
+          status: Database["public"]["Enums"]["discovery_status"]
+          summary: string | null
+          timeline_preference:
+            | Database["public"]["Enums"]["timeline_preference"]
+            | null
+          updated_at: string
+        }
+        Insert: {
+          areas_of_improvement?: string | null
+          assigned_employee_id?: string | null
+          budget_range?: Database["public"]["Enums"]["budget_range"] | null
+          challenges?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_technology?: string | null
+          flow_pillar?: Database["public"]["Enums"]["flow_pillar"] | null
+          goals?: string | null
+          id?: string
+          internal_notes?: string | null
+          organization_id: string
+          relationship_preference?:
+            | Database["public"]["Enums"]["relationship_preference"]
+            | null
+          scheduled_at?: string | null
+          status?: Database["public"]["Enums"]["discovery_status"]
+          summary?: string | null
+          timeline_preference?:
+            | Database["public"]["Enums"]["timeline_preference"]
+            | null
+          updated_at?: string
+        }
+        Update: {
+          areas_of_improvement?: string | null
+          assigned_employee_id?: string | null
+          budget_range?: Database["public"]["Enums"]["budget_range"] | null
+          challenges?: string | null
+          completed_at?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_technology?: string | null
+          flow_pillar?: Database["public"]["Enums"]["flow_pillar"] | null
+          goals?: string | null
+          id?: string
+          internal_notes?: string | null
+          organization_id?: string
+          relationship_preference?:
+            | Database["public"]["Enums"]["relationship_preference"]
+            | null
+          scheduled_at?: string | null
+          status?: Database["public"]["Enums"]["discovery_status"]
+          summary?: string | null
+          timeline_preference?:
+            | Database["public"]["Enums"]["timeline_preference"]
+            | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "discoveries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       leads: {
         Row: {
           admin_notes: string | null
@@ -802,6 +888,228 @@ export type Database = {
           },
         ]
       }
+      recommendations: {
+        Row: {
+          area_of_improvement: string | null
+          converted_project_id: string | null
+          created_at: string
+          created_by: string | null
+          discovery_id: string | null
+          id: string
+          internal_notes: string | null
+          organization_id: string
+          priority: Database["public"]["Enums"]["project_priority"]
+          reason: string | null
+          roadmap_id: string | null
+          status: Database["public"]["Enums"]["recommendation_status"]
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          area_of_improvement?: string | null
+          converted_project_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          discovery_id?: string | null
+          id?: string
+          internal_notes?: string | null
+          organization_id: string
+          priority?: Database["public"]["Enums"]["project_priority"]
+          reason?: string | null
+          roadmap_id?: string | null
+          status?: Database["public"]["Enums"]["recommendation_status"]
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          area_of_improvement?: string | null
+          converted_project_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          discovery_id?: string | null
+          id?: string
+          internal_notes?: string | null
+          organization_id?: string
+          priority?: Database["public"]["Enums"]["project_priority"]
+          reason?: string | null
+          roadmap_id?: string | null
+          status?: Database["public"]["Enums"]["recommendation_status"]
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recommendations_converted_project_id_fkey"
+            columns: ["converted_project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recommendations_discovery_id_fkey"
+            columns: ["discovery_id"]
+            isOneToOne: false
+            referencedRelation: "discoveries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recommendations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recommendations_roadmap_id_fkey"
+            columns: ["roadmap_id"]
+            isOneToOne: false
+            referencedRelation: "roadmaps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roadmap_items: {
+        Row: {
+          area_of_improvement: string | null
+          converted_project_id: string | null
+          created_at: string
+          description: string | null
+          estimated_investment: string | null
+          estimated_timeline: string | null
+          id: string
+          organization_id: string
+          position: number
+          priority: Database["public"]["Enums"]["project_priority"]
+          recommended_project_type:
+            | Database["public"]["Enums"]["project_type"]
+            | null
+          roadmap_id: string
+          status: Database["public"]["Enums"]["roadmap_item_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          area_of_improvement?: string | null
+          converted_project_id?: string | null
+          created_at?: string
+          description?: string | null
+          estimated_investment?: string | null
+          estimated_timeline?: string | null
+          id?: string
+          organization_id: string
+          position?: number
+          priority?: Database["public"]["Enums"]["project_priority"]
+          recommended_project_type?:
+            | Database["public"]["Enums"]["project_type"]
+            | null
+          roadmap_id: string
+          status?: Database["public"]["Enums"]["roadmap_item_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          area_of_improvement?: string | null
+          converted_project_id?: string | null
+          created_at?: string
+          description?: string | null
+          estimated_investment?: string | null
+          estimated_timeline?: string | null
+          id?: string
+          organization_id?: string
+          position?: number
+          priority?: Database["public"]["Enums"]["project_priority"]
+          recommended_project_type?:
+            | Database["public"]["Enums"]["project_type"]
+            | null
+          roadmap_id?: string
+          status?: Database["public"]["Enums"]["roadmap_item_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roadmap_items_converted_project_id_fkey"
+            columns: ["converted_project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roadmap_items_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roadmap_items_roadmap_id_fkey"
+            columns: ["roadmap_id"]
+            isOneToOne: false
+            referencedRelation: "roadmaps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roadmaps: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          created_by: string | null
+          discovery_id: string | null
+          id: string
+          organization_id: string
+          status: Database["public"]["Enums"]["roadmap_status"]
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          discovery_id?: string | null
+          id?: string
+          organization_id: string
+          status?: Database["public"]["Enums"]["roadmap_status"]
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          created_by?: string | null
+          discovery_id?: string | null
+          id?: string
+          organization_id?: string
+          status?: Database["public"]["Enums"]["roadmap_status"]
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roadmaps_discovery_id_fkey"
+            columns: ["discovery_id"]
+            isOneToOne: false
+            referencedRelation: "discoveries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roadmaps_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       testimonials: {
         Row: {
           author_name: string
@@ -885,6 +1193,14 @@ export type Database = {
         }
         Returns: string
       }
+      convert_recommendation_to_project: {
+        Args: { _recommendation_id: string }
+        Returns: string
+      }
+      convert_roadmap_item_to_project: {
+        Args: { _item_id: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -904,6 +1220,20 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "customer" | "partner" | "referrer" | "employee"
+      budget_range:
+        | "under_5k"
+        | "5k_15k"
+        | "15k_50k"
+        | "50k_150k"
+        | "150k_plus"
+        | "undisclosed"
+      discovery_status:
+        | "requested"
+        | "scheduled"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
+        | "follow_up_needed"
       flow_pillar:
         | "flow_foundation"
         | "flow_growth"
@@ -955,6 +1285,18 @@ export type Database = {
         | "seo"
         | "custom_development"
         | "other"
+      recommendation_status:
+        | "draft"
+        | "presented"
+        | "approved"
+        | "declined"
+        | "deferred"
+        | "converted"
+      relationship_preference:
+        | "project_based"
+        | "ongoing_partnership"
+        | "retainer"
+        | "undecided"
       relationship_status:
         | "lead"
         | "discovery"
@@ -964,6 +1306,19 @@ export type Database = {
         | "optimizing"
         | "inactive"
         | "former"
+      roadmap_item_status:
+        | "recommended"
+        | "approved"
+        | "declined"
+        | "deferred"
+        | "converted"
+      roadmap_status:
+        | "draft"
+        | "presented"
+        | "approved"
+        | "active"
+        | "completed"
+        | "archived"
       timeline_event_type:
         | "organization_created"
         | "lead_converted"
@@ -983,6 +1338,20 @@ export type Database = {
         | "project_assigned"
         | "milestone_added"
         | "milestone_completed"
+        | "discovery_created"
+        | "discovery_status_changed"
+        | "roadmap_created"
+        | "roadmap_approved"
+        | "roadmap_item_added"
+        | "roadmap_item_converted"
+        | "recommendation_created"
+        | "recommendation_converted"
+      timeline_preference:
+        | "immediate"
+        | "one_to_three_months"
+        | "three_to_six_months"
+        | "six_to_twelve_months"
+        | "exploratory"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1111,6 +1480,22 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "customer", "partner", "referrer", "employee"],
+      budget_range: [
+        "under_5k",
+        "5k_15k",
+        "15k_50k",
+        "50k_150k",
+        "150k_plus",
+        "undisclosed",
+      ],
+      discovery_status: [
+        "requested",
+        "scheduled",
+        "in_progress",
+        "completed",
+        "cancelled",
+        "follow_up_needed",
+      ],
       flow_pillar: [
         "flow_foundation",
         "flow_growth",
@@ -1168,6 +1553,20 @@ export const Constants = {
         "custom_development",
         "other",
       ],
+      recommendation_status: [
+        "draft",
+        "presented",
+        "approved",
+        "declined",
+        "deferred",
+        "converted",
+      ],
+      relationship_preference: [
+        "project_based",
+        "ongoing_partnership",
+        "retainer",
+        "undecided",
+      ],
       relationship_status: [
         "lead",
         "discovery",
@@ -1177,6 +1576,21 @@ export const Constants = {
         "optimizing",
         "inactive",
         "former",
+      ],
+      roadmap_item_status: [
+        "recommended",
+        "approved",
+        "declined",
+        "deferred",
+        "converted",
+      ],
+      roadmap_status: [
+        "draft",
+        "presented",
+        "approved",
+        "active",
+        "completed",
+        "archived",
       ],
       timeline_event_type: [
         "organization_created",
@@ -1197,6 +1611,21 @@ export const Constants = {
         "project_assigned",
         "milestone_added",
         "milestone_completed",
+        "discovery_created",
+        "discovery_status_changed",
+        "roadmap_created",
+        "roadmap_approved",
+        "roadmap_item_added",
+        "roadmap_item_converted",
+        "recommendation_created",
+        "recommendation_converted",
+      ],
+      timeline_preference: [
+        "immediate",
+        "one_to_three_months",
+        "three_to_six_months",
+        "six_to_twelve_months",
+        "exploratory",
       ],
     },
   },

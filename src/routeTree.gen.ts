@@ -53,17 +53,22 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
 import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedPortalDiscoveryRouteImport } from './routes/_authenticated/portal/discovery'
 import { Route as AuthenticatedEmployeeProjectsRouteImport } from './routes/_authenticated/employee/projects'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
+import { Route as AuthenticatedAdminRoadmapsIndexRouteImport } from './routes/_authenticated/admin/roadmaps.index'
 import { Route as AuthenticatedAdminProjectsIndexRouteImport } from './routes/_authenticated/admin/projects.index'
 import { Route as AuthenticatedAdminOrganizationsIndexRouteImport } from './routes/_authenticated/admin/organizations.index'
 import { Route as AuthenticatedAdminLeadsIndexRouteImport } from './routes/_authenticated/admin/leads.index'
+import { Route as AuthenticatedAdminDiscoveryIndexRouteImport } from './routes/_authenticated/admin/discovery.index'
 import { Route as AuthenticatedPortalProjectsIdRouteImport } from './routes/_authenticated/portal/projects.$id'
+import { Route as AuthenticatedAdminRoadmapsIdRouteImport } from './routes/_authenticated/admin/roadmaps.$id'
 import { Route as AuthenticatedAdminProjectsIdRouteImport } from './routes/_authenticated/admin/projects.$id'
 import { Route as AuthenticatedAdminOrganizationsIdRouteImport } from './routes/_authenticated/admin/organizations.$id'
 import { Route as AuthenticatedAdminLeadsIdRouteImport } from './routes/_authenticated/admin/leads.$id'
+import { Route as AuthenticatedAdminDiscoveryIdRouteImport } from './routes/_authenticated/admin/discovery.$id'
 
 const WhyApexRoute = WhyApexRouteImport.update({
   id: '/why-apex',
@@ -291,6 +296,12 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedPortalDiscoveryRoute =
+  AuthenticatedPortalDiscoveryRouteImport.update({
+    id: '/discovery',
+    path: '/discovery',
+    getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
 const AuthenticatedEmployeeProjectsRoute =
   AuthenticatedEmployeeProjectsRouteImport.update({
     id: '/projects',
@@ -315,6 +326,12 @@ const AuthenticatedPortalProjectsIndexRoute =
     path: '/projects/',
     getParentRoute: () => AuthenticatedPortalRouteRoute,
   } as any)
+const AuthenticatedAdminRoadmapsIndexRoute =
+  AuthenticatedAdminRoadmapsIndexRouteImport.update({
+    id: '/roadmaps/',
+    path: '/roadmaps/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminProjectsIndexRoute =
   AuthenticatedAdminProjectsIndexRouteImport.update({
     id: '/projects/',
@@ -333,11 +350,23 @@ const AuthenticatedAdminLeadsIndexRoute =
     path: '/leads/',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminDiscoveryIndexRoute =
+  AuthenticatedAdminDiscoveryIndexRouteImport.update({
+    id: '/discovery/',
+    path: '/discovery/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedPortalProjectsIdRoute =
   AuthenticatedPortalProjectsIdRouteImport.update({
     id: '/projects/$id',
     path: '/projects/$id',
     getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
+const AuthenticatedAdminRoadmapsIdRoute =
+  AuthenticatedAdminRoadmapsIdRouteImport.update({
+    id: '/roadmaps/$id',
+    path: '/roadmaps/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminProjectsIdRoute =
   AuthenticatedAdminProjectsIdRouteImport.update({
@@ -355,6 +384,12 @@ const AuthenticatedAdminLeadsIdRoute =
   AuthenticatedAdminLeadsIdRouteImport.update({
     id: '/leads/$id',
     path: '/leads/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminDiscoveryIdRoute =
+  AuthenticatedAdminDiscoveryIdRouteImport.update({
+    id: '/discovery/$id',
+    path: '/discovery/$id',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 
@@ -402,16 +437,21 @@ export interface FileRoutesByFullPath {
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
+  '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/portal/': typeof AuthenticatedPortalIndexRoute
+  '/admin/discovery/$id': typeof AuthenticatedAdminDiscoveryIdRoute
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
+  '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
+  '/admin/discovery/': typeof AuthenticatedAdminDiscoveryIndexRoute
   '/admin/leads/': typeof AuthenticatedAdminLeadsIndexRoute
   '/admin/organizations/': typeof AuthenticatedAdminOrganizationsIndexRoute
   '/admin/projects/': typeof AuthenticatedAdminProjectsIndexRoute
+  '/admin/roadmaps/': typeof AuthenticatedAdminRoadmapsIndexRoute
   '/portal/projects/': typeof AuthenticatedPortalProjectsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -455,16 +495,21 @@ export interface FileRoutesByTo {
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
+  '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/employee': typeof AuthenticatedEmployeeIndexRoute
   '/portal': typeof AuthenticatedPortalIndexRoute
+  '/admin/discovery/$id': typeof AuthenticatedAdminDiscoveryIdRoute
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
+  '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
+  '/admin/discovery': typeof AuthenticatedAdminDiscoveryIndexRoute
   '/admin/leads': typeof AuthenticatedAdminLeadsIndexRoute
   '/admin/organizations': typeof AuthenticatedAdminOrganizationsIndexRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsIndexRoute
+  '/admin/roadmaps': typeof AuthenticatedAdminRoadmapsIndexRoute
   '/portal/projects': typeof AuthenticatedPortalProjectsIndexRoute
 }
 export interface FileRoutesById {
@@ -513,16 +558,21 @@ export interface FileRoutesById {
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/_authenticated/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
+  '/_authenticated/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
+  '/_authenticated/admin/discovery/$id': typeof AuthenticatedAdminDiscoveryIdRoute
   '/_authenticated/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/_authenticated/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/_authenticated/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
+  '/_authenticated/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/_authenticated/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
+  '/_authenticated/admin/discovery/': typeof AuthenticatedAdminDiscoveryIndexRoute
   '/_authenticated/admin/leads/': typeof AuthenticatedAdminLeadsIndexRoute
   '/_authenticated/admin/organizations/': typeof AuthenticatedAdminOrganizationsIndexRoute
   '/_authenticated/admin/projects/': typeof AuthenticatedAdminProjectsIndexRoute
+  '/_authenticated/admin/roadmaps/': typeof AuthenticatedAdminRoadmapsIndexRoute
   '/_authenticated/portal/projects/': typeof AuthenticatedPortalProjectsIndexRoute
 }
 export interface FileRouteTypes {
@@ -571,16 +621,21 @@ export interface FileRouteTypes {
     | '/admin/case-studies'
     | '/admin/testimonials'
     | '/employee/projects'
+    | '/portal/discovery'
     | '/admin/'
     | '/employee/'
     | '/portal/'
+    | '/admin/discovery/$id'
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
     | '/admin/projects/$id'
+    | '/admin/roadmaps/$id'
     | '/portal/projects/$id'
+    | '/admin/discovery/'
     | '/admin/leads/'
     | '/admin/organizations/'
     | '/admin/projects/'
+    | '/admin/roadmaps/'
     | '/portal/projects/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -624,16 +679,21 @@ export interface FileRouteTypes {
     | '/admin/case-studies'
     | '/admin/testimonials'
     | '/employee/projects'
+    | '/portal/discovery'
     | '/admin'
     | '/employee'
     | '/portal'
+    | '/admin/discovery/$id'
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
     | '/admin/projects/$id'
+    | '/admin/roadmaps/$id'
     | '/portal/projects/$id'
+    | '/admin/discovery'
     | '/admin/leads'
     | '/admin/organizations'
     | '/admin/projects'
+    | '/admin/roadmaps'
     | '/portal/projects'
   id:
     | '__root__'
@@ -681,16 +741,21 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/case-studies'
     | '/_authenticated/admin/testimonials'
     | '/_authenticated/employee/projects'
+    | '/_authenticated/portal/discovery'
     | '/_authenticated/admin/'
     | '/_authenticated/employee/'
     | '/_authenticated/portal/'
+    | '/_authenticated/admin/discovery/$id'
     | '/_authenticated/admin/leads/$id'
     | '/_authenticated/admin/organizations/$id'
     | '/_authenticated/admin/projects/$id'
+    | '/_authenticated/admin/roadmaps/$id'
     | '/_authenticated/portal/projects/$id'
+    | '/_authenticated/admin/discovery/'
     | '/_authenticated/admin/leads/'
     | '/_authenticated/admin/organizations/'
     | '/_authenticated/admin/projects/'
+    | '/_authenticated/admin/roadmaps/'
     | '/_authenticated/portal/projects/'
   fileRoutesById: FileRoutesById
 }
@@ -1037,6 +1102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/portal/discovery': {
+      id: '/_authenticated/portal/discovery'
+      path: '/discovery'
+      fullPath: '/portal/discovery'
+      preLoaderRoute: typeof AuthenticatedPortalDiscoveryRouteImport
+      parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
     '/_authenticated/employee/projects': {
       id: '/_authenticated/employee/projects'
       path: '/projects'
@@ -1065,6 +1137,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalProjectsIndexRouteImport
       parentRoute: typeof AuthenticatedPortalRouteRoute
     }
+    '/_authenticated/admin/roadmaps/': {
+      id: '/_authenticated/admin/roadmaps/'
+      path: '/roadmaps'
+      fullPath: '/admin/roadmaps/'
+      preLoaderRoute: typeof AuthenticatedAdminRoadmapsIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/projects/': {
       id: '/_authenticated/admin/projects/'
       path: '/projects'
@@ -1086,12 +1165,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminLeadsIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/discovery/': {
+      id: '/_authenticated/admin/discovery/'
+      path: '/discovery'
+      fullPath: '/admin/discovery/'
+      preLoaderRoute: typeof AuthenticatedAdminDiscoveryIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/portal/projects/$id': {
       id: '/_authenticated/portal/projects/$id'
       path: '/projects/$id'
       fullPath: '/portal/projects/$id'
       preLoaderRoute: typeof AuthenticatedPortalProjectsIdRouteImport
       parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
+    '/_authenticated/admin/roadmaps/$id': {
+      id: '/_authenticated/admin/roadmaps/$id'
+      path: '/roadmaps/$id'
+      fullPath: '/admin/roadmaps/$id'
+      preLoaderRoute: typeof AuthenticatedAdminRoadmapsIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/projects/$id': {
       id: '/_authenticated/admin/projects/$id'
@@ -1114,6 +1207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminLeadsIdRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/discovery/$id': {
+      id: '/_authenticated/admin/discovery/$id'
+      path: '/discovery/$id'
+      fullPath: '/admin/discovery/$id'
+      preLoaderRoute: typeof AuthenticatedAdminDiscoveryIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
   }
 }
 
@@ -1121,12 +1221,16 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
   AuthenticatedAdminTestimonialsRoute: typeof AuthenticatedAdminTestimonialsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
+  AuthenticatedAdminDiscoveryIdRoute: typeof AuthenticatedAdminDiscoveryIdRoute
   AuthenticatedAdminLeadsIdRoute: typeof AuthenticatedAdminLeadsIdRoute
   AuthenticatedAdminOrganizationsIdRoute: typeof AuthenticatedAdminOrganizationsIdRoute
   AuthenticatedAdminProjectsIdRoute: typeof AuthenticatedAdminProjectsIdRoute
+  AuthenticatedAdminRoadmapsIdRoute: typeof AuthenticatedAdminRoadmapsIdRoute
+  AuthenticatedAdminDiscoveryIndexRoute: typeof AuthenticatedAdminDiscoveryIndexRoute
   AuthenticatedAdminLeadsIndexRoute: typeof AuthenticatedAdminLeadsIndexRoute
   AuthenticatedAdminOrganizationsIndexRoute: typeof AuthenticatedAdminOrganizationsIndexRoute
   AuthenticatedAdminProjectsIndexRoute: typeof AuthenticatedAdminProjectsIndexRoute
+  AuthenticatedAdminRoadmapsIndexRoute: typeof AuthenticatedAdminRoadmapsIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
@@ -1134,14 +1238,19 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminCaseStudiesRoute: AuthenticatedAdminCaseStudiesRoute,
     AuthenticatedAdminTestimonialsRoute: AuthenticatedAdminTestimonialsRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+    AuthenticatedAdminDiscoveryIdRoute: AuthenticatedAdminDiscoveryIdRoute,
     AuthenticatedAdminLeadsIdRoute: AuthenticatedAdminLeadsIdRoute,
     AuthenticatedAdminOrganizationsIdRoute:
       AuthenticatedAdminOrganizationsIdRoute,
     AuthenticatedAdminProjectsIdRoute: AuthenticatedAdminProjectsIdRoute,
+    AuthenticatedAdminRoadmapsIdRoute: AuthenticatedAdminRoadmapsIdRoute,
+    AuthenticatedAdminDiscoveryIndexRoute:
+      AuthenticatedAdminDiscoveryIndexRoute,
     AuthenticatedAdminLeadsIndexRoute: AuthenticatedAdminLeadsIndexRoute,
     AuthenticatedAdminOrganizationsIndexRoute:
       AuthenticatedAdminOrganizationsIndexRoute,
     AuthenticatedAdminProjectsIndexRoute: AuthenticatedAdminProjectsIndexRoute,
+    AuthenticatedAdminRoadmapsIndexRoute: AuthenticatedAdminRoadmapsIndexRoute,
   }
 
 const AuthenticatedAdminRouteRouteWithChildren =
@@ -1166,6 +1275,7 @@ const AuthenticatedEmployeeRouteRouteWithChildren =
   )
 
 interface AuthenticatedPortalRouteRouteChildren {
+  AuthenticatedPortalDiscoveryRoute: typeof AuthenticatedPortalDiscoveryRoute
   AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
   AuthenticatedPortalProjectsIdRoute: typeof AuthenticatedPortalProjectsIdRoute
   AuthenticatedPortalProjectsIndexRoute: typeof AuthenticatedPortalProjectsIndexRoute
@@ -1173,6 +1283,7 @@ interface AuthenticatedPortalRouteRouteChildren {
 
 const AuthenticatedPortalRouteRouteChildren: AuthenticatedPortalRouteRouteChildren =
   {
+    AuthenticatedPortalDiscoveryRoute: AuthenticatedPortalDiscoveryRoute,
     AuthenticatedPortalIndexRoute: AuthenticatedPortalIndexRoute,
     AuthenticatedPortalProjectsIdRoute: AuthenticatedPortalProjectsIdRoute,
     AuthenticatedPortalProjectsIndexRoute:

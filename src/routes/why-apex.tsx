@@ -57,7 +57,7 @@ const questions = [
   {
     icon: HandshakeIcon,
     q: "What happens after I sign?",
-    a: "Within 48 hours: kickoff call, access to your client portal, and a written implementation plan. Within a week: your first systems are live and capturing leads. You have a single point of contact from day one.",
+    a: "Within 48 hours: kickoff call, access to your Apex Workspace, and a written implementation plan. Within a week: your first systems are live and capturing leads. You have a single point of contact from day one.",
   },
   {
     icon: Layers,

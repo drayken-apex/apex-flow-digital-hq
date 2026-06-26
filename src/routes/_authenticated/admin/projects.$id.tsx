@@ -107,6 +107,7 @@ function AdminProjectDetail() {
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
+          <HealthScore kind="project" id={project.id} />
           {/* Settings */}
           <Card title="Project settings">
             <div className="grid gap-3 sm:grid-cols-2">

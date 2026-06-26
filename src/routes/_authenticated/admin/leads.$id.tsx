@@ -101,6 +101,12 @@ function LeadDetail() {
       </header>
 
       <div className="flex flex-wrap gap-2">
+        <Action
+          icon={Building2}
+          label={lead.organization_id ? "Open organization" : "Convert to organization"}
+          onClick={convert}
+          active={!!lead.organization_id}
+        />
         <Action icon={Check} label="Mark contacted" onClick={() => updateStatus("contacted")} active={lead.status === "contacted"} />
         <Action icon={Calendar} label="Consultation scheduled" onClick={() => updateStatus("consultation_scheduled")} active={lead.status === "consultation_scheduled"} />
         <Action icon={Trophy} label="Mark converted" onClick={() => updateStatus("converted")} active={lead.status === "converted"} />

@@ -17,6 +17,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as RoiCalculatorRouteImport } from './routes/roi-calculator'
 import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as ProofRouteImport } from './routes/proof'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -27,6 +28,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as KnowledgeRouteImport } from './routes/knowledge'
 import { Route as IndustriesRouteImport } from './routes/industries'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FlowPillarsRouteImport } from './routes/flow-pillars'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ExperiencesRouteImport } from './routes/experiences'
@@ -145,6 +147,11 @@ const ResourcesRoute = ResourcesRouteImport.update({
   path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReferralRoute = ReferralRouteImport.update({
   id: '/referral',
   path: '/referral',
@@ -193,6 +200,11 @@ const IndustriesRoute = IndustriesRouteImport.update({
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FlowPillarsRoute = FlowPillarsRouteImport.update({
@@ -647,6 +659,7 @@ export interface FileRoutesByFullPath {
   '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
   '/flow-pillars': typeof FlowPillarsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
   '/industries': typeof IndustriesRoute
   '/knowledge': typeof KnowledgeRoute
@@ -657,6 +670,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/proof': typeof ProofRoute
   '/referral': typeof ReferralRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
   '/services': typeof ServicesRouteWithChildren
@@ -743,6 +757,7 @@ export interface FileRoutesByTo {
   '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
   '/flow-pillars': typeof FlowPillarsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
   '/industries': typeof IndustriesRoute
   '/knowledge': typeof KnowledgeRoute
@@ -753,6 +768,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/proof': typeof ProofRoute
   '/referral': typeof ReferralRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
   '/services': typeof ServicesRouteWithChildren
@@ -838,6 +854,7 @@ export interface FileRoutesById {
   '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
   '/flow-pillars': typeof FlowPillarsRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/how-it-works': typeof HowItWorksRoute
   '/industries': typeof IndustriesRoute
   '/knowledge': typeof KnowledgeRoute
@@ -848,6 +865,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/proof': typeof ProofRoute
   '/referral': typeof ReferralRoute
+  '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
   '/services': typeof ServicesRouteWithChildren
@@ -936,6 +954,7 @@ export interface FileRouteTypes {
     | '/experiences'
     | '/faq'
     | '/flow-pillars'
+    | '/forgot-password'
     | '/how-it-works'
     | '/industries'
     | '/knowledge'
@@ -946,6 +965,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/proof'
     | '/referral'
+    | '/reset-password'
     | '/resources'
     | '/roi-calculator'
     | '/services'
@@ -1032,6 +1052,7 @@ export interface FileRouteTypes {
     | '/experiences'
     | '/faq'
     | '/flow-pillars'
+    | '/forgot-password'
     | '/how-it-works'
     | '/industries'
     | '/knowledge'
@@ -1042,6 +1063,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/proof'
     | '/referral'
+    | '/reset-password'
     | '/resources'
     | '/roi-calculator'
     | '/services'
@@ -1126,6 +1148,7 @@ export interface FileRouteTypes {
     | '/experiences'
     | '/faq'
     | '/flow-pillars'
+    | '/forgot-password'
     | '/how-it-works'
     | '/industries'
     | '/knowledge'
@@ -1136,6 +1159,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/proof'
     | '/referral'
+    | '/reset-password'
     | '/resources'
     | '/roi-calculator'
     | '/services'
@@ -1224,6 +1248,7 @@ export interface RootRouteChildren {
   ExperiencesRoute: typeof ExperiencesRoute
   FaqRoute: typeof FaqRoute
   FlowPillarsRoute: typeof FlowPillarsRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
   HowItWorksRoute: typeof HowItWorksRoute
   IndustriesRoute: typeof IndustriesRoute
   KnowledgeRoute: typeof KnowledgeRoute
@@ -1234,6 +1259,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ProofRoute: typeof ProofRoute
   ReferralRoute: typeof ReferralRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
   ResourcesRoute: typeof ResourcesRoute
   RoiCalculatorRoute: typeof RoiCalculatorRoute
   ServicesRoute: typeof ServicesRouteWithChildren
@@ -1305,6 +1331,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/referral': {
       id: '/referral'
       path: '/referral'
@@ -1373,6 +1406,13 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/flow-pillars': {
@@ -2120,6 +2160,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExperiencesRoute: ExperiencesRoute,
   FaqRoute: FaqRoute,
   FlowPillarsRoute: FlowPillarsRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
   HowItWorksRoute: HowItWorksRoute,
   IndustriesRoute: IndustriesRoute,
   KnowledgeRoute: KnowledgeRoute,
@@ -2130,6 +2171,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ProofRoute: ProofRoute,
   ReferralRoute: ReferralRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
   ResourcesRoute: ResourcesRoute,
   RoiCalculatorRoute: RoiCalculatorRoute,
   ServicesRoute: ServicesRouteWithChildren,

@@ -15,13 +15,13 @@ export const Route = createFileRoute("/about")({
       {
         name: "description",
         content:
-          "Apex Flow Solutions LLC is a Missouri-registered AI automation, website development, and business systems company built for service businesses.",
+          "Apex Flow Solutions LLC is a Missouri-registered, founder-led premium intelligent business platform — built for organizations of every size.",
       },
       { property: "og:title", content: "About — Apex Flow Solutions" },
       {
         property: "og:description",
         content:
-          "A premium AI automation, website development, and business systems company built for service businesses.",
+          "A premium intelligent business platform built for organizations of every size.",
       },
       { property: "og:url", content: "/about" },
     ],
@@ -31,10 +31,10 @@ export const Route = createFileRoute("/about")({
 });
 
 const values = [
-  { icon: Heart, t: "Customer obsession", b: "We treat your customers like ours. Every system is judged by how the customer experiences it." },
+  { icon: Heart, t: "Organization-first", b: "We treat the people your organization serves like our own — and judge every system by how they experience it." },
   { icon: Hammer, t: "Craft over speed", b: "We ship fast, but we ship right. Nothing leaves the studio that we wouldn't run ourselves." },
   { icon: Sparkles, t: "Intentional, not assembled", b: "Every page, every prompt, every workflow has a reason. If it doesn't earn its place, it's not there." },
-  { icon: Compass, t: "Outcomes over outputs", b: "We measure success by booked appointments and recovered revenue — not deliverables shipped." },
+  { icon: Compass, t: "Outcomes over outputs", b: "We measure success by the results your organization can point to — not deliverables shipped." },
 ];
 
 function AboutPage() {
@@ -42,13 +42,13 @@ function AboutPage() {
     <>
       <PageHero
         eyebrow="About Apex Flow Solutions"
-        title={<>We build the technology small and mid-sized businesses actually deserve.</>}
-        description="Apex Flow Solutions was founded to give small and mid-sized businesses — starting with home services and expanding outward — the kind of premium technology that's normally reserved for venture-backed startups. Without the venture-backed price tag, and without the agency runaround."
+        title={<>We build the technology serious organizations actually deserve.</>}
+        description="Apex Flow Solutions was founded to give organizations of every size — businesses, nonprofits, schools, churches, healthcare, and community organizations — the kind of premium technology normally reserved for venture-backed startups. Without the venture-backed price tag, and without the agency runaround."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/contact">Talk to us</CTAButton>
-          <CTAButton to="/services" variant="ghost">
-            See our work
+          <CTAButton to="/consultation">Start Discovery</CTAButton>
+          <CTAButton to="/capabilities" variant="ghost">
+            Explore Capabilities
           </CTAButton>
         </div>
       </PageHero>
@@ -61,14 +61,14 @@ function AboutPage() {
             {
               icon: Flag,
               eyebrow: "Mission",
-              t: "Help service businesses communicate faster, automate the repetitive, and grow with confidence.",
-              b: "Every system we ship should save time, improve the customer experience, increase operational efficiency, or strengthen your digital presence. If it doesn't do at least one, we don't build it.",
+              t: "Help organizations communicate faster, automate the repetitive, and grow with confidence.",
+              b: "Every system we ship should save time, improve the experience for the people you serve, strengthen operations, or sharpen your digital presence. If it doesn't do at least one, we don't build it.",
             },
             {
               icon: Eye,
               eyebrow: "Vision",
-              t: "Become the operating system of the modern small business.",
-              b: "We see a future where a lean SMB team — in home services, professional services, or anywhere else — can run with the polish and reach of a national brand, because their technology is doing the heavy lifting in the background.",
+              t: "Become the operating system of the modern organization.",
+              b: "We see a future where a lean team — in a business, a nonprofit, a school, a church, a clinic, or any organization — can operate with the polish and reach of a national brand, because their technology does the heavy lifting in the background.",
             },
 
           ].map((c) => (

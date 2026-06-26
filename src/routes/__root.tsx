@@ -89,11 +89,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#0a0d14" },
-      { title: "Apex Flow Solutions — AI Automation & Premium Websites" },
+      { title: "Apex Flow Solutions — Premium Intelligent Business Platform" },
       {
         name: "description",
         content:
-          "Apex Flow Solutions is a premium AI automation, website development, and business systems company helping service businesses communicate faster and grow.",
+          "Apex Flow Solutions is a premium intelligent business platform — websites, communications, automation, and intelligence for organizations of every size.",
       },
       { name: "author", content: "Apex Flow Solutions LLC" },
       { property: "og:site_name", content: "Apex Flow Solutions" },

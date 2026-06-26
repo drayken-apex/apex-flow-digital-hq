@@ -283,3 +283,35 @@
   background-size: 200% 100%;
   animation: shimmer 3s linear infinite;
 }
+
+/* Range slider — premium */
+.apex-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: oklch(1 0 0 / 0.08);
+  outline: none;
+}
+.apex-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  border-radius: 9999px;
+  background: oklch(0.96 0.004 250);
+  border: 2px solid oklch(0.62 0.215 252);
+  box-shadow: 0 0 16px -2px oklch(0.62 0.215 252 / 0.7);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.apex-range::-webkit-slider-thumb:hover { transform: scale(1.15); }
+.apex-range::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  border-radius: 9999px;
+  background: oklch(0.96 0.004 250);
+  border: 2px solid oklch(0.62 0.215 252);
+  box-shadow: 0 0 16px -2px oklch(0.62 0.215 252 / 0.7);
+  cursor: pointer;
+}

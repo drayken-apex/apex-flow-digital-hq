@@ -5,10 +5,10 @@ import { Logo } from "@/components/site/Logo";
 
 const primary = [
   { to: "/services", label: "Services" },
-  { to: "/industries", label: "Industries" },
+  { to: "/build", label: "Build Your Solution" },
+  { to: "/roi-calculator", label: "ROI" },
   { to: "/pricing", label: "Pricing" },
   { to: "/about", label: "About" },
-  { to: "/resources", label: "Resources" },
 ] as const;
 
 export function SiteHeader() {

@@ -70,7 +70,7 @@ export function SiteHeader() {
                 to="/portal"
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-silver-bright transition-colors hover:bg-white/[0.04]"
               >
-                <LayoutDashboard className="h-4 w-4" /> Portal
+                <LayoutDashboard className="h-4 w-4" /> Open Workspace
               </Link>
               <button
                 type="button"
@@ -131,7 +131,7 @@ export function SiteHeader() {
                     onClick={() => setOpen(false)}
                     className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
                   >
-                    Portal
+                    Open Workspace
                   </Link>
                   <button
                     type="button"

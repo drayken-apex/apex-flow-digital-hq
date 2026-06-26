@@ -50,10 +50,10 @@ function ROIPage() {
     const monthlyOpp = weeklyOpp * 4.33;
     const annualOpp = monthlyOpp * 12;
     const rec = monthlyOpp * 0.65; // assume Apex recovers ~65%
-    let s = "AI Phone Automation + Customer Communication";
+    let s = "AI Receptionist + Customer Engagement";
     if (monthlyOpp > 25000)
-      s = "Flow Domination + Business Automation";
-    else if (monthlyOpp < 4000) s = "Flow Growth";
+      s = "Operations Platform + Workflow Automation";
+    else if (monthlyOpp < 4000) s = "Growth tier (Starter modules)";
     return {
       monthly: monthlyOpp,
       annual: annualOpp,
@@ -79,7 +79,7 @@ function ROIPage() {
                 <Calculator className="h-5 w-5" />
               </div>
               <div className="font-display text-xl font-semibold text-silver-bright">
-                Your business
+                Your organization
               </div>
             </div>
 
@@ -113,7 +113,7 @@ function ROIPage() {
               />
               <div>
                 <label className="mb-3 block text-xs font-semibold uppercase tracking-[0.14em] text-silver-dim">
-                  Business type
+                  Organization type
                 </label>
                 <select
                   value={type}

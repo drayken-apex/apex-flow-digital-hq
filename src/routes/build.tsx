@@ -206,7 +206,7 @@ function BuildPage() {
             )}
             {step === 2 && (
               <StepGrid
-                title="What software runs your business today?"
+                title="What software runs your organization today?"
                 subtitle="We design migrations that preserve your data and your workflows — never rip-and-replace."
                 options={currentSoftware}
                 value={software}

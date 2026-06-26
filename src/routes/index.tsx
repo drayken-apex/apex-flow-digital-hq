@@ -30,7 +30,7 @@ import { EcosystemDiagram } from "@/components/site/EcosystemDiagram";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Apex Flow Solutions — Run your entire business from one intelligent platform." },
+      { title: "Apex Flow Solutions — Run your entire organization from one intelligent platform." },
       {
         name: "description",
         content:
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Replace fragmented subscriptions with one intelligent business operating platform.",
+          "Replace fragmented subscriptions with one intelligent organization operating platform.",
       },
       { property: "og:url", content: "/" },
     ],
@@ -113,7 +113,7 @@ function Home() {
                 The operational intelligence platform
               </div>
               <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-silver-bright md:text-6xl lg:text-[4.25rem]">
-                Run your entire business from{" "}
+                Run your entire organization from{" "}
                 <span className="text-gradient-blue">one intelligent platform.</span>
               </h1>
               <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
@@ -275,12 +275,12 @@ function Home() {
           <div aria-hidden className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-primary/15 blur-3xl" />
           <Quote className="h-10 w-10 text-primary/60" />
           <blockquote className="mt-6 max-w-3xl text-balance text-2xl font-medium leading-snug text-silver-bright md:text-3xl">
-            "Apex treats our organization like a long-term partnership — not a ticket queue. Every system they've built keeps working a year later."
+            Apex is currently onboarding founding organizations. Verified case studies and customer results will appear here as implementations go live.
           </blockquote>
           <div className="mt-8 flex items-center justify-between gap-6 flex-wrap">
-            <div className="text-sm text-silver-dim">Founding partner · early access · 2026</div>
+            <div className="text-sm text-silver-dim">Founding cohort · 2026</div>
             <Link to="/proof" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-              See customer success <ArrowUpRight className="h-4 w-4" />
+              See our trust center <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

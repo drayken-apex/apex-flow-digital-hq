@@ -455,7 +455,59 @@ function Home() {
         </div>
       </Section>
 
+      {/* ---------- SIGNATURE EXPERIENCES ---------- */}
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
+          eyebrow="Signature experiences"
+          title="See Apex work — before you ever talk to us."
+          description="Three interactive walkthroughs of the systems we deploy. Press play. Step through manually. No demo call required."
+        />
+        <div className="mt-12 grid gap-5 lg:grid-cols-3">
+          {[
+            {
+              to: "/experience/website-build",
+              eyebrow: "Website Build",
+              title: "Blank canvas → launch in 11 stages",
+              body: "Discovery, design system, performance, accessibility, launch, growth.",
+            },
+            {
+              to: "/experience/ai-call",
+              eyebrow: "AI Phone Call",
+              title: "One missed call → booked job in 60 seconds",
+              body: "Watch Apex AI answer, qualify, schedule, and confirm — end to end.",
+            },
+            {
+              to: "/experience/automation-flow",
+              eyebrow: "Automation Flow",
+              title: "Lead → analytics in 8 automated stages",
+              body: "CRM, AI, scheduling, follow-up, reviews — running while you sleep.",
+            },
+          ].map((e) => (
+            <Link
+              key={e.to}
+              to={e.to}
+              className="group relative overflow-hidden rounded-3xl surface-card surface-card-hover p-7 md:p-8"
+            >
+              <div aria-hidden className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-primary/10 blur-3xl transition-opacity group-hover:opacity-150" />
+              <div className="relative">
+                <div className="chip-blue inline-flex">{e.eyebrow}</div>
+                <h3 className="mt-5 font-display text-xl font-semibold text-silver-bright md:text-2xl">
+                  {e.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-silver-dim">
+                  {e.body}
+                </p>
+                <div className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-primary">
+                  Open experience <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </Section>
+
       <TrustStats />
+
 
       {/* ---------- TESTIMONIAL / PROOF ---------- */}
       <Section>

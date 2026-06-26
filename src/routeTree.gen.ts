@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WhyApexRouteImport } from './routes/why-apex'
 import { Route as TransformationRouteImport } from './routes/transformation'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -26,6 +27,7 @@ import { Route as DemoRouteImport } from './routes/demo'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConsultationRouteImport } from './routes/consultation'
+import { Route as CompareRouteImport } from './routes/compare'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as BuildRouteImport } from './routes/build'
 import { Route as BlogRouteImport } from './routes/blog'
@@ -40,7 +42,15 @@ import { Route as ServicesBusinessAutomationRouteImport } from './routes/service
 import { Route as ServicesAiPhoneRouteImport } from './routes/services.ai-phone'
 import { Route as ServicesAiCommunicationRouteImport } from './routes/services.ai-communication'
 import { Route as ServicesAiAutomationRouteImport } from './routes/services.ai-automation'
+import { Route as ExperienceWebsiteBuildRouteImport } from './routes/experience.website-build'
+import { Route as ExperienceAutomationFlowRouteImport } from './routes/experience.automation-flow'
+import { Route as ExperienceAiCallRouteImport } from './routes/experience.ai-call'
 
+const WhyApexRoute = WhyApexRouteImport.update({
+  id: '/why-apex',
+  path: '/why-apex',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TransformationRoute = TransformationRouteImport.update({
   id: '/transformation',
   path: '/transformation',
@@ -126,6 +136,11 @@ const ConsultationRoute = ConsultationRouteImport.update({
   path: '/consultation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CareersRoute = CareersRouteImport.update({
   id: '/careers',
   path: '/careers',
@@ -198,6 +213,22 @@ const ServicesAiAutomationRoute = ServicesAiAutomationRouteImport.update({
   path: '/ai-automation',
   getParentRoute: () => ServicesRoute,
 } as any)
+const ExperienceWebsiteBuildRoute = ExperienceWebsiteBuildRouteImport.update({
+  id: '/experience/website-build',
+  path: '/experience/website-build',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExperienceAutomationFlowRoute =
+  ExperienceAutomationFlowRouteImport.update({
+    id: '/experience/automation-flow',
+    path: '/experience/automation-flow',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ExperienceAiCallRoute = ExperienceAiCallRouteImport.update({
+  id: '/experience/ai-call',
+  path: '/experience/ai-call',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -206,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRoute
   '/build': typeof BuildRoute
   '/careers': typeof CareersRoute
+  '/compare': typeof CompareRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
@@ -223,6 +255,10 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/transformation': typeof TransformationRoute
+  '/why-apex': typeof WhyApexRoute
+  '/experience/ai-call': typeof ExperienceAiCallRoute
+  '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
+  '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/ai-automation': typeof ServicesAiAutomationRoute
   '/services/ai-communication': typeof ServicesAiCommunicationRoute
   '/services/ai-phone': typeof ServicesAiPhoneRoute
@@ -239,6 +275,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/build': typeof BuildRoute
   '/careers': typeof CareersRoute
+  '/compare': typeof CompareRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
@@ -256,6 +293,10 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/transformation': typeof TransformationRoute
+  '/why-apex': typeof WhyApexRoute
+  '/experience/ai-call': typeof ExperienceAiCallRoute
+  '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
+  '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/ai-automation': typeof ServicesAiAutomationRoute
   '/services/ai-communication': typeof ServicesAiCommunicationRoute
   '/services/ai-phone': typeof ServicesAiPhoneRoute
@@ -273,6 +314,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRoute
   '/build': typeof BuildRoute
   '/careers': typeof CareersRoute
+  '/compare': typeof CompareRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
@@ -290,6 +332,10 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/transformation': typeof TransformationRoute
+  '/why-apex': typeof WhyApexRoute
+  '/experience/ai-call': typeof ExperienceAiCallRoute
+  '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
+  '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/ai-automation': typeof ServicesAiAutomationRoute
   '/services/ai-communication': typeof ServicesAiCommunicationRoute
   '/services/ai-phone': typeof ServicesAiPhoneRoute
@@ -308,6 +354,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/build'
     | '/careers'
+    | '/compare'
     | '/consultation'
     | '/contact'
     | '/cookies'
@@ -325,6 +372,10 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/transformation'
+    | '/why-apex'
+    | '/experience/ai-call'
+    | '/experience/automation-flow'
+    | '/experience/website-build'
     | '/services/ai-automation'
     | '/services/ai-communication'
     | '/services/ai-phone'
@@ -341,6 +392,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/build'
     | '/careers'
+    | '/compare'
     | '/consultation'
     | '/contact'
     | '/cookies'
@@ -358,6 +410,10 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/transformation'
+    | '/why-apex'
+    | '/experience/ai-call'
+    | '/experience/automation-flow'
+    | '/experience/website-build'
     | '/services/ai-automation'
     | '/services/ai-communication'
     | '/services/ai-phone'
@@ -374,6 +430,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/build'
     | '/careers'
+    | '/compare'
     | '/consultation'
     | '/contact'
     | '/cookies'
@@ -391,6 +448,10 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/transformation'
+    | '/why-apex'
+    | '/experience/ai-call'
+    | '/experience/automation-flow'
+    | '/experience/website-build'
     | '/services/ai-automation'
     | '/services/ai-communication'
     | '/services/ai-phone'
@@ -408,6 +469,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRoute
   BuildRoute: typeof BuildRoute
   CareersRoute: typeof CareersRoute
+  CompareRoute: typeof CompareRoute
   ConsultationRoute: typeof ConsultationRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
@@ -425,10 +487,21 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   TransformationRoute: typeof TransformationRoute
+  WhyApexRoute: typeof WhyApexRoute
+  ExperienceAiCallRoute: typeof ExperienceAiCallRoute
+  ExperienceAutomationFlowRoute: typeof ExperienceAutomationFlowRoute
+  ExperienceWebsiteBuildRoute: typeof ExperienceWebsiteBuildRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/why-apex': {
+      id: '/why-apex'
+      path: '/why-apex'
+      fullPath: '/why-apex'
+      preLoaderRoute: typeof WhyApexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/transformation': {
       id: '/transformation'
       path: '/transformation'
@@ -548,6 +621,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConsultationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/careers': {
       id: '/careers'
       path: '/careers'
@@ -646,6 +726,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesAiAutomationRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/experience/website-build': {
+      id: '/experience/website-build'
+      path: '/experience/website-build'
+      fullPath: '/experience/website-build'
+      preLoaderRoute: typeof ExperienceWebsiteBuildRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experience/automation-flow': {
+      id: '/experience/automation-flow'
+      path: '/experience/automation-flow'
+      fullPath: '/experience/automation-flow'
+      preLoaderRoute: typeof ExperienceAutomationFlowRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experience/ai-call': {
+      id: '/experience/ai-call'
+      path: '/experience/ai-call'
+      fullPath: '/experience/ai-call'
+      preLoaderRoute: typeof ExperienceAiCallRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -682,6 +783,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRoute,
   BuildRoute: BuildRoute,
   CareersRoute: CareersRoute,
+  CompareRoute: CompareRoute,
   ConsultationRoute: ConsultationRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
@@ -699,6 +801,10 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   TransformationRoute: TransformationRoute,
+  WhyApexRoute: WhyApexRoute,
+  ExperienceAiCallRoute: ExperienceAiCallRoute,
+  ExperienceAutomationFlowRoute: ExperienceAutomationFlowRoute,
+  ExperienceWebsiteBuildRoute: ExperienceWebsiteBuildRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

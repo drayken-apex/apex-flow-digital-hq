@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity } from "lucide-react";
+import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   ssr: false,
@@ -36,6 +36,8 @@ const NAV = [
   { to: "/admin/billing", label: "Billing", icon: Receipt, exact: false },
   { to: "/admin/automations", label: "Automations", icon: Zap, exact: false },
   { to: "/admin/automation-runs", label: "Automation Runs", icon: Activity, exact: false },
+  { to: "/admin/integrations", label: "Integrations", icon: Plug, exact: false },
+  { to: "/admin/integration-logs", label: "Integration Logs", icon: ScrollText, exact: false },
   { to: "/admin/messages", label: "Messages", icon: MessageSquare, exact: false },
   { to: "/admin/notifications", label: "Notifications", icon: Bell, exact: false },
   { to: "/admin/testimonials", label: "Testimonials", icon: Quote, exact: false },

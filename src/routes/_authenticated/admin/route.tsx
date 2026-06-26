@@ -25,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 const NAV = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
+  { to: "/admin/executive", label: "Executive", icon: Gauge, exact: false },
   { to: "/admin/leads", label: "Leads", icon: Inbox, exact: false },
   { to: "/admin/organizations", label: "Organizations", icon: Building2, exact: false },
   { to: "/admin/projects", label: "Projects", icon: FolderKanban, exact: false },

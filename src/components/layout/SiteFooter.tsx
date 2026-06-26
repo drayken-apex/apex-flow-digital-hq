@@ -87,9 +87,7 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link to="/contact" className="hover:text-silver-bright">Support</Link>
             <Link to="/knowledge" className="hover:text-silver-bright">Documentation</Link>
-            <Link to="/launch-readiness" className="hover:text-silver-bright" disabled>
-              <span>System Status</span>
-            </Link>
+            <span className="text-silver-dim">System Status</span>
             <Link to="/privacy" className="hover:text-silver-bright">Privacy</Link>
             <Link to="/terms" className="hover:text-silver-bright">Terms</Link>
             <span className="text-silver-dim/70">Apex Workspace · {APP_VERSION}</span>

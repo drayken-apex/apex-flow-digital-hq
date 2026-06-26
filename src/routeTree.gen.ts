@@ -47,7 +47,6 @@ import { Route as ServicesAiAutomationRouteImport } from './routes/services.ai-a
 import { Route as ExperienceWebsiteBuildRouteImport } from './routes/experience.website-build'
 import { Route as ExperienceAutomationFlowRouteImport } from './routes/experience.automation-flow'
 import { Route as ExperienceAiCallRouteImport } from './routes/experience.ai-call'
-import { Route as AuthenticatedPortalRouteImport } from './routes/_authenticated/portal'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
@@ -249,11 +248,6 @@ const ExperienceAiCallRoute = ExperienceAiCallRouteImport.update({
   path: '/experience/ai-call',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedPortalRoute = AuthenticatedPortalRouteImport.update({
-  id: '/portal',
-  path: '/portal',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -329,7 +323,6 @@ export interface FileRoutesByFullPath {
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
-  '/portal': typeof AuthenticatedPortalRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -376,7 +369,6 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
-  '/portal': typeof AuthenticatedPortalRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -426,7 +418,6 @@ export interface FileRoutesById {
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
-  '/_authenticated/portal': typeof AuthenticatedPortalRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -476,7 +467,6 @@ export interface FileRouteTypes {
     | '/transformation'
     | '/why-apex'
     | '/admin'
-    | '/portal'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -523,7 +513,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/transformation'
     | '/why-apex'
-    | '/portal'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -572,7 +561,6 @@ export interface FileRouteTypes {
     | '/transformation'
     | '/why-apex'
     | '/_authenticated/admin'
-    | '/_authenticated/portal'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -894,13 +882,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExperienceAiCallRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/portal': {
-      id: '/_authenticated/portal'
-      path: '/portal'
-      fullPath: '/portal'
-      preLoaderRoute: typeof AuthenticatedPortalRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -990,12 +971,10 @@ const AuthenticatedAdminRouteRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
-  AuthenticatedPortalRoute: typeof AuthenticatedPortalRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
-  AuthenticatedPortalRoute: AuthenticatedPortalRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

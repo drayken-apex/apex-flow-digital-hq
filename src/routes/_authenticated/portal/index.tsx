@@ -64,6 +64,21 @@ function Portal() {
               </div>
             </Link>
 
+            <Link
+              to="/portal/discovery"
+              className="block rounded-2xl surface-card p-6 transition-colors hover:bg-white/[0.04]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/12 text-primary">
+                  <Compass className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="font-display text-lg font-semibold text-silver-bright">Discovery & roadmap</div>
+                  <div className="text-sm text-silver-dim">Your discovery summary, roadmap, and recommendations.</div>
+                </div>
+              </div>
+            </Link>
+
             <div className="grid gap-4 sm:grid-cols-2">
               {[
                 { icon: Phone, label: "AI Phone calls", value: "—", note: "Connects after onboarding" },

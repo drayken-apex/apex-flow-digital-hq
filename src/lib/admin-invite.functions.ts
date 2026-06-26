@@ -72,7 +72,7 @@ export const inviteOrganizationUser = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("organization_members")
       .upsert(
-        { organization_id: data.organizationId, user_id: invitedUserId, role: "member" },
+        { organization_id: data.organizationId, user_id: invitedUserId, member_role: "member" },
         { onConflict: "organization_id,user_id" },
       );
 

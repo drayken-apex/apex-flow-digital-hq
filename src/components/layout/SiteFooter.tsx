@@ -11,12 +11,12 @@ const cols: { title: string; links: { to: string; label: string }[] }[] = [
   {
     title: "Capabilities",
     links: [
-      { to: "/capabilities", label: "Digital Presence" },
-      { to: "/capabilities", label: "Customer Engagement" },
-      { to: "/capabilities", label: "Operations Platform" },
-      { to: "/capabilities", label: "Business Intelligence" },
-      { to: "/capabilities", label: "Engineering" },
-      { to: "/capabilities", label: "Infrastructure" },
+      { to: "/capabilities", hash: "presence", label: "Digital Presence" },
+      { to: "/capabilities", hash: "engagement", label: "Customer Engagement" },
+      { to: "/capabilities", hash: "operations", label: "Operations Platform" },
+      { to: "/capabilities", hash: "intelligence", label: "Business Intelligence" },
+      { to: "/capabilities", hash: "engineering", label: "Engineering" },
+      { to: "/capabilities", hash: "infrastructure", label: "Infrastructure" },
       { to: "/ecosystem", label: "The Apex Platform" },
     ],
   },

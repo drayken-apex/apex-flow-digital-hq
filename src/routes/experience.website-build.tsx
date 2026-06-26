@@ -206,9 +206,9 @@ function WebsiteBuildExperience() {
         description="Eleven stages. Fully interactive. Press play, or step through manually. This is exactly how Apex transforms a blank page into a measurable revenue engine."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/consultation">Book a consultation</CTAButton>
-          <CTAButton to="/services/website-development" variant="ghost">
-            See packages
+          <CTAButton to="/consultation">Start Discovery</CTAButton>
+          <CTAButton to="/experiences" variant="ghost">
+            View Experiences
           </CTAButton>
         </div>
       </PageHero>
@@ -221,7 +221,7 @@ function WebsiteBuildExperience() {
         <SectionHeader
           eyebrow="Why it matters"
           title="A premium website isn't a layout. It's a system."
-          description="Most agencies stop at 'design.' We stop at 'measurably driving revenue.' Every stage above exists because cutting it costs you customers."
+          description="Most agencies stop at 'design.' We stop at 'measurably driving results.' Every stage above exists because cutting it costs your organization the people it's trying to reach."
         />
       </Section>
 
@@ -231,12 +231,12 @@ function WebsiteBuildExperience() {
             Ready to start your own?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-silver-dim">
-            Book a 20-minute scoping call. You'll leave with a clear scope, timeline, and quote.
+            Discovery is how every Apex website begins. You'll leave with a clear scope, timeline, and recommendation.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/consultation">Book consultation</CTAButton>
-            <CTAButton to="/build" variant="ghost">
-              Build your solution
+            <CTAButton to="/consultation">Start Discovery</CTAButton>
+            <CTAButton to="/capabilities" variant="ghost">
+              Explore Capabilities
             </CTAButton>
           </div>
         </div>

@@ -129,9 +129,9 @@ function AutomationExperience() {
         description="Eight automated stages. Every click reveals what's happening behind the scenes. This is the operating system Apex builds for your team."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/consultation">Book a consultation</CTAButton>
-          <CTAButton to="/services/business-automation" variant="ghost">
-            See the service
+          <CTAButton to="/consultation">Start Discovery</CTAButton>
+          <CTAButton to="/experiences" variant="ghost">
+            View Experiences
           </CTAButton>
         </div>
       </PageHero>
@@ -143,8 +143,8 @@ function AutomationExperience() {
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
           eyebrow="Why it matters"
-          title="Automation isn't about software. It's about giving you your week back."
-          description="Most service teams spend 8–15 hours a week on repetitive ops. Apex builds workflows that move that work off your team — without sacrificing the customer experience."
+          title="Automation isn't about software. It's about giving your team their week back."
+          description="Most teams spend 8–15 hours a week on repetitive ops. Apex builds workflows that move that work off your team — without sacrificing the experience for the people you serve."
         />
       </Section>
 
@@ -154,12 +154,12 @@ function AutomationExperience() {
             Let's design your automation flow.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-silver-dim">
-            A 20-minute scoping call is the fastest way to map your specific operation.
+            Discovery is the fastest way to map your specific operation and sequence what to automate first.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/consultation">Book consultation</CTAButton>
-            <CTAButton to="/build" variant="ghost">
-              Build your solution
+            <CTAButton to="/consultation">Start Discovery</CTAButton>
+            <CTAButton to="/capabilities" variant="ghost">
+              Explore Capabilities
             </CTAButton>
           </div>
         </div>

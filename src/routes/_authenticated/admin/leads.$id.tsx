@@ -74,7 +74,6 @@ function LeadDetail() {
     }
     const { data, error } = await supabase.rpc("convert_lead_to_organization", {
       _lead_id: lead.id,
-      _flow_pillar: null,
       _relationship_status: "discovery",
       _organization_type: "other",
     });

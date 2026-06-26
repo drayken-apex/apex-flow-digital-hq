@@ -23,6 +23,7 @@ type Lead = {
   user_agent: string | null;
   metadata: Record<string, unknown> | null;
   admin_notes: string | null;
+  organization_id: string | null;
   created_at: string;
 };
 

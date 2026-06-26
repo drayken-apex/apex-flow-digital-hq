@@ -116,21 +116,21 @@ function AdminProjectsIndex() {
       {showCreate && (
         <div className="rounded-2xl surface-card p-5 grid gap-3 sm:grid-cols-2">
           <Field label="Name">
-            <input className="input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
+            <input className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-silver-bright outline-none focus:border-primary/50" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
           </Field>
           <Field label="Organization">
-            <select className="input" value={draft.organization_id} onChange={(e) => setDraft({ ...draft, organization_id: e.target.value })}>
+            <select className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-silver-bright outline-none focus:border-primary/50" value={draft.organization_id} onChange={(e) => setDraft({ ...draft, organization_id: e.target.value })}>
               <option value="" className="bg-[#0b0f14]">Select organization…</option>
               {orgs.map((o) => <option key={o.id} value={o.id} className="bg-[#0b0f14]">{o.name}</option>)}
             </select>
           </Field>
           <Field label="Type">
-            <select className="input" value={draft.project_type} onChange={(e) => setDraft({ ...draft, project_type: e.target.value as ProjectType })}>
+            <select className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-silver-bright outline-none focus:border-primary/50" value={draft.project_type} onChange={(e) => setDraft({ ...draft, project_type: e.target.value as ProjectType })}>
               {PROJECT_TYPES.map((t) => <option key={t} value={t} className="bg-[#0b0f14]">{PROJECT_TYPE_LABEL[t]}</option>)}
             </select>
           </Field>
           <Field label="Priority">
-            <select className="input" value={draft.priority} onChange={(e) => setDraft({ ...draft, priority: e.target.value as ProjectPriority })}>
+            <select className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-silver-bright outline-none focus:border-primary/50" value={draft.priority} onChange={(e) => setDraft({ ...draft, priority: e.target.value as ProjectPriority })}>
               {PROJECT_PRIORITIES.map((p) => <option key={p} value={p} className="bg-[#0b0f14]">{PROJECT_PRIORITY_LABEL[p]}</option>)}
             </select>
           </Field>

@@ -5,6 +5,7 @@ import {
   Calendar, Briefcase, Users, UserPlus, Clock,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { HealthScore } from "@/components/admin/HealthScore";
 import type { Database } from "@/integrations/supabase/types";
 import {
   FLOW_PILLARS, ORGANIZATION_TYPES, PILLAR_LABEL, RELATIONSHIP_STATUSES,

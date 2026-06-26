@@ -6,11 +6,12 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
 const primary = [
-  { to: "/services", label: "Services" },
-  { to: "/why-apex", label: "Why Apex" },
-  { to: "/build", label: "Build Solution" },
+  { to: "/how-it-works", label: "How It Works" },
+  { to: "/capabilities", label: "Capabilities" },
+  { to: "/flow-pillars", label: "Flow Pillars" },
+  { to: "/our-approach", label: "Our Approach" },
+  { to: "/knowledge", label: "Knowledge" },
   { to: "/pricing", label: "Pricing" },
-  { to: "/resources", label: "Knowledge" },
 ] as const;
 
 export function SiteHeader() {
@@ -81,26 +82,18 @@ export function SiteHeader() {
               </button>
             </>
           ) : (
-            <>
-              <Link
-                to="/auth"
-                className="px-3 text-sm font-medium text-silver/70 transition-colors hover:text-silver-bright"
-              >
-                Sign in
-              </Link>
-              <Link
-                to="/auth"
-                className="rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-silver-bright transition-all hover:bg-white/[0.04]"
-              >
-                Register
-              </Link>
-            </>
+            <Link
+              to="/auth"
+              className="px-3 text-sm font-medium text-silver/70 transition-colors hover:text-silver-bright"
+            >
+              Portal
+            </Link>
           )}
           <Link
-            to="/demo"
+            to="/consultation"
             className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all duration-300 hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
           >
-            Book a demo
+            Start Discovery
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         </div>
@@ -138,7 +131,7 @@ export function SiteHeader() {
                     onClick={() => setOpen(false)}
                     className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
                   >
-                    Client portal
+                    Portal
                   </Link>
                   <button
                     type="button"
@@ -152,29 +145,20 @@ export function SiteHeader() {
                   </button>
                 </>
               ) : (
-                <>
-                  <Link
-                    to="/auth"
-                    onClick={() => setOpen(false)}
-                    className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
-                  >
-                    Sign in
-                  </Link>
-                  <Link
-                    to="/auth"
-                    onClick={() => setOpen(false)}
-                    className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
-                  >
-                    Register
-                  </Link>
-                </>
+                <Link
+                  to="/auth"
+                  onClick={() => setOpen(false)}
+                  className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
+                >
+                  Portal
+                </Link>
               )}
               <Link
-                to="/demo"
+                to="/consultation"
                 onClick={() => setOpen(false)}
                 className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
               >
-                Book a demo
+                Start Discovery
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </nav>

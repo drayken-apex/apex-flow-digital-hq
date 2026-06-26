@@ -39,7 +39,7 @@ function PortalIntegrations() {
   const requestIntegration = async () => {
     const { data: u } = await supabase.auth.getUser();
     await supabase.from("leads").insert({
-      name: u.user?.email ?? "Portal user",
+      full_name: u.user?.email ?? "Portal user",
       email: u.user?.email ?? "unknown@apex",
       message: `Integration request: ${PROVIDER_LABEL[requestProvider]}\n\n${notes}`,
       source: "other",

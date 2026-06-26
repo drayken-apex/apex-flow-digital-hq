@@ -1,31 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
-  ArrowRight,
-  ArrowLeft,
-  Check,
-  Sparkles,
-  RotateCcw,
+  ArrowRight, ArrowLeft, Check, Sparkles, RotateCcw, TrendingUp, Layers, Clock,
 } from "lucide-react";
 import { CTAButton, PageHero, Section } from "@/components/site/Section";
 
 export const Route = createFileRoute("/build")({
   head: () => ({
     meta: [
-      { title: "Build Your Apex Solution — Apex Flow Solutions" },
+      { title: "Build Your Platform — Apex Flow Solutions" },
       {
         name: "description",
         content:
-          "Answer four quick questions and get a personalized recommendation of the Apex services, timeline, and next step that fit your business.",
+          "Onboard into the Apex platform in two minutes. Answer six questions and we'll model your recommended platform tier, Apex stack, and estimated ROI.",
       },
-      {
-        property: "og:title",
-        content: "Build Your Apex Solution — Apex Flow Solutions",
-      },
+      { property: "og:title", content: "Build Your Platform — Apex Flow Solutions" },
       {
         property: "og:description",
         content:
-          "An interactive solution builder that maps your industry, size, and challenges to the right Apex services.",
+          "An interactive platform onboarding flow that maps your industry, size, software, and goals to the right Apex stack.",
       },
       { property: "og:url", content: "/build" },
     ],
@@ -35,280 +28,223 @@ export const Route = createFileRoute("/build")({
 });
 
 const industries = [
-  "Plumbing",
-  "HVAC",
-  "Electrical",
-  "Roofing",
-  "Landscaping",
-  "Cleaning",
-  "Restaurant",
-  "Medical",
-  "Law Firm",
-  "Auto Repair",
-  "Retail",
-  "Manufacturing",
-  "Other",
+  "Home Services", "Healthcare", "Professional Services", "Legal", "Real Estate",
+  "Construction", "Restaurant & Hospitality", "Retail & E-commerce", "Nonprofit",
+  "Religious Organization", "Education", "Manufacturing", "Other",
 ];
 
 const sizes = [
-  "1–5 Employees",
-  "6–20 Employees",
-  "21–50 Employees",
-  "51–100 Employees",
-  "100+ Employees",
+  "1–5 People", "6–20 People", "21–50 People", "51–100 People", "101–500 People", "500+ People",
 ];
 
-type Challenge =
-  | "missed-calls"
-  | "website"
-  | "scheduling"
-  | "follow-up"
-  | "crm"
-  | "automation"
-  | "ai"
-  | "growth"
-  | "marketing"
-  | "workflows";
-
-const challenges: { id: Challenge; label: string }[] = [
-  { id: "missed-calls", label: "Missed Calls" },
-  { id: "website", label: "Need a Better Website" },
-  { id: "scheduling", label: "Manual Scheduling" },
-  { id: "follow-up", label: "Customer Follow-Up" },
-  { id: "crm", label: "CRM Organization" },
-  { id: "automation", label: "Business Automation" },
-  { id: "ai", label: "AI Implementation" },
-  { id: "growth", label: "Growth Strategy" },
-  { id: "marketing", label: "Marketing" },
-  { id: "workflows", label: "Internal Workflows" },
+const currentSoftware = [
+  "GoHighLevel", "HubSpot", "Salesforce", "Zoho", "Jobber / Housecall Pro",
+  "ServiceTitan", "Spreadsheets & Email", "A patchwork of tools", "Nothing in place yet",
 ];
 
-const challengeToService: Record<
-  Challenge,
-  { name: string; href: string; reason: string }
-> = {
-  "missed-calls": {
-    name: "AI Phone Automation",
-    href: "/services/ai-phone",
-    reason: "Answer every call in under 10 seconds, 24/7.",
-  },
-  website: {
-    name: "Premium Website Development",
-    href: "/services/website-development",
-    reason: "Hand-built, conversion-engineered site with bookings wired in.",
-  },
-  scheduling: {
-    name: "Scheduling Systems",
-    href: "/services/scheduling",
-    reason: "Online booking, smart routing, and reminders.",
-  },
-  "follow-up": {
-    name: "AI Customer Communication",
-    href: "/services/ai-communication",
-    reason: "Two-way SMS, email, and chat that follow up until the lead converts.",
-  },
-  crm: {
-    name: "CRM & Workflow Integration",
-    href: "/services/crm-workflows",
-    reason: "One source of truth for leads, jobs, and customers.",
-  },
-  automation: {
-    name: "Business Automation",
-    href: "/services/business-automation",
-    reason: "Quotes, intake, dispatch, invoicing — done automatically.",
-  },
-  ai: {
-    name: "Custom AI Systems",
-    href: "/services/ai-automation",
-    reason: "Bespoke AI tools tailored to your operation.",
-  },
-  growth: {
-    name: "Digital Growth Solutions",
-    href: "/services/digital-growth",
-    reason: "Local SEO, review velocity, and paid acquisition.",
-  },
-  marketing: {
-    name: "Digital Growth Solutions",
-    href: "/services/digital-growth",
-    reason: "Acquisition systems engineered to compound monthly.",
-  },
-  workflows: {
-    name: "Business Automation",
-    href: "/services/business-automation",
-    reason: "Eliminate repetitive internal busywork.",
-  },
+type Bottleneck =
+  | "missed-calls" | "fragmented-tools" | "manual-ops" | "no-visibility"
+  | "slow-followup" | "website-conversion" | "scheduling" | "data-silos";
+
+const bottlenecks: { id: Bottleneck; label: string; desc: string }[] = [
+  { id: "missed-calls", label: "Missed calls & slow response", desc: "Leads cooling off before anyone follows up." },
+  { id: "fragmented-tools", label: "Too many disconnected tools", desc: "Subscriptions stacked on subscriptions." },
+  { id: "manual-ops", label: "Manual back-office work", desc: "Copy-paste, double entry, repetitive admin." },
+  { id: "no-visibility", label: "No executive visibility", desc: "Leadership can't see what's actually happening." },
+  { id: "slow-followup", label: "Inconsistent customer follow-up", desc: "Threads dropped, opportunities lost." },
+  { id: "website-conversion", label: "Website doesn't convert", desc: "Traffic without leads." },
+  { id: "scheduling", label: "Scheduling chaos", desc: "Phone tag, double-bookings, no-shows." },
+  { id: "data-silos", label: "Data trapped in silos", desc: "Reporting requires exports and spreadsheets." },
+];
+
+type Goal = "grow" | "automate" | "modernize" | "ai" | "consolidate" | "scale";
+const goals: { id: Goal; label: string }[] = [
+  { id: "grow", label: "Grow revenue" },
+  { id: "automate", label: "Automate operations" },
+  { id: "modernize", label: "Modernize systems" },
+  { id: "ai", label: "Deploy AI where it matters" },
+  { id: "consolidate", label: "Consolidate vendors" },
+  { id: "scale", label: "Scale without adding headcount" },
+];
+
+const bottleneckToModule: Record<Bottleneck, { name: string; reason: string }> = {
+  "missed-calls": { name: "AI Receptionist + AI Phone", reason: "Answer every call in under 10 seconds, 24/7." },
+  "fragmented-tools": { name: "Apex CRM + Operations Platform", reason: "One source of truth replacing five subscriptions." },
+  "manual-ops": { name: "Workflow Automation Engine", reason: "Intake, dispatch, invoicing, follow-up — automated." },
+  "no-visibility": { name: "Executive Dashboards + Analytics", reason: "Real-time leadership view across every module." },
+  "slow-followup": { name: "SMS + Email Automation", reason: "Multi-channel journeys that follow up until conversion." },
+  "website-conversion": { name: "Premium Website + Conversion Optimization", reason: "Engineered site wired to CRM and analytics." },
+  "scheduling": { name: "Appointment Scheduling + Dispatch", reason: "Booking, routing, reminders — automatic." },
+  "data-silos": { name: "Unified Data Layer + API Integrations", reason: "Every system writing into one connected graph." },
 };
 
-function timelineFor(size: string, chosen: number): string {
-  const base = size.startsWith("1") || size.startsWith("6") ? 2 : 4;
-  const add = chosen >= 5 ? 4 : chosen >= 3 ? 2 : 1;
-  return `${base}–${base + add} weeks`;
+function tierFor(size: string, bottleneckCount: number, goalsCount: number): {
+  tier: string; description: string;
+} {
+  const sizeScore = sizes.indexOf(size as never);
+  const total = sizeScore + Math.min(bottleneckCount, 4) + Math.min(goalsCount, 3);
+  if (total <= 2) return { tier: "Starter", description: "Foundational systems to get out of spreadsheets and missed calls." };
+  if (total <= 5) return { tier: "Growth", description: "Core platform modules wired together to compound revenue." };
+  if (total <= 8) return { tier: "Professional", description: "Full operations platform with analytics and AI decision support." };
+  if (total <= 11) return { tier: "Enterprise", description: "Multi-location, multi-team architecture with enterprise reliability." };
+  return { tier: "Platform", description: "Custom platform engagement with bespoke modules and dedicated engineering." };
 }
+
+function roiFor(size: string, bottleneckCount: number): { hours: string; recovered: string } {
+  const sizeMultiplier = (sizes.indexOf(size as never) + 1) || 1;
+  const hours = sizeMultiplier * 8 * Math.max(1, bottleneckCount);
+  const recovered = sizeMultiplier * 4500 * Math.max(1, Math.min(bottleneckCount, 5));
+  return {
+    hours: `${hours}–${Math.round(hours * 1.6)} hours / month`,
+    recovered: `$${recovered.toLocaleString()}–$${Math.round(recovered * 1.8).toLocaleString()} / month`,
+  };
+}
+
+function timelineFor(tier: string): string {
+  if (tier === "Starter") return "2–3 weeks";
+  if (tier === "Growth") return "3–5 weeks";
+  if (tier === "Professional") return "5–8 weeks";
+  if (tier === "Enterprise") return "8–12 weeks";
+  return "Scoped during Discovery";
+}
+
+const steps = [
+  "Industry", "Company size", "Current software", "Biggest bottleneck", "Goals", "Your platform",
+];
 
 function BuildPage() {
   const [step, setStep] = useState(0);
   const [industry, setIndustry] = useState<string | null>(null);
   const [size, setSize] = useState<string | null>(null);
-  const [selected, setSelected] = useState<Challenge[]>([]);
+  const [software, setSoftware] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Bottleneck[]>([]);
+  const [selectedGoals, setSelectedGoals] = useState<Goal[]>([]);
 
-  const toggle = (c: Challenge) =>
+  const toggle = (c: Bottleneck) =>
     setSelected((s) => (s.includes(c) ? s.filter((x) => x !== c) : [...s, c]));
+  const toggleGoal = (g: Goal) =>
+    setSelectedGoals((s) => (s.includes(g) ? s.filter((x) => x !== g) : [...s, g]));
 
-  const recommendations = useMemo(() => {
+  const stack = useMemo(() => {
     const seen = new Set<string>();
-    const list = selected
-      .map((c) => challengeToService[c])
-      .filter((s) => {
-        if (seen.has(s.href)) return false;
-        seen.add(s.href);
-        return true;
-      });
-    return list.length
-      ? list
-      : [
-          {
-            name: "Free strategy consultation",
-            href: "/consultation",
-            reason: "A 20-minute working call to map your fastest path to ROI.",
-          },
-        ];
+    return selected.map((b) => bottleneckToModule[b]).filter((s) => {
+      if (seen.has(s.name)) return false;
+      seen.add(s.name); return true;
+    });
   }, [selected]);
+
+  const tier = useMemo(() => tierFor(size ?? "", selected.length, selectedGoals.length), [size, selected, selectedGoals]);
+  const roi = useMemo(() => roiFor(size ?? "", selected.length), [size, selected]);
 
   const canNext =
     (step === 0 && industry) ||
     (step === 1 && size) ||
-    (step === 2 && selected.length > 0) ||
-    step === 3;
+    (step === 2 && software) ||
+    (step === 3 && selected.length > 0) ||
+    (step === 4 && selectedGoals.length > 0) ||
+    step === 5;
 
   const reset = () => {
-    setStep(0);
-    setIndustry(null);
-    setSize(null);
-    setSelected([]);
+    setStep(0); setIndustry(null); setSize(null); setSoftware(null); setSelected([]); setSelectedGoals([]);
   };
 
   return (
     <>
       <PageHero
-        eyebrow="Build Your Apex Solution"
-        title={<>Tell us about your business. We'll map the right systems.</>}
-        description="Four quick questions. A personalized recommendation. No email required to see your result."
+        eyebrow="Build Your Platform"
+        title={<>Onboard into Apex in two minutes.</>}
+        description="Six questions. A modeled platform tier, recommended Apex stack, and estimated ROI — instantly. No email required to see your result."
       />
 
       <Section className="pb-32">
         <div className="mx-auto max-w-4xl">
           {/* Progress */}
-          <div className="mb-10 flex items-center gap-3">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="flex flex-1 items-center gap-3">
-                <div
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold transition-all ${
-                    i < step
-                      ? "border-primary/50 bg-primary/15 text-primary"
-                      : i === step
-                        ? "border-primary bg-primary text-primary-foreground glow-blue-soft"
-                        : "border-white/10 bg-white/[0.02] text-silver-dim"
-                  }`}
-                >
-                  {i < step ? <Check className="h-4 w-4" /> : i + 1}
-                </div>
-                {i < 3 && (
+          <div className="mb-10">
+            <div className="flex items-center gap-2">
+              {steps.map((_, i) => (
+                <div key={i} className="flex flex-1 items-center gap-2">
                   <div
-                    className={`h-px flex-1 transition-colors ${
-                      i < step ? "bg-primary/50" : "bg-white/10"
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm font-semibold transition-all ${
+                      i < step
+                        ? "border-primary/50 bg-primary/15 text-primary"
+                        : i === step
+                          ? "border-primary bg-primary text-primary-foreground glow-blue-soft"
+                          : "border-white/10 bg-white/[0.02] text-silver-dim"
                     }`}
-                  />
-                )}
-              </div>
-            ))}
+                  >
+                    {i < step ? <Check className="h-4 w-4" /> : i + 1}
+                  </div>
+                  {i < steps.length - 1 && (
+                    <div className={`h-px flex-1 transition-colors ${i < step ? "bg-primary/50" : "bg-white/10"}`} />
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="mt-3 text-xs font-medium uppercase tracking-[0.16em] text-silver-dim">
+              Step {step + 1} of {steps.length} · {steps[step]}
+            </div>
           </div>
 
           <div className="rounded-3xl surface-card p-8 md:p-12">
             {step === 0 && (
-              <div>
-                <h2 className="font-display text-2xl font-semibold text-silver-bright md:text-3xl">
-                  What industry are you in?
-                </h2>
-                <p className="mt-2 text-silver-dim">
-                  We tailor recommendations to the operational realities of your business.
-                </p>
-                <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {industries.map((i) => (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setIndustry(i)}
-                      className={`rounded-xl border p-4 text-left text-sm font-medium transition-all hover:-translate-y-0.5 ${
-                        industry === i
-                          ? "border-primary/60 bg-primary/10 text-silver-bright glow-blue-soft"
-                          : "border-white/10 bg-white/[0.02] text-silver hover:border-primary/30"
-                      }`}
-                    >
-                      {i}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <StepGrid
+                title="What industry does your organization operate in?"
+                subtitle="We tailor the recommended platform to the operational realities of your sector."
+                options={industries}
+                value={industry}
+                onPick={setIndustry}
+              />
             )}
-
             {step === 1 && (
-              <div>
-                <h2 className="font-display text-2xl font-semibold text-silver-bright md:text-3xl">
-                  How big is your team?
-                </h2>
-                <p className="mt-2 text-silver-dim">
-                  This shapes implementation pace and which automations matter most.
-                </p>
-                <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {sizes.map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setSize(s)}
-                      className={`rounded-xl border p-4 text-left text-sm font-medium transition-all hover:-translate-y-0.5 ${
-                        size === s
-                          ? "border-primary/60 bg-primary/10 text-silver-bright glow-blue-soft"
-                          : "border-white/10 bg-white/[0.02] text-silver hover:border-primary/30"
-                      }`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
-              </div>
+              <StepGrid
+                title="How large is your team?"
+                subtitle="Team size shapes which modules belong in your platform today — and which ones come next."
+                options={sizes}
+                value={size}
+                onPick={setSize}
+              />
             )}
-
             {step === 2 && (
+              <StepGrid
+                title="What software runs your business today?"
+                subtitle="We design migrations that preserve your data and your workflows — never rip-and-replace."
+                options={currentSoftware}
+                value={software}
+                onPick={setSoftware}
+              />
+            )}
+            {step === 3 && (
               <div>
                 <h2 className="font-display text-2xl font-semibold text-silver-bright md:text-3xl">
-                  What are you trying to solve?
+                  What's the biggest bottleneck right now?
                 </h2>
                 <p className="mt-2 text-silver-dim">
-                  Choose all that apply. We'll prioritize the highest-leverage systems first.
+                  Choose all that apply. We'll prioritize the modules that unblock the highest leverage first.
                 </p>
-                <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-2">
-                  {challenges.map((c) => {
+                <div className="mt-8 grid gap-3 md:grid-cols-2">
+                  {bottlenecks.map((c) => {
                     const on = selected.includes(c.id);
                     return (
                       <button
                         key={c.id}
                         type="button"
                         onClick={() => toggle(c.id)}
-                        className={`flex items-center justify-between gap-3 rounded-xl border p-4 text-left text-sm font-medium transition-all hover:-translate-y-0.5 ${
+                        className={`flex items-start gap-3 rounded-xl border p-4 text-left transition-all hover:-translate-y-0.5 ${
                           on
-                            ? "border-primary/60 bg-primary/10 text-silver-bright glow-blue-soft"
-                            : "border-white/10 bg-white/[0.02] text-silver hover:border-primary/30"
+                            ? "border-primary/60 bg-primary/10 glow-blue-soft"
+                            : "border-white/10 bg-white/[0.02] hover:border-primary/30"
                         }`}
                       >
-                        <span>{c.label}</span>
                         <span
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
-                            on
-                              ? "border-primary bg-primary text-primary-foreground"
-                              : "border-white/20"
+                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border ${
+                            on ? "border-primary bg-primary text-primary-foreground" : "border-white/20"
                           }`}
                         >
                           {on && <Check className="h-3 w-3" />}
+                        </span>
+                        <span className="flex-1">
+                          <span className="block text-sm font-semibold text-silver-bright">{c.label}</span>
+                          <span className="mt-1 block text-xs text-silver-dim">{c.desc}</span>
                         </span>
                       </button>
                     );
@@ -316,69 +252,96 @@ function BuildPage() {
                 </div>
               </div>
             )}
-
-            {step === 3 && (
-              <div className="animate-float-up">
-                <div className="chip-blue mb-5">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Your personalized recommendation
-                </div>
+            {step === 4 && (
+              <div>
                 <h2 className="font-display text-2xl font-semibold text-silver-bright md:text-3xl">
-                  Here's what we'd build for a{" "}
-                  <span className="text-gradient-blue">{industry}</span> team of{" "}
+                  What outcomes matter most over the next 12 months?
+                </h2>
+                <p className="mt-2 text-silver-dim">
+                  We model your platform tier against the goals you commit to.
+                </p>
+                <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {goals.map((g) => {
+                    const on = selectedGoals.includes(g.id);
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => toggleGoal(g.id)}
+                        className={`rounded-xl border p-4 text-left text-sm font-medium transition-all hover:-translate-y-0.5 ${
+                          on
+                            ? "border-primary/60 bg-primary/10 text-silver-bright glow-blue-soft"
+                            : "border-white/10 bg-white/[0.02] text-silver hover:border-primary/30"
+                        }`}
+                      >
+                        {g.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {step === 5 && (
+              <div className="animate-float-up">
+                <div className="chip-blue mb-5"><Sparkles className="h-3.5 w-3.5" /> Your modeled platform</div>
+                <h2 className="font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+                  Here's the Apex platform we'd build for a{" "}
+                  <span className="text-gradient-blue">{industry}</span> organization of{" "}
                   <span className="text-gradient-blue">{size}</span>.
                 </h2>
 
-                <div className="mt-8 grid gap-3">
-                  <div className="text-xs font-semibold uppercase tracking-[0.16em] text-silver-dim">
-                    Recommended Apex services
+                {/* Tier + ROI */}
+                <div className="mt-8 grid gap-4 md:grid-cols-3">
+                  <div className="rounded-2xl border border-primary/30 bg-primary/[0.06] p-5">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary/80">
+                      <Layers className="h-3.5 w-3.5" /> Recommended platform
+                    </div>
+                    <div className="mt-2 font-display text-2xl font-semibold text-silver-bright">{tier.tier}</div>
+                    <div className="mt-1 text-sm text-silver-dim">{tier.description}</div>
                   </div>
-                  {recommendations.map((r) => (
-                    <a
-                      key={r.href}
-                      href={r.href}
-                      className="group flex items-start gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 transition-all hover:border-primary/40 hover:-translate-y-0.5"
-                    >
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
-                        <Check className="h-5 w-5" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="font-semibold text-silver-bright">
-                          {r.name}
-                        </div>
-                        <div className="mt-1 text-sm text-silver-dim">
-                          {r.reason}
-                        </div>
-                      </div>
-                      <ArrowRight className="mt-2 h-4 w-4 text-silver-dim transition-transform group-hover:translate-x-1 group-hover:text-primary" />
-                    </a>
-                  ))}
+                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-silver-dim">
+                      <TrendingUp className="h-3.5 w-3.5" /> Estimated ROI
+                    </div>
+                    <div className="mt-2 font-display text-lg font-semibold text-silver-bright">{roi.recovered}</div>
+                    <div className="mt-1 text-xs text-silver-dim">+ {roi.hours} reclaimed</div>
+                  </div>
+                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
+                    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-silver-dim">
+                      <Clock className="h-3.5 w-3.5" /> Implementation
+                    </div>
+                    <div className="mt-2 font-display text-2xl font-semibold text-silver-bright">{timelineFor(tier.tier)}</div>
+                  </div>
                 </div>
 
-                <div className="mt-8 grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
-                    <div className="text-xs font-semibold uppercase tracking-[0.16em] text-silver-dim">
-                      Estimated implementation
-                    </div>
-                    <div className="mt-2 font-display text-2xl font-semibold text-silver-bright">
-                      {timelineFor(size ?? "", recommendations.length)}
-                    </div>
+                {/* Stack */}
+                <div className="mt-8">
+                  <div className="text-xs font-semibold uppercase tracking-[0.16em] text-silver-dim">
+                    Your suggested Apex stack
                   </div>
-                  <div className="rounded-2xl border border-primary/30 bg-primary/[0.06] p-5">
-                    <div className="text-xs font-semibold uppercase tracking-[0.16em] text-primary/80">
-                      Suggested next step
-                    </div>
-                    <div className="mt-2 font-display text-2xl font-semibold text-silver-bright">
-                      Free 20-min consultation
-                    </div>
+                  <div className="mt-3 grid gap-3">
+                    {stack.length > 0 ? stack.map((r) => (
+                      <div key={r.name} className="flex items-start gap-4 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/15 text-primary">
+                          <Check className="h-5 w-5" />
+                        </div>
+                        <div className="flex-1">
+                          <div className="font-semibold text-silver-bright">{r.name}</div>
+                          <div className="mt-1 text-sm text-silver-dim">{r.reason}</div>
+                        </div>
+                      </div>
+                    )) : (
+                      <div className="rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5 text-sm text-silver-dim">
+                        We'll scope your stack during Discovery.
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <CTAButton to="/consultation">Start Discovery</CTAButton>
-                  <CTAButton to="/capabilities" variant="ghost">
-                    Explore Capabilities
-                  </CTAButton>
+                  <CTAButton to="/consultation">Continue to Discovery</CTAButton>
+                  <CTAButton to="/ecosystem" variant="ghost">See the Ecosystem</CTAButton>
                   <button
                     type="button"
                     onClick={reset}
@@ -391,8 +354,7 @@ function BuildPage() {
             )}
           </div>
 
-          {/* Nav */}
-          {step < 3 && (
+          {step < 5 && (
             <div className="mt-6 flex items-center justify-between">
               <button
                 type="button"
@@ -405,10 +367,10 @@ function BuildPage() {
               <button
                 type="button"
                 disabled={!canNext}
-                onClick={() => setStep((s) => Math.min(3, s + 1))}
+                onClick={() => setStep((s) => Math.min(5, s + 1))}
                 className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:-translate-y-0.5 disabled:opacity-40 disabled:hover:translate-y-0"
               >
-                {step === 2 ? "Generate recommendation" : "Continue"}
+                {step === 4 ? "Model my platform" : "Continue"}
                 <ArrowRight className="h-4 w-4" />
               </button>
             </div>
@@ -416,5 +378,34 @@ function BuildPage() {
         </div>
       </Section>
     </>
+  );
+}
+
+function StepGrid({
+  title, subtitle, options, value, onPick,
+}: {
+  title: string; subtitle: string; options: string[]; value: string | null; onPick: (v: string) => void;
+}) {
+  return (
+    <div>
+      <h2 className="font-display text-2xl font-semibold text-silver-bright md:text-3xl">{title}</h2>
+      <p className="mt-2 text-silver-dim">{subtitle}</p>
+      <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {options.map((o) => (
+          <button
+            key={o}
+            type="button"
+            onClick={() => onPick(o)}
+            className={`rounded-xl border p-4 text-left text-sm font-medium transition-all hover:-translate-y-0.5 ${
+              value === o
+                ? "border-primary/60 bg-primary/10 text-silver-bright glow-blue-soft"
+                : "border-white/10 bg-white/[0.02] text-silver hover:border-primary/30"
+            }`}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }

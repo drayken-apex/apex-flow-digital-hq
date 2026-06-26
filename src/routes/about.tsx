@@ -67,9 +67,10 @@ function AboutPage() {
             {
               icon: Eye,
               eyebrow: "Vision",
-              t: "Become the operating system of the modern service business.",
-              b: "We see a future where a small home-services team can run with the polish and reach of a national brand — because their technology is doing the heavy lifting in the background.",
+              t: "Become the operating system of the modern small business.",
+              b: "We see a future where a lean SMB team — in home services, professional services, or anywhere else — can run with the polish and reach of a national brand, because their technology is doing the heavy lifting in the background.",
             },
+
           ].map((c) => (
             <div key={c.eyebrow} className="rounded-2xl surface-card p-8 md:p-10">
               <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">

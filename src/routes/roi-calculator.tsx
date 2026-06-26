@@ -50,10 +50,10 @@ function ROIPage() {
     const monthlyOpp = weeklyOpp * 4.33;
     const annualOpp = monthlyOpp * 12;
     const rec = monthlyOpp * 0.65; // assume Apex recovers ~65%
-    let s = "AI Phone Automation + Customer Communication";
+    let s = "AI Receptionist + Customer Engagement";
     if (monthlyOpp > 25000)
-      s = "Flow Domination + Business Automation";
-    else if (monthlyOpp < 4000) s = "Flow Growth";
+      s = "Operations Platform + Workflow Automation";
+    else if (monthlyOpp < 4000) s = "Growth tier (Starter modules)";
     return {
       monthly: monthlyOpp,
       annual: annualOpp,

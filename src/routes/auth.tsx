@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { Lock, Mail, User as UserIcon, Loader2 } from "lucide-react";
+import { Lock, Mail, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { PageHero, Section } from "@/components/site/Section";
@@ -9,11 +9,11 @@ import { PageHero, Section } from "@/components/site/Section";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign in or Register — Apex Flow Solutions" },
+      { title: "Portal Sign-in — Apex Flow Solutions" },
       {
         name: "description",
         content:
-          "Sign in to your Apex Flow customer portal or register a new account to manage your services, leads, and automations.",
+          "Sign in to your Apex Flow Solutions portal. Accounts are created by Apex for organizations after discovery, agreement, or activation.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -23,18 +23,13 @@ export const Route = createFileRoute("/auth")({
 });
 
 const emailSchema = z.string().trim().email("Enter a valid email").max(255);
-const passwordSchema = z
-  .string()
-  .min(8, "At least 8 characters")
-  .max(72, "Too long");
+const passwordSchema = z.string().min(8, "At least 8 characters").max(72, "Too long");
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "register">("signin");
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -45,12 +40,9 @@ function AuthPage() {
   const handleEmailSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
-    setNotice(null);
     const fd = new FormData(e.currentTarget);
     const email = String(fd.get("email") ?? "");
     const password = String(fd.get("password") ?? "");
-    const full_name = String(fd.get("full_name") ?? "");
-    const business_name = String(fd.get("business_name") ?? "");
 
     const emailParsed = emailSchema.safeParse(email);
     const passParsed = passwordSchema.safeParse(password);
@@ -59,28 +51,12 @@ function AuthPage() {
 
     setLoading(true);
     try {
-      if (mode === "register") {
-        const { error: err } = await supabase.auth.signUp({
-          email: emailParsed.data,
-          password,
-          options: {
-            emailRedirectTo: `${window.location.origin}/portal`,
-            data: { full_name, business_name },
-          },
-        });
-        if (err) throw err;
-        setNotice(
-          "Account created. Check your inbox for a confirmation link, then sign in.",
-        );
-        setMode("signin");
-      } else {
-        const { error: err } = await supabase.auth.signInWithPassword({
-          email: emailParsed.data,
-          password,
-        });
-        if (err) throw err;
-        navigate({ to: "/portal" });
-      }
+      const { error: err } = await supabase.auth.signInWithPassword({
+        email: emailParsed.data,
+        password,
+      });
+      if (err) throw err;
+      navigate({ to: "/portal" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -111,55 +87,20 @@ function AuthPage() {
   return (
     <>
       <PageHero
-        eyebrow={mode === "signin" ? "Client portal" : "Create your account"}
-        title={
-          mode === "signin" ? (
-            <>Welcome back.</>
-          ) : (
-            <>Register your Apex Flow account.</>
-          )
-        }
-        description={
-          mode === "signin"
-            ? "Sign in to access your dashboards, automations, and lead pipeline."
-            : "Create a free account to track demos, save proposals, and manage your services."
-        }
+        eyebrow="Client portal"
+        title={<>Sign in to Apex.</>}
+        description="Apex is an invite-only platform. Your account is provisioned by our team after discovery, agreement, or activation."
       />
 
       <Section>
         <div className="mx-auto max-w-md rounded-2xl surface-card p-8 md:p-10">
-          <div className="mb-6 flex rounded-lg border border-white/10 bg-white/[0.02] p-1">
-            {(["signin", "register"] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => {
-                  setMode(m);
-                  setError(null);
-                  setNotice(null);
-                }}
-                className={`flex-1 rounded-md px-3 py-2 text-sm font-semibold transition-colors ${
-                  mode === m
-                    ? "bg-primary text-primary-foreground"
-                    : "text-silver-dim hover:text-silver-bright"
-                }`}
-              >
-                {m === "signin" ? "Sign in" : "Register"}
-              </button>
-            ))}
-          </div>
-
           <button
             type="button"
             onClick={handleGoogle}
             disabled={oauthLoading}
             className="flex w-full items-center justify-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 text-sm font-semibold text-silver-bright transition-all hover:bg-white/[0.07] disabled:opacity-60"
           >
-            {oauthLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <GoogleGlyph />
-            )}
+            {oauthLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleGlyph />}
             Continue with Google
           </button>
 
@@ -170,52 +111,12 @@ function AuthPage() {
           </div>
 
           <form onSubmit={handleEmailSubmit} className="space-y-4" noValidate>
-            {mode === "register" && (
-              <>
-                <Field
-                  icon={UserIcon}
-                  name="full_name"
-                  type="text"
-                  placeholder="Full name"
-                  autoComplete="name"
-                  required
-                />
-                <Field
-                  icon={UserIcon}
-                  name="business_name"
-                  type="text"
-                  placeholder="Business name (optional)"
-                  autoComplete="organization"
-                />
-              </>
-            )}
-            <Field
-              icon={Mail}
-              name="email"
-              type="email"
-              placeholder="you@business.com"
-              autoComplete="email"
-              required
-            />
-            <Field
-              icon={Lock}
-              name="password"
-              type="password"
-              placeholder="Password (min. 8 characters)"
-              autoComplete={
-                mode === "signin" ? "current-password" : "new-password"
-              }
-              required
-            />
+            <Field icon={Mail} name="email" type="email" placeholder="you@business.com" autoComplete="email" required />
+            <Field icon={Lock} name="password" type="password" placeholder="Password" autoComplete="current-password" required />
 
             {error && (
               <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
                 {error}
-              </p>
-            )}
-            {notice && (
-              <p className="rounded-md border border-primary/30 bg-primary/10 px-3 py-2 text-xs text-primary">
-                {notice}
               </p>
             )}
 
@@ -225,20 +126,18 @@ function AuthPage() {
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all hover:-translate-y-0.5 disabled:opacity-60"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {mode === "signin" ? "Sign in" : "Create account"}
+              Sign in
             </button>
+
+            <div className="flex items-center justify-between text-xs text-silver-dim">
+              <Link to="/forgot-password" className="hover:text-silver-bright">Forgot password?</Link>
+              <Link to="/contact" className="hover:text-silver-bright">Need access?</Link>
+            </div>
           </form>
 
           <p className="mt-6 text-center text-xs text-silver-dim">
-            By continuing, you agree to our{" "}
-            <Link to="/terms" className="text-silver-bright underline-offset-4 hover:underline">
-              Terms
-            </Link>{" "}
-            and{" "}
-            <Link to="/privacy" className="text-silver-bright underline-offset-4 hover:underline">
-              Privacy Policy
-            </Link>
-            .
+            Apex accounts are created by our team. To request access,{" "}
+            <Link to="/build" className="text-silver-bright underline-offset-4 hover:underline">start a discovery</Link>.
           </p>
         </div>
       </Section>

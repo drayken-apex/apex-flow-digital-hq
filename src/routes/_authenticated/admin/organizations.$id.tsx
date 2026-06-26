@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft, Save, Plus, Trash2, FileText, MessageSquare,
-  Calendar, Briefcase, Users, UserPlus, Clock,
+  Calendar, Briefcase, Users, UserPlus, Clock, Mail,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { HealthScore } from "@/components/admin/HealthScore";
 import type { Database } from "@/integrations/supabase/types";
+import { inviteOrganizationUser } from "@/lib/admin-invite.functions";
 import {
   FLOW_PILLARS, ORGANIZATION_TYPES, PILLAR_LABEL, RELATIONSHIP_STATUSES,
   STATUS_LABEL, STATUS_TONE, TYPE_LABEL,
@@ -149,6 +151,7 @@ function OrganizationDetail() {
           </div>
 
           <ContactsCard orgId={id} contacts={contacts} onChange={reloadChildren} />
+          <InvitePortalCard orgId={id} />
           <EmployeesCard orgId={id} employees={employees} onChange={reloadChildren} />
           <ProjectsCard orgId={id} projects={projects} onChange={reloadChildren} />
           <ConsultationsCard orgId={id} consultations={consultations} onChange={reloadChildren} />

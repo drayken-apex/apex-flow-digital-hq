@@ -102,7 +102,7 @@ function AdminCapabilities() {
           </select>
         </label>
         <Link
-          to="/admin/capabilities/requests" as any
+          to="/admin/pricing-requests"
           className="ml-auto text-xs text-silver-dim hover:text-silver-bright"
         >
           View pricing requests →

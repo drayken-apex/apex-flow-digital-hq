@@ -727,6 +727,7 @@ export type Database = {
           created_at: string
           id: string
           industry: string | null
+          is_demo: boolean
           is_published: boolean
           metrics: Json
           published_at: string | null
@@ -745,6 +746,7 @@ export type Database = {
           created_at?: string
           id?: string
           industry?: string | null
+          is_demo?: boolean
           is_published?: boolean
           metrics?: Json
           published_at?: string | null
@@ -763,6 +765,7 @@ export type Database = {
           created_at?: string
           id?: string
           industry?: string | null
+          is_demo?: boolean
           is_published?: boolean
           metrics?: Json
           published_at?: string | null
@@ -1543,6 +1546,45 @@ export type Database = {
           },
         ]
       }
+      launch_checklist_items: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          notes: string | null
+          owner: string | null
+          section: string
+          sort_order: number
+          status: Database["public"]["Enums"]["launch_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          notes?: string | null
+          owner?: string | null
+          section: string
+          sort_order?: number
+          status?: Database["public"]["Enums"]["launch_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          notes?: string | null
+          owner?: string | null
+          section?: string
+          sort_order?: number
+          status?: Database["public"]["Enums"]["launch_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       leads: {
         Row: {
           admin_notes: string | null
@@ -1551,6 +1593,7 @@ export type Database = {
           email: string
           full_name: string
           id: string
+          is_demo: boolean
           marketing_consent: boolean
           message: string | null
           metadata: Json
@@ -1571,6 +1614,7 @@ export type Database = {
           email: string
           full_name: string
           id?: string
+          is_demo?: boolean
           marketing_consent?: boolean
           message?: string | null
           metadata?: Json
@@ -1591,6 +1635,7 @@ export type Database = {
           email?: string
           full_name?: string
           id?: string
+          is_demo?: boolean
           marketing_consent?: boolean
           message?: string | null
           metadata?: Json
@@ -2462,6 +2507,7 @@ export type Database = {
           flow_pillar: Database["public"]["Enums"]["flow_pillar"] | null
           id: string
           industry: string | null
+          is_demo: boolean
           legal_name: string | null
           name: string
           organization_type: Database["public"]["Enums"]["organization_type"]
@@ -2487,6 +2533,7 @@ export type Database = {
           flow_pillar?: Database["public"]["Enums"]["flow_pillar"] | null
           id?: string
           industry?: string | null
+          is_demo?: boolean
           legal_name?: string | null
           name: string
           organization_type?: Database["public"]["Enums"]["organization_type"]
@@ -2512,6 +2559,7 @@ export type Database = {
           flow_pillar?: Database["public"]["Enums"]["flow_pillar"] | null
           id?: string
           industry?: string | null
+          is_demo?: boolean
           legal_name?: string | null
           name?: string
           organization_type?: Database["public"]["Enums"]["organization_type"]
@@ -3459,6 +3507,7 @@ export type Database = {
           display_order: number
           id: string
           industry: string | null
+          is_demo: boolean
           is_featured: boolean
           is_published: boolean
           quote: string
@@ -3474,6 +3523,7 @@ export type Database = {
           display_order?: number
           id?: string
           industry?: string | null
+          is_demo?: boolean
           is_featured?: boolean
           is_published?: boolean
           quote: string
@@ -3489,6 +3539,7 @@ export type Database = {
           display_order?: number
           id?: string
           industry?: string | null
+          is_demo?: boolean
           is_featured?: boolean
           is_published?: boolean
           quote?: string
@@ -3773,6 +3824,7 @@ export type Database = {
         Args: { _item_id: string }
         Returns: string
       }
+      grant_admin_role: { Args: { _email: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -3846,6 +3898,7 @@ export type Database = {
         Returns: undefined
       }
       project_org: { Args: { _project_id: string }; Returns: string }
+      purge_demo_data: { Args: never; Returns: Json }
       retry_automation_run: { Args: { _run_id: string }; Returns: string }
       run_automations_for_event: {
         Args: {
@@ -3854,6 +3907,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      security_summary: { Args: never; Returns: Json }
       seed_conversation_participants: {
         Args: {
           _conversation_id: string
@@ -3862,6 +3916,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      seed_demo_data: { Args: never; Returns: Json }
       sign_agreement: {
         Args: { _agreement_id: string; _typed_name: string }
         Returns: string
@@ -4043,6 +4098,12 @@ export type Database = {
         | "overdue"
         | "cancelled"
         | "refunded"
+      launch_status:
+        | "not_started"
+        | "in_progress"
+        | "blocked"
+        | "complete"
+        | "not_applicable"
       lead_source:
         | "contact"
         | "demo"
@@ -4530,6 +4591,13 @@ export const Constants = {
         "overdue",
         "cancelled",
         "refunded",
+      ],
+      launch_status: [
+        "not_started",
+        "in_progress",
+        "blocked",
+        "complete",
+        "not_applicable",
       ],
       lead_source: [
         "contact",

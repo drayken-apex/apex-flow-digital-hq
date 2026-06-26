@@ -28,6 +28,8 @@ const NAV = [
   { to: "/admin/leads", label: "Leads", icon: Inbox, exact: false },
   { to: "/admin/organizations", label: "Organizations", icon: Building2, exact: false },
   { to: "/admin/projects", label: "Projects", icon: FolderKanban, exact: false },
+  { to: "/admin/discovery", label: "Discovery", icon: Compass, exact: false },
+  { to: "/admin/roadmaps", label: "Roadmaps", icon: Map, exact: false },
   { to: "/admin/testimonials", label: "Testimonials", icon: Quote, exact: false },
   { to: "/admin/case-studies", label: "Case Studies", icon: FileText, exact: false },
 ] as const;

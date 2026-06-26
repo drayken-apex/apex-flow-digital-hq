@@ -28,12 +28,22 @@ const cols: { title: string; links: { to: string; label: string }[] }[] = [
     ],
   },
   {
-    title: "Tools & Resources",
+    title: "Experience",
     links: [
+      { to: "/experience/website-build", label: "Website Build" },
+      { to: "/experience/ai-call", label: "AI Phone Call" },
+      { to: "/experience/automation-flow", label: "Automation Flow" },
       { to: "/build", label: "Build Your Solution" },
       { to: "/roi-calculator", label: "ROI Calculator" },
       { to: "/transformation", label: "Transformation" },
-      { to: "/resources", label: "Resource Library" },
+      { to: "/compare", label: "Apex vs Traditional" },
+      { to: "/why-apex", label: "Why Apex" },
+    ],
+  },
+  {
+    title: "Resources",
+    links: [
+      { to: "/resources", label: "Knowledge Center" },
       { to: "/blog", label: "Blog" },
       { to: "/faq", label: "FAQ" },
       { to: "/demo", label: "Book a Demo" },

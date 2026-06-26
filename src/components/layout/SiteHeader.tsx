@@ -7,12 +7,11 @@ import { supabase } from "@/integrations/supabase/client";
 
 const primary = [
   { to: "/capabilities", label: "Capabilities" },
-  { to: "/ecosystem", label: "Ecosystem" },
+  { to: "/ecosystem", label: "Platform" },
   { to: "/how-it-works", label: "How It Works" },
-  { to: "/flow-pillars", label: "Flow Pillars" },
-  { to: "/our-approach", label: "Approach" },
   { to: "/pricing", label: "Pricing" },
   { to: "/knowledge", label: "Knowledge" },
+  { to: "/about", label: "Company" },
 ] as const;
 
 export function SiteHeader() {
@@ -91,10 +90,10 @@ export function SiteHeader() {
             </Link>
           )}
           <Link
-            to="/consultation"
+            to="/build"
             className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all duration-300 hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
           >
-            Start Discovery
+            Build My Platform
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         </div>
@@ -155,11 +154,11 @@ export function SiteHeader() {
                 </Link>
               )}
               <Link
-                to="/consultation"
+                to="/build"
                 onClick={() => setOpen(false)}
                 className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
               >
-                Start Discovery
+                Build My Platform
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </nav>

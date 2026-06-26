@@ -1,25 +1,40 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import {
   ArrowUpRight,
-  Compass,
-  Workflow,
   Layers,
   Sparkles,
   ShieldCheck,
-  BookOpen,
   Quote,
+  Building2,
+  Stethoscope,
+  Briefcase,
+  HardHat,
+  GraduationCap,
+  Church,
+  HeartHandshake,
+  Scale,
+  Factory,
+  Store,
+  UtensilsCrossed,
+  Search,
+  PenTool,
+  Cpu,
+  Rocket,
+  Plus,
+  Minus,
 } from "lucide-react";
-import logoAsset from "@/assets/apex-logo.png.asset.json";
 import { CTAButton, Section, SectionHeader } from "@/components/site/Section";
+import { EcosystemDiagram } from "@/components/site/EcosystemDiagram";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Apex Flow Solutions — One Platform. Every System Your Business Needs." },
+      { title: "Apex Flow Solutions — Run your entire business from one intelligent platform." },
       {
         name: "description",
         content:
-          "Apex unifies AI, automation, communications, CRM, analytics, websites, customer experiences, and custom software into one connected business operating platform.",
+          "Apex unifies AI, automation, communications, CRM, analytics, websites, customer experiences, and custom software into one connected operating platform built to grow with your organization.",
       },
       { property: "og:title", content: "Apex Flow Solutions — One Operating Platform" },
       {
@@ -34,13 +49,49 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-const quickLinks = [
-  { to: "/how-it-works", label: "How It Works", icon: Workflow, body: "The Apex implementation process, end to end." },
-  { to: "/capabilities", label: "Capabilities", icon: Layers, body: "Every product inside the platform." },
-  { to: "/ecosystem", label: "The Apex Ecosystem", icon: Sparkles, body: "How every capability connects." },
-  { to: "/flow-pillars", label: "Flow Pillars", icon: Compass, body: "Where your organization fits today." },
-  { to: "/our-approach", label: "Our Approach", icon: ShieldCheck, body: "The principles behind the platform." },
-  { to: "/knowledge", label: "Knowledge", icon: BookOpen, body: "Guides, articles, and resources." },
+const industries = [
+  { name: "Home Services", icon: HardHat },
+  { name: "Healthcare", icon: Stethoscope },
+  { name: "Professional Services", icon: Briefcase },
+  { name: "Construction", icon: Building2 },
+  { name: "Education", icon: GraduationCap },
+  { name: "Churches", icon: Church },
+  { name: "Nonprofits", icon: HeartHandshake },
+  { name: "Legal", icon: Scale },
+  { name: "Manufacturing", icon: Factory },
+  { name: "Retail", icon: Store },
+  { name: "Hospitality", icon: UtensilsCrossed },
+];
+
+const timeline = [
+  { week: "Week 0", title: "Discovery", body: "Map your systems, goals, and bottlenecks. Model the right Apex platform tier." },
+  { week: "Week 1–2", title: "Architecture", body: "Configure your modules, integrate identity, and migrate data from legacy systems." },
+  { week: "Week 2–4", title: "Build & Wire", body: "Stand up website, CRM, AI, automations, and analytics on one connected architecture." },
+  { week: "Week 4–6", title: "Launch", body: "Cut over, train your team, instrument every event, and hand over the executive dashboard." },
+  { week: "Ongoing", title: "Compound", body: "Quarterly improvements, new modules, and AI decision support sharpen the platform every cycle." },
+];
+
+const faqs = [
+  {
+    q: "Is Apex a software product, an agency, or a consultancy?",
+    a: "Apex is an operational intelligence platform. We design and build the platform for your organization, then operate, improve, and extend it as a long-term partner. Every engagement results in software you own.",
+  },
+  {
+    q: "What happens to the tools we're already paying for?",
+    a: "Discovery audits your current stack. Where Apex modules replace a subscription, we migrate the data and shut the old tool off. Where a vendor stays best-in-class, we integrate it through the unified platform — no rip and replace.",
+  },
+  {
+    q: "How fast does an organization typically go live?",
+    a: "Starter and Growth platforms typically launch in two to five weeks. Professional and Enterprise platforms run five to twelve weeks depending on integrations, migrations, and module count.",
+  },
+  {
+    q: "Do we own our data and our platform?",
+    a: "Yes. Every module is documented, observable, and reversible. Your data, identity, and configuration are portable on day one and every day after.",
+  },
+  {
+    q: "How is pricing structured?",
+    a: "Pricing is organized by business maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it.",
+  },
 ];
 
 function Home() {
@@ -54,80 +105,93 @@ function Home() {
           aria-hidden
           className="pointer-events-none absolute left-1/2 top-0 h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-primary/20 blur-[120px] animate-pulse-glow"
         />
-        <div className="container-page relative pt-20 pb-24 md:pt-28 md:pb-32 lg:pt-32">
-          <div className="mx-auto max-w-3xl text-center animate-float-up">
-            <div className="chip mb-6 inline-flex">
-              <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
-              The operational intelligence platform
+        <div className="container-page relative pt-20 pb-20 md:pt-28 md:pb-28 lg:pt-32">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+            <div className="animate-float-up">
+              <div className="chip mb-6 inline-flex">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
+                The operational intelligence platform
+              </div>
+              <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-silver-bright md:text-6xl lg:text-[4.25rem]">
+                Run your entire business from{" "}
+                <span className="text-gradient-blue">one intelligent platform.</span>
+              </h1>
+              <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
+                Apex unifies AI, automation, communications, CRM, analytics,
+                websites, customer experiences, and custom software into one
+                connected operating platform built to grow with your
+                organization.
+              </p>
+              <div className="mt-10 flex flex-wrap items-center gap-3">
+                <CTAButton to="/build">Build My Platform</CTAButton>
+                <CTAButton to="/capabilities" variant="ghost">
+                  Explore Capabilities
+                </CTAButton>
+              </div>
+
+              <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/[0.06] pt-6 max-w-md">
+                {[
+                  { n: "10+", l: "Connected modules" },
+                  { n: "1", l: "Operating platform" },
+                  { n: "24/7", l: "Always answering" },
+                ].map((s) => (
+                  <div key={s.l}>
+                    <div className="font-display text-2xl font-semibold text-silver-bright">{s.n}</div>
+                    <div className="mt-1 text-xs uppercase tracking-[0.14em] text-silver-dim">{s.l}</div>
+                  </div>
+                ))}
+              </div>
             </div>
-            <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-silver-bright md:text-6xl lg:text-7xl">
-              One Platform.{" "}
-              <span className="text-gradient-blue">Every system your business needs.</span>
-            </h1>
-            <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
-              Apex unifies AI, automation, communications, CRM, analytics,
-              websites, customer experiences, and custom software into one
-              connected business operating platform — replacing the dozens of
-              disconnected subscriptions you stitched together to get here.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              <CTAButton to="/build">Build Your Platform</CTAButton>
-              <CTAButton to="/capabilities" variant="ghost">
-                Explore Capabilities
-              </CTAButton>
+
+            <div className="relative animate-float-up [animation-delay:120ms]">
+              <div aria-hidden className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-primary/10 blur-3xl" />
+              <EcosystemDiagram variant="compact" className="relative" />
             </div>
           </div>
         </div>
       </section>
 
-      {/* SHORT COMPANY INTRODUCTION */}
-      <Section>
-        <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
-          <div>
-            <div className="chip-blue mb-5">The Apex thesis</div>
-            <h2 className="text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
-              Businesses shouldn't have to stitch together their own software stack.
-            </h2>
-            <p className="mt-5 text-pretty text-lg leading-relaxed text-silver-dim">
-              The modern business runs on twenty disconnected tools that don't
-              talk to each other. Apex replaces that fragmentation with one
-              intelligent operating platform — engineered to the standards of
-              the software companies you admire, operated like a long-term
-              partner.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link
-                to="/our-approach"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
-              >
-                Read our approach <ArrowUpRight className="h-4 w-4" />
-              </Link>
+      {/* INDUSTRIES */}
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
+          eyebrow="Industries we serve"
+          title="One platform, calibrated to your sector."
+          description="Discovery tailors the modules, language, and workflows to the operational realities of your industry."
+        />
+        <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+          {industries.map((i) => (
+            <div
+              key={i.name}
+              className="group flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.015] px-4 py-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/[0.04]"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.02] text-primary transition-colors group-hover:border-primary/40 group-hover:bg-primary/10">
+                <i.icon className="h-4 w-4" />
+              </span>
+              <span className="truncate text-sm font-medium text-silver group-hover:text-silver-bright">
+                {i.name}
+              </span>
             </div>
-          </div>
-          <div className="relative">
-            <div aria-hidden className="pointer-events-none absolute -inset-8 rounded-[2rem] bg-primary/15 blur-3xl" />
-            <div className="relative grid place-items-center rounded-3xl border border-white/[0.08] bg-gradient-to-b from-[oklch(0.13_0.01_252)] to-[oklch(0.07_0.006_252)] p-12 shadow-elevated">
-              <img src={logoAsset.url} alt="Apex Flow Solutions logo" className="w-48 md:w-56" />
-            </div>
-          </div>
+          ))}
         </div>
       </Section>
 
-      {/* WHY APEX */}
+      {/* APEX THESIS */}
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
-          eyebrow="Why Apex"
-          title="One platform. Connected systems. Compounding intelligence."
-          description="Every capability Apex ships becomes a permanent part of one connected operating system — engineered, documented, and improved on a single roadmap."
-          align="center"
+          eyebrow="The Apex thesis"
+          title="Businesses shouldn't have to stitch together their own software stack."
+          description="The modern organization runs on twenty disconnected tools that don't talk to each other. Apex replaces that fragmentation with one intelligent operating platform — engineered to the standards of the software companies you admire, operated like a long-term partner."
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            { title: "One platform, not ten subscriptions", body: "Website, CRM, AI, automation, analytics, portals — unified under one architecture and one accountable team." },
-            { title: "Enterprise-grade engineering", body: "Documented, observable, and reversible by design. Built to the standards Stripe, Linear, and Vercel set." },
-            { title: "Long-term partnership", body: "We measure success in years. Quarterly improvement is included — your platform gets sharper, not staler." },
+            { icon: Layers, title: "One platform, not ten subscriptions", body: "Website, CRM, AI, automation, analytics, portals — unified under one architecture and one accountable team." },
+            { icon: ShieldCheck, title: "Enterprise-grade engineering", body: "Documented, observable, and reversible by design. Built to the standards Stripe, Linear, and Vercel set." },
+            { icon: Sparkles, title: "Long-term partnership", body: "We measure success in years. Quarterly improvement is included — your platform gets sharper, not staler." },
           ].map((b) => (
-            <div key={b.title} className="rounded-2xl surface-card p-7">
+            <div key={b.title} className="rounded-2xl surface-card surface-card-hover p-7">
+              <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+                <b.icon className="h-5 w-5" />
+              </div>
               <h3 className="font-display text-lg font-semibold text-silver-bright">{b.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-silver-dim">{b.body}</p>
             </div>
@@ -135,30 +199,73 @@ function Home() {
         </div>
       </Section>
 
-      {/* QUICK LINKS */}
+      {/* PLATFORM CAPABILITIES */}
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
-          eyebrow="Choose your path"
-          title="Learn exactly what you came to learn."
-          description="The Apex website is organized so visitors can go straight to the topic that matters to them."
+          eyebrow="Platform capabilities"
+          title="Six connected modules. One operating system."
+          description="Every Apex product runs on the same architecture, identity, and automation layer."
         />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {quickLinks.map((q) => (
+          {[
+            { icon: PenTool, name: "Digital Presence", body: "Premium websites, SEO, local discovery, landing pages, brand systems, conversion optimization." },
+            { icon: Sparkles, name: "Customer Engagement", body: "AI receptionist, AI phone, SMS, email, live chat, scheduling, review automation." },
+            { icon: Building2, name: "Operations Platform", body: "CRM, workflow automation, scheduling, dispatch, customer portal, team portal, invoicing." },
+            { icon: Search, name: "Business Intelligence", body: "Executive dashboards, revenue analytics, KPIs, forecasting, AI decision support, reporting." },
+            { icon: Cpu, name: "Engineering", body: "Custom software, AI systems, API integrations, internal platforms, mobile apps, automation engines." },
+            { icon: ShieldCheck, name: "Infrastructure", body: "Cloud hosting, security, monitoring, identity, backups, disaster recovery, managed infra." },
+          ].map((c) => (
             <Link
-              key={q.to}
-              to={q.to}
+              key={c.name}
+              to="/capabilities"
               className="group relative overflow-hidden rounded-2xl surface-card surface-card-hover p-7"
             >
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
-                <q.icon className="h-5 w-5" />
+                <c.icon className="h-5 w-5" />
               </div>
-              <h3 className="mt-5 font-display text-xl font-semibold text-silver-bright">{q.label}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-silver-dim">{q.body}</p>
+              <h3 className="mt-5 font-display text-xl font-semibold text-silver-bright">{c.name}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-silver-dim">{c.body}</p>
               <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary opacity-80 transition-opacity group-hover:opacity-100">
-                Open <ArrowUpRight className="h-3.5 w-3.5" />
+                Explore <ArrowUpRight className="h-3.5 w-3.5" />
               </div>
             </Link>
           ))}
+        </div>
+      </Section>
+
+      {/* IMPLEMENTATION TIMELINE */}
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
+          eyebrow="Implementation timeline"
+          title="From Discovery to launched platform — in weeks, not quarters."
+          description="A predictable, instrumented delivery cadence with checkpoints your leadership can see in real time."
+        />
+        <div className="mt-12 relative">
+          <div aria-hidden className="absolute left-4 top-2 bottom-2 w-px bg-gradient-to-b from-primary/40 via-white/10 to-transparent md:left-1/2" />
+          <div className="space-y-6">
+            {timeline.map((t, i) => (
+              <div
+                key={t.title}
+                className={`relative grid md:grid-cols-2 md:gap-12 ${i % 2 === 1 ? "md:[direction:rtl]" : ""}`}
+              >
+                <div className={`pl-12 md:pl-0 ${i % 2 === 1 ? "md:pr-12 md:text-right" : "md:pl-0 md:pr-12 md:text-right"} [direction:ltr]`}>
+                  <div className="surface-card rounded-2xl p-6">
+                    <div className="font-mono text-xs uppercase tracking-[0.16em] text-primary/80">
+                      {t.week}
+                    </div>
+                    <h3 className="mt-2 font-display text-xl font-semibold text-silver-bright">
+                      {t.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-silver-dim">{t.body}</p>
+                  </div>
+                </div>
+                <div aria-hidden className="absolute left-4 top-7 -translate-x-1/2 md:left-1/2">
+                  <span className="flex h-3 w-3 items-center justify-center rounded-full bg-primary shadow-[0_0_16px_3px_oklch(0.62_0.215_252_/_0.6)]" />
+                </div>
+                <div className="hidden md:block" />
+              </div>
+            ))}
+          </div>
         </div>
       </Section>
 
@@ -173,9 +280,22 @@ function Home() {
           <div className="mt-8 flex items-center justify-between gap-6 flex-wrap">
             <div className="text-sm text-silver-dim">Founding partner · early access · 2026</div>
             <Link to="/proof" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-              See the full Proof center <ArrowUpRight className="h-4 w-4" />
+              See customer success <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
+        </div>
+      </Section>
+
+      {/* FAQ */}
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
+          eyebrow="Frequently asked"
+          title="What leaders ask before Discovery."
+        />
+        <div className="mt-12 mx-auto max-w-3xl divide-y divide-white/[0.07] rounded-2xl border border-white/[0.07] bg-white/[0.015]">
+          {faqs.map((f, i) => (
+            <FAQItem key={f.q} q={f.q} a={f.a} defaultOpen={i === 0} />
+          ))}
         </div>
       </Section>
 
@@ -183,22 +303,48 @@ function Home() {
       <Section className="pb-32">
         <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-20">
           <div aria-hidden className="absolute inset-0 grid-bg opacity-50" />
+          <div aria-hidden className="absolute -top-32 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-primary/25 blur-[100px]" />
           <div className="relative">
+            <div className="chip-blue mx-auto mb-6 inline-flex">
+              <Rocket className="h-3.5 w-3.5" /> Build with Apex
+            </div>
             <h2 className="mx-auto max-w-3xl text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
-              Start with Discovery.
+              Your operating platform is two minutes away.
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-pretty text-silver-dim md:text-lg">
-              Discovery is how every Apex relationship begins. We learn your
-              organization, your goals, and where we can help — before anything
-              else.
+              The Discovery Builder models the right Apex platform tier, recommended stack, and estimated ROI for your organization — instantly.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <CTAButton to="/build">Build Your Platform</CTAButton>
+              <CTAButton to="/build">Build My Platform</CTAButton>
               <CTAButton to="/ecosystem" variant="ghost">See the Ecosystem</CTAButton>
             </div>
           </div>
         </div>
       </Section>
     </>
+  );
+}
+
+function FAQItem({ q, a, defaultOpen = false }: { q: string; a: string; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left transition-colors hover:bg-white/[0.02]"
+      >
+        <span className="text-base font-semibold text-silver-bright md:text-lg">{q}</span>
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 text-silver">
+          {open ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+        </span>
+      </button>
+      {open && (
+        <div className="px-6 pb-6 -mt-1 animate-fade-in">
+          <p className="text-sm leading-relaxed text-silver-dim md:text-base">{a}</p>
+        </div>
+      )}
+    </div>
   );
 }

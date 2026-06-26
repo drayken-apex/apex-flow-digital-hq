@@ -29,6 +29,7 @@ type Row = {
 function PricingRequestsAdmin() {
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
+  const [orgs, setOrgs] = useState<Array<{ id: string; name: string; relationship_status: string; access_enabled: boolean }>>([]);
 
   const load = async () => {
     const { data } = await supabase

@@ -154,6 +154,7 @@ export function SiteFooter() {
                     <li key={`${col.title}-${l.label}`}>
                       <Link
                         to={l.to}
+                        hash={l.hash}
                         className="text-sm text-silver-dim transition-colors hover:text-silver-bright"
                       >
                         {l.label}

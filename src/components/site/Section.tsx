@@ -1,0 +1,187 @@
+import { Link } from "@tanstack/react-router";
+import { type ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
+
+export function PageHero({
+  eyebrow,
+  title,
+  description,
+  children,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  description?: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="relative overflow-hidden border-b border-white/[0.06]">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 [background:var(--gradient-hero)]"
+      />
+      <div aria-hidden className="pointer-events-none absolute inset-0 grid-bg" />
+      <div className="container-page relative py-24 md:py-32">
+        {eyebrow && <div className="chip-blue mb-6 animate-float-up">{eyebrow}</div>}
+        <h1 className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-silver-bright md:text-6xl lg:text-7xl animate-float-up">
+          {title}
+        </h1>
+        {description && (
+          <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-silver-dim md:text-xl animate-float-up">
+            {description}
+          </p>
+        )}
+        {children && <div className="mt-10 animate-float-up">{children}</div>}
+      </div>
+    </section>
+  );
+}
+
+export function Section({
+  children,
+  className = "",
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  return (
+    <section id={id} className={`py-20 md:py-28 ${className}`}>
+      <div className="container-page">{children}</div>
+    </section>
+  );
+}
+
+export function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  align = "left",
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  description?: ReactNode;
+  align?: "left" | "center";
+}) {
+  const alignCls = align === "center" ? "text-center mx-auto" : "";
+  return (
+    <div className={`max-w-3xl ${alignCls}`}>
+      {eyebrow && (
+        <div
+          className={`chip-blue mb-5 ${align === "center" ? "mx-auto" : ""}`}
+        >
+          {eyebrow}
+        </div>
+      )}
+      <h2 className="text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
+        {title}
+      </h2>
+      {description && (
+        <p className="mt-5 text-pretty text-lg leading-relaxed text-silver-dim">
+          {description}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function CTAButton({
+  to,
+  href,
+  children,
+  variant = "primary",
+}: {
+  to?: string;
+  href?: string;
+  children: ReactNode;
+  variant?: "primary" | "ghost";
+}) {
+  const base =
+    "group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300";
+  const styles =
+    variant === "primary"
+      ? "bg-primary text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
+      : "border border-white/10 bg-white/[0.02] text-silver-bright hover:bg-white/[0.06]";
+  const inner = (
+    <>
+      {children}
+      <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+    </>
+  );
+  if (href) {
+    return (
+      <a href={href} className={`${base} ${styles}`}>
+        {inner}
+      </a>
+    );
+  }
+  return (
+    <Link to={to ?? "/"} className={`${base} ${styles}`}>
+      {inner}
+    </Link>
+  );
+}
+
+export function FeatureCard({
+  icon: Icon,
+  title,
+  description,
+  href,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+  href?: string;
+}) {
+  const body = (
+    <>
+      <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+        <Icon className="h-5 w-5" />
+      </div>
+      <h3 className="text-xl font-semibold text-silver-bright">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-silver-dim">{description}</p>
+      {href && (
+        <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary opacity-80 transition-opacity group-hover:opacity-100">
+          Learn more
+          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </div>
+      )}
+    </>
+  );
+  const cls =
+    "group relative block rounded-2xl surface-card surface-card-hover p-7 h-full";
+  if (href) {
+    return (
+      <Link to={href} className={cls}>
+        {body}
+      </Link>
+    );
+  }
+  return <div className={cls}>{body}</div>;
+}
+
+export function ComingSoonBlock({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
+  return (
+    <Section>
+      <div className="mx-auto max-w-2xl rounded-3xl surface-card p-10 text-center md:p-16">
+        <div className="chip-blue mx-auto mb-6">Coming soon</div>
+        <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">
+          {title}
+        </h2>
+        <p className="mt-4 text-pretty text-silver-dim">{description}</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <CTAButton to="/contact">Get notified</CTAButton>
+          <CTAButton to="/" variant="ghost">
+            Back home
+          </CTAButton>
+        </div>
+      </div>
+    </Section>
+  );
+}

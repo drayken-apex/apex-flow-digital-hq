@@ -9,38 +9,520 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as ReferralRouteImport } from './routes/referral'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PartnersRouteImport } from './routes/partners'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as IndustriesRouteImport } from './routes/industries'
+import { Route as FaqRouteImport } from './routes/faq'
+import { Route as DemoRouteImport } from './routes/demo'
+import { Route as CookiesRouteImport } from './routes/cookies'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ConsultationRouteImport } from './routes/consultation'
+import { Route as CareersRouteImport } from './routes/careers'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as AccessibilityRouteImport } from './routes/accessibility'
+import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ServicesWebsiteDevelopmentRouteImport } from './routes/services.website-development'
+import { Route as ServicesSchedulingRouteImport } from './routes/services.scheduling'
+import { Route as ServicesDigitalGrowthRouteImport } from './routes/services.digital-growth'
+import { Route as ServicesCrmWorkflowsRouteImport } from './routes/services.crm-workflows'
+import { Route as ServicesBusinessAutomationRouteImport } from './routes/services.business-automation'
+import { Route as ServicesAiPhoneRouteImport } from './routes/services.ai-phone'
+import { Route as ServicesAiCommunicationRouteImport } from './routes/services.ai-communication'
+import { Route as ServicesAiAutomationRouteImport } from './routes/services.ai-automation'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferralRoute = ReferralRouteImport.update({
+  id: '/referral',
+  path: '/referral',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersRoute = PartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IndustriesRoute = IndustriesRouteImport.update({
+  id: '/industries',
+  path: '/industries',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CookiesRoute = CookiesRouteImport.update({
+  id: '/cookies',
+  path: '/cookies',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultationRoute = ConsultationRouteImport.update({
+  id: '/consultation',
+  path: '/consultation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CareersRoute = CareersRouteImport.update({
+  id: '/careers',
+  path: '/careers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccessibilityRoute = AccessibilityRouteImport.update({
+  id: '/accessibility',
+  path: '/accessibility',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AboutRoute = AboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesWebsiteDevelopmentRoute =
+  ServicesWebsiteDevelopmentRouteImport.update({
+    id: '/website-development',
+    path: '/website-development',
+    getParentRoute: () => ServicesRoute,
+  } as any)
+const ServicesSchedulingRoute = ServicesSchedulingRouteImport.update({
+  id: '/scheduling',
+  path: '/scheduling',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesDigitalGrowthRoute = ServicesDigitalGrowthRouteImport.update({
+  id: '/digital-growth',
+  path: '/digital-growth',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesCrmWorkflowsRoute = ServicesCrmWorkflowsRouteImport.update({
+  id: '/crm-workflows',
+  path: '/crm-workflows',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesBusinessAutomationRoute =
+  ServicesBusinessAutomationRouteImport.update({
+    id: '/business-automation',
+    path: '/business-automation',
+    getParentRoute: () => ServicesRoute,
+  } as any)
+const ServicesAiPhoneRoute = ServicesAiPhoneRouteImport.update({
+  id: '/ai-phone',
+  path: '/ai-phone',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesAiCommunicationRoute = ServicesAiCommunicationRouteImport.update({
+  id: '/ai-communication',
+  path: '/ai-communication',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesAiAutomationRoute = ServicesAiAutomationRouteImport.update({
+  id: '/ai-automation',
+  path: '/ai-automation',
+  getParentRoute: () => ServicesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/accessibility': typeof AccessibilityRoute
+  '/blog': typeof BlogRoute
+  '/careers': typeof CareersRoute
+  '/consultation': typeof ConsultationRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
+  '/demo': typeof DemoRoute
+  '/faq': typeof FaqRoute
+  '/industries': typeof IndustriesRoute
+  '/login': typeof LoginRoute
+  '/partners': typeof PartnersRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/referral': typeof ReferralRoute
+  '/resources': typeof ResourcesRoute
+  '/services': typeof ServicesRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
+  '/services/ai-automation': typeof ServicesAiAutomationRoute
+  '/services/ai-communication': typeof ServicesAiCommunicationRoute
+  '/services/ai-phone': typeof ServicesAiPhoneRoute
+  '/services/business-automation': typeof ServicesBusinessAutomationRoute
+  '/services/crm-workflows': typeof ServicesCrmWorkflowsRoute
+  '/services/digital-growth': typeof ServicesDigitalGrowthRoute
+  '/services/scheduling': typeof ServicesSchedulingRoute
+  '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/accessibility': typeof AccessibilityRoute
+  '/blog': typeof BlogRoute
+  '/careers': typeof CareersRoute
+  '/consultation': typeof ConsultationRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
+  '/demo': typeof DemoRoute
+  '/faq': typeof FaqRoute
+  '/industries': typeof IndustriesRoute
+  '/login': typeof LoginRoute
+  '/partners': typeof PartnersRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/referral': typeof ReferralRoute
+  '/resources': typeof ResourcesRoute
+  '/services': typeof ServicesRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
+  '/services/ai-automation': typeof ServicesAiAutomationRoute
+  '/services/ai-communication': typeof ServicesAiCommunicationRoute
+  '/services/ai-phone': typeof ServicesAiPhoneRoute
+  '/services/business-automation': typeof ServicesBusinessAutomationRoute
+  '/services/crm-workflows': typeof ServicesCrmWorkflowsRoute
+  '/services/digital-growth': typeof ServicesDigitalGrowthRoute
+  '/services/scheduling': typeof ServicesSchedulingRoute
+  '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about': typeof AboutRoute
+  '/accessibility': typeof AccessibilityRoute
+  '/blog': typeof BlogRoute
+  '/careers': typeof CareersRoute
+  '/consultation': typeof ConsultationRoute
+  '/contact': typeof ContactRoute
+  '/cookies': typeof CookiesRoute
+  '/demo': typeof DemoRoute
+  '/faq': typeof FaqRoute
+  '/industries': typeof IndustriesRoute
+  '/login': typeof LoginRoute
+  '/partners': typeof PartnersRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/referral': typeof ReferralRoute
+  '/resources': typeof ResourcesRoute
+  '/services': typeof ServicesRouteWithChildren
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
+  '/services/ai-automation': typeof ServicesAiAutomationRoute
+  '/services/ai-communication': typeof ServicesAiCommunicationRoute
+  '/services/ai-phone': typeof ServicesAiPhoneRoute
+  '/services/business-automation': typeof ServicesBusinessAutomationRoute
+  '/services/crm-workflows': typeof ServicesCrmWorkflowsRoute
+  '/services/digital-growth': typeof ServicesDigitalGrowthRoute
+  '/services/scheduling': typeof ServicesSchedulingRoute
+  '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/accessibility'
+    | '/blog'
+    | '/careers'
+    | '/consultation'
+    | '/contact'
+    | '/cookies'
+    | '/demo'
+    | '/faq'
+    | '/industries'
+    | '/login'
+    | '/partners'
+    | '/pricing'
+    | '/privacy'
+    | '/referral'
+    | '/resources'
+    | '/services'
+    | '/sitemap.xml'
+    | '/terms'
+    | '/services/ai-automation'
+    | '/services/ai-communication'
+    | '/services/ai-phone'
+    | '/services/business-automation'
+    | '/services/crm-workflows'
+    | '/services/digital-growth'
+    | '/services/scheduling'
+    | '/services/website-development'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/about'
+    | '/accessibility'
+    | '/blog'
+    | '/careers'
+    | '/consultation'
+    | '/contact'
+    | '/cookies'
+    | '/demo'
+    | '/faq'
+    | '/industries'
+    | '/login'
+    | '/partners'
+    | '/pricing'
+    | '/privacy'
+    | '/referral'
+    | '/resources'
+    | '/services'
+    | '/sitemap.xml'
+    | '/terms'
+    | '/services/ai-automation'
+    | '/services/ai-communication'
+    | '/services/ai-phone'
+    | '/services/business-automation'
+    | '/services/crm-workflows'
+    | '/services/digital-growth'
+    | '/services/scheduling'
+    | '/services/website-development'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/accessibility'
+    | '/blog'
+    | '/careers'
+    | '/consultation'
+    | '/contact'
+    | '/cookies'
+    | '/demo'
+    | '/faq'
+    | '/industries'
+    | '/login'
+    | '/partners'
+    | '/pricing'
+    | '/privacy'
+    | '/referral'
+    | '/resources'
+    | '/services'
+    | '/sitemap.xml'
+    | '/terms'
+    | '/services/ai-automation'
+    | '/services/ai-communication'
+    | '/services/ai-phone'
+    | '/services/business-automation'
+    | '/services/crm-workflows'
+    | '/services/digital-growth'
+    | '/services/scheduling'
+    | '/services/website-development'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutRoute: typeof AboutRoute
+  AccessibilityRoute: typeof AccessibilityRoute
+  BlogRoute: typeof BlogRoute
+  CareersRoute: typeof CareersRoute
+  ConsultationRoute: typeof ConsultationRoute
+  ContactRoute: typeof ContactRoute
+  CookiesRoute: typeof CookiesRoute
+  DemoRoute: typeof DemoRoute
+  FaqRoute: typeof FaqRoute
+  IndustriesRoute: typeof IndustriesRoute
+  LoginRoute: typeof LoginRoute
+  PartnersRoute: typeof PartnersRoute
+  PricingRoute: typeof PricingRoute
+  PrivacyRoute: typeof PrivacyRoute
+  ReferralRoute: typeof ReferralRoute
+  ResourcesRoute: typeof ResourcesRoute
+  ServicesRoute: typeof ServicesRouteWithChildren
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/referral': {
+      id: '/referral'
+      path: '/referral'
+      fullPath: '/referral'
+      preLoaderRoute: typeof ReferralRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners': {
+      id: '/partners'
+      path: '/partners'
+      fullPath: '/partners'
+      preLoaderRoute: typeof PartnersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/industries': {
+      id: '/industries'
+      path: '/industries'
+      fullPath: '/industries'
+      preLoaderRoute: typeof IndustriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cookies': {
+      id: '/cookies'
+      path: '/cookies'
+      fullPath: '/cookies'
+      preLoaderRoute: typeof CookiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consultation': {
+      id: '/consultation'
+      path: '/consultation'
+      fullPath: '/consultation'
+      preLoaderRoute: typeof ConsultationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/careers': {
+      id: '/careers'
+      path: '/careers'
+      fullPath: '/careers'
+      preLoaderRoute: typeof CareersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/accessibility': {
+      id: '/accessibility'
+      path: '/accessibility'
+      fullPath: '/accessibility'
+      preLoaderRoute: typeof AccessibilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/about': {
+      id: '/about'
+      path: '/about'
+      fullPath: '/about'
+      preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,22 +530,113 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/website-development': {
+      id: '/services/website-development'
+      path: '/website-development'
+      fullPath: '/services/website-development'
+      preLoaderRoute: typeof ServicesWebsiteDevelopmentRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/scheduling': {
+      id: '/services/scheduling'
+      path: '/scheduling'
+      fullPath: '/services/scheduling'
+      preLoaderRoute: typeof ServicesSchedulingRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/digital-growth': {
+      id: '/services/digital-growth'
+      path: '/digital-growth'
+      fullPath: '/services/digital-growth'
+      preLoaderRoute: typeof ServicesDigitalGrowthRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/crm-workflows': {
+      id: '/services/crm-workflows'
+      path: '/crm-workflows'
+      fullPath: '/services/crm-workflows'
+      preLoaderRoute: typeof ServicesCrmWorkflowsRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/business-automation': {
+      id: '/services/business-automation'
+      path: '/business-automation'
+      fullPath: '/services/business-automation'
+      preLoaderRoute: typeof ServicesBusinessAutomationRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/ai-phone': {
+      id: '/services/ai-phone'
+      path: '/ai-phone'
+      fullPath: '/services/ai-phone'
+      preLoaderRoute: typeof ServicesAiPhoneRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/ai-communication': {
+      id: '/services/ai-communication'
+      path: '/ai-communication'
+      fullPath: '/services/ai-communication'
+      preLoaderRoute: typeof ServicesAiCommunicationRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/ai-automation': {
+      id: '/services/ai-automation'
+      path: '/ai-automation'
+      fullPath: '/services/ai-automation'
+      preLoaderRoute: typeof ServicesAiAutomationRouteImport
+      parentRoute: typeof ServicesRoute
+    }
   }
 }
 
+interface ServicesRouteChildren {
+  ServicesAiAutomationRoute: typeof ServicesAiAutomationRoute
+  ServicesAiCommunicationRoute: typeof ServicesAiCommunicationRoute
+  ServicesAiPhoneRoute: typeof ServicesAiPhoneRoute
+  ServicesBusinessAutomationRoute: typeof ServicesBusinessAutomationRoute
+  ServicesCrmWorkflowsRoute: typeof ServicesCrmWorkflowsRoute
+  ServicesDigitalGrowthRoute: typeof ServicesDigitalGrowthRoute
+  ServicesSchedulingRoute: typeof ServicesSchedulingRoute
+  ServicesWebsiteDevelopmentRoute: typeof ServicesWebsiteDevelopmentRoute
+}
+
+const ServicesRouteChildren: ServicesRouteChildren = {
+  ServicesAiAutomationRoute: ServicesAiAutomationRoute,
+  ServicesAiCommunicationRoute: ServicesAiCommunicationRoute,
+  ServicesAiPhoneRoute: ServicesAiPhoneRoute,
+  ServicesBusinessAutomationRoute: ServicesBusinessAutomationRoute,
+  ServicesCrmWorkflowsRoute: ServicesCrmWorkflowsRoute,
+  ServicesDigitalGrowthRoute: ServicesDigitalGrowthRoute,
+  ServicesSchedulingRoute: ServicesSchedulingRoute,
+  ServicesWebsiteDevelopmentRoute: ServicesWebsiteDevelopmentRoute,
+}
+
+const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
+  ServicesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutRoute: AboutRoute,
+  AccessibilityRoute: AccessibilityRoute,
+  BlogRoute: BlogRoute,
+  CareersRoute: CareersRoute,
+  ConsultationRoute: ConsultationRoute,
+  ContactRoute: ContactRoute,
+  CookiesRoute: CookiesRoute,
+  DemoRoute: DemoRoute,
+  FaqRoute: FaqRoute,
+  IndustriesRoute: IndustriesRoute,
+  LoginRoute: LoginRoute,
+  PartnersRoute: PartnersRoute,
+  PricingRoute: PricingRoute,
+  PrivacyRoute: PrivacyRoute,
+  ReferralRoute: ReferralRoute,
+  ResourcesRoute: ResourcesRoute,
+  ServicesRoute: ServicesRouteWithChildren,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

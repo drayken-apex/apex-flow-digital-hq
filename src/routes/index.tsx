@@ -275,12 +275,12 @@ function Home() {
           <div aria-hidden className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-primary/15 blur-3xl" />
           <Quote className="h-10 w-10 text-primary/60" />
           <blockquote className="mt-6 max-w-3xl text-balance text-2xl font-medium leading-snug text-silver-bright md:text-3xl">
-            "Apex treats our organization like a long-term partnership — not a ticket queue. Every system they've built keeps working a year later."
+            Apex is currently onboarding founding organizations. Verified case studies and customer results will appear here as implementations go live.
           </blockquote>
           <div className="mt-8 flex items-center justify-between gap-6 flex-wrap">
-            <div className="text-sm text-silver-dim">Founding partner · early access · 2026</div>
+            <div className="text-sm text-silver-dim">Founding cohort · 2026</div>
             <Link to="/proof" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-              See customer success <ArrowUpRight className="h-4 w-4" />
+              See our trust center <ArrowUpRight className="h-4 w-4" />
             </Link>
           </div>
         </div>

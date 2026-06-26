@@ -24,8 +24,9 @@ function Page() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("testimonials")
-        .select("id, quote, author_name, author_title, organization")
+        .select("id, quote, author_name, author_title, company")
         .eq("is_published", true)
+        .eq("is_demo", false)
         .order("is_featured", { ascending: false })
         .limit(9);
       if (error) throw error;

@@ -84,13 +84,13 @@ function ComparePage() {
     <>
       <PageHero
         eyebrow="Compare"
-        title={<>Apex vs traditional — measured in business outcomes.</>}
-        description="Forget feature checklists. Here's what changes for your business when you choose Apex over the conventional alternative."
+        title={<>Apex vs traditional — measured in real outcomes.</>}
+        description="Forget feature checklists. Here's what changes for your organization when you choose Apex over the conventional alternative."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/consultation">Free consultation</CTAButton>
-          <CTAButton to="/build" variant="ghost">
-            Build your solution
+          <CTAButton to="/consultation">Start Discovery</CTAButton>
+          <CTAButton to="/capabilities" variant="ghost">
+            Explore Capabilities
           </CTAButton>
         </div>
       </PageHero>
@@ -152,10 +152,10 @@ function ComparePage() {
             The choice is structural, not cosmetic.
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-silver-dim">
-            Apex isn't a better version of the traditional model — it's a different operating model. Book a consultation and we'll show you the difference in your numbers.
+            Apex isn't a better version of the traditional model — it's a different operating model. Start Discovery and we'll show you the difference in your numbers.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/consultation">Book consultation</CTAButton>
+            <CTAButton to="/consultation">Start Discovery</CTAButton>
             <CTAButton to="/roi-calculator" variant="ghost">
               Run the ROI numbers
             </CTAButton>

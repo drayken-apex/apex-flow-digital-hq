@@ -5,6 +5,7 @@ import {
   Calendar, Briefcase, Users, UserPlus, Clock,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { HealthScore } from "@/components/admin/HealthScore";
 import type { Database } from "@/integrations/supabase/types";
 import {
   FLOW_PILLARS, ORGANIZATION_TYPES, PILLAR_LABEL, RELATIONSHIP_STATUSES,
@@ -106,6 +107,7 @@ function OrganizationDetail() {
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
+          <HealthScore kind="organization" id={org.id} />
           <Card title="Organization information">
             <div className="grid gap-3 sm:grid-cols-2">
               <Input label="Name" value={org.name} onChange={(v) => patch("name", v)} />

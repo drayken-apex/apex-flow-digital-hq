@@ -238,8 +238,22 @@ export type Database = {
             foreignKeyName: "agreements_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "agreements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreements_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "agreements_pricing_request_id_fkey"
@@ -254,6 +268,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agreements_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
           },
           {
             foreignKeyName: "agreements_recommendation_id_fkey"
@@ -510,8 +531,22 @@ export type Database = {
             foreignKeyName: "automation_runs_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "automation_runs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "automation_runs_project_id_fkey"
@@ -519,6 +554,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
           },
           {
             foreignKeyName: "automation_runs_rule_id_fkey"
@@ -837,8 +879,22 @@ export type Database = {
             foreignKeyName: "conversations_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "conversations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "conversations_pricing_request_id_fkey"
@@ -853,6 +909,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
           },
           {
             foreignKeyName: "conversations_roadmap_id_fkey"
@@ -944,8 +1007,22 @@ export type Database = {
             foreignKeyName: "discoveries_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "discoveries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "discoveries_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1016,8 +1093,22 @@ export type Database = {
             foreignKeyName: "integration_connections_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "integration_connections_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_connections_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1111,8 +1202,22 @@ export type Database = {
             foreignKeyName: "integration_events_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "integration_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1174,8 +1279,22 @@ export type Database = {
             foreignKeyName: "integration_sync_logs_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "integration_sync_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_sync_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1391,8 +1510,22 @@ export type Database = {
             foreignKeyName: "invoices_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "invoices_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "invoices_project_id_fkey"
@@ -1400,6 +1533,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -1469,8 +1609,22 @@ export type Database = {
             foreignKeyName: "leads_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "leads_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "leads_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1547,6 +1701,78 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "conversations"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      metric_snapshots: {
+        Row: {
+          captured_at: string
+          category: string
+          created_at: string
+          id: string
+          metadata: Json
+          metric_key: string
+          organization_id: string | null
+          project_id: string | null
+          value: number
+        }
+        Insert: {
+          captured_at?: string
+          category: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          metric_key: string
+          organization_id?: string | null
+          project_id?: string | null
+          value?: number
+        }
+        Update: {
+          captured_at?: string
+          category?: string
+          created_at?: string
+          id?: string
+          metadata?: Json
+          metric_key?: string
+          organization_id?: string | null
+          project_id?: string | null
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "metric_snapshots_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "metric_snapshots_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "metric_snapshots_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "metric_snapshots_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "metric_snapshots_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -1677,8 +1903,22 @@ export type Database = {
             foreignKeyName: "notifications_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "notifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "notifications_pricing_request_id_fkey"
@@ -1693,6 +1933,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
           },
           {
             foreignKeyName: "notifications_roadmap_id_fkey"
@@ -1742,8 +1989,22 @@ export type Database = {
             foreignKeyName: "organization_consultations_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_consultations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_consultations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1789,8 +2050,22 @@ export type Database = {
             foreignKeyName: "organization_contacts_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_contacts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_contacts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1830,8 +2105,22 @@ export type Database = {
             foreignKeyName: "organization_documents_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1862,8 +2151,22 @@ export type Database = {
             foreignKeyName: "organization_employees_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_employees_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_employees_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1894,8 +2197,22 @@ export type Database = {
             foreignKeyName: "organization_members_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1926,8 +2243,22 @@ export type Database = {
             foreignKeyName: "organization_notes_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_notes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_notes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -1967,8 +2298,22 @@ export type Database = {
             foreignKeyName: "organization_pricing_access_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: true
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_pricing_access_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_pricing_access_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -2029,8 +2374,22 @@ export type Database = {
             foreignKeyName: "organization_projects_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_projects_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_projects_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -2070,8 +2429,22 @@ export type Database = {
             foreignKeyName: "organization_timeline_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_timeline_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_timeline_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -2212,8 +2585,22 @@ export type Database = {
             foreignKeyName: "payment_methods_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "payment_methods_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_methods_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -2278,8 +2665,22 @@ export type Database = {
             foreignKeyName: "payments_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "payments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -2336,11 +2737,32 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "pricing_requests_converted_project_id_fkey"
+            columns: ["converted_project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "pricing_requests_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
             foreignKeyName: "pricing_requests_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pricing_requests_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -2401,6 +2823,13 @@ export type Database = {
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "project_areas_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
+          },
         ]
       }
       project_documents: {
@@ -2445,8 +2874,22 @@ export type Database = {
             foreignKeyName: "project_documents_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "project_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "project_documents_project_id_fkey"
@@ -2454,6 +2897,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_documents_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -2486,6 +2936,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_employees_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -2534,6 +2991,13 @@ export type Database = {
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "project_milestones_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
+          },
         ]
       }
       project_timeline: {
@@ -2575,8 +3039,22 @@ export type Database = {
             foreignKeyName: "project_timeline_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "project_timeline_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_timeline_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "project_timeline_project_id_fkey"
@@ -2584,6 +3062,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "organization_projects"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_timeline_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
           },
         ]
       }
@@ -2648,6 +3133,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "recommendations_converted_project_id_fkey"
+            columns: ["converted_project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
+          },
+          {
             foreignKeyName: "recommendations_discovery_id_fkey"
             columns: ["discovery_id"]
             isOneToOne: false
@@ -2658,8 +3150,22 @@ export type Database = {
             foreignKeyName: "recommendations_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "recommendations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "recommendations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "recommendations_roadmap_id_fkey"
@@ -2737,11 +3243,32 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "roadmap_items_converted_project_id_fkey"
+            columns: ["converted_project_id"]
+            isOneToOne: false
+            referencedRelation: "project_health_v"
+            referencedColumns: ["project_id"]
+          },
+          {
+            foreignKeyName: "roadmap_items_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
             foreignKeyName: "roadmap_items_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roadmap_items_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
           {
             foreignKeyName: "roadmap_items_roadmap_id_fkey"
@@ -2804,8 +3331,22 @@ export type Database = {
             foreignKeyName: "roadmaps_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "roadmaps_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "roadmaps_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -2889,8 +3430,22 @@ export type Database = {
             foreignKeyName: "subscriptions_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
             referencedRelation: "organizations"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
           },
         ]
       }
@@ -2965,7 +3520,209 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      agreement_metrics_v: {
+        Row: {
+          accepted: number | null
+          declined: number | null
+          draft: number | null
+          sent: number | null
+          total: number | null
+        }
+        Relationships: []
+      }
+      automation_metrics_v: {
+        Row: {
+          failed_runs: number | null
+          partial_runs: number | null
+          runs_week: number | null
+          success_runs: number | null
+        }
+        Relationships: []
+      }
+      discovery_metrics_v: {
+        Row: {
+          completed: number | null
+          recommendations_approved: number | null
+          roadmaps_month: number | null
+          roadmaps_total: number | null
+          scheduled: number | null
+          total: number | null
+        }
+        Relationships: []
+      }
+      integration_metrics_v: {
+        Row: {
+          connections_active: number | null
+          connections_error: number | null
+          recent_errors: number | null
+          sync_failures: number | null
+          webhook_failures: number | null
+        }
+        Relationships: []
+      }
+      lead_by_source_v: {
+        Row: {
+          count: number | null
+          source: string | null
+        }
+        Relationships: []
+      }
+      lead_by_status_v: {
+        Row: {
+          count: number | null
+          status: string | null
+        }
+        Relationships: []
+      }
+      lead_metrics_v: {
+        Row: {
+          avg_days_to_convert: number | null
+          conversion_rate_pct: number | null
+          converted_leads: number | null
+          new_leads_month: number | null
+          new_leads_week: number | null
+          total_leads: number | null
+        }
+        Relationships: []
+      }
+      message_metrics_v: {
+        Row: {
+          recent_external_messages: number | null
+          total_conversations: number | null
+          total_messages: number | null
+        }
+        Relationships: []
+      }
+      org_by_pillar_v: {
+        Row: {
+          count: number | null
+          pillar: string | null
+        }
+        Relationships: []
+      }
+      org_by_relationship_v: {
+        Row: {
+          count: number | null
+          status: string | null
+        }
+        Relationships: []
+      }
+      organization_health_v: {
+        Row: {
+          factors: Json | null
+          label: string | null
+          name: string | null
+          organization_id: string | null
+          score: number | null
+        }
+        Relationships: []
+      }
+      organization_metrics_v: {
+        Row: {
+          active_organizations: number | null
+          new_orgs_month: number | null
+          total_organizations: number | null
+        }
+        Relationships: []
+      }
+      platform_health_metrics_v: {
+        Row: {
+          failed_automations: number | null
+          integration_errors: number | null
+          overdue_invoices: number | null
+          sync_failures: number | null
+          webhook_failures: number | null
+        }
+        Relationships: []
+      }
+      pricing_request_metrics_v: {
+        Row: {
+          approved_requests: number | null
+          declined_requests: number | null
+          open_requests: number | null
+          total_requests: number | null
+        }
+        Relationships: []
+      }
+      project_by_status_v: {
+        Row: {
+          count: number | null
+          status: string | null
+        }
+        Relationships: []
+      }
+      project_health_v: {
+        Row: {
+          factors: Json | null
+          label: string | null
+          name: string | null
+          organization_id: string | null
+          project_id: string | null
+          score: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_projects_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organization_health_v"
+            referencedColumns: ["organization_id"]
+          },
+          {
+            foreignKeyName: "organization_projects_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "organization_projects_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "revenue_by_org_v"
+            referencedColumns: ["organization_id"]
+          },
+        ]
+      }
+      project_metrics_v: {
+        Row: {
+          active_projects: number | null
+          completed_projects: number | null
+          overdue_milestones: number | null
+          stalled_projects: number | null
+          total_projects: number | null
+        }
+        Relationships: []
+      }
+      revenue_by_month_v: {
+        Row: {
+          invoiced: number | null
+          month: string | null
+          paid: number | null
+        }
+        Relationships: []
+      }
+      revenue_by_org_v: {
+        Row: {
+          invoiced: number | null
+          organization_id: string | null
+          organization_name: string | null
+          paid: number | null
+        }
+        Relationships: []
+      }
+      revenue_metrics_v: {
+        Row: {
+          invoices_overdue: number | null
+          invoices_paid: number | null
+          invoices_sent: number | null
+          overdue_balance: number | null
+          total_invoiced: number | null
+          total_paid: number | null
+          unpaid_balance: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       activate_organization: {
@@ -2978,6 +3735,22 @@ export type Database = {
           _ctx: Json
         }
         Returns: boolean
+      }
+      compute_organization_health: {
+        Args: { _org_id: string }
+        Returns: {
+          factors: Json
+          label: string
+          score: number
+        }[]
+      }
+      compute_project_health: {
+        Args: { _project_id: string }
+        Returns: {
+          factors: Json
+          label: string
+          score: number
+        }[]
       }
       convert_lead_to_organization: {
         Args: {

@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { ArrowLeft, Plus, Trash2, CheckCircle2, Circle, FileText, UserPlus, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { HealthScore } from "@/components/admin/HealthScore";
 import {
   PROJECT_STATUSES,
   PROJECT_STATUS_LABEL,
@@ -106,6 +107,7 @@ function AdminProjectDetail() {
 
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6">
+          <HealthScore kind="project" id={project.id} />
           {/* Settings */}
           <Card title="Project settings">
             <div className="grid gap-3 sm:grid-cols-2">

@@ -105,7 +105,7 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
             {cols.map((col) => (
               <div key={col.title}>
                 <div className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-silver-bright">

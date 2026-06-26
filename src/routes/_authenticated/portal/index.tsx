@@ -155,7 +155,7 @@ function Portal() {
   return (
     <>
       <PageHero
-        eyebrow="Client portal"
+        eyebrow="Apex Workspace"
         title={<>Welcome{firstName ? `, ${firstName}` : ""}. <span className="text-silver-dim">Your Apex Platform is being assembled.</span></>}
         description="Our engineering team is deploying your communications, automation, AI, analytics, and business systems. Follow your implementation in real time."
       />

@@ -117,15 +117,15 @@ function Home() {
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
           eyebrow="Why Apex"
-          title="Software-company standards. Organization-first empathy."
-          description="We improve before we replace. We respect the relationships, systems, and history your organization already has — then make them measurably better."
+          title="One platform. Connected systems. Compounding intelligence."
+          description="Every capability Apex ships becomes a permanent part of one connected operating system — engineered, documented, and improved on a single roadmap."
           align="center"
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            { title: "Premium, not bloated", body: "Every system we ship is documented, reversible, and built to last." },
-            { title: "Long-term partnerships", body: "We work with organizations year over year — not project to project." },
-            { title: "Technology that supports people", body: "Tools should remove friction for staff, members, customers, and clients." },
+            { title: "One platform, not ten subscriptions", body: "Website, CRM, AI, automation, analytics, portals — unified under one architecture and one accountable team." },
+            { title: "Enterprise-grade engineering", body: "Documented, observable, and reversible by design. Built to the standards Stripe, Linear, and Vercel set." },
+            { title: "Long-term partnership", body: "We measure success in years. Quarterly improvement is included — your platform gets sharper, not staler." },
           ].map((b) => (
             <div key={b.title} className="rounded-2xl surface-card p-7">
               <h3 className="font-display text-lg font-semibold text-silver-bright">{b.title}</h3>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LogOut, Phone, MessageSquare, BarChart3, Settings, FolderKanban } from "lucide-react";
+import { LogOut, Phone, MessageSquare, BarChart3, Settings, FolderKanban, Compass } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHero, Section } from "@/components/site/Section";
 

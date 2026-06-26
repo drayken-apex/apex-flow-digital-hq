@@ -163,9 +163,9 @@ function AICallExperience() {
         description="An interactive walkthrough of exactly how Apex AI handles inbound customer calls. Not a recording. Not a live demo. An educational simulation of the real flow."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/demo">Book a live demo</CTAButton>
-          <CTAButton to="/services/ai-phone" variant="ghost">
-            See the service
+          <CTAButton to="/consultation">Start Discovery</CTAButton>
+          <CTAButton to="/experiences" variant="ghost">
+            View Experiences
           </CTAButton>
         </div>
       </PageHero>
@@ -181,23 +181,23 @@ function AICallExperience() {
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
           eyebrow="Why it matters"
-          title="Speed-to-lead is the single biggest revenue lever in service."
-          description="Studies consistently show response time under 1 minute increases conversion 7×. Apex doesn't get tired, doesn't go home, and doesn't miss a call."
+          title="Speed-to-response is the single biggest lever for any organization that takes calls."
+          description="Studies consistently show response time under one minute increases conversion 7×. Apex AI doesn't get tired, doesn't go home, and doesn't miss a call."
         />
       </Section>
 
       <Section className="pb-32 border-t border-white/[0.06]">
         <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-16">
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">
-            Want to hear it for yourself?
+            Want to hear it for your organization?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-silver-dim">
-            Book a real demo and we'll show you Apex AI answering a call live, using your business name.
+            Discovery is how we tailor an AI voice, scripts, and routing to the calls your organization actually receives.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/demo">Book a demo</CTAButton>
-            <CTAButton to="/pricing" variant="ghost">
-              See pricing
+            <CTAButton to="/consultation">Start Discovery</CTAButton>
+            <CTAButton to="/capabilities" variant="ghost">
+              Explore Capabilities
             </CTAButton>
           </div>
         </div>

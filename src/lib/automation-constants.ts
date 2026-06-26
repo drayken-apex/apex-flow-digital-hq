@@ -48,6 +48,7 @@ export const TRIGGER_LABEL: Record<AutomationTrigger, string> = {
   project_status_changed: "Project status changed",
   milestone_completed: "Milestone completed",
   document_uploaded: "Document uploaded",
+  integration_event: "Integration event",
   agreement_sent: "Agreement sent",
   agreement_accepted: "Agreement accepted",
   invoice_sent: "Invoice sent",

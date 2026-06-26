@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LogOut, Phone, MessageSquare, BarChart3, Settings, FolderKanban, Compass } from "lucide-react";
+import { LogOut, Phone, MessageSquare, BarChart3, Settings, FolderKanban, Compass, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHero, Section } from "@/components/site/Section";
 
@@ -75,6 +75,21 @@ function Portal() {
                 <div>
                   <div className="font-display text-lg font-semibold text-silver-bright">Discovery & roadmap</div>
                   <div className="text-sm text-silver-dim">Your discovery summary, roadmap, and recommendations.</div>
+                </div>
+              </div>
+            </Link>
+
+            <Link
+              to="/portal/capabilities"
+              className="block rounded-2xl surface-card p-6 transition-colors hover:bg-white/[0.04]"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/12 text-primary">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="font-display text-lg font-semibold text-silver-bright">Capabilities & pricing</div>
+                  <div className="text-sm text-silver-dim">Browse capabilities and request new initiatives.</div>
                 </div>
               </div>
             </Link>

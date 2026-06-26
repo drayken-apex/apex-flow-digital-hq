@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map } from "lucide-react";
+import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   ssr: false,
@@ -30,6 +30,8 @@ const NAV = [
   { to: "/admin/projects", label: "Projects", icon: FolderKanban, exact: false },
   { to: "/admin/discovery", label: "Discovery", icon: Compass, exact: false },
   { to: "/admin/roadmaps", label: "Roadmaps", icon: Map, exact: false },
+  { to: "/admin/capabilities", label: "Capabilities", icon: Sparkles, exact: false },
+  { to: "/admin/pricing-requests", label: "Pricing Requests", icon: DollarSign, exact: false },
   { to: "/admin/testimonials", label: "Testimonials", icon: Quote, exact: false },
   { to: "/admin/case-studies", label: "Case Studies", icon: FileText, exact: false },
 ] as const;

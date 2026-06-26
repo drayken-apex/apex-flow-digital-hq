@@ -14,6 +14,122 @@ export type Database = {
   }
   public: {
     Tables: {
+      capabilities: {
+        Row: {
+          build_relationship_available: boolean
+          build_transfer_available: boolean
+          category: Database["public"]["Enums"]["capability_category"]
+          created_at: string
+          created_by: string | null
+          display_order: number
+          full_description: string | null
+          id: string
+          is_active: boolean
+          is_public_preview: boolean
+          name: string
+          recommended_pillar_min:
+            | Database["public"]["Enums"]["flow_pillar"]
+            | null
+          short_description: string | null
+          slug: string
+          updated_at: string
+        }
+        Insert: {
+          build_relationship_available?: boolean
+          build_transfer_available?: boolean
+          category?: Database["public"]["Enums"]["capability_category"]
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          full_description?: string | null
+          id?: string
+          is_active?: boolean
+          is_public_preview?: boolean
+          name: string
+          recommended_pillar_min?:
+            | Database["public"]["Enums"]["flow_pillar"]
+            | null
+          short_description?: string | null
+          slug: string
+          updated_at?: string
+        }
+        Update: {
+          build_relationship_available?: boolean
+          build_transfer_available?: boolean
+          category?: Database["public"]["Enums"]["capability_category"]
+          created_at?: string
+          created_by?: string | null
+          display_order?: number
+          full_description?: string | null
+          id?: string
+          is_active?: boolean
+          is_public_preview?: boolean
+          name?: string
+          recommended_pillar_min?:
+            | Database["public"]["Enums"]["flow_pillar"]
+            | null
+          short_description?: string | null
+          slug?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      capability_pricing: {
+        Row: {
+          build_relationship_available: boolean
+          build_transfer_available: boolean
+          capability_id: string
+          created_at: string
+          custom_required: boolean
+          id: string
+          internal_notes: string | null
+          monthly_price: number | null
+          notes: string | null
+          pricing_type: Database["public"]["Enums"]["pricing_type"]
+          setup_price: number | null
+          starting_price: number | null
+          updated_at: string
+        }
+        Insert: {
+          build_relationship_available?: boolean
+          build_transfer_available?: boolean
+          capability_id: string
+          created_at?: string
+          custom_required?: boolean
+          id?: string
+          internal_notes?: string | null
+          monthly_price?: number | null
+          notes?: string | null
+          pricing_type?: Database["public"]["Enums"]["pricing_type"]
+          setup_price?: number | null
+          starting_price?: number | null
+          updated_at?: string
+        }
+        Update: {
+          build_relationship_available?: boolean
+          build_transfer_available?: boolean
+          capability_id?: string
+          created_at?: string
+          custom_required?: boolean
+          id?: string
+          internal_notes?: string | null
+          monthly_price?: number | null
+          notes?: string | null
+          pricing_type?: Database["public"]["Enums"]["pricing_type"]
+          setup_price?: number | null
+          starting_price?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "capability_pricing_capability_id_fkey"
+            columns: ["capability_id"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       case_studies: {
         Row: {
           challenge: string | null
@@ -456,6 +572,47 @@ export type Database = {
           },
         ]
       }
+      organization_pricing_access: {
+        Row: {
+          created_at: string
+          enabled: boolean
+          granted_at: string | null
+          granted_by: string | null
+          id: string
+          notes: string | null
+          organization_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          enabled?: boolean
+          granted_at?: string | null
+          granted_by?: string | null
+          id?: string
+          notes?: string | null
+          organization_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          enabled?: boolean
+          granted_at?: string | null
+          granted_by?: string | null
+          id?: string
+          notes?: string | null
+          organization_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_pricing_access_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_projects: {
         Row: {
           completed_at: string | null
@@ -641,6 +798,67 @@ export type Database = {
             columns: ["source_lead_id"]
             isOneToOne: false
             referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pricing_requests: {
+        Row: {
+          capability_id: string
+          converted_project_id: string | null
+          created_at: string
+          id: string
+          internal_notes: string | null
+          message: string | null
+          organization_id: string
+          requested_by: string | null
+          status: Database["public"]["Enums"]["pricing_request_status"]
+          updated_at: string
+        }
+        Insert: {
+          capability_id: string
+          converted_project_id?: string | null
+          created_at?: string
+          id?: string
+          internal_notes?: string | null
+          message?: string | null
+          organization_id: string
+          requested_by?: string | null
+          status?: Database["public"]["Enums"]["pricing_request_status"]
+          updated_at?: string
+        }
+        Update: {
+          capability_id?: string
+          converted_project_id?: string | null
+          created_at?: string
+          id?: string
+          internal_notes?: string | null
+          message?: string | null
+          organization_id?: string
+          requested_by?: string | null
+          status?: Database["public"]["Enums"]["pricing_request_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pricing_requests_capability_id_fkey"
+            columns: ["capability_id"]
+            isOneToOne: false
+            referencedRelation: "capabilities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pricing_requests_converted_project_id_fkey"
+            columns: ["converted_project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pricing_requests_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -1193,6 +1411,10 @@ export type Database = {
         }
         Returns: string
       }
+      convert_pricing_request_to_project: {
+        Args: { _request_id: string }
+        Returns: string
+      }
       convert_recommendation_to_project: {
         Args: { _recommendation_id: string }
         Returns: string
@@ -1217,6 +1439,7 @@ export type Database = {
         Returns: boolean
       }
       project_org: { Args: { _project_id: string }; Returns: string }
+      user_has_pricing_access: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "customer" | "partner" | "referrer" | "employee"
@@ -1227,6 +1450,15 @@ export type Database = {
         | "50k_150k"
         | "150k_plus"
         | "undisclosed"
+      capability_category:
+        | "business_presence"
+        | "business_communications"
+        | "business_operations"
+        | "business_strategy"
+        | "business_intelligence"
+        | "custom_development"
+        | "apex_core"
+        | "other"
       discovery_status:
         | "requested"
         | "scheduled"
@@ -1264,6 +1496,18 @@ export type Database = {
         | "real_estate"
         | "trades"
         | "other"
+      pricing_request_status:
+        | "requested"
+        | "reviewing"
+        | "approved"
+        | "declined"
+        | "converted"
+      pricing_type:
+        | "one_time"
+        | "monthly"
+        | "setup_plus_monthly"
+        | "custom"
+        | "consultation_based"
       project_priority: "low" | "medium" | "high" | "critical"
       project_status:
         | "planned"
@@ -1346,6 +1590,10 @@ export type Database = {
         | "roadmap_item_converted"
         | "recommendation_created"
         | "recommendation_converted"
+        | "capability_requested"
+        | "pricing_request_status_changed"
+        | "pricing_request_converted"
+        | "pricing_access_granted"
       timeline_preference:
         | "immediate"
         | "one_to_three_months"
@@ -1488,6 +1736,16 @@ export const Constants = {
         "150k_plus",
         "undisclosed",
       ],
+      capability_category: [
+        "business_presence",
+        "business_communications",
+        "business_operations",
+        "business_strategy",
+        "business_intelligence",
+        "custom_development",
+        "apex_core",
+        "other",
+      ],
       discovery_status: [
         "requested",
         "scheduled",
@@ -1529,6 +1787,20 @@ export const Constants = {
         "real_estate",
         "trades",
         "other",
+      ],
+      pricing_request_status: [
+        "requested",
+        "reviewing",
+        "approved",
+        "declined",
+        "converted",
+      ],
+      pricing_type: [
+        "one_time",
+        "monthly",
+        "setup_plus_monthly",
+        "custom",
+        "consultation_based",
       ],
       project_priority: ["low", "medium", "high", "critical"],
       project_status: [
@@ -1619,6 +1891,10 @@ export const Constants = {
         "roadmap_item_converted",
         "recommendation_created",
         "recommendation_converted",
+        "capability_requested",
+        "pricing_request_status_changed",
+        "pricing_request_converted",
+        "pricing_access_granted",
       ],
       timeline_preference: [
         "immediate",

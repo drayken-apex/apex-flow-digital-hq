@@ -75,7 +75,7 @@ function AdminProjectDetail() {
 
   useEffect(() => { load(); }, [load]);
 
-  const patch = async (fields: Partial<Project>) => {
+  const patch = async (fields: Partial<Omit<Project, "organizations">>) => {
     await supabase.from("organization_projects").update(fields).eq("id", id);
     load();
   };

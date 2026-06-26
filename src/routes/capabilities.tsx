@@ -1,19 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageHero, Section, SectionHeader, CTAButton } from "@/components/site/Section";
 import {
-  Globe, Search, Image as ImageIcon,
-  PhoneCall, MessageSquare, Mail,
-  Workflow, Database, CalendarCheck2,
-  Compass, BarChart3, Bot, Code2, Sparkles, ArrowUpRight,
+  Globe, Search, Palette, LayoutTemplate, MousePointerClick, Star,
+  PhoneCall, Bot, MessageSquare, Mail, MessagesSquare, CalendarCheck2, ThumbsUp,
+  Database, Workflow, CalendarDays, Truck, UserSquare2, UsersRound, Receipt, Settings2,
+  LineChart, BarChart3, Activity, TrendingUp, Brain, FileBarChart2,
+  Code2, Cpu, Plug, Building2, Smartphone, Zap,
+  Cloud, ShieldCheck, MonitorSmartphone, LifeBuoy, KeyRound, Server,
+  Layers, ArrowUpRight, Sparkles,
 } from "lucide-react";
 
 export const Route = createFileRoute("/capabilities")({
   head: () => ({
     meta: [
       { title: "Capabilities — Apex Flow Solutions" },
-      { name: "description", content: "Every capability Apex offers, organized by area of improvement — presence, communications, operations, strategy, intelligence, custom development, and future platform services." },
-      { property: "og:title", content: "Apex Capabilities" },
-      { property: "og:description", content: "Areas of improvement Apex delivers for organizations of every size." },
+      { name: "description", content: "Every product inside the Apex operating platform — Digital Presence, Customer Engagement, Operations, Business Intelligence, Engineering, and Infrastructure." },
+      { property: "og:title", content: "Apex Capabilities — One Connected Platform" },
+      { property: "og:description", content: "Every Apex product is a module inside one connected operating platform." },
       { property: "og:url", content: "/capabilities" },
     ],
     links: [{ rel: "canonical", href: "/capabilities" }],
@@ -24,77 +27,104 @@ export const Route = createFileRoute("/capabilities")({
 type Capability = {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
-  what: string;
-  why: string;
-  solves: string;
-  related: string[];
+  body: string;
   href?: string;
 };
 
-const areas: { id: string; name: string; description: string; items: Capability[] }[] = [
+type Area = {
+  id: string;
+  name: string;
+  tagline: string;
+  icon: React.ComponentType<{ className?: string }>;
+  items: Capability[];
+};
+
+const areas: Area[] = [
   {
     id: "presence",
-    name: "Business Presence",
-    description: "How your organization shows up online — the first impression, the lasting impression.",
+    name: "Digital Presence",
+    tagline: "How your business shows up — and converts.",
+    icon: Globe,
     items: [
-      { icon: Globe, title: "Premium Website Development", what: "Hand-crafted, conversion-engineered websites built to software-company standards.", why: "Your website is the front door. It should reflect the quality of the organization behind it.", solves: "Outdated, slow, generic, or template-driven sites that fail to build trust or convert visitors.", related: ["SEO & Local Discovery", "Brand & Visual Identity"], href: "/services/website-development" },
-      { icon: Search, title: "SEO & Local Discovery", what: "Technical SEO, local presence, and content systems that earn rankings over time.", why: "Discoverability is the cheapest acquisition channel an organization can build.", solves: "Invisible search presence, weak local listings, and unranked content.", related: ["Premium Website Development", "Analytics & Intelligence"], href: "/services/digital-growth" },
-      { icon: ImageIcon, title: "Brand & Visual Identity", what: "Logos, type systems, color systems, and visual guidelines for organizations that want consistency.", why: "Cohesive identity signals seriousness — to members, customers, donors, and partners.", solves: "Inconsistent visuals across web, print, social, and internal materials.", related: ["Premium Website Development"], href: "/services/website-development" },
+      { icon: Globe, title: "Premium Website Development", body: "Hand-engineered marketing sites built to software-company standards.", href: "/services/website-development" },
+      { icon: Search, title: "SEO & Local Discovery", body: "Technical SEO, content systems, and local presence engineered to compound.", href: "/services/digital-growth" },
+      { icon: Palette, title: "Brand Identity Systems", body: "Logos, type, color, and visual guidelines for organizations that want consistency." },
+      { icon: LayoutTemplate, title: "Landing Pages", body: "Campaign-grade, conversion-tuned landing surfaces wired to your CRM." },
+      { icon: MousePointerClick, title: "Conversion Optimization", body: "Experimentation, analytics, and continuous improvement of every funnel." },
+      { icon: Star, title: "Reputation Management", body: "Review velocity, response automation, and visible social proof." },
     ],
   },
   {
-    id: "communications",
-    name: "Business Communications",
-    description: "How your organization talks with the people it serves.",
+    id: "engagement",
+    name: "Customer Engagement",
+    tagline: "Every conversation, captured and continued.",
+    icon: MessagesSquare,
     items: [
-      { icon: PhoneCall, title: "AI Phone Systems", what: "Natural-sounding AI that answers, qualifies, schedules, and routes calls — 24/7.", why: "Every unanswered call is a relationship lost. AI prevents that without replacing your team.", solves: "Missed calls, voicemail-only after-hours, slow callback windows.", related: ["AI Customer Communication", "Scheduling Systems"], href: "/services/ai-phone" },
-      { icon: MessageSquare, title: "AI Customer Communication", what: "Two-way SMS, chat, and conversational AI that responds instantly and follows up automatically.", why: "Modern audiences expect responsive, conversational service — at any hour.", solves: "Slow follow-up, dropped threads, inconsistent messaging.", related: ["AI Phone Systems", "CRM & Workflow Integration"], href: "/services/ai-communication" },
-      { icon: Mail, title: "Email & Outreach Systems", what: "Lifecycle emails, newsletters, and outreach automations that run on their own.", why: "Email still delivers the highest ROI of any channel — when it's done with care.", solves: "Inconsistent sending, unsegmented lists, broken deliverability.", related: ["AI Customer Communication", "Analytics & Intelligence"] },
+      { icon: Bot, title: "AI Receptionist", body: "A natural-sounding AI that answers, qualifies, and routes every call 24/7.", href: "/services/ai-phone" },
+      { icon: PhoneCall, title: "AI Phone Systems", body: "Programmable voice with intelligent escalation paths to your team." },
+      { icon: MessageSquare, title: "SMS Automation", body: "Two-way SMS journeys that follow up until the lead converts.", href: "/services/ai-communication" },
+      { icon: Mail, title: "Email Automation", body: "Lifecycle and outreach automations that run on their own." },
+      { icon: MessagesSquare, title: "Live Chat", body: "Web chat with human and AI handoff, fully wired into the CRM." },
+      { icon: CalendarCheck2, title: "Appointment Scheduling", body: "Online booking, smart routing, reminders, and calendar sync.", href: "/services/scheduling" },
+      { icon: ThumbsUp, title: "Review Automation", body: "Trigger-based review requests that grow your reputation passively." },
     ],
   },
   {
     id: "operations",
-    name: "Business Operations",
-    description: "The internal systems that keep your organization running.",
+    name: "Operations Platform",
+    tagline: "The internal systems that keep the business running.",
+    icon: Workflow,
     items: [
-      { icon: Workflow, title: "Business Automation", what: "Custom automations that eliminate repetitive work — intake, dispatch, reminders, invoicing.", why: "Your people should spend time on people, not on copy-paste.", solves: "Manual handoffs, errors from repetition, hours wasted on admin.", related: ["CRM & Workflow Integration", "Scheduling Systems"], href: "/services/business-automation" },
-      { icon: Database, title: "CRM & Workflow Integration", what: "A single source of truth for contacts, organizations, projects, and revenue — wired into existing tools.", why: "One trustworthy record beats five conflicting spreadsheets.", solves: "Scattered data, duplicated entries, missing context.", related: ["Business Automation", "Analytics & Intelligence"], href: "/services/crm-workflows" },
-      { icon: CalendarCheck2, title: "Scheduling Systems", what: "Online booking, smart routing, reminders, and calendar sync.", why: "The fewer steps between interest and booking, the higher the conversion.", solves: "Phone tag, double-bookings, no-shows.", related: ["AI Phone Systems", "Business Automation"], href: "/services/scheduling" },
-    ],
-  },
-  {
-    id: "strategy",
-    name: "Business Strategy",
-    description: "Outside perspective from a team that's seen what works.",
-    items: [
-      { icon: Compass, title: "Discovery & Roadmap Consulting", what: "Structured discovery sessions and prioritized roadmaps for organizations evaluating where to invest next.", why: "Strategy without sequencing is just a wish list. We sequence by impact.", solves: "Uncertainty about what to build first or what to fix next.", related: ["Custom Development"] },
-      { icon: Sparkles, title: "Digital Transformation Advising", what: "Long-form advisory engagements for organizations modernizing from legacy systems.", why: "Transformation is risky when done blind — and reversible when planned.", solves: "Costly missteps from rip-and-replace migrations.", related: ["Discovery & Roadmap Consulting"] },
+      { icon: Database, title: "CRM", body: "One source of truth for contacts, organizations, projects, and revenue.", href: "/services/crm-workflows" },
+      { icon: Workflow, title: "Workflow Automation", body: "Custom automations that eliminate intake, dispatch, reminders, and invoicing busywork.", href: "/services/business-automation" },
+      { icon: CalendarDays, title: "Scheduling", body: "Online booking, smart routing, and team calendars in one place." },
+      { icon: Truck, title: "Dispatch", body: "Job assignment, routing, and field communications, automated." },
+      { icon: UserSquare2, title: "Customer Portal", body: "Branded portal where customers track projects, invoices, and conversations." },
+      { icon: UsersRound, title: "Team Portal", body: "Employee workspaces for projects, messages, and operational tasks." },
+      { icon: Receipt, title: "Invoicing", body: "Quotes, invoices, payment links, and subscriptions — connected to the CRM." },
+      { icon: Settings2, title: "Internal Operations", body: "Custom modules to model your unique back-office processes." },
     ],
   },
   {
     id: "intelligence",
     name: "Business Intelligence",
-    description: "Making the numbers visible — and useful.",
+    tagline: "Make the numbers visible — and useful.",
+    icon: LineChart,
     items: [
-      { icon: BarChart3, title: "Analytics & Intelligence", what: "Dashboards, executive reporting, and health scoring across leads, revenue, projects, and operations.", why: "If leadership can't see it, leadership can't improve it.", solves: "Decisions made by gut rather than data.", related: ["CRM & Workflow Integration"] },
-      { icon: Bot, title: "AI Decision Support", what: "Custom AI assistants and decision-support tools trained on your organization's data.", why: "AI is most valuable when it knows your context — not the public internet's.", solves: "Knowledge trapped in documents, inboxes, and people's heads.", related: ["Analytics & Intelligence", "Custom Development"] },
+      { icon: BarChart3, title: "Executive Dashboards", body: "Real-time leadership dashboards spanning every Apex module." },
+      { icon: TrendingUp, title: "Revenue Analytics", body: "Pipeline, conversion, retention, and lifetime value at a glance." },
+      { icon: Activity, title: "KPI Monitoring", body: "Health scoring across leads, organizations, projects, and operations." },
+      { icon: LineChart, title: "Forecasting", body: "Predictive views of demand, capacity, and revenue runway." },
+      { icon: Brain, title: "AI Decision Support", body: "Custom AI assistants trained on your organization's data and context." },
+      { icon: FileBarChart2, title: "Operational Reporting", body: "Scheduled, exportable reports for finance, ops, and the board." },
     ],
   },
   {
-    id: "custom",
-    name: "Custom Development",
-    description: "Bespoke software for organizations with needs the catalog doesn't cover.",
+    id: "engineering",
+    name: "Engineering",
+    tagline: "Bespoke software for needs the catalog doesn't cover.",
+    icon: Code2,
     items: [
-      { icon: Code2, title: "Custom Applications", what: "Internal tools, member portals, donor systems, scheduling engines, and full custom platforms.", why: "Some workflows are too specific for off-the-shelf software.", solves: "Forcing your organization to fit someone else's product.", related: ["CRM & Workflow Integration", "AI Decision Support"] },
-      { icon: Sparkles, title: "Custom AI Systems", what: "Specialized AI agents and assistants tailored to your operation.", why: "Generic AI is interesting. AI built for your organization is useful.", solves: "Mismatched off-the-shelf AI tools that don't understand your context.", related: ["AI Decision Support", "Custom Applications"] },
+      { icon: Code2, title: "Custom Software", body: "Internal tools, member portals, and full custom platforms." },
+      { icon: Cpu, title: "AI Systems", body: "Specialized AI agents and pipelines tailored to your operation." },
+      { icon: Plug, title: "API Integrations", body: "Connect Apex to anything — ERPs, payment processors, vertical SaaS." },
+      { icon: Building2, title: "Internal Platforms", body: "Multi-tenant internal apps for distributed teams and franchises." },
+      { icon: Smartphone, title: "Mobile Apps", body: "Native and cross-platform mobile experiences wired into your data." },
+      { icon: Zap, title: "Automation Engines", body: "Event-driven engines that power complex business logic at scale." },
     ],
   },
   {
-    id: "future",
-    name: "Future Platform Services",
-    description: "What we're building next, available to long-term Apex partners first.",
+    id: "infrastructure",
+    name: "Infrastructure",
+    tagline: "Enterprise-grade foundations included by default.",
+    icon: Cloud,
     items: [
-      { icon: Sparkles, title: "Apex Platform Services", what: "Hosted Apex-native capabilities — billing, agreements, portals, automation, intelligence — delivered as a unified platform.", why: "Long-term partners benefit from compounding platform improvements at no extra cost.", solves: "The cost and fragility of stitching disconnected SaaS tools together.", related: ["Custom Applications", "Analytics & Intelligence"] },
+      { icon: Cloud, title: "Cloud Hosting", body: "Global edge hosting with managed deployments and zero-downtime releases." },
+      { icon: ShieldCheck, title: "Security", body: "RLS, audit logging, secret management, and security reviews on every build." },
+      { icon: MonitorSmartphone, title: "Monitoring", body: "Application, infrastructure, and uptime observability on one pane." },
+      { icon: LifeBuoy, title: "Disaster Recovery", body: "Automated backups, restore drills, and recovery runbooks." },
+      { icon: KeyRound, title: "Identity Management", body: "SSO, role-based access, and lifecycle management." },
+      { icon: Server, title: "Managed Infrastructure", body: "We own the uptime so your team owns the outcomes." },
     ],
   },
 ];
@@ -104,12 +134,12 @@ function Page() {
     <>
       <PageHero
         eyebrow="Capabilities"
-        title={<>Every area Apex can improve.</>}
-        description="Organized by area of improvement. Pick what your organization needs today — stack what you'll need tomorrow."
+        title={<>Every product inside one connected platform.</>}
+        description="Apex isn't a menu of services — it's an operating system. Every capability below is a module on the same architecture, sharing the same data, identity, and automation layer."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/consultation">Start Discovery</CTAButton>
-          <CTAButton to="/flow-pillars" variant="ghost">See Flow Pillars</CTAButton>
+          <CTAButton to="/build">Build Your Platform</CTAButton>
+          <CTAButton to="/ecosystem" variant="ghost">See how they connect</CTAButton>
         </div>
       </PageHero>
 
@@ -118,34 +148,29 @@ function Page() {
         <div className="flex flex-wrap gap-2">
           {areas.map((a) => (
             <a key={a.id} href={`#${a.id}`} className="chip hover:border-primary/40 hover:text-silver-bright">
-              {a.name}
+              <a.icon className="h-3.5 w-3.5" /> {a.name}
             </a>
           ))}
+          <a href="#apex-platform" className="chip border-primary/40 text-primary hover:text-silver-bright">
+            <Layers className="h-3.5 w-3.5" /> The Apex Platform
+          </a>
         </div>
       </Section>
 
       {areas.map((area) => (
         <Section key={area.id} className="border-t border-white/[0.06]">
           <div id={area.id} className="scroll-mt-24">
-            <SectionHeader eyebrow={area.name} title={area.name} description={area.description} />
-            <div className="mt-12 grid gap-5 md:grid-cols-2">
+            <SectionHeader eyebrow={area.name} title={area.name} description={area.tagline} />
+            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {area.items.map((c) => (
-                <article key={c.title} className="rounded-2xl surface-card p-7 h-full flex flex-col">
-                  <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+                <article key={c.title} className="group rounded-2xl surface-card surface-card-hover p-6 h-full flex flex-col">
+                  <div className="mb-5 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
                     <c.icon className="h-5 w-5" />
                   </div>
-                  <h3 className="font-display text-xl font-semibold text-silver-bright">{c.title}</h3>
-                  <dl className="mt-4 space-y-3 text-sm leading-relaxed text-silver-dim flex-1">
-                    <div><dt className="text-xs uppercase tracking-[0.14em] text-silver/60">What it is</dt><dd className="mt-1">{c.what}</dd></div>
-                    <div><dt className="text-xs uppercase tracking-[0.14em] text-silver/60">Why choose it</dt><dd className="mt-1">{c.why}</dd></div>
-                    <div><dt className="text-xs uppercase tracking-[0.14em] text-silver/60">Problems it solves</dt><dd className="mt-1">{c.solves}</dd></div>
-                  </dl>
-                  <div className="mt-5 border-t border-white/[0.06] pt-4 text-xs text-silver-dim">
-                    <span className="uppercase tracking-[0.14em] text-silver/60">Related:</span>{" "}
-                    {c.related.join(" · ")}
-                  </div>
+                  <h3 className="font-display text-lg font-semibold text-silver-bright">{c.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-silver-dim">{c.body}</p>
                   {c.href && (
-                    <Link to={c.href} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    <Link to={c.href} className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary opacity-80 transition-opacity group-hover:opacity-100">
                       Learn more <ArrowUpRight className="h-4 w-4" />
                     </Link>
                   )}
@@ -156,13 +181,35 @@ function Page() {
         </Section>
       ))}
 
+      {/* The Apex Platform (was Future Platform Services) */}
+      <Section className="border-t border-white/[0.06]">
+        <div id="apex-platform" className="scroll-mt-24">
+          <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 md:p-16">
+            <div aria-hidden className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
+            <div className="relative max-w-3xl">
+              <div className="chip-blue mb-5"><Layers className="h-3.5 w-3.5" /> The Apex Platform</div>
+              <h2 className="text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
+                Every capability Apex builds becomes part of one connected business operating system.
+              </h2>
+              <p className="mt-5 text-pretty text-silver-dim md:text-lg">
+                The Apex Platform is the long-term vision your investment compounds into. Every module you adopt — presence, engagement, operations, intelligence — shares one identity layer, one data model, one automation engine, and one executive view. The longer you partner with Apex, the more leverage the platform creates.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <CTAButton to="/ecosystem">See the Ecosystem</CTAButton>
+                <CTAButton to="/flow-pillars" variant="ghost">View Flow Pillars</CTAButton>
+              </div>
+            </div>
+          </div>
+        </div>
+      </Section>
+
       <Section className="border-t border-white/[0.06] pb-32">
         <div className="mx-auto max-w-2xl rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-14">
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Not sure where to start?</h2>
-          <p className="mx-auto mt-4 max-w-md text-silver-dim">Discovery surfaces the right capabilities for your organization — without a sales pitch.</p>
+          <p className="mx-auto mt-4 max-w-md text-silver-dim">The Discovery Builder maps the right Apex modules to your industry, size, and goals — in under two minutes.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/consultation">Start Discovery</CTAButton>
-            <CTAButton to="/build" variant="ghost">Try the Solution Builder</CTAButton>
+            <CTAButton to="/build">Build Your Platform</CTAButton>
+            <CTAButton to="/pricing" variant="ghost">View Pricing</CTAButton>
           </div>
         </div>
       </Section>

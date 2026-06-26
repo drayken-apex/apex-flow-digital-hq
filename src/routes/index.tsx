@@ -15,17 +15,17 @@ import { CTAButton, Section, SectionHeader } from "@/components/site/Section";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Apex Flow Solutions — Premium Intelligent Business Platform" },
+      { title: "Apex Flow Solutions — One Platform. Every System Your Business Needs." },
       {
         name: "description",
         content:
-          "Apex Flow Solutions builds the systems organizations rely on to grow — websites, communications, automation, and intelligence. Start Discovery to learn what we can improve for you.",
+          "Apex unifies AI, automation, communications, CRM, analytics, websites, customer experiences, and custom software into one connected business operating platform.",
       },
-      { property: "og:title", content: "Apex Flow Solutions" },
+      { property: "og:title", content: "Apex Flow Solutions — One Operating Platform" },
       {
         property: "og:description",
         content:
-          "A premium intelligent business platform for organizations of every size.",
+          "Replace fragmented subscriptions with one intelligent business operating platform.",
       },
       { property: "og:url", content: "/" },
     ],
@@ -35,11 +35,11 @@ export const Route = createFileRoute("/")({
 });
 
 const quickLinks = [
-  { to: "/how-it-works", label: "How It Works", icon: Workflow, body: "The Apex process, end to end." },
-  { to: "/capabilities", label: "Capabilities", icon: Layers, body: "Every area we can improve." },
-  { to: "/flow-pillars", label: "Flow Pillars", icon: Sparkles, body: "Where your organization fits today." },
-  { to: "/our-approach", label: "Our Approach", icon: Compass, body: "The philosophy behind every build." },
-  { to: "/proof", label: "Proof", icon: ShieldCheck, body: "Trust, transparency, results." },
+  { to: "/how-it-works", label: "How It Works", icon: Workflow, body: "The Apex implementation process, end to end." },
+  { to: "/capabilities", label: "Capabilities", icon: Layers, body: "Every product inside the platform." },
+  { to: "/ecosystem", label: "The Apex Ecosystem", icon: Sparkles, body: "How every capability connects." },
+  { to: "/flow-pillars", label: "Flow Pillars", icon: Compass, body: "Where your organization fits today." },
+  { to: "/our-approach", label: "Our Approach", icon: ShieldCheck, body: "The principles behind the platform." },
   { to: "/knowledge", label: "Knowledge", icon: BookOpen, body: "Guides, articles, and resources." },
 ];
 
@@ -58,20 +58,20 @@ function Home() {
           <div className="mx-auto max-w-3xl text-center animate-float-up">
             <div className="chip mb-6 inline-flex">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
-              A premium intelligent business platform
+              The operational intelligence platform
             </div>
             <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-silver-bright md:text-6xl lg:text-7xl">
-              The systems your organization{" "}
-              <span className="text-gradient-blue">runs on tomorrow.</span>
+              One Platform.{" "}
+              <span className="text-gradient-blue">Every system your business needs.</span>
             </h1>
             <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
-              Apex Flow Solutions partners with organizations of every size to
-              improve presence, communications, operations, and intelligence —
-              with software-company standards and a relationship-first
-              philosophy.
+              Apex unifies AI, automation, communications, CRM, analytics,
+              websites, customer experiences, and custom software into one
+              connected business operating platform — replacing the dozens of
+              disconnected subscriptions you stitched together to get here.
             </p>
             <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-              <CTAButton to="/consultation">Start Discovery</CTAButton>
+              <CTAButton to="/build">Build Your Platform</CTAButton>
               <CTAButton to="/capabilities" variant="ghost">
                 Explore Capabilities
               </CTAButton>
@@ -84,15 +84,16 @@ function Home() {
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <div className="chip-blue mb-5">About Apex</div>
+            <div className="chip-blue mb-5">The Apex thesis</div>
             <h2 className="text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
-              Built for organizations that take themselves seriously.
+              Businesses shouldn't have to stitch together their own software stack.
             </h2>
             <p className="mt-5 text-pretty text-lg leading-relaxed text-silver-dim">
-              We work with startups, small businesses, growing companies,
-              nonprofits, churches, schools, healthcare and community
-              organizations — anyone who wants modern systems without the
-              agency markup. Missouri-registered, founder-led, U.S.-operated.
+              The modern business runs on twenty disconnected tools that don't
+              talk to each other. Apex replaces that fragmentation with one
+              intelligent operating platform — engineered to the standards of
+              the software companies you admire, operated like a long-term
+              partner.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -116,15 +117,15 @@ function Home() {
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
           eyebrow="Why Apex"
-          title="Software-company standards. Organization-first empathy."
-          description="We improve before we replace. We respect the relationships, systems, and history your organization already has — then make them measurably better."
+          title="One platform. Connected systems. Compounding intelligence."
+          description="Every capability Apex ships becomes a permanent part of one connected operating system — engineered, documented, and improved on a single roadmap."
           align="center"
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            { title: "Premium, not bloated", body: "Every system we ship is documented, reversible, and built to last." },
-            { title: "Long-term partnerships", body: "We work with organizations year over year — not project to project." },
-            { title: "Technology that supports people", body: "Tools should remove friction for staff, members, customers, and clients." },
+            { title: "One platform, not ten subscriptions", body: "Website, CRM, AI, automation, analytics, portals — unified under one architecture and one accountable team." },
+            { title: "Enterprise-grade engineering", body: "Documented, observable, and reversible by design. Built to the standards Stripe, Linear, and Vercel set." },
+            { title: "Long-term partnership", body: "We measure success in years. Quarterly improvement is included — your platform gets sharper, not staler." },
           ].map((b) => (
             <div key={b.title} className="rounded-2xl surface-card p-7">
               <h3 className="font-display text-lg font-semibold text-silver-bright">{b.title}</h3>
@@ -192,8 +193,8 @@ function Home() {
               else.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <CTAButton to="/consultation">Start Discovery</CTAButton>
-              <CTAButton to="/how-it-works" variant="ghost">See how it works</CTAButton>
+              <CTAButton to="/build">Build Your Platform</CTAButton>
+              <CTAButton to="/ecosystem" variant="ghost">See the Ecosystem</CTAButton>
             </div>
           </div>
         </div>

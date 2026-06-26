@@ -6,12 +6,13 @@ import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
 const primary = [
-  { to: "/how-it-works", label: "How It Works" },
   { to: "/capabilities", label: "Capabilities" },
+  { to: "/ecosystem", label: "Ecosystem" },
+  { to: "/how-it-works", label: "How It Works" },
   { to: "/flow-pillars", label: "Flow Pillars" },
-  { to: "/our-approach", label: "Our Approach" },
-  { to: "/knowledge", label: "Knowledge" },
+  { to: "/our-approach", label: "Approach" },
   { to: "/pricing", label: "Pricing" },
+  { to: "/knowledge", label: "Knowledge" },
 ] as const;
 
 export function SiteHeader() {

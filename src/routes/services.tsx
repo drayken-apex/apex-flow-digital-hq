@@ -134,24 +134,48 @@ function ServicesPage() {
     <>
       <PageHero
         eyebrow="Services"
-        title={<>One studio. Every system your business needs to scale.</>}
-        description="From the first ring to the final invoice, Apex Flow Solutions designs, builds, and operates the technology that lets service businesses grow without adding overhead."
+        title={<>Four pillars. One studio. Built for small and mid-sized businesses.</>}
+        description="Apex is structured into four distinct service lines so you always know what you're buying. Home services is our launch market — but the platform fits any SMB that runs on customer communication, scheduling, and follow-up."
       >
         <div className="flex flex-wrap gap-3">
           <CTAButton to="/demo">Book a demo</CTAButton>
-          <CTAButton to="/pricing" variant="ghost">
-            See pricing
+          <CTAButton to="/consultation" variant="ghost">
+            Free consultation
           </CTAButton>
         </div>
       </PageHero>
 
-      <Section>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((s) => (
-            <FeatureCard key={s.title} {...s} />
-          ))}
-        </div>
-      </Section>
+      {pillars.map((p, idx) => (
+        <Section
+          key={p.title}
+          className={idx > 0 ? "border-t border-white/[0.06]" : ""}
+        >
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <div className="text-xs font-mono uppercase tracking-[0.18em] text-primary/80">
+                {p.eyebrow}
+              </div>
+              <h2 className="mt-3 font-display text-3xl font-semibold text-silver-bright md:text-4xl">
+                {p.title}
+              </h2>
+              <p className="mt-3 text-silver-dim md:text-lg">{p.blurb}</p>
+            </div>
+            <CTAButton to={p.cta.href} variant="ghost">
+              {p.cta.label}
+            </CTAButton>
+          </div>
+          <div
+            className={`mt-10 grid gap-5 sm:grid-cols-2 ${
+              p.items.length >= 3 ? "lg:grid-cols-3" : "lg:grid-cols-2"
+            }`}
+          >
+            {p.items.map((s) => (
+              <FeatureCard key={s.title} {...s} />
+            ))}
+          </div>
+        </Section>
+      ))}
+
 
       <Section className="pb-32">
         <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-16">

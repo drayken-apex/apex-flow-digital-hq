@@ -15,7 +15,7 @@ export const AUTOMATION_TRIGGERS: AutomationTrigger[] = [
   "project_created","project_status_changed","milestone_completed","document_uploaded",
   "agreement_sent","agreement_accepted",
   "invoice_sent","invoice_paid",
-  "message_created",
+  "message_created","integration_event",
 ];
 
 export const AUTOMATION_ACTIONS: AutomationAction[] = [

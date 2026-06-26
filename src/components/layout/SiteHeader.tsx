@@ -84,9 +84,9 @@ export function SiteHeader() {
           ) : (
             <Link
               to="/auth"
-              className="px-3 text-sm font-medium text-silver/70 transition-colors hover:text-silver-bright"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-silver-bright transition-colors hover:bg-white/[0.04]"
             >
-              Portal
+              <LayoutDashboard className="h-4 w-4" /> Portal Login
             </Link>
           )}
           <Link
@@ -150,7 +150,7 @@ export function SiteHeader() {
                   onClick={() => setOpen(false)}
                   className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
                 >
-                  Portal
+                  Portal Login
                 </Link>
               )}
               <Link

@@ -3,6 +3,17 @@ import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { CTAButton, PageHero, Section } from "@/components/site/Section";
 
+const faqs = [
+  { q: "How fast can we get started?", a: "Most automation systems are live within 7–14 days. Custom website projects run 2–6 weeks depending on scope." },
+  { q: "Do you require long-term contracts?", a: "No. Our monthly plans are month-to-month. Annual plans save ~13% but are still cancelable per our terms." },
+  { q: "Does the AI sound robotic?", a: "No. We use natural-voice models tuned to your brand. Customers regularly don't realize they're talking to AI — and we always disclose if asked." },
+  { q: "What happens to my existing CRM / phone system?", a: "We integrate with what you have. If you're on GoHighLevel, ServiceTitan, Jobber, HubSpot, or similar — we'll plug in without rip-and-replace." },
+  { q: "Is my data secure?", a: "Yes. Customer data lives in encrypted systems with role-based access. We never sell, share, or train public models on your data." },
+  { q: "What industries do you serve?", a: "We specialize in home services but the platform is industry-agnostic. If your business runs on calls, scheduling, and follow-up, we fit." },
+  { q: "Do you build websites only, or also full platforms?", a: "Both. We do one-off marketing websites starting at $2,499 and full custom builds (member portals, integrations, etc.) on a quoted basis." },
+  { q: "Where are you located?", a: "Branson, Missouri. We're a registered Missouri LLC (LC014751477) and operate nationwide." },
+];
+
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
@@ -29,16 +40,6 @@ export const Route = createFileRoute("/faq")({
   component: Page,
 });
 
-const faqs = [
-  { q: "How fast can we get started?", a: "Most automation systems are live within 7–14 days. Custom website projects run 2–6 weeks depending on scope." },
-  { q: "Do you require long-term contracts?", a: "No. Our monthly plans are month-to-month. Annual plans save ~13% but are still cancelable per our terms." },
-  { q: "Does the AI sound robotic?", a: "No. We use natural-voice models tuned to your brand. Customers regularly don't realize they're talking to AI — and we always disclose if asked." },
-  { q: "What happens to my existing CRM / phone system?", a: "We integrate with what you have. If you're on GoHighLevel, ServiceTitan, Jobber, HubSpot, or similar — we'll plug in without rip-and-replace." },
-  { q: "Is my data secure?", a: "Yes. Customer data lives in encrypted systems with role-based access. We never sell, share, or train public models on your data." },
-  { q: "What industries do you serve?", a: "We specialize in home services but the platform is industry-agnostic. If your business runs on calls, scheduling, and follow-up, we fit." },
-  { q: "Do you build websites only, or also full platforms?", a: "Both. We do one-off marketing websites starting at $2,499 and full custom builds (member portals, integrations, etc.) on a quoted basis." },
-  { q: "Where are you located?", a: "Branson, Missouri. We're a registered Missouri LLC (LC014751477) and operate nationwide." },
-];
 
 function Page() {
   return (

@@ -53,11 +53,17 @@ import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
 import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedPortalNotificationsRouteImport } from './routes/_authenticated/portal/notifications'
+import { Route as AuthenticatedPortalMessagesRouteImport } from './routes/_authenticated/portal/messages'
 import { Route as AuthenticatedPortalDiscoveryRouteImport } from './routes/_authenticated/portal/discovery'
 import { Route as AuthenticatedPortalCapabilitiesRouteImport } from './routes/_authenticated/portal/capabilities'
 import { Route as AuthenticatedEmployeeProjectsRouteImport } from './routes/_authenticated/employee/projects'
+import { Route as AuthenticatedEmployeeNotificationsRouteImport } from './routes/_authenticated/employee/notifications'
+import { Route as AuthenticatedEmployeeMessagesRouteImport } from './routes/_authenticated/employee/messages'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
 import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
+import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin/notifications'
+import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin/messages'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
 import { Route as AuthenticatedAdminRoadmapsIndexRouteImport } from './routes/_authenticated/admin/roadmaps.index'
@@ -300,6 +306,18 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedPortalNotificationsRoute =
+  AuthenticatedPortalNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
+const AuthenticatedPortalMessagesRoute =
+  AuthenticatedPortalMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
 const AuthenticatedPortalDiscoveryRoute =
   AuthenticatedPortalDiscoveryRouteImport.update({
     id: '/discovery',
@@ -318,6 +336,18 @@ const AuthenticatedEmployeeProjectsRoute =
     path: '/projects',
     getParentRoute: () => AuthenticatedEmployeeRouteRoute,
   } as any)
+const AuthenticatedEmployeeNotificationsRoute =
+  AuthenticatedEmployeeNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedEmployeeRouteRoute,
+  } as any)
+const AuthenticatedEmployeeMessagesRoute =
+  AuthenticatedEmployeeMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
+    getParentRoute: () => AuthenticatedEmployeeRouteRoute,
+  } as any)
 const AuthenticatedAdminTestimonialsRoute =
   AuthenticatedAdminTestimonialsRouteImport.update({
     id: '/testimonials',
@@ -328,6 +358,18 @@ const AuthenticatedAdminPricingRequestsRoute =
   AuthenticatedAdminPricingRequestsRouteImport.update({
     id: '/pricing-requests',
     path: '/pricing-requests',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminNotificationsRoute =
+  AuthenticatedAdminNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminMessagesRoute =
+  AuthenticatedAdminMessagesRouteImport.update({
+    id: '/messages',
+    path: '/messages',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminCaseStudiesRoute =
@@ -463,11 +505,17 @@ export interface FileRoutesByFullPath {
   '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
+  '/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/portal/capabilities': typeof AuthenticatedPortalCapabilitiesRoute
   '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
+  '/portal/messages': typeof AuthenticatedPortalMessagesRoute
+  '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/portal/': typeof AuthenticatedPortalIndexRoute
@@ -525,11 +573,17 @@ export interface FileRoutesByTo {
   '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
+  '/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/portal/capabilities': typeof AuthenticatedPortalCapabilitiesRoute
   '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
+  '/portal/messages': typeof AuthenticatedPortalMessagesRoute
+  '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/employee': typeof AuthenticatedEmployeeIndexRoute
   '/portal': typeof AuthenticatedPortalIndexRoute
@@ -592,11 +646,17 @@ export interface FileRoutesById {
   '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/_authenticated/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
+  '/_authenticated/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
   '/_authenticated/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/_authenticated/portal/capabilities': typeof AuthenticatedPortalCapabilitiesRoute
   '/_authenticated/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
+  '/_authenticated/portal/messages': typeof AuthenticatedPortalMessagesRoute
+  '/_authenticated/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
@@ -659,11 +719,17 @@ export interface FileRouteTypes {
     | '/services/scheduling'
     | '/services/website-development'
     | '/admin/case-studies'
+    | '/admin/messages'
+    | '/admin/notifications'
     | '/admin/pricing-requests'
     | '/admin/testimonials'
+    | '/employee/messages'
+    | '/employee/notifications'
     | '/employee/projects'
     | '/portal/capabilities'
     | '/portal/discovery'
+    | '/portal/messages'
+    | '/portal/notifications'
     | '/admin/'
     | '/employee/'
     | '/portal/'
@@ -721,11 +787,17 @@ export interface FileRouteTypes {
     | '/services/scheduling'
     | '/services/website-development'
     | '/admin/case-studies'
+    | '/admin/messages'
+    | '/admin/notifications'
     | '/admin/pricing-requests'
     | '/admin/testimonials'
+    | '/employee/messages'
+    | '/employee/notifications'
     | '/employee/projects'
     | '/portal/capabilities'
     | '/portal/discovery'
+    | '/portal/messages'
+    | '/portal/notifications'
     | '/admin'
     | '/employee'
     | '/portal'
@@ -787,11 +859,17 @@ export interface FileRouteTypes {
     | '/services/scheduling'
     | '/services/website-development'
     | '/_authenticated/admin/case-studies'
+    | '/_authenticated/admin/messages'
+    | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/pricing-requests'
     | '/_authenticated/admin/testimonials'
+    | '/_authenticated/employee/messages'
+    | '/_authenticated/employee/notifications'
     | '/_authenticated/employee/projects'
     | '/_authenticated/portal/capabilities'
     | '/_authenticated/portal/discovery'
+    | '/_authenticated/portal/messages'
+    | '/_authenticated/portal/notifications'
     | '/_authenticated/admin/'
     | '/_authenticated/employee/'
     | '/_authenticated/portal/'
@@ -1154,6 +1232,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/portal/notifications': {
+      id: '/_authenticated/portal/notifications'
+      path: '/notifications'
+      fullPath: '/portal/notifications'
+      preLoaderRoute: typeof AuthenticatedPortalNotificationsRouteImport
+      parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
+    '/_authenticated/portal/messages': {
+      id: '/_authenticated/portal/messages'
+      path: '/messages'
+      fullPath: '/portal/messages'
+      preLoaderRoute: typeof AuthenticatedPortalMessagesRouteImport
+      parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
     '/_authenticated/portal/discovery': {
       id: '/_authenticated/portal/discovery'
       path: '/discovery'
@@ -1175,6 +1267,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEmployeeProjectsRouteImport
       parentRoute: typeof AuthenticatedEmployeeRouteRoute
     }
+    '/_authenticated/employee/notifications': {
+      id: '/_authenticated/employee/notifications'
+      path: '/notifications'
+      fullPath: '/employee/notifications'
+      preLoaderRoute: typeof AuthenticatedEmployeeNotificationsRouteImport
+      parentRoute: typeof AuthenticatedEmployeeRouteRoute
+    }
+    '/_authenticated/employee/messages': {
+      id: '/_authenticated/employee/messages'
+      path: '/messages'
+      fullPath: '/employee/messages'
+      preLoaderRoute: typeof AuthenticatedEmployeeMessagesRouteImport
+      parentRoute: typeof AuthenticatedEmployeeRouteRoute
+    }
     '/_authenticated/admin/testimonials': {
       id: '/_authenticated/admin/testimonials'
       path: '/testimonials'
@@ -1187,6 +1293,20 @@ declare module '@tanstack/react-router' {
       path: '/pricing-requests'
       fullPath: '/admin/pricing-requests'
       preLoaderRoute: typeof AuthenticatedAdminPricingRequestsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/notifications': {
+      id: '/_authenticated/admin/notifications'
+      path: '/notifications'
+      fullPath: '/admin/notifications'
+      preLoaderRoute: typeof AuthenticatedAdminNotificationsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/messages': {
+      id: '/_authenticated/admin/messages'
+      path: '/messages'
+      fullPath: '/admin/messages'
+      preLoaderRoute: typeof AuthenticatedAdminMessagesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/case-studies': {
@@ -1299,6 +1419,8 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
+  AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
+  AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
   AuthenticatedAdminTestimonialsRoute: typeof AuthenticatedAdminTestimonialsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -1319,6 +1441,8 @@ interface AuthenticatedAdminRouteRouteChildren {
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminCaseStudiesRoute: AuthenticatedAdminCaseStudiesRoute,
+    AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
+    AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
     AuthenticatedAdminPricingRequestsRoute:
       AuthenticatedAdminPricingRequestsRoute,
     AuthenticatedAdminTestimonialsRoute: AuthenticatedAdminTestimonialsRoute,
@@ -1348,12 +1472,17 @@ const AuthenticatedAdminRouteRouteWithChildren =
   )
 
 interface AuthenticatedEmployeeRouteRouteChildren {
+  AuthenticatedEmployeeMessagesRoute: typeof AuthenticatedEmployeeMessagesRoute
+  AuthenticatedEmployeeNotificationsRoute: typeof AuthenticatedEmployeeNotificationsRoute
   AuthenticatedEmployeeProjectsRoute: typeof AuthenticatedEmployeeProjectsRoute
   AuthenticatedEmployeeIndexRoute: typeof AuthenticatedEmployeeIndexRoute
 }
 
 const AuthenticatedEmployeeRouteRouteChildren: AuthenticatedEmployeeRouteRouteChildren =
   {
+    AuthenticatedEmployeeMessagesRoute: AuthenticatedEmployeeMessagesRoute,
+    AuthenticatedEmployeeNotificationsRoute:
+      AuthenticatedEmployeeNotificationsRoute,
     AuthenticatedEmployeeProjectsRoute: AuthenticatedEmployeeProjectsRoute,
     AuthenticatedEmployeeIndexRoute: AuthenticatedEmployeeIndexRoute,
   }
@@ -1366,6 +1495,8 @@ const AuthenticatedEmployeeRouteRouteWithChildren =
 interface AuthenticatedPortalRouteRouteChildren {
   AuthenticatedPortalCapabilitiesRoute: typeof AuthenticatedPortalCapabilitiesRoute
   AuthenticatedPortalDiscoveryRoute: typeof AuthenticatedPortalDiscoveryRoute
+  AuthenticatedPortalMessagesRoute: typeof AuthenticatedPortalMessagesRoute
+  AuthenticatedPortalNotificationsRoute: typeof AuthenticatedPortalNotificationsRoute
   AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
   AuthenticatedPortalProjectsIdRoute: typeof AuthenticatedPortalProjectsIdRoute
   AuthenticatedPortalProjectsIndexRoute: typeof AuthenticatedPortalProjectsIndexRoute
@@ -1375,6 +1506,9 @@ const AuthenticatedPortalRouteRouteChildren: AuthenticatedPortalRouteRouteChildr
   {
     AuthenticatedPortalCapabilitiesRoute: AuthenticatedPortalCapabilitiesRoute,
     AuthenticatedPortalDiscoveryRoute: AuthenticatedPortalDiscoveryRoute,
+    AuthenticatedPortalMessagesRoute: AuthenticatedPortalMessagesRoute,
+    AuthenticatedPortalNotificationsRoute:
+      AuthenticatedPortalNotificationsRoute,
     AuthenticatedPortalIndexRoute: AuthenticatedPortalIndexRoute,
     AuthenticatedPortalProjectsIdRoute: AuthenticatedPortalProjectsIdRoute,
     AuthenticatedPortalProjectsIndexRoute:

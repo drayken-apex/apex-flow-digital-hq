@@ -187,6 +187,135 @@ export type Database = {
         }
         Relationships: []
       }
+      conversation_participants: {
+        Row: {
+          conversation_id: string
+          created_at: string
+          id: string
+          last_read_at: string | null
+          role: Database["public"]["Enums"]["participant_role"]
+          user_id: string
+        }
+        Insert: {
+          conversation_id: string
+          created_at?: string
+          id?: string
+          last_read_at?: string | null
+          role?: Database["public"]["Enums"]["participant_role"]
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          last_read_at?: string | null
+          role?: Database["public"]["Enums"]["participant_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversation_participants_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      conversations: {
+        Row: {
+          conversation_type: Database["public"]["Enums"]["conversation_type"]
+          created_at: string
+          created_by: string | null
+          discovery_id: string | null
+          id: string
+          is_internal: boolean
+          last_message_at: string | null
+          lead_id: string | null
+          organization_id: string | null
+          pricing_request_id: string | null
+          project_id: string | null
+          roadmap_id: string | null
+          subject: string | null
+          updated_at: string
+        }
+        Insert: {
+          conversation_type?: Database["public"]["Enums"]["conversation_type"]
+          created_at?: string
+          created_by?: string | null
+          discovery_id?: string | null
+          id?: string
+          is_internal?: boolean
+          last_message_at?: string | null
+          lead_id?: string | null
+          organization_id?: string | null
+          pricing_request_id?: string | null
+          project_id?: string | null
+          roadmap_id?: string | null
+          subject?: string | null
+          updated_at?: string
+        }
+        Update: {
+          conversation_type?: Database["public"]["Enums"]["conversation_type"]
+          created_at?: string
+          created_by?: string | null
+          discovery_id?: string | null
+          id?: string
+          is_internal?: boolean
+          last_message_at?: string | null
+          lead_id?: string | null
+          organization_id?: string | null
+          pricing_request_id?: string | null
+          project_id?: string | null
+          roadmap_id?: string | null
+          subject?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversations_discovery_id_fkey"
+            columns: ["discovery_id"]
+            isOneToOne: false
+            referencedRelation: "discoveries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_pricing_request_id_fkey"
+            columns: ["pricing_request_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "conversations_roadmap_id_fkey"
+            columns: ["roadmap_id"]
+            isOneToOne: false
+            referencedRelation: "roadmaps"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       discoveries: {
         Row: {
           areas_of_improvement: string | null
@@ -340,6 +469,235 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      message_attachments: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string
+          mime_type: string | null
+          name: string
+          size_bytes: number | null
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id: string
+          mime_type?: string | null
+          name: string
+          size_bytes?: number | null
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string
+          mime_type?: string | null
+          name?: string
+          size_bytes?: number | null
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_attachments_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          edited_at: string | null
+          id: string
+          internal_only: boolean
+          sender_id: string | null
+        }
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          internal_only?: boolean
+          sender_id?: string | null
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          edited_at?: string | null
+          id?: string
+          internal_only?: boolean
+          sender_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      notification_preferences: {
+        Row: {
+          created_at: string
+          discovery_updates: boolean
+          email_enabled: boolean
+          in_app_enabled: boolean
+          message_updates: boolean
+          pricing_updates: boolean
+          project_updates: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          discovery_updates?: boolean
+          email_enabled?: boolean
+          in_app_enabled?: boolean
+          message_updates?: boolean
+          pricing_updates?: boolean
+          project_updates?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          discovery_updates?: boolean
+          email_enabled?: boolean
+          in_app_enabled?: boolean
+          message_updates?: boolean
+          pricing_updates?: boolean
+          project_updates?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          conversation_id: string | null
+          created_at: string
+          discovery_id: string | null
+          document_id: string | null
+          id: string
+          lead_id: string | null
+          message_id: string | null
+          metadata: Json
+          notification_type: Database["public"]["Enums"]["notification_type"]
+          organization_id: string | null
+          pricing_request_id: string | null
+          project_id: string | null
+          read_at: string | null
+          roadmap_id: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          discovery_id?: string | null
+          document_id?: string | null
+          id?: string
+          lead_id?: string | null
+          message_id?: string | null
+          metadata?: Json
+          notification_type: Database["public"]["Enums"]["notification_type"]
+          organization_id?: string | null
+          pricing_request_id?: string | null
+          project_id?: string | null
+          read_at?: string | null
+          roadmap_id?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          conversation_id?: string | null
+          created_at?: string
+          discovery_id?: string | null
+          document_id?: string | null
+          id?: string
+          lead_id?: string | null
+          message_id?: string | null
+          metadata?: Json
+          notification_type?: Database["public"]["Enums"]["notification_type"]
+          organization_id?: string | null
+          pricing_request_id?: string | null
+          project_id?: string | null
+          read_at?: string | null
+          roadmap_id?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_discovery_id_fkey"
+            columns: ["discovery_id"]
+            isOneToOne: false
+            referencedRelation: "discoveries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_pricing_request_id_fkey"
+            columns: ["pricing_request_id"]
+            isOneToOne: false
+            referencedRelation: "pricing_requests"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_roadmap_id_fkey"
+            columns: ["roadmap_id"]
+            isOneToOne: false
+            referencedRelation: "roadmaps"
             referencedColumns: ["id"]
           },
         ]
@@ -1434,11 +1792,68 @@ export type Database = {
         Args: { _project_id: string; _user_id: string }
         Returns: boolean
       }
+      is_conversation_participant: {
+        Args: { _conversation_id: string; _user_id: string }
+        Returns: boolean
+      }
+      is_employee: { Args: { _user_id: string }; Returns: boolean }
       is_org_member: {
         Args: { _organization_id: string; _user_id: string }
         Returns: boolean
       }
+      notify_admins: {
+        Args: {
+          _body: string
+          _conversation_id?: string
+          _discovery_id?: string
+          _lead_id?: string
+          _message_id?: string
+          _metadata?: Json
+          _organization_id?: string
+          _pricing_request_id?: string
+          _project_id?: string
+          _roadmap_id?: string
+          _title: string
+          _type: Database["public"]["Enums"]["notification_type"]
+        }
+        Returns: undefined
+      }
+      notify_org_members: {
+        Args: {
+          _body: string
+          _conversation_id?: string
+          _discovery_id?: string
+          _lead_id?: string
+          _message_id?: string
+          _metadata?: Json
+          _organization_id: string
+          _pricing_request_id?: string
+          _project_id?: string
+          _roadmap_id?: string
+          _title: string
+          _type: Database["public"]["Enums"]["notification_type"]
+        }
+        Returns: undefined
+      }
+      notify_project_employees: {
+        Args: {
+          _body: string
+          _metadata?: Json
+          _project_id: string
+          _title: string
+          _type: Database["public"]["Enums"]["notification_type"]
+        }
+        Returns: undefined
+      }
       project_org: { Args: { _project_id: string }; Returns: string }
+      seed_conversation_participants: {
+        Args: {
+          _conversation_id: string
+          _organization_id: string
+          _project_id?: string
+        }
+        Returns: undefined
+      }
       user_has_pricing_access: { Args: { _user_id: string }; Returns: boolean }
     }
     Enums: {
@@ -1459,6 +1874,16 @@ export type Database = {
         | "custom_development"
         | "apex_core"
         | "other"
+      conversation_type:
+        | "general"
+        | "lead"
+        | "organization"
+        | "discovery"
+        | "roadmap"
+        | "project"
+        | "pricing_request"
+        | "support"
+        | "billing"
       discovery_status:
         | "requested"
         | "scheduled"
@@ -1487,6 +1912,20 @@ export type Database = {
         | "converted"
         | "lost"
         | "consultation_scheduled"
+      notification_type:
+        | "new_lead"
+        | "lead_converted"
+        | "discovery_scheduled"
+        | "discovery_completed"
+        | "roadmap_created"
+        | "recommendation_created"
+        | "pricing_requested"
+        | "pricing_request_approved"
+        | "project_created"
+        | "project_status_changed"
+        | "milestone_completed"
+        | "document_uploaded"
+        | "new_message"
       organization_type:
         | "home_services"
         | "professional_services"
@@ -1496,6 +1935,7 @@ export type Database = {
         | "real_estate"
         | "trades"
         | "other"
+      participant_role: "admin" | "employee" | "organization" | "system"
       pricing_request_status:
         | "requested"
         | "reviewing"
@@ -1746,6 +2186,17 @@ export const Constants = {
         "apex_core",
         "other",
       ],
+      conversation_type: [
+        "general",
+        "lead",
+        "organization",
+        "discovery",
+        "roadmap",
+        "project",
+        "pricing_request",
+        "support",
+        "billing",
+      ],
       discovery_status: [
         "requested",
         "scheduled",
@@ -1778,6 +2229,21 @@ export const Constants = {
         "lost",
         "consultation_scheduled",
       ],
+      notification_type: [
+        "new_lead",
+        "lead_converted",
+        "discovery_scheduled",
+        "discovery_completed",
+        "roadmap_created",
+        "recommendation_created",
+        "pricing_requested",
+        "pricing_request_approved",
+        "project_created",
+        "project_status_changed",
+        "milestone_completed",
+        "document_uploaded",
+        "new_message",
+      ],
       organization_type: [
         "home_services",
         "professional_services",
@@ -1788,6 +2254,7 @@ export const Constants = {
         "trades",
         "other",
       ],
+      participant_role: ["admin", "employee", "organization", "system"],
       pricing_request_status: [
         "requested",
         "reviewing",

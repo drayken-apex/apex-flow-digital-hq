@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { LogOut, FolderKanban, ArrowLeft } from "lucide-react";
+import { LogOut, FolderKanban, ArrowLeft, MessageSquare, Bell } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/employee")({
@@ -39,6 +39,12 @@ function EmployeeLayout() {
         <div className="container-page flex flex-wrap gap-1 pb-3">
           <Link to="/employee/projects" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-silver-dim hover:bg-white/[0.04] hover:text-silver-bright [&.active]:bg-primary/15 [&.active]:text-primary" activeProps={{ className: "active" }}>
             <FolderKanban className="h-4 w-4" /> Projects
+          </Link>
+          <Link to="/employee/messages" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-silver-dim hover:bg-white/[0.04] hover:text-silver-bright [&.active]:bg-primary/15 [&.active]:text-primary" activeProps={{ className: "active" }}>
+            <MessageSquare className="h-4 w-4" /> Messages
+          </Link>
+          <Link to="/employee/notifications" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-silver-dim hover:bg-white/[0.04] hover:text-silver-bright [&.active]:bg-primary/15 [&.active]:text-primary" activeProps={{ className: "active" }}>
+            <Bell className="h-4 w-4" /> Notifications
           </Link>
         </div>
       </div>

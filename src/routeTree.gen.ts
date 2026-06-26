@@ -10,18 +10,33 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as IndustriesRouteImport } from './routes/industries'
+import { Route as FaqRouteImport } from './routes/faq'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ConsultationRouteImport } from './routes/consultation'
+import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ServicesWebsiteDevelopmentRouteImport } from './routes/services.website-development'
+import { Route as ServicesSchedulingRouteImport } from './routes/services.scheduling'
+import { Route as ServicesDigitalGrowthRouteImport } from './routes/services.digital-growth'
+import { Route as ServicesCrmWorkflowsRouteImport } from './routes/services.crm-workflows'
+import { Route as ServicesBusinessAutomationRouteImport } from './routes/services.business-automation'
+import { Route as ServicesAiPhoneRouteImport } from './routes/services.ai-phone'
+import { Route as ServicesAiCommunicationRouteImport } from './routes/services.ai-communication'
 import { Route as ServicesAiAutomationRouteImport } from './routes/services.ai-automation'
 
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -34,6 +49,11 @@ const IndustriesRoute = IndustriesRouteImport.update({
   path: '/industries',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FaqRoute = FaqRouteImport.update({
+  id: '/faq',
+  path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DemoRoute = DemoRouteImport.update({
   id: '/demo',
   path: '/demo',
@@ -42,6 +62,16 @@ const DemoRoute = DemoRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultationRoute = ConsultationRouteImport.update({
+  id: '/consultation',
+  path: '/consultation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -60,6 +90,37 @@ const ServicesWebsiteDevelopmentRoute =
     path: '/website-development',
     getParentRoute: () => ServicesRoute,
   } as any)
+const ServicesSchedulingRoute = ServicesSchedulingRouteImport.update({
+  id: '/scheduling',
+  path: '/scheduling',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesDigitalGrowthRoute = ServicesDigitalGrowthRouteImport.update({
+  id: '/digital-growth',
+  path: '/digital-growth',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesCrmWorkflowsRoute = ServicesCrmWorkflowsRouteImport.update({
+  id: '/crm-workflows',
+  path: '/crm-workflows',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesBusinessAutomationRoute =
+  ServicesBusinessAutomationRouteImport.update({
+    id: '/business-automation',
+    path: '/business-automation',
+    getParentRoute: () => ServicesRoute,
+  } as any)
+const ServicesAiPhoneRoute = ServicesAiPhoneRouteImport.update({
+  id: '/ai-phone',
+  path: '/ai-phone',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesAiCommunicationRoute = ServicesAiCommunicationRouteImport.update({
+  id: '/ai-communication',
+  path: '/ai-communication',
+  getParentRoute: () => ServicesRoute,
+} as any)
 const ServicesAiAutomationRoute = ServicesAiAutomationRouteImport.update({
   id: '/ai-automation',
   path: '/ai-automation',
@@ -69,35 +130,65 @@ const ServicesAiAutomationRoute = ServicesAiAutomationRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/blog': typeof BlogRoute
+  '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
+  '/faq': typeof FaqRoute
   '/industries': typeof IndustriesRoute
   '/pricing': typeof PricingRoute
+  '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRouteWithChildren
   '/services/ai-automation': typeof ServicesAiAutomationRoute
+  '/services/ai-communication': typeof ServicesAiCommunicationRoute
+  '/services/ai-phone': typeof ServicesAiPhoneRoute
+  '/services/business-automation': typeof ServicesBusinessAutomationRoute
+  '/services/crm-workflows': typeof ServicesCrmWorkflowsRoute
+  '/services/digital-growth': typeof ServicesDigitalGrowthRoute
+  '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/blog': typeof BlogRoute
+  '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
+  '/faq': typeof FaqRoute
   '/industries': typeof IndustriesRoute
   '/pricing': typeof PricingRoute
+  '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRouteWithChildren
   '/services/ai-automation': typeof ServicesAiAutomationRoute
+  '/services/ai-communication': typeof ServicesAiCommunicationRoute
+  '/services/ai-phone': typeof ServicesAiPhoneRoute
+  '/services/business-automation': typeof ServicesBusinessAutomationRoute
+  '/services/crm-workflows': typeof ServicesCrmWorkflowsRoute
+  '/services/digital-growth': typeof ServicesDigitalGrowthRoute
+  '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/blog': typeof BlogRoute
+  '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/demo': typeof DemoRoute
+  '/faq': typeof FaqRoute
   '/industries': typeof IndustriesRoute
   '/pricing': typeof PricingRoute
+  '/resources': typeof ResourcesRoute
   '/services': typeof ServicesRouteWithChildren
   '/services/ai-automation': typeof ServicesAiAutomationRoute
+  '/services/ai-communication': typeof ServicesAiCommunicationRoute
+  '/services/ai-phone': typeof ServicesAiPhoneRoute
+  '/services/business-automation': typeof ServicesBusinessAutomationRoute
+  '/services/crm-workflows': typeof ServicesCrmWorkflowsRoute
+  '/services/digital-growth': typeof ServicesDigitalGrowthRoute
+  '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
 }
 export interface FileRouteTypes {
@@ -105,44 +196,78 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/blog'
+    | '/consultation'
     | '/contact'
     | '/demo'
+    | '/faq'
     | '/industries'
     | '/pricing'
+    | '/resources'
     | '/services'
     | '/services/ai-automation'
+    | '/services/ai-communication'
+    | '/services/ai-phone'
+    | '/services/business-automation'
+    | '/services/crm-workflows'
+    | '/services/digital-growth'
+    | '/services/scheduling'
     | '/services/website-development'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/blog'
+    | '/consultation'
     | '/contact'
     | '/demo'
+    | '/faq'
     | '/industries'
     | '/pricing'
+    | '/resources'
     | '/services'
     | '/services/ai-automation'
+    | '/services/ai-communication'
+    | '/services/ai-phone'
+    | '/services/business-automation'
+    | '/services/crm-workflows'
+    | '/services/digital-growth'
+    | '/services/scheduling'
     | '/services/website-development'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/blog'
+    | '/consultation'
     | '/contact'
     | '/demo'
+    | '/faq'
     | '/industries'
     | '/pricing'
+    | '/resources'
     | '/services'
     | '/services/ai-automation'
+    | '/services/ai-communication'
+    | '/services/ai-phone'
+    | '/services/business-automation'
+    | '/services/crm-workflows'
+    | '/services/digital-growth'
+    | '/services/scheduling'
     | '/services/website-development'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  BlogRoute: typeof BlogRoute
+  ConsultationRoute: typeof ConsultationRoute
   ContactRoute: typeof ContactRoute
   DemoRoute: typeof DemoRoute
+  FaqRoute: typeof FaqRoute
   IndustriesRoute: typeof IndustriesRoute
   PricingRoute: typeof PricingRoute
+  ResourcesRoute: typeof ResourcesRoute
   ServicesRoute: typeof ServicesRouteWithChildren
 }
 
@@ -153,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -169,6 +301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndustriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/faq': {
+      id: '/faq'
+      path: '/faq'
+      fullPath: '/faq'
+      preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/demo': {
       id: '/demo'
       path: '/demo'
@@ -181,6 +320,20 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consultation': {
+      id: '/consultation'
+      path: '/consultation'
+      fullPath: '/consultation'
+      preLoaderRoute: typeof ConsultationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -204,6 +357,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesWebsiteDevelopmentRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/services/scheduling': {
+      id: '/services/scheduling'
+      path: '/scheduling'
+      fullPath: '/services/scheduling'
+      preLoaderRoute: typeof ServicesSchedulingRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/digital-growth': {
+      id: '/services/digital-growth'
+      path: '/digital-growth'
+      fullPath: '/services/digital-growth'
+      preLoaderRoute: typeof ServicesDigitalGrowthRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/crm-workflows': {
+      id: '/services/crm-workflows'
+      path: '/crm-workflows'
+      fullPath: '/services/crm-workflows'
+      preLoaderRoute: typeof ServicesCrmWorkflowsRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/business-automation': {
+      id: '/services/business-automation'
+      path: '/business-automation'
+      fullPath: '/services/business-automation'
+      preLoaderRoute: typeof ServicesBusinessAutomationRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/ai-phone': {
+      id: '/services/ai-phone'
+      path: '/ai-phone'
+      fullPath: '/services/ai-phone'
+      preLoaderRoute: typeof ServicesAiPhoneRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/ai-communication': {
+      id: '/services/ai-communication'
+      path: '/ai-communication'
+      fullPath: '/services/ai-communication'
+      preLoaderRoute: typeof ServicesAiCommunicationRouteImport
+      parentRoute: typeof ServicesRoute
+    }
     '/services/ai-automation': {
       id: '/services/ai-automation'
       path: '/ai-automation'
@@ -216,11 +411,23 @@ declare module '@tanstack/react-router' {
 
 interface ServicesRouteChildren {
   ServicesAiAutomationRoute: typeof ServicesAiAutomationRoute
+  ServicesAiCommunicationRoute: typeof ServicesAiCommunicationRoute
+  ServicesAiPhoneRoute: typeof ServicesAiPhoneRoute
+  ServicesBusinessAutomationRoute: typeof ServicesBusinessAutomationRoute
+  ServicesCrmWorkflowsRoute: typeof ServicesCrmWorkflowsRoute
+  ServicesDigitalGrowthRoute: typeof ServicesDigitalGrowthRoute
+  ServicesSchedulingRoute: typeof ServicesSchedulingRoute
   ServicesWebsiteDevelopmentRoute: typeof ServicesWebsiteDevelopmentRoute
 }
 
 const ServicesRouteChildren: ServicesRouteChildren = {
   ServicesAiAutomationRoute: ServicesAiAutomationRoute,
+  ServicesAiCommunicationRoute: ServicesAiCommunicationRoute,
+  ServicesAiPhoneRoute: ServicesAiPhoneRoute,
+  ServicesBusinessAutomationRoute: ServicesBusinessAutomationRoute,
+  ServicesCrmWorkflowsRoute: ServicesCrmWorkflowsRoute,
+  ServicesDigitalGrowthRoute: ServicesDigitalGrowthRoute,
+  ServicesSchedulingRoute: ServicesSchedulingRoute,
   ServicesWebsiteDevelopmentRoute: ServicesWebsiteDevelopmentRoute,
 }
 
@@ -231,10 +438,14 @@ const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  BlogRoute: BlogRoute,
+  ConsultationRoute: ConsultationRoute,
   ContactRoute: ContactRoute,
   DemoRoute: DemoRoute,
+  FaqRoute: FaqRoute,
   IndustriesRoute: IndustriesRoute,
   PricingRoute: PricingRoute,
+  ResourcesRoute: ResourcesRoute,
   ServicesRoute: ServicesRouteWithChildren,
 }
 export const routeTree = rootRouteImport

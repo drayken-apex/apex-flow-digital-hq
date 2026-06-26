@@ -386,9 +386,10 @@ function Home() {
       <section className="border-y border-white/[0.06] bg-[oklch(0.06_0.005_252)] py-12 overflow-hidden">
         <div className="container-page mb-6">
           <p className="text-center text-xs uppercase tracking-[0.22em] text-silver-dim">
-            Built for service businesses across
+            Launch market: home services · Built to serve SMBs across
           </p>
         </div>
+
         <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 px-6">
           {industries.map((i) => (
             <span

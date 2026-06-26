@@ -271,6 +271,296 @@ export type Database = {
           },
         ]
       }
+      automation_actions: {
+        Row: {
+          action_type: Database["public"]["Enums"]["automation_action_type"]
+          config: Json
+          created_at: string
+          id: string
+          position: number
+          rule_id: string
+        }
+        Insert: {
+          action_type: Database["public"]["Enums"]["automation_action_type"]
+          config?: Json
+          created_at?: string
+          id?: string
+          position?: number
+          rule_id: string
+        }
+        Update: {
+          action_type?: Database["public"]["Enums"]["automation_action_type"]
+          config?: Json
+          created_at?: string
+          id?: string
+          position?: number
+          rule_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_actions_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "automation_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_conditions: {
+        Row: {
+          created_at: string
+          field_path: string
+          id: string
+          op: Database["public"]["Enums"]["automation_condition_op"]
+          position: number
+          rule_id: string
+          value: Json | null
+        }
+        Insert: {
+          created_at?: string
+          field_path: string
+          id?: string
+          op: Database["public"]["Enums"]["automation_condition_op"]
+          position?: number
+          rule_id: string
+          value?: Json | null
+        }
+        Update: {
+          created_at?: string
+          field_path?: string
+          id?: string
+          op?: Database["public"]["Enums"]["automation_condition_op"]
+          position?: number
+          rule_id?: string
+          value?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_conditions_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "automation_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_rules: {
+        Row: {
+          applies_to_flow_pillar:
+            | Database["public"]["Enums"]["flow_pillar"]
+            | null
+          applies_to_relationship_status:
+            | Database["public"]["Enums"]["relationship_status"]
+            | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_active: boolean
+          last_run_at: string | null
+          name: string
+          priority: number
+          trigger_type: Database["public"]["Enums"]["automation_trigger_type"]
+          updated_at: string
+        }
+        Insert: {
+          applies_to_flow_pillar?:
+            | Database["public"]["Enums"]["flow_pillar"]
+            | null
+          applies_to_relationship_status?:
+            | Database["public"]["Enums"]["relationship_status"]
+            | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          name: string
+          priority?: number
+          trigger_type: Database["public"]["Enums"]["automation_trigger_type"]
+          updated_at?: string
+        }
+        Update: {
+          applies_to_flow_pillar?:
+            | Database["public"]["Enums"]["flow_pillar"]
+            | null
+          applies_to_relationship_status?:
+            | Database["public"]["Enums"]["relationship_status"]
+            | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          name?: string
+          priority?: number
+          trigger_type?: Database["public"]["Enums"]["automation_trigger_type"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      automation_run_steps: {
+        Row: {
+          action_id: string | null
+          action_type: Database["public"]["Enums"]["automation_action_type"]
+          completed_at: string | null
+          error_message: string | null
+          id: string
+          position: number
+          result: Json | null
+          run_id: string
+          started_at: string
+          status: Database["public"]["Enums"]["automation_step_status"]
+        }
+        Insert: {
+          action_id?: string | null
+          action_type: Database["public"]["Enums"]["automation_action_type"]
+          completed_at?: string | null
+          error_message?: string | null
+          id?: string
+          position?: number
+          result?: Json | null
+          run_id: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["automation_step_status"]
+        }
+        Update: {
+          action_id?: string | null
+          action_type?: Database["public"]["Enums"]["automation_action_type"]
+          completed_at?: string | null
+          error_message?: string | null
+          id?: string
+          position?: number
+          result?: Json | null
+          run_id?: string
+          started_at?: string
+          status?: Database["public"]["Enums"]["automation_step_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_run_steps_action_id_fkey"
+            columns: ["action_id"]
+            isOneToOne: false
+            referencedRelation: "automation_actions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_run_steps_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "automation_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_runs: {
+        Row: {
+          completed_at: string | null
+          context: Json
+          created_at: string
+          error_message: string | null
+          id: string
+          lead_id: string | null
+          organization_id: string | null
+          project_id: string | null
+          rule_id: string | null
+          started_at: string
+          status: Database["public"]["Enums"]["automation_run_status"]
+          trigger_type: Database["public"]["Enums"]["automation_trigger_type"]
+        }
+        Insert: {
+          completed_at?: string | null
+          context?: Json
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          lead_id?: string | null
+          organization_id?: string | null
+          project_id?: string | null
+          rule_id?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["automation_run_status"]
+          trigger_type: Database["public"]["Enums"]["automation_trigger_type"]
+        }
+        Update: {
+          completed_at?: string | null
+          context?: Json
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          lead_id?: string | null
+          organization_id?: string | null
+          project_id?: string | null
+          rule_id?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["automation_run_status"]
+          trigger_type?: Database["public"]["Enums"]["automation_trigger_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_runs_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "organization_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_runs_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "automation_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automation_triggers: {
+        Row: {
+          config: Json
+          created_at: string
+          id: string
+          rule_id: string
+          trigger_type: Database["public"]["Enums"]["automation_trigger_type"]
+        }
+        Insert: {
+          config?: Json
+          created_at?: string
+          id?: string
+          rule_id: string
+          trigger_type: Database["public"]["Enums"]["automation_trigger_type"]
+        }
+        Update: {
+          config?: Json
+          created_at?: string
+          id?: string
+          rule_id?: string
+          trigger_type?: Database["public"]["Enums"]["automation_trigger_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_triggers_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "automation_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       capabilities: {
         Row: {
           build_relationship_available: boolean
@@ -2369,6 +2659,13 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: undefined
       }
+      automation_eval_condition: {
+        Args: {
+          _cond: Database["public"]["Tables"]["automation_conditions"]["Row"]
+          _ctx: Json
+        }
+        Returns: boolean
+      }
       convert_lead_to_organization: {
         Args: {
           _flow_pillar?: Database["public"]["Enums"]["flow_pillar"]
@@ -2455,6 +2752,14 @@ export type Database = {
         Returns: undefined
       }
       project_org: { Args: { _project_id: string }; Returns: string }
+      retry_automation_run: { Args: { _run_id: string }; Returns: string }
+      run_automations_for_event: {
+        Args: {
+          _ctx: Json
+          _trigger: Database["public"]["Enums"]["automation_trigger_type"]
+        }
+        Returns: undefined
+      }
       seed_conversation_participants: {
         Args: {
           _conversation_id: string
@@ -2487,6 +2792,55 @@ export type Database = {
         | "custom"
         | "other"
       app_role: "admin" | "customer" | "partner" | "referrer" | "employee"
+      automation_action_type:
+        | "create_notification"
+        | "create_timeline_event"
+        | "create_conversation"
+        | "send_internal_message"
+        | "assign_employee"
+        | "update_lead_status"
+        | "update_organization_status"
+        | "update_project_status"
+        | "create_task_placeholder"
+        | "send_email_placeholder"
+        | "webhook_placeholder"
+      automation_condition_op:
+        | "equals"
+        | "not_equals"
+        | "contains"
+        | "greater_than"
+        | "less_than"
+        | "is_empty"
+        | "is_not_empty"
+      automation_run_status:
+        | "pending"
+        | "running"
+        | "success"
+        | "failed"
+        | "partial"
+        | "skipped"
+      automation_step_status: "pending" | "success" | "failed" | "skipped"
+      automation_trigger_type:
+        | "lead_created"
+        | "lead_status_changed"
+        | "organization_created"
+        | "relationship_status_changed"
+        | "flow_pillar_changed"
+        | "discovery_scheduled"
+        | "discovery_completed"
+        | "roadmap_created"
+        | "recommendation_approved"
+        | "pricing_request_created"
+        | "pricing_request_approved"
+        | "project_created"
+        | "project_status_changed"
+        | "milestone_completed"
+        | "document_uploaded"
+        | "agreement_sent"
+        | "agreement_accepted"
+        | "invoice_sent"
+        | "invoice_paid"
+        | "message_created"
       billing_provider: "manual" | "stripe" | "square" | "other"
       budget_range:
         | "under_5k"
@@ -2850,6 +3204,59 @@ export const Constants = {
         "other",
       ],
       app_role: ["admin", "customer", "partner", "referrer", "employee"],
+      automation_action_type: [
+        "create_notification",
+        "create_timeline_event",
+        "create_conversation",
+        "send_internal_message",
+        "assign_employee",
+        "update_lead_status",
+        "update_organization_status",
+        "update_project_status",
+        "create_task_placeholder",
+        "send_email_placeholder",
+        "webhook_placeholder",
+      ],
+      automation_condition_op: [
+        "equals",
+        "not_equals",
+        "contains",
+        "greater_than",
+        "less_than",
+        "is_empty",
+        "is_not_empty",
+      ],
+      automation_run_status: [
+        "pending",
+        "running",
+        "success",
+        "failed",
+        "partial",
+        "skipped",
+      ],
+      automation_step_status: ["pending", "success", "failed", "skipped"],
+      automation_trigger_type: [
+        "lead_created",
+        "lead_status_changed",
+        "organization_created",
+        "relationship_status_changed",
+        "flow_pillar_changed",
+        "discovery_scheduled",
+        "discovery_completed",
+        "roadmap_created",
+        "recommendation_approved",
+        "pricing_request_created",
+        "pricing_request_approved",
+        "project_created",
+        "project_status_changed",
+        "milestone_completed",
+        "document_uploaded",
+        "agreement_sent",
+        "agreement_accepted",
+        "invoice_sent",
+        "invoice_paid",
+        "message_created",
+      ],
       billing_provider: ["manual", "stripe", "square", "other"],
       budget_range: [
         "under_5k",

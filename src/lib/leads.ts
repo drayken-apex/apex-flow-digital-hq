@@ -30,7 +30,7 @@ export async function submitLead(input: LeadInput) {
     message: input.message?.trim() || null,
     sms_consent: !!input.sms_consent,
     marketing_consent: !!input.marketing_consent,
-    metadata: input.metadata ?? {},
+    metadata: (input.metadata ?? {}) as never,
     referrer_path,
     user_agent,
   });

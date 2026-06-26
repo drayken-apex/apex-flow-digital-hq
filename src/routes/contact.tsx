@@ -1,0 +1,217 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { Mail, MapPin, Phone, Clock, Send } from "lucide-react";
+import { useState } from "react";
+import { z } from "zod";
+import { PageHero, Section } from "@/components/site/Section";
+
+export const Route = createFileRoute("/contact")({
+  head: () => ({
+    meta: [
+      { title: "Contact — Apex Flow Solutions" },
+      {
+        name: "description",
+        content:
+          "Get in touch with Apex Flow Solutions. Call (417) 598-7587, email apex@apexflowsolutions.org, or send us a message.",
+      },
+      { property: "og:title", content: "Contact — Apex Flow Solutions" },
+      {
+        property: "og:description",
+        content:
+          "Call, email, or message Apex Flow Solutions — premium AI automation and websites.",
+      },
+      { property: "og:url", content: "/contact" },
+    ],
+    links: [{ rel: "canonical", href: "/contact" }],
+  }),
+  component: ContactPage,
+});
+
+const schema = z.object({
+  name: z.string().trim().min(2, "Please enter your name").max(100),
+  business: z.string().trim().max(120).optional(),
+  email: z.string().trim().email("Enter a valid email").max(255),
+  phone: z.string().trim().min(7, "Enter a valid phone").max(30),
+  message: z.string().trim().min(10, "Tell us a bit more").max(2000),
+});
+
+function ContactPage() {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const parsed = schema.safeParse(Object.fromEntries(fd));
+    if (!parsed.success) {
+      const map: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        map[issue.path[0] as string] = issue.message;
+      }
+      setErrors(map);
+      return;
+    }
+    setErrors({});
+    setStatus("sending");
+    // TODO: wire to GHL form endpoint / webhook
+    await new Promise((r) => setTimeout(r, 800));
+    setStatus("sent");
+    e.currentTarget.reset();
+  };
+
+  return (
+    <>
+      <PageHero
+        eyebrow="Contact"
+        title={<>Tell us about your business. We'll handle the rest.</>}
+        description="We respond to every inquiry within one business day — usually much faster. For urgent needs, call us directly."
+      />
+
+      <Section>
+        <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+          <form
+            onSubmit={submit}
+            noValidate
+            className="rounded-2xl surface-card p-8 md:p-10"
+          >
+            <h2 className="font-display text-2xl font-semibold text-silver-bright">
+              Send us a message
+            </h2>
+            <p className="mt-2 text-sm text-silver-dim">
+              We'll get back to you within one business day.
+            </p>
+
+            <div className="mt-8 grid gap-5 sm:grid-cols-2">
+              <Field
+                label="Full name"
+                name="name"
+                required
+                error={errors.name}
+              />
+              <Field label="Business name" name="business" error={errors.business} />
+              <Field label="Email" name="email" type="email" required error={errors.email} />
+              <Field label="Phone" name="phone" type="tel" required error={errors.phone} />
+            </div>
+            <div className="mt-5">
+              <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">
+                How can we help?
+              </label>
+              <textarea
+                name="message"
+                rows={5}
+                required
+                className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                placeholder="Tell us about your business and what you'd like to improve."
+              />
+              {errors.message && (
+                <p className="mt-2 text-xs text-destructive">{errors.message}</p>
+              )}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all hover:-translate-y-0.5 disabled:opacity-60"
+              >
+                {status === "sending" ? "Sending…" : "Send message"}
+                <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+              {status === "sent" && (
+                <p className="text-sm text-primary">
+                  Thanks — we'll be in touch shortly.
+                </p>
+              )}
+            </div>
+          </form>
+
+          <aside className="space-y-4">
+            {[
+              {
+                icon: Phone,
+                label: "Call us",
+                value: "(417) 598-7587",
+                href: "tel:+14175987587",
+              },
+              {
+                icon: Mail,
+                label: "Email us",
+                value: "apex@apexflowsolutions.org",
+                href: "mailto:apex@apexflowsolutions.org",
+              },
+              {
+                icon: MapPin,
+                label: "Headquarters",
+                value: "Branson, Missouri · serving nationwide",
+              },
+              {
+                icon: Clock,
+                label: "Response time",
+                value: "Within 1 business day",
+              },
+            ].map((c) => (
+              <div
+                key={c.label}
+                className="flex gap-4 rounded-2xl surface-card p-6"
+              >
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary">
+                  <c.icon className="h-5 w-5" />
+                </div>
+                <div>
+                  <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">
+                    {c.label}
+                  </div>
+                  {c.href ? (
+                    <a
+                      href={c.href}
+                      className="mt-1 block font-semibold text-silver-bright hover:text-primary"
+                    >
+                      {c.value}
+                    </a>
+                  ) : (
+                    <div className="mt-1 font-semibold text-silver-bright">
+                      {c.value}
+                    </div>
+                  )}
+                </div>
+              </div>
+            ))}
+          </aside>
+        </div>
+      </Section>
+    </>
+  );
+}
+
+function Field({
+  label,
+  name,
+  type = "text",
+  required,
+  error,
+}: {
+  label: string;
+  name: string;
+  type?: string;
+  required?: boolean;
+  error?: string;
+}) {
+  return (
+    <div>
+      <label
+        htmlFor={name}
+        className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim"
+      >
+        {label}
+        {required && <span className="text-primary"> *</span>}
+      </label>
+      <input
+        id={name}
+        name={name}
+        type={type}
+        required={required}
+        className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+      />
+      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}

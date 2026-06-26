@@ -11,24 +11,32 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as WhyApexRouteImport } from './routes/why-apex'
 import { Route as TransformationRouteImport } from './routes/transformation'
+import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as RoiCalculatorRouteImport } from './routes/roi-calculator'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as ReferralRouteImport } from './routes/referral'
+import { Route as ProofRouteImport } from './routes/proof'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PartnersRouteImport } from './routes/partners'
+import { Route as OurApproachRouteImport } from './routes/our-approach'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as KnowledgeRouteImport } from './routes/knowledge'
 import { Route as IndustriesRouteImport } from './routes/industries'
+import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as FlowPillarsRouteImport } from './routes/flow-pillars'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as ExperiencesRouteImport } from './routes/experiences'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as CompareRouteImport } from './routes/compare'
 import { Route as CareersRouteImport } from './routes/careers'
+import { Route as CapabilitiesRouteImport } from './routes/capabilities'
 import { Route as BuildRouteImport } from './routes/build'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -106,6 +114,11 @@ const TransformationRoute = TransformationRouteImport.update({
   path: '/transformation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -136,6 +149,11 @@ const ReferralRoute = ReferralRouteImport.update({
   path: '/referral',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProofRoute = ProofRouteImport.update({
+  id: '/proof',
+  path: '/proof',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -151,9 +169,19 @@ const PartnersRoute = PartnersRouteImport.update({
   path: '/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OurApproachRoute = OurApproachRouteImport.update({
+  id: '/our-approach',
+  path: '/our-approach',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KnowledgeRoute = KnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndustriesRoute = IndustriesRouteImport.update({
@@ -161,9 +189,24 @@ const IndustriesRoute = IndustriesRouteImport.update({
   path: '/industries',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HowItWorksRoute = HowItWorksRouteImport.update({
+  id: '/how-it-works',
+  path: '/how-it-works',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FlowPillarsRoute = FlowPillarsRouteImport.update({
+  id: '/flow-pillars',
+  path: '/flow-pillars',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const FaqRoute = FaqRouteImport.update({
   id: '/faq',
   path: '/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExperiencesRoute = ExperiencesRouteImport.update({
+  id: '/experiences',
+  path: '/experiences',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoRoute = DemoRouteImport.update({
@@ -194,6 +237,11 @@ const CompareRoute = CompareRouteImport.update({
 const CareersRoute = CareersRouteImport.update({
   id: '/careers',
   path: '/careers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CapabilitiesRoute = CapabilitiesRouteImport.update({
+  id: '/capabilities',
+  path: '/capabilities',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BuildRoute = BuildRouteImport.update({
@@ -582,24 +630,32 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/build': typeof BuildRoute
+  '/capabilities': typeof CapabilitiesRoute
   '/careers': typeof CareersRoute
   '/compare': typeof CompareRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/demo': typeof DemoRoute
+  '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
+  '/flow-pillars': typeof FlowPillarsRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/industries': typeof IndustriesRoute
+  '/knowledge': typeof KnowledgeRoute
   '/login': typeof LoginRoute
+  '/our-approach': typeof OurApproachRoute
   '/partners': typeof PartnersRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/proof': typeof ProofRoute
   '/referral': typeof ReferralRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
   '/services': typeof ServicesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -669,24 +725,32 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/build': typeof BuildRoute
+  '/capabilities': typeof CapabilitiesRoute
   '/careers': typeof CareersRoute
   '/compare': typeof CompareRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/demo': typeof DemoRoute
+  '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
+  '/flow-pillars': typeof FlowPillarsRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/industries': typeof IndustriesRoute
+  '/knowledge': typeof KnowledgeRoute
   '/login': typeof LoginRoute
+  '/our-approach': typeof OurApproachRoute
   '/partners': typeof PartnersRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/proof': typeof ProofRoute
   '/referral': typeof ReferralRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
   '/services': typeof ServicesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
@@ -755,24 +819,32 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/build': typeof BuildRoute
+  '/capabilities': typeof CapabilitiesRoute
   '/careers': typeof CareersRoute
   '/compare': typeof CompareRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/demo': typeof DemoRoute
+  '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
+  '/flow-pillars': typeof FlowPillarsRoute
+  '/how-it-works': typeof HowItWorksRoute
   '/industries': typeof IndustriesRoute
+  '/knowledge': typeof KnowledgeRoute
   '/login': typeof LoginRoute
+  '/our-approach': typeof OurApproachRoute
   '/partners': typeof PartnersRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/proof': typeof ProofRoute
   '/referral': typeof ReferralRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
   '/services': typeof ServicesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -844,24 +916,32 @@ export interface FileRouteTypes {
     | '/auth'
     | '/blog'
     | '/build'
+    | '/capabilities'
     | '/careers'
     | '/compare'
     | '/consultation'
     | '/contact'
     | '/cookies'
     | '/demo'
+    | '/experiences'
     | '/faq'
+    | '/flow-pillars'
+    | '/how-it-works'
     | '/industries'
+    | '/knowledge'
     | '/login'
+    | '/our-approach'
     | '/partners'
     | '/pricing'
     | '/privacy'
+    | '/proof'
     | '/referral'
     | '/resources'
     | '/roi-calculator'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
+    | '/tools'
     | '/transformation'
     | '/why-apex'
     | '/admin'
@@ -931,24 +1011,32 @@ export interface FileRouteTypes {
     | '/auth'
     | '/blog'
     | '/build'
+    | '/capabilities'
     | '/careers'
     | '/compare'
     | '/consultation'
     | '/contact'
     | '/cookies'
     | '/demo'
+    | '/experiences'
     | '/faq'
+    | '/flow-pillars'
+    | '/how-it-works'
     | '/industries'
+    | '/knowledge'
     | '/login'
+    | '/our-approach'
     | '/partners'
     | '/pricing'
     | '/privacy'
+    | '/proof'
     | '/referral'
     | '/resources'
     | '/roi-calculator'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
+    | '/tools'
     | '/transformation'
     | '/why-apex'
     | '/experience/ai-call'
@@ -1016,24 +1104,32 @@ export interface FileRouteTypes {
     | '/auth'
     | '/blog'
     | '/build'
+    | '/capabilities'
     | '/careers'
     | '/compare'
     | '/consultation'
     | '/contact'
     | '/cookies'
     | '/demo'
+    | '/experiences'
     | '/faq'
+    | '/flow-pillars'
+    | '/how-it-works'
     | '/industries'
+    | '/knowledge'
     | '/login'
+    | '/our-approach'
     | '/partners'
     | '/pricing'
     | '/privacy'
+    | '/proof'
     | '/referral'
     | '/resources'
     | '/roi-calculator'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
+    | '/tools'
     | '/transformation'
     | '/why-apex'
     | '/_authenticated/admin'
@@ -1105,24 +1201,32 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BlogRoute: typeof BlogRoute
   BuildRoute: typeof BuildRoute
+  CapabilitiesRoute: typeof CapabilitiesRoute
   CareersRoute: typeof CareersRoute
   CompareRoute: typeof CompareRoute
   ConsultationRoute: typeof ConsultationRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   DemoRoute: typeof DemoRoute
+  ExperiencesRoute: typeof ExperiencesRoute
   FaqRoute: typeof FaqRoute
+  FlowPillarsRoute: typeof FlowPillarsRoute
+  HowItWorksRoute: typeof HowItWorksRoute
   IndustriesRoute: typeof IndustriesRoute
+  KnowledgeRoute: typeof KnowledgeRoute
   LoginRoute: typeof LoginRoute
+  OurApproachRoute: typeof OurApproachRoute
   PartnersRoute: typeof PartnersRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  ProofRoute: typeof ProofRoute
   ReferralRoute: typeof ReferralRoute
   ResourcesRoute: typeof ResourcesRoute
   RoiCalculatorRoute: typeof RoiCalculatorRoute
   ServicesRoute: typeof ServicesRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  ToolsRoute: typeof ToolsRoute
   TransformationRoute: typeof TransformationRoute
   WhyApexRoute: typeof WhyApexRoute
   ExperienceAiCallRoute: typeof ExperienceAiCallRoute
@@ -1144,6 +1248,13 @@ declare module '@tanstack/react-router' {
       path: '/transformation'
       fullPath: '/transformation'
       preLoaderRoute: typeof TransformationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -1188,6 +1299,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReferralRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/proof': {
+      id: '/proof'
+      path: '/proof'
+      fullPath: '/proof'
+      preLoaderRoute: typeof ProofRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -1209,11 +1327,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/our-approach': {
+      id: '/our-approach'
+      path: '/our-approach'
+      fullPath: '/our-approach'
+      preLoaderRoute: typeof OurApproachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/knowledge': {
+      id: '/knowledge'
+      path: '/knowledge'
+      fullPath: '/knowledge'
+      preLoaderRoute: typeof KnowledgeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/industries': {
@@ -1223,11 +1355,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndustriesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/how-it-works': {
+      id: '/how-it-works'
+      path: '/how-it-works'
+      fullPath: '/how-it-works'
+      preLoaderRoute: typeof HowItWorksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/flow-pillars': {
+      id: '/flow-pillars'
+      path: '/flow-pillars'
+      fullPath: '/flow-pillars'
+      preLoaderRoute: typeof FlowPillarsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/faq': {
       id: '/faq'
       path: '/faq'
       fullPath: '/faq'
       preLoaderRoute: typeof FaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/experiences': {
+      id: '/experiences'
+      path: '/experiences'
+      fullPath: '/experiences'
+      preLoaderRoute: typeof ExperiencesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo': {
@@ -1270,6 +1423,13 @@ declare module '@tanstack/react-router' {
       path: '/careers'
       fullPath: '/careers'
       preLoaderRoute: typeof CareersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/capabilities': {
+      id: '/capabilities'
+      path: '/capabilities'
+      fullPath: '/capabilities'
+      preLoaderRoute: typeof CapabilitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/build': {
@@ -1929,24 +2089,32 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BlogRoute: BlogRoute,
   BuildRoute: BuildRoute,
+  CapabilitiesRoute: CapabilitiesRoute,
   CareersRoute: CareersRoute,
   CompareRoute: CompareRoute,
   ConsultationRoute: ConsultationRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   DemoRoute: DemoRoute,
+  ExperiencesRoute: ExperiencesRoute,
   FaqRoute: FaqRoute,
+  FlowPillarsRoute: FlowPillarsRoute,
+  HowItWorksRoute: HowItWorksRoute,
   IndustriesRoute: IndustriesRoute,
+  KnowledgeRoute: KnowledgeRoute,
   LoginRoute: LoginRoute,
+  OurApproachRoute: OurApproachRoute,
   PartnersRoute: PartnersRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  ProofRoute: ProofRoute,
   ReferralRoute: ReferralRoute,
   ResourcesRoute: ResourcesRoute,
   RoiCalculatorRoute: RoiCalculatorRoute,
   ServicesRoute: ServicesRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  ToolsRoute: ToolsRoute,
   TransformationRoute: TransformationRoute,
   WhyApexRoute: WhyApexRoute,
   ExperienceAiCallRoute: ExperienceAiCallRoute,

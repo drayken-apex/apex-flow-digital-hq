@@ -30,7 +30,7 @@ import { EcosystemDiagram } from "@/components/site/EcosystemDiagram";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Apex Flow Solutions — Run your entire business from one intelligent platform." },
+      { title: "Apex Flow Solutions — Run your entire organization from one intelligent platform." },
       {
         name: "description",
         content:
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "Replace fragmented subscriptions with one intelligent business operating platform.",
+          "Replace fragmented subscriptions with one intelligent organization operating platform.",
       },
       { property: "og:url", content: "/" },
     ],

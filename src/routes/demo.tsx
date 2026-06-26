@@ -33,7 +33,7 @@ const schema = z.object({
   phone: z.string().trim().min(7).max(30),
   volume: z.string().trim().min(1),
   smsConsent: z.literal("on", {
-    error: "SMS consent is required to receive demo details.",
+    message: "SMS consent is required to receive demo details.",
   }),
 });
 

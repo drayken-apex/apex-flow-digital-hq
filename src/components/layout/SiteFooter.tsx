@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const APP_PREFIXES = ["/portal", "/admin", "/employee"];
 
-const cols: { title: string; links: { to: string; label: string }[] }[] = [
+const cols: { title: string; links: { to: string; label: string; hash?: string }[] }[] = [
   {
     title: "Capabilities",
     links: [

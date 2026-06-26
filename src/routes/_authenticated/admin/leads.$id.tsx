@@ -66,6 +66,21 @@ function LeadDetail() {
     setSavedAt(new Date().toLocaleTimeString());
   };
 
+  const convert = async () => {
+    if (!lead) return;
+    if (lead.organization_id) {
+      navigate({ to: "/admin/organizations/$id", params: { id: lead.organization_id } });
+      return;
+    }
+    const { data, error } = await supabase.rpc("convert_lead_to_organization", {
+      _lead_id: lead.id,
+      _flow_pillar: null,
+      _relationship_status: "discovery",
+      _organization_type: "other",
+    });
+    if (!error && data) navigate({ to: "/admin/organizations/$id", params: { id: data as string } });
+  };
+
   if (!lead) {
     return <div className="text-sm text-silver-dim">Loading lead…</div>;
   }

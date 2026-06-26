@@ -15,7 +15,7 @@ export const AUTOMATION_TRIGGERS: AutomationTrigger[] = [
   "project_created","project_status_changed","milestone_completed","document_uploaded",
   "agreement_sent","agreement_accepted",
   "invoice_sent","invoice_paid",
-  "message_created",
+  "message_created","integration_event",
 ];
 
 export const AUTOMATION_ACTIONS: AutomationAction[] = [
@@ -48,6 +48,7 @@ export const TRIGGER_LABEL: Record<AutomationTrigger, string> = {
   project_status_changed: "Project status changed",
   milestone_completed: "Milestone completed",
   document_uploaded: "Document uploaded",
+  integration_event: "Integration event",
   agreement_sent: "Agreement sent",
   agreement_accepted: "Agreement accepted",
   invoice_sent: "Invoice sent",

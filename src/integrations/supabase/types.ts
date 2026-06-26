@@ -949,6 +949,319 @@ export type Database = {
           },
         ]
       }
+      integration_connections: {
+        Row: {
+          admin_notes: string | null
+          category: Database["public"]["Enums"]["integration_category"]
+          connected_by: string | null
+          created_at: string
+          display_name: string | null
+          error_message: string | null
+          external_account_id: string | null
+          id: string
+          integration_id: string
+          is_active: boolean
+          last_synced_at: string | null
+          organization_id: string | null
+          provider: Database["public"]["Enums"]["integration_provider"]
+          scopes: string[]
+          status: Database["public"]["Enums"]["integration_connection_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_notes?: string | null
+          category: Database["public"]["Enums"]["integration_category"]
+          connected_by?: string | null
+          created_at?: string
+          display_name?: string | null
+          error_message?: string | null
+          external_account_id?: string | null
+          id?: string
+          integration_id: string
+          is_active?: boolean
+          last_synced_at?: string | null
+          organization_id?: string | null
+          provider: Database["public"]["Enums"]["integration_provider"]
+          scopes?: string[]
+          status?: Database["public"]["Enums"]["integration_connection_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_notes?: string | null
+          category?: Database["public"]["Enums"]["integration_category"]
+          connected_by?: string | null
+          created_at?: string
+          display_name?: string | null
+          error_message?: string | null
+          external_account_id?: string | null
+          id?: string
+          integration_id?: string
+          is_active?: boolean
+          last_synced_at?: string | null
+          organization_id?: string | null
+          provider?: Database["public"]["Enums"]["integration_provider"]
+          scopes?: string[]
+          status?: Database["public"]["Enums"]["integration_connection_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_connections_integration_id_fkey"
+            columns: ["integration_id"]
+            isOneToOne: false
+            referencedRelation: "integrations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_connections_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_credentials_metadata: {
+        Row: {
+          connection_id: string
+          created_at: string
+          credential_key: string
+          expires_at: string | null
+          has_value: boolean
+          id: string
+          last_rotated_at: string | null
+          notes: string | null
+          storage_location: string | null
+          updated_at: string
+        }
+        Insert: {
+          connection_id: string
+          created_at?: string
+          credential_key: string
+          expires_at?: string | null
+          has_value?: boolean
+          id?: string
+          last_rotated_at?: string | null
+          notes?: string | null
+          storage_location?: string | null
+          updated_at?: string
+        }
+        Update: {
+          connection_id?: string
+          created_at?: string
+          credential_key?: string
+          expires_at?: string | null
+          has_value?: boolean
+          id?: string
+          last_rotated_at?: string | null
+          notes?: string | null
+          storage_location?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_credentials_metadata_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_events: {
+        Row: {
+          connection_id: string | null
+          created_at: string
+          created_by: string | null
+          details: Json
+          event_type: Database["public"]["Enums"]["integration_event_type"]
+          id: string
+          organization_id: string | null
+          provider: Database["public"]["Enums"]["integration_provider"]
+        }
+        Insert: {
+          connection_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          details?: Json
+          event_type: Database["public"]["Enums"]["integration_event_type"]
+          id?: string
+          organization_id?: string | null
+          provider: Database["public"]["Enums"]["integration_provider"]
+        }
+        Update: {
+          connection_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          details?: Json
+          event_type?: Database["public"]["Enums"]["integration_event_type"]
+          id?: string
+          organization_id?: string | null
+          provider?: Database["public"]["Enums"]["integration_provider"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_events_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_events_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_sync_logs: {
+        Row: {
+          completed_at: string | null
+          connection_id: string | null
+          details: Json
+          direction: Database["public"]["Enums"]["integration_sync_direction"]
+          error_message: string | null
+          id: string
+          organization_id: string | null
+          provider: Database["public"]["Enums"]["integration_provider"]
+          records_processed: number
+          related_record_id: string | null
+          related_record_type: string | null
+          started_at: string
+          status: Database["public"]["Enums"]["integration_sync_status"]
+        }
+        Insert: {
+          completed_at?: string | null
+          connection_id?: string | null
+          details?: Json
+          direction?: Database["public"]["Enums"]["integration_sync_direction"]
+          error_message?: string | null
+          id?: string
+          organization_id?: string | null
+          provider: Database["public"]["Enums"]["integration_provider"]
+          records_processed?: number
+          related_record_id?: string | null
+          related_record_type?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["integration_sync_status"]
+        }
+        Update: {
+          completed_at?: string | null
+          connection_id?: string | null
+          details?: Json
+          direction?: Database["public"]["Enums"]["integration_sync_direction"]
+          error_message?: string | null
+          id?: string
+          organization_id?: string | null
+          provider?: Database["public"]["Enums"]["integration_provider"]
+          records_processed?: number
+          related_record_id?: string | null
+          related_record_type?: string | null
+          started_at?: string
+          status?: Database["public"]["Enums"]["integration_sync_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_sync_logs_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "integration_sync_logs_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integration_webhooks: {
+        Row: {
+          connection_id: string | null
+          error_message: string | null
+          event_type: string
+          id: string
+          payload_metadata: Json
+          processed_at: string | null
+          provider: Database["public"]["Enums"]["integration_provider"]
+          received_at: string
+          status: Database["public"]["Enums"]["integration_webhook_status"]
+        }
+        Insert: {
+          connection_id?: string | null
+          error_message?: string | null
+          event_type: string
+          id?: string
+          payload_metadata?: Json
+          processed_at?: string | null
+          provider: Database["public"]["Enums"]["integration_provider"]
+          received_at?: string
+          status?: Database["public"]["Enums"]["integration_webhook_status"]
+        }
+        Update: {
+          connection_id?: string | null
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          payload_metadata?: Json
+          processed_at?: string | null
+          provider?: Database["public"]["Enums"]["integration_provider"]
+          received_at?: string
+          status?: Database["public"]["Enums"]["integration_webhook_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integration_webhooks_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: false
+            referencedRelation: "integration_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      integrations: {
+        Row: {
+          category: Database["public"]["Enums"]["integration_category"]
+          created_at: string
+          description: string | null
+          docs_url: string | null
+          id: string
+          is_admin_only: boolean
+          is_enabled: boolean
+          name: string
+          provider: Database["public"]["Enums"]["integration_provider"]
+          updated_at: string
+        }
+        Insert: {
+          category: Database["public"]["Enums"]["integration_category"]
+          created_at?: string
+          description?: string | null
+          docs_url?: string | null
+          id?: string
+          is_admin_only?: boolean
+          is_enabled?: boolean
+          name: string
+          provider: Database["public"]["Enums"]["integration_provider"]
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["integration_category"]
+          created_at?: string
+          description?: string | null
+          docs_url?: string | null
+          id?: string
+          is_admin_only?: boolean
+          is_enabled?: boolean
+          name?: string
+          provider?: Database["public"]["Enums"]["integration_provider"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       invoice_items: {
         Row: {
           created_at: string
@@ -2707,6 +3020,14 @@ export type Database = {
         Args: { _organization_id: string; _user_id: string }
         Returns: boolean
       }
+      log_integration_event: {
+        Args: {
+          _connection_id: string
+          _details?: Json
+          _event_type: Database["public"]["Enums"]["integration_event_type"]
+        }
+        Returns: string
+      }
       notify_admins: {
         Args: {
           _body: string
@@ -2841,6 +3162,7 @@ export type Database = {
         | "invoice_sent"
         | "invoice_paid"
         | "message_created"
+        | "integration_event"
       billing_provider: "manual" | "stripe" | "square" | "other"
       budget_range:
         | "under_5k"
@@ -2881,6 +3203,65 @@ export type Database = {
         | "flow_domination"
         | "flow_infinity"
         | "flow_international"
+      integration_category:
+        | "crm"
+        | "payments"
+        | "calendar"
+        | "email"
+        | "sms_voice"
+        | "accounting"
+        | "automation"
+        | "storage"
+        | "analytics"
+        | "other"
+      integration_connection_status:
+        | "not_connected"
+        | "pending"
+        | "connected"
+        | "error"
+        | "disabled"
+        | "expired"
+      integration_event_type:
+        | "connection_created"
+        | "connection_connected"
+        | "connection_error"
+        | "connection_disabled"
+        | "sync_started"
+        | "sync_completed"
+        | "sync_failed"
+        | "webhook_received"
+        | "webhook_processed"
+      integration_provider:
+        | "gohighlevel"
+        | "stripe"
+        | "square"
+        | "google_calendar"
+        | "microsoft_outlook"
+        | "google_workspace"
+        | "microsoft_365"
+        | "resend"
+        | "sendgrid"
+        | "twilio"
+        | "hubspot"
+        | "salesforce"
+        | "quickbooks"
+        | "zapier"
+        | "make"
+        | "custom_webhook"
+        | "other"
+      integration_sync_direction: "inbound" | "outbound" | "bidirectional"
+      integration_sync_status:
+        | "pending"
+        | "running"
+        | "success"
+        | "failed"
+        | "partial"
+      integration_webhook_status:
+        | "received"
+        | "processing"
+        | "processed"
+        | "failed"
+        | "ignored"
       invoice_status:
         | "draft"
         | "sent"
@@ -3256,6 +3637,7 @@ export const Constants = {
         "invoice_sent",
         "invoice_paid",
         "message_created",
+        "integration_event",
       ],
       billing_provider: ["manual", "stripe", "square", "other"],
       budget_range: [
@@ -3301,6 +3683,71 @@ export const Constants = {
         "flow_domination",
         "flow_infinity",
         "flow_international",
+      ],
+      integration_category: [
+        "crm",
+        "payments",
+        "calendar",
+        "email",
+        "sms_voice",
+        "accounting",
+        "automation",
+        "storage",
+        "analytics",
+        "other",
+      ],
+      integration_connection_status: [
+        "not_connected",
+        "pending",
+        "connected",
+        "error",
+        "disabled",
+        "expired",
+      ],
+      integration_event_type: [
+        "connection_created",
+        "connection_connected",
+        "connection_error",
+        "connection_disabled",
+        "sync_started",
+        "sync_completed",
+        "sync_failed",
+        "webhook_received",
+        "webhook_processed",
+      ],
+      integration_provider: [
+        "gohighlevel",
+        "stripe",
+        "square",
+        "google_calendar",
+        "microsoft_outlook",
+        "google_workspace",
+        "microsoft_365",
+        "resend",
+        "sendgrid",
+        "twilio",
+        "hubspot",
+        "salesforce",
+        "quickbooks",
+        "zapier",
+        "make",
+        "custom_webhook",
+        "other",
+      ],
+      integration_sync_direction: ["inbound", "outbound", "bidirectional"],
+      integration_sync_status: [
+        "pending",
+        "running",
+        "success",
+        "failed",
+        "partial",
+      ],
+      integration_webhook_status: [
+        "received",
+        "processing",
+        "processed",
+        "failed",
+        "ignored",
       ],
       invoice_status: [
         "draft",

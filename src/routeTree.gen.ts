@@ -9,9 +9,11 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TransformationRouteImport } from './routes/transformation'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ServicesRouteImport } from './routes/services'
+import { Route as RoiCalculatorRouteImport } from './routes/roi-calculator'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -25,6 +27,7 @@ import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConsultationRouteImport } from './routes/consultation'
 import { Route as CareersRouteImport } from './routes/careers'
+import { Route as BuildRouteImport } from './routes/build'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AboutRouteImport } from './routes/about'
@@ -38,6 +41,11 @@ import { Route as ServicesAiPhoneRouteImport } from './routes/services.ai-phone'
 import { Route as ServicesAiCommunicationRouteImport } from './routes/services.ai-communication'
 import { Route as ServicesAiAutomationRouteImport } from './routes/services.ai-automation'
 
+const TransformationRoute = TransformationRouteImport.update({
+  id: '/transformation',
+  path: '/transformation',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -51,6 +59,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoiCalculatorRoute = RoiCalculatorRouteImport.update({
+  id: '/roi-calculator',
+  path: '/roi-calculator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResourcesRoute = ResourcesRouteImport.update({
@@ -116,6 +129,11 @@ const ConsultationRoute = ConsultationRouteImport.update({
 const CareersRoute = CareersRouteImport.update({
   id: '/careers',
   path: '/careers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BuildRoute = BuildRouteImport.update({
+  id: '/build',
+  path: '/build',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogRoute = BlogRouteImport.update({
@@ -186,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/accessibility': typeof AccessibilityRoute
   '/blog': typeof BlogRoute
+  '/build': typeof BuildRoute
   '/careers': typeof CareersRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
@@ -199,9 +218,11 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/referral': typeof ReferralRoute
   '/resources': typeof ResourcesRoute
+  '/roi-calculator': typeof RoiCalculatorRoute
   '/services': typeof ServicesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/transformation': typeof TransformationRoute
   '/services/ai-automation': typeof ServicesAiAutomationRoute
   '/services/ai-communication': typeof ServicesAiCommunicationRoute
   '/services/ai-phone': typeof ServicesAiPhoneRoute
@@ -216,6 +237,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/accessibility': typeof AccessibilityRoute
   '/blog': typeof BlogRoute
+  '/build': typeof BuildRoute
   '/careers': typeof CareersRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
@@ -229,9 +251,11 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/referral': typeof ReferralRoute
   '/resources': typeof ResourcesRoute
+  '/roi-calculator': typeof RoiCalculatorRoute
   '/services': typeof ServicesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/transformation': typeof TransformationRoute
   '/services/ai-automation': typeof ServicesAiAutomationRoute
   '/services/ai-communication': typeof ServicesAiCommunicationRoute
   '/services/ai-phone': typeof ServicesAiPhoneRoute
@@ -247,6 +271,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/accessibility': typeof AccessibilityRoute
   '/blog': typeof BlogRoute
+  '/build': typeof BuildRoute
   '/careers': typeof CareersRoute
   '/consultation': typeof ConsultationRoute
   '/contact': typeof ContactRoute
@@ -260,9 +285,11 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/referral': typeof ReferralRoute
   '/resources': typeof ResourcesRoute
+  '/roi-calculator': typeof RoiCalculatorRoute
   '/services': typeof ServicesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/transformation': typeof TransformationRoute
   '/services/ai-automation': typeof ServicesAiAutomationRoute
   '/services/ai-communication': typeof ServicesAiCommunicationRoute
   '/services/ai-phone': typeof ServicesAiPhoneRoute
@@ -279,6 +306,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accessibility'
     | '/blog'
+    | '/build'
     | '/careers'
     | '/consultation'
     | '/contact'
@@ -292,9 +320,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/referral'
     | '/resources'
+    | '/roi-calculator'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
+    | '/transformation'
     | '/services/ai-automation'
     | '/services/ai-communication'
     | '/services/ai-phone'
@@ -309,6 +339,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accessibility'
     | '/blog'
+    | '/build'
     | '/careers'
     | '/consultation'
     | '/contact'
@@ -322,9 +353,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/referral'
     | '/resources'
+    | '/roi-calculator'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
+    | '/transformation'
     | '/services/ai-automation'
     | '/services/ai-communication'
     | '/services/ai-phone'
@@ -339,6 +372,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/accessibility'
     | '/blog'
+    | '/build'
     | '/careers'
     | '/consultation'
     | '/contact'
@@ -352,9 +386,11 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/referral'
     | '/resources'
+    | '/roi-calculator'
     | '/services'
     | '/sitemap.xml'
     | '/terms'
+    | '/transformation'
     | '/services/ai-automation'
     | '/services/ai-communication'
     | '/services/ai-phone'
@@ -370,6 +406,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AccessibilityRoute: typeof AccessibilityRoute
   BlogRoute: typeof BlogRoute
+  BuildRoute: typeof BuildRoute
   CareersRoute: typeof CareersRoute
   ConsultationRoute: typeof ConsultationRoute
   ContactRoute: typeof ContactRoute
@@ -383,13 +420,22 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ReferralRoute: typeof ReferralRoute
   ResourcesRoute: typeof ResourcesRoute
+  RoiCalculatorRoute: typeof RoiCalculatorRoute
   ServicesRoute: typeof ServicesRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  TransformationRoute: typeof TransformationRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/transformation': {
+      id: '/transformation'
+      path: '/transformation'
+      fullPath: '/transformation'
+      preLoaderRoute: typeof TransformationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -409,6 +455,13 @@ declare module '@tanstack/react-router' {
       path: '/services'
       fullPath: '/services'
       preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roi-calculator': {
+      id: '/roi-calculator'
+      path: '/roi-calculator'
+      fullPath: '/roi-calculator'
+      preLoaderRoute: typeof RoiCalculatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resources': {
@@ -500,6 +553,13 @@ declare module '@tanstack/react-router' {
       path: '/careers'
       fullPath: '/careers'
       preLoaderRoute: typeof CareersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/build': {
+      id: '/build'
+      path: '/build'
+      fullPath: '/build'
+      preLoaderRoute: typeof BuildRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog': {
@@ -620,6 +680,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AccessibilityRoute: AccessibilityRoute,
   BlogRoute: BlogRoute,
+  BuildRoute: BuildRoute,
   CareersRoute: CareersRoute,
   ConsultationRoute: ConsultationRoute,
   ContactRoute: ContactRoute,
@@ -633,20 +694,12 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ReferralRoute: ReferralRoute,
   ResourcesRoute: ResourcesRoute,
+  RoiCalculatorRoute: RoiCalculatorRoute,
   ServicesRoute: ServicesRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  TransformationRoute: TransformationRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

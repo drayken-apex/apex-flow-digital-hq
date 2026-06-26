@@ -42,8 +42,8 @@ function AboutPage() {
     <>
       <PageHero
         eyebrow="About Apex Flow Solutions"
-        title={<>We build the technology service businesses actually deserve.</>}
-        description="Apex Flow Solutions was founded to give service companies the kind of premium technology that's normally reserved for venture-backed startups — without the venture-backed price tag, and without the agency runaround."
+        title={<>We build the technology small and mid-sized businesses actually deserve.</>}
+        description="Apex Flow Solutions was founded to give small and mid-sized businesses — starting with home services and expanding outward — the kind of premium technology that's normally reserved for venture-backed startups. Without the venture-backed price tag, and without the agency runaround."
       >
         <div className="flex flex-wrap gap-3">
           <CTAButton to="/contact">Talk to us</CTAButton>
@@ -52,6 +52,7 @@ function AboutPage() {
           </CTAButton>
         </div>
       </PageHero>
+
 
       {/* Mission / Vision */}
       <Section>
@@ -66,9 +67,10 @@ function AboutPage() {
             {
               icon: Eye,
               eyebrow: "Vision",
-              t: "Become the operating system of the modern service business.",
-              b: "We see a future where a small home-services team can run with the polish and reach of a national brand — because their technology is doing the heavy lifting in the background.",
+              t: "Become the operating system of the modern small business.",
+              b: "We see a future where a lean SMB team — in home services, professional services, or anywhere else — can run with the polish and reach of a national brand, because their technology is doing the heavy lifting in the background.",
             },
+
           ].map((c) => (
             <div key={c.eyebrow} className="rounded-2xl surface-card p-8 md:p-10">
               <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
@@ -104,17 +106,21 @@ function AboutPage() {
 
       {/* Trust: Missouri LLC + Certificate */}
       <Section className="border-t border-white/[0.06]">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
+        <SectionHeader
+          eyebrow="Trust & verification"
+          title="A real company. Registered, accountable, owner-operated."
+          description="In a market full of anonymous AI agencies and overseas resellers, we think proof of identity matters. Here's ours."
+        />
+        <div className="mt-12 grid items-start gap-12 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <div className="chip-blue mb-5">Registered & verified</div>
-            <h2 className="text-3xl font-semibold text-silver-bright md:text-5xl">
-              A real company. Registered, accountable, owner-operated.
-            </h2>
-            <p className="mt-5 text-pretty text-silver-dim md:text-lg">
+            <p className="text-pretty text-silver md:text-lg">
               Apex Flow Solutions LLC is a Limited Liability Company organized
               in the State of Missouri on June 25, 2026, under registration
               number <span className="font-mono text-silver-bright">LC014751477</span>,
-              filed and certified by Secretary of State Denny Hoskins.
+              filed and certified by Secretary of State Denny Hoskins. The
+              certificate to the right is the official, state-issued document
+              of organization — verifiable in the Missouri Secretary of
+              State's business registry.
             </p>
             <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
               {[
@@ -138,6 +144,11 @@ function AboutPage() {
                 </div>
               ))}
             </dl>
+            <p className="mt-8 text-sm text-silver-dim">
+              Why this matters: contracts, refunds, support escalations, and
+              data-handling obligations all flow through a real U.S. legal
+              entity — not a freelancer behind a logo.
+            </p>
           </div>
 
           <div className="relative">
@@ -154,12 +165,12 @@ function AboutPage() {
               />
             </div>
             <p className="mt-4 text-center text-xs text-silver-dim">
-              Official State of Missouri Certificate of Organization · Issued
-              June 25, 2026
+              Official State of Missouri Certificate of Organization · Issued June 25, 2026
             </p>
           </div>
         </div>
       </Section>
+
 
       <Section className="pb-32">
         <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-16">

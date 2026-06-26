@@ -9,7 +9,7 @@ const faqs = [
   { q: "Does the AI sound robotic?", a: "No. We use natural-voice models tuned to your brand. Customers regularly don't realize they're talking to AI — and we always disclose if asked." },
   { q: "What happens to my existing CRM / phone system?", a: "We integrate with what you have. If you're on GoHighLevel, ServiceTitan, Jobber, HubSpot, or similar — we'll plug in without rip-and-replace." },
   { q: "Is my data secure?", a: "Yes. Customer data lives in encrypted systems with role-based access. We never sell, share, or train public models on your data." },
-  { q: "What industries do you serve?", a: "We specialize in home services but the platform is industry-agnostic. If your business runs on calls, scheduling, and follow-up, we fit." },
+  { q: "What industries do you serve?", a: "Home services is our launch market — plumbing, HVAC, electrical, roofing, restoration. The platform itself is industry-agnostic and serves small and mid-sized businesses across professional services, wellness, retail, and more. If your business runs on calls, scheduling, and follow-up, we fit." },
   { q: "Do you build websites only, or also full platforms?", a: "Both. We do one-off marketing websites starting at $2,499 and full custom builds (member portals, integrations, etc.) on a quoted basis." },
   { q: "Where are you located?", a: "Branson, Missouri. We're a registered Missouri LLC (LC014751477) and operate nationwide." },
 ];

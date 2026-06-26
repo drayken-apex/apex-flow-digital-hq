@@ -3,6 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { Send, CheckCircle2 } from "lucide-react";
 import { PageHero, Section } from "@/components/site/Section";
+import { submitLead } from "@/lib/leads";
 
 export const Route = createFileRoute("/demo")({
   head: () => ({
@@ -55,9 +56,22 @@ function DemoPage() {
     }
     setErrors({});
     setStatus("sending");
-    // TODO: replace with GHL form submission endpoint when provided
-    await new Promise((r) => setTimeout(r, 900));
-    setStatus("sent");
+    try {
+      await submitLead({
+        source: "demo",
+        full_name: parsed.data.name,
+        email: parsed.data.email,
+        phone: parsed.data.phone,
+        business_name: parsed.data.business,
+        sms_consent: true,
+        marketing_consent: !!(data as Record<string, string>).marketingConsent,
+        metadata: { volume: parsed.data.volume },
+      });
+      setStatus("sent");
+    } catch (err) {
+      setErrors({ form: err instanceof Error ? err.message : "Failed" });
+      setStatus("idle");
+    }
   };
 
   return (

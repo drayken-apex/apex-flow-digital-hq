@@ -3,6 +3,7 @@ import { Mail, MapPin, Phone, Clock, Send } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { PageHero, Section } from "@/components/site/Section";
+import { submitLead } from "@/lib/leads";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -52,10 +53,20 @@ function ContactPage() {
     }
     setErrors({});
     setStatus("sending");
-    // TODO: wire to GHL form endpoint / webhook
-    await new Promise((r) => setTimeout(r, 800));
-    setStatus("sent");
-    e.currentTarget.reset();
+    try {
+      await submitLead({
+        source: "contact",
+        full_name: parsed.data.name,
+        email: parsed.data.email,
+        phone: parsed.data.phone,
+        business_name: parsed.data.business ?? null,
+        message: parsed.data.message,
+      });
+      setStatus("sent");
+      e.currentTarget.reset();
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -119,6 +130,11 @@ function ContactPage() {
               {status === "sent" && (
                 <p className="text-sm text-primary">
                   Thanks — we'll be in touch shortly.
+                </p>
+              )}
+              {status === "error" && (
+                <p className="text-sm text-destructive">
+                  Something went wrong. Please try again or call us directly.
                 </p>
               )}
             </div>

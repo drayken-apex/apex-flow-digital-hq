@@ -1,0 +1,42 @@
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+export type LeadSource = Database["public"]["Enums"]["lead_source"];
+
+export type LeadInput = {
+  source: LeadSource;
+  full_name: string;
+  email: string;
+  phone?: string | null;
+  business_name?: string | null;
+  message?: string | null;
+  sms_consent?: boolean;
+  marketing_consent?: boolean;
+  metadata?: Record<string, unknown>;
+};
+
+export async function submitLead(input: LeadInput) {
+  const referrer_path =
+    typeof window !== "undefined" ? window.location.pathname : null;
+  const user_agent =
+    typeof navigator !== "undefined" ? navigator.userAgent : null;
+
+  const { error } = await supabase.from("leads").insert({
+    source: input.source,
+    full_name: input.full_name.trim(),
+    email: input.email.trim().toLowerCase(),
+    phone: input.phone?.trim() || null,
+    business_name: input.business_name?.trim() || null,
+    message: input.message?.trim() || null,
+    sms_consent: !!input.sms_consent,
+    marketing_consent: !!input.marketing_consent,
+    metadata: (input.metadata ?? {}) as never,
+    referrer_path,
+    user_agent,
+  });
+
+  if (error) {
+    console.error("Lead submission failed", error);
+    throw new Error("We couldn't submit your request. Please try again.");
+  }
+}

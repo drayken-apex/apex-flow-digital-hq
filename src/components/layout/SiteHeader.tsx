@@ -1,7 +1,9 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight } from "lucide-react";
+import { Menu, X, ArrowUpRight, LogOut, LayoutDashboard } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
+import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
 
 const primary = [
   { to: "/services", label: "Services" },
@@ -14,6 +16,13 @@ const primary = [
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    navigate({ to: "/" });
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -53,13 +62,40 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 lg:flex">
-          <Link
-            to="/login"
-            className="text-sm font-medium text-silver/70 transition-colors hover:text-silver-bright"
-          >
-            Client login
-          </Link>
+        <div className="hidden items-center gap-2 lg:flex">
+          {isAuthenticated ? (
+            <>
+              <Link
+                to="/portal"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-silver-bright transition-colors hover:bg-white/[0.04]"
+              >
+                <LayoutDashboard className="h-4 w-4" /> Portal
+              </Link>
+              <button
+                type="button"
+                onClick={signOut}
+                aria-label="Sign out"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-silver-dim transition-colors hover:bg-white/[0.04] hover:text-silver-bright"
+              >
+                <LogOut className="h-4 w-4" />
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                to="/auth"
+                className="px-3 text-sm font-medium text-silver/70 transition-colors hover:text-silver-bright"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/auth"
+                className="rounded-full border border-white/10 px-4 py-2 text-sm font-semibold text-silver-bright transition-all hover:bg-white/[0.04]"
+              >
+                Register
+              </Link>
+            </>
+          )}
           <Link
             to="/demo"
             className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all duration-300 hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
@@ -95,13 +131,44 @@ export function SiteHeader() {
                 </Link>
               ))}
               <div className="my-3 hairline" />
-              <Link
-                to="/login"
-                onClick={() => setOpen(false)}
-                className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
-              >
-                Client login
-              </Link>
+              {isAuthenticated ? (
+                <>
+                  <Link
+                    to="/portal"
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
+                  >
+                    Client portal
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOpen(false);
+                      void signOut();
+                    }}
+                    className="rounded-md px-3 py-3 text-left text-base font-medium text-silver hover:bg-white/[0.04]"
+                  >
+                    Sign out
+                  </button>
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/auth"
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    to="/auth"
+                    onClick={() => setOpen(false)}
+                    className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
+                  >
+                    Register
+                  </Link>
+                </>
+              )}
               <Link
                 to="/demo"
                 onClick={() => setOpen(false)}

@@ -105,7 +105,7 @@ function Page() {
                   <figcaption className="mt-6 text-sm text-silver-dim">
                     <div className="font-semibold text-silver-bright">{t.author_name}</div>
                     {t.author_title && <div>{t.author_title}</div>}
-                    {t.organization && <div className="text-silver/60">{t.organization}</div>}
+                    {t.company && <div className="text-silver/60">{t.company}</div>}
                   </figcaption>
                 </figure>
               ))}

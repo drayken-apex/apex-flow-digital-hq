@@ -55,6 +55,7 @@ import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedPortalNotificationsRouteImport } from './routes/_authenticated/portal/notifications'
 import { Route as AuthenticatedPortalMessagesRouteImport } from './routes/_authenticated/portal/messages'
+import { Route as AuthenticatedPortalIntegrationsRouteImport } from './routes/_authenticated/portal/integrations'
 import { Route as AuthenticatedPortalDiscoveryRouteImport } from './routes/_authenticated/portal/discovery'
 import { Route as AuthenticatedPortalCapabilitiesRouteImport } from './routes/_authenticated/portal/capabilities'
 import { Route as AuthenticatedPortalBillingRouteImport } from './routes/_authenticated/portal/billing'
@@ -66,6 +67,7 @@ import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin/notifications'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin/messages'
+import { Route as AuthenticatedAdminIntegrationLogsRouteImport } from './routes/_authenticated/admin/integration-logs'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedAdminAutomationRunsRouteImport } from './routes/_authenticated/admin/automation-runs'
 import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
@@ -73,6 +75,7 @@ import { Route as AuthenticatedAdminRoadmapsIndexRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminProjectsIndexRouteImport } from './routes/_authenticated/admin/projects.index'
 import { Route as AuthenticatedAdminOrganizationsIndexRouteImport } from './routes/_authenticated/admin/organizations.index'
 import { Route as AuthenticatedAdminLeadsIndexRouteImport } from './routes/_authenticated/admin/leads.index'
+import { Route as AuthenticatedAdminIntegrationsIndexRouteImport } from './routes/_authenticated/admin/integrations.index'
 import { Route as AuthenticatedAdminDiscoveryIndexRouteImport } from './routes/_authenticated/admin/discovery.index'
 import { Route as AuthenticatedAdminCapabilitiesIndexRouteImport } from './routes/_authenticated/admin/capabilities.index'
 import { Route as AuthenticatedAdminBillingIndexRouteImport } from './routes/_authenticated/admin/billing.index'
@@ -83,6 +86,7 @@ import { Route as AuthenticatedAdminRoadmapsIdRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminProjectsIdRouteImport } from './routes/_authenticated/admin/projects.$id'
 import { Route as AuthenticatedAdminOrganizationsIdRouteImport } from './routes/_authenticated/admin/organizations.$id'
 import { Route as AuthenticatedAdminLeadsIdRouteImport } from './routes/_authenticated/admin/leads.$id'
+import { Route as AuthenticatedAdminIntegrationsIdRouteImport } from './routes/_authenticated/admin/integrations.$id'
 import { Route as AuthenticatedAdminDiscoveryIdRouteImport } from './routes/_authenticated/admin/discovery.$id'
 import { Route as AuthenticatedAdminCapabilitiesIdRouteImport } from './routes/_authenticated/admin/capabilities.$id'
 import { Route as AuthenticatedAdminBillingIdRouteImport } from './routes/_authenticated/admin/billing.$id'
@@ -327,6 +331,12 @@ const AuthenticatedPortalMessagesRoute =
     path: '/messages',
     getParentRoute: () => AuthenticatedPortalRouteRoute,
   } as any)
+const AuthenticatedPortalIntegrationsRoute =
+  AuthenticatedPortalIntegrationsRouteImport.update({
+    id: '/integrations',
+    path: '/integrations',
+    getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
 const AuthenticatedPortalDiscoveryRoute =
   AuthenticatedPortalDiscoveryRouteImport.update({
     id: '/discovery',
@@ -393,6 +403,12 @@ const AuthenticatedAdminMessagesRoute =
     path: '/messages',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminIntegrationLogsRoute =
+  AuthenticatedAdminIntegrationLogsRouteImport.update({
+    id: '/integration-logs',
+    path: '/integration-logs',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminCaseStudiesRoute =
   AuthenticatedAdminCaseStudiesRouteImport.update({
     id: '/case-studies',
@@ -433,6 +449,12 @@ const AuthenticatedAdminLeadsIndexRoute =
   AuthenticatedAdminLeadsIndexRouteImport.update({
     id: '/leads/',
     path: '/leads/',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminIntegrationsIndexRoute =
+  AuthenticatedAdminIntegrationsIndexRouteImport.update({
+    id: '/integrations/',
+    path: '/integrations/',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminDiscoveryIndexRoute =
@@ -493,6 +515,12 @@ const AuthenticatedAdminLeadsIdRoute =
   AuthenticatedAdminLeadsIdRouteImport.update({
     id: '/leads/$id',
     path: '/leads/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminIntegrationsIdRoute =
+  AuthenticatedAdminIntegrationsIdRouteImport.update({
+    id: '/integrations/$id',
+    path: '/integrations/$id',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminDiscoveryIdRoute =
@@ -569,6 +597,7 @@ export interface FileRoutesByFullPath {
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
@@ -580,6 +609,7 @@ export interface FileRoutesByFullPath {
   '/portal/billing': typeof AuthenticatedPortalBillingRoute
   '/portal/capabilities': typeof AuthenticatedPortalCapabilitiesRoute
   '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
+  '/portal/integrations': typeof AuthenticatedPortalIntegrationsRoute
   '/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
@@ -590,6 +620,7 @@ export interface FileRoutesByFullPath {
   '/admin/billing/$id': typeof AuthenticatedAdminBillingIdRoute
   '/admin/capabilities/$id': typeof AuthenticatedAdminCapabilitiesIdRoute
   '/admin/discovery/$id': typeof AuthenticatedAdminDiscoveryIdRoute
+  '/admin/integrations/$id': typeof AuthenticatedAdminIntegrationsIdRoute
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
@@ -600,6 +631,7 @@ export interface FileRoutesByFullPath {
   '/admin/billing/': typeof AuthenticatedAdminBillingIndexRoute
   '/admin/capabilities/': typeof AuthenticatedAdminCapabilitiesIndexRoute
   '/admin/discovery/': typeof AuthenticatedAdminDiscoveryIndexRoute
+  '/admin/integrations/': typeof AuthenticatedAdminIntegrationsIndexRoute
   '/admin/leads/': typeof AuthenticatedAdminLeadsIndexRoute
   '/admin/organizations/': typeof AuthenticatedAdminOrganizationsIndexRoute
   '/admin/projects/': typeof AuthenticatedAdminProjectsIndexRoute
@@ -646,6 +678,7 @@ export interface FileRoutesByTo {
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
@@ -657,6 +690,7 @@ export interface FileRoutesByTo {
   '/portal/billing': typeof AuthenticatedPortalBillingRoute
   '/portal/capabilities': typeof AuthenticatedPortalCapabilitiesRoute
   '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
+  '/portal/integrations': typeof AuthenticatedPortalIntegrationsRoute
   '/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
@@ -667,6 +701,7 @@ export interface FileRoutesByTo {
   '/admin/billing/$id': typeof AuthenticatedAdminBillingIdRoute
   '/admin/capabilities/$id': typeof AuthenticatedAdminCapabilitiesIdRoute
   '/admin/discovery/$id': typeof AuthenticatedAdminDiscoveryIdRoute
+  '/admin/integrations/$id': typeof AuthenticatedAdminIntegrationsIdRoute
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
@@ -677,6 +712,7 @@ export interface FileRoutesByTo {
   '/admin/billing': typeof AuthenticatedAdminBillingIndexRoute
   '/admin/capabilities': typeof AuthenticatedAdminCapabilitiesIndexRoute
   '/admin/discovery': typeof AuthenticatedAdminDiscoveryIndexRoute
+  '/admin/integrations': typeof AuthenticatedAdminIntegrationsIndexRoute
   '/admin/leads': typeof AuthenticatedAdminLeadsIndexRoute
   '/admin/organizations': typeof AuthenticatedAdminOrganizationsIndexRoute
   '/admin/projects': typeof AuthenticatedAdminProjectsIndexRoute
@@ -728,6 +764,7 @@ export interface FileRoutesById {
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/_authenticated/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/_authenticated/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
@@ -739,6 +776,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/billing': typeof AuthenticatedPortalBillingRoute
   '/_authenticated/portal/capabilities': typeof AuthenticatedPortalCapabilitiesRoute
   '/_authenticated/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
+  '/_authenticated/portal/integrations': typeof AuthenticatedPortalIntegrationsRoute
   '/_authenticated/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/_authenticated/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
@@ -749,6 +787,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/billing/$id': typeof AuthenticatedAdminBillingIdRoute
   '/_authenticated/admin/capabilities/$id': typeof AuthenticatedAdminCapabilitiesIdRoute
   '/_authenticated/admin/discovery/$id': typeof AuthenticatedAdminDiscoveryIdRoute
+  '/_authenticated/admin/integrations/$id': typeof AuthenticatedAdminIntegrationsIdRoute
   '/_authenticated/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/_authenticated/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/_authenticated/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
@@ -759,6 +798,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/billing/': typeof AuthenticatedAdminBillingIndexRoute
   '/_authenticated/admin/capabilities/': typeof AuthenticatedAdminCapabilitiesIndexRoute
   '/_authenticated/admin/discovery/': typeof AuthenticatedAdminDiscoveryIndexRoute
+  '/_authenticated/admin/integrations/': typeof AuthenticatedAdminIntegrationsIndexRoute
   '/_authenticated/admin/leads/': typeof AuthenticatedAdminLeadsIndexRoute
   '/_authenticated/admin/organizations/': typeof AuthenticatedAdminOrganizationsIndexRoute
   '/_authenticated/admin/projects/': typeof AuthenticatedAdminProjectsIndexRoute
@@ -810,6 +850,7 @@ export interface FileRouteTypes {
     | '/services/website-development'
     | '/admin/automation-runs'
     | '/admin/case-studies'
+    | '/admin/integration-logs'
     | '/admin/messages'
     | '/admin/notifications'
     | '/admin/pricing-requests'
@@ -821,6 +862,7 @@ export interface FileRouteTypes {
     | '/portal/billing'
     | '/portal/capabilities'
     | '/portal/discovery'
+    | '/portal/integrations'
     | '/portal/messages'
     | '/portal/notifications'
     | '/admin/'
@@ -831,6 +873,7 @@ export interface FileRouteTypes {
     | '/admin/billing/$id'
     | '/admin/capabilities/$id'
     | '/admin/discovery/$id'
+    | '/admin/integrations/$id'
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
     | '/admin/projects/$id'
@@ -841,6 +884,7 @@ export interface FileRouteTypes {
     | '/admin/billing/'
     | '/admin/capabilities/'
     | '/admin/discovery/'
+    | '/admin/integrations/'
     | '/admin/leads/'
     | '/admin/organizations/'
     | '/admin/projects/'
@@ -887,6 +931,7 @@ export interface FileRouteTypes {
     | '/services/website-development'
     | '/admin/automation-runs'
     | '/admin/case-studies'
+    | '/admin/integration-logs'
     | '/admin/messages'
     | '/admin/notifications'
     | '/admin/pricing-requests'
@@ -898,6 +943,7 @@ export interface FileRouteTypes {
     | '/portal/billing'
     | '/portal/capabilities'
     | '/portal/discovery'
+    | '/portal/integrations'
     | '/portal/messages'
     | '/portal/notifications'
     | '/admin'
@@ -908,6 +954,7 @@ export interface FileRouteTypes {
     | '/admin/billing/$id'
     | '/admin/capabilities/$id'
     | '/admin/discovery/$id'
+    | '/admin/integrations/$id'
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
     | '/admin/projects/$id'
@@ -918,6 +965,7 @@ export interface FileRouteTypes {
     | '/admin/billing'
     | '/admin/capabilities'
     | '/admin/discovery'
+    | '/admin/integrations'
     | '/admin/leads'
     | '/admin/organizations'
     | '/admin/projects'
@@ -968,6 +1016,7 @@ export interface FileRouteTypes {
     | '/services/website-development'
     | '/_authenticated/admin/automation-runs'
     | '/_authenticated/admin/case-studies'
+    | '/_authenticated/admin/integration-logs'
     | '/_authenticated/admin/messages'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/pricing-requests'
@@ -979,6 +1028,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/billing'
     | '/_authenticated/portal/capabilities'
     | '/_authenticated/portal/discovery'
+    | '/_authenticated/portal/integrations'
     | '/_authenticated/portal/messages'
     | '/_authenticated/portal/notifications'
     | '/_authenticated/admin/'
@@ -989,6 +1039,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/billing/$id'
     | '/_authenticated/admin/capabilities/$id'
     | '/_authenticated/admin/discovery/$id'
+    | '/_authenticated/admin/integrations/$id'
     | '/_authenticated/admin/leads/$id'
     | '/_authenticated/admin/organizations/$id'
     | '/_authenticated/admin/projects/$id'
@@ -999,6 +1050,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/billing/'
     | '/_authenticated/admin/capabilities/'
     | '/_authenticated/admin/discovery/'
+    | '/_authenticated/admin/integrations/'
     | '/_authenticated/admin/leads/'
     | '/_authenticated/admin/organizations/'
     | '/_authenticated/admin/projects/'
@@ -1363,6 +1415,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalMessagesRouteImport
       parentRoute: typeof AuthenticatedPortalRouteRoute
     }
+    '/_authenticated/portal/integrations': {
+      id: '/_authenticated/portal/integrations'
+      path: '/integrations'
+      fullPath: '/portal/integrations'
+      preLoaderRoute: typeof AuthenticatedPortalIntegrationsRouteImport
+      parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
     '/_authenticated/portal/discovery': {
       id: '/_authenticated/portal/discovery'
       path: '/discovery'
@@ -1440,6 +1499,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminMessagesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/integration-logs': {
+      id: '/_authenticated/admin/integration-logs'
+      path: '/integration-logs'
+      fullPath: '/admin/integration-logs'
+      preLoaderRoute: typeof AuthenticatedAdminIntegrationLogsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/case-studies': {
       id: '/_authenticated/admin/case-studies'
       path: '/case-studies'
@@ -1487,6 +1553,13 @@ declare module '@tanstack/react-router' {
       path: '/leads'
       fullPath: '/admin/leads/'
       preLoaderRoute: typeof AuthenticatedAdminLeadsIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/integrations/': {
+      id: '/_authenticated/admin/integrations/'
+      path: '/integrations'
+      fullPath: '/admin/integrations/'
+      preLoaderRoute: typeof AuthenticatedAdminIntegrationsIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/discovery/': {
@@ -1559,6 +1632,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminLeadsIdRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/integrations/$id': {
+      id: '/_authenticated/admin/integrations/$id'
+      path: '/integrations/$id'
+      fullPath: '/admin/integrations/$id'
+      preLoaderRoute: typeof AuthenticatedAdminIntegrationsIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/discovery/$id': {
       id: '/_authenticated/admin/discovery/$id'
       path: '/discovery/$id'
@@ -1600,6 +1680,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAutomationRunsRoute: typeof AuthenticatedAdminAutomationRunsRoute
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
+  AuthenticatedAdminIntegrationLogsRoute: typeof AuthenticatedAdminIntegrationLogsRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
@@ -1610,6 +1691,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminBillingIdRoute: typeof AuthenticatedAdminBillingIdRoute
   AuthenticatedAdminCapabilitiesIdRoute: typeof AuthenticatedAdminCapabilitiesIdRoute
   AuthenticatedAdminDiscoveryIdRoute: typeof AuthenticatedAdminDiscoveryIdRoute
+  AuthenticatedAdminIntegrationsIdRoute: typeof AuthenticatedAdminIntegrationsIdRoute
   AuthenticatedAdminLeadsIdRoute: typeof AuthenticatedAdminLeadsIdRoute
   AuthenticatedAdminOrganizationsIdRoute: typeof AuthenticatedAdminOrganizationsIdRoute
   AuthenticatedAdminProjectsIdRoute: typeof AuthenticatedAdminProjectsIdRoute
@@ -1619,6 +1701,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminBillingIndexRoute: typeof AuthenticatedAdminBillingIndexRoute
   AuthenticatedAdminCapabilitiesIndexRoute: typeof AuthenticatedAdminCapabilitiesIndexRoute
   AuthenticatedAdminDiscoveryIndexRoute: typeof AuthenticatedAdminDiscoveryIndexRoute
+  AuthenticatedAdminIntegrationsIndexRoute: typeof AuthenticatedAdminIntegrationsIndexRoute
   AuthenticatedAdminLeadsIndexRoute: typeof AuthenticatedAdminLeadsIndexRoute
   AuthenticatedAdminOrganizationsIndexRoute: typeof AuthenticatedAdminOrganizationsIndexRoute
   AuthenticatedAdminProjectsIndexRoute: typeof AuthenticatedAdminProjectsIndexRoute
@@ -1630,6 +1713,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminAutomationRunsRoute:
       AuthenticatedAdminAutomationRunsRoute,
     AuthenticatedAdminCaseStudiesRoute: AuthenticatedAdminCaseStudiesRoute,
+    AuthenticatedAdminIntegrationLogsRoute:
+      AuthenticatedAdminIntegrationLogsRoute,
     AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
     AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
     AuthenticatedAdminPricingRequestsRoute:
@@ -1642,6 +1727,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminCapabilitiesIdRoute:
       AuthenticatedAdminCapabilitiesIdRoute,
     AuthenticatedAdminDiscoveryIdRoute: AuthenticatedAdminDiscoveryIdRoute,
+    AuthenticatedAdminIntegrationsIdRoute:
+      AuthenticatedAdminIntegrationsIdRoute,
     AuthenticatedAdminLeadsIdRoute: AuthenticatedAdminLeadsIdRoute,
     AuthenticatedAdminOrganizationsIdRoute:
       AuthenticatedAdminOrganizationsIdRoute,
@@ -1656,6 +1743,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminCapabilitiesIndexRoute,
     AuthenticatedAdminDiscoveryIndexRoute:
       AuthenticatedAdminDiscoveryIndexRoute,
+    AuthenticatedAdminIntegrationsIndexRoute:
+      AuthenticatedAdminIntegrationsIndexRoute,
     AuthenticatedAdminLeadsIndexRoute: AuthenticatedAdminLeadsIndexRoute,
     AuthenticatedAdminOrganizationsIndexRoute:
       AuthenticatedAdminOrganizationsIndexRoute,
@@ -1694,6 +1783,7 @@ interface AuthenticatedPortalRouteRouteChildren {
   AuthenticatedPortalBillingRoute: typeof AuthenticatedPortalBillingRoute
   AuthenticatedPortalCapabilitiesRoute: typeof AuthenticatedPortalCapabilitiesRoute
   AuthenticatedPortalDiscoveryRoute: typeof AuthenticatedPortalDiscoveryRoute
+  AuthenticatedPortalIntegrationsRoute: typeof AuthenticatedPortalIntegrationsRoute
   AuthenticatedPortalMessagesRoute: typeof AuthenticatedPortalMessagesRoute
   AuthenticatedPortalNotificationsRoute: typeof AuthenticatedPortalNotificationsRoute
   AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
@@ -1707,6 +1797,7 @@ const AuthenticatedPortalRouteRouteChildren: AuthenticatedPortalRouteRouteChildr
     AuthenticatedPortalBillingRoute: AuthenticatedPortalBillingRoute,
     AuthenticatedPortalCapabilitiesRoute: AuthenticatedPortalCapabilitiesRoute,
     AuthenticatedPortalDiscoveryRoute: AuthenticatedPortalDiscoveryRoute,
+    AuthenticatedPortalIntegrationsRoute: AuthenticatedPortalIntegrationsRoute,
     AuthenticatedPortalMessagesRoute: AuthenticatedPortalMessagesRoute,
     AuthenticatedPortalNotificationsRoute:
       AuthenticatedPortalNotificationsRoute,

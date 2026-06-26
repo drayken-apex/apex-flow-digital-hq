@@ -42,7 +42,7 @@ function PortalIntegrations() {
       name: u.user?.email ?? "Portal user",
       email: u.user?.email ?? "unknown@apex",
       message: `Integration request: ${PROVIDER_LABEL[requestProvider]}\n\n${notes}`,
-      source: "portal_integration_request",
+      source: "other",
     });
     setSent(true);
     setNotes("");

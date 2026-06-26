@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { Check, CheckCheck, Filter } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -18,6 +18,7 @@ export function NotificationsView({ scope }: Props) {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [userId, setUserId] = useState<string>("");
+  const navigate = useNavigate();
 
   const load = async () => {
     const { data } = await supabase.from("notifications").select("*")
@@ -119,8 +120,10 @@ export function NotificationsView({ scope }: Props) {
                   </div>
                   <div className="flex flex-col items-end gap-1.5">
                     {link && (
-                      // @ts-expect-error dynamic link
-                      <Link to={link.to} params={link.params} className="text-xs text-primary hover:underline">Open →</Link>
+                      <button
+                        onClick={() => navigate({ to: link.to, params: link.params } as never)}
+                        className="text-xs text-primary hover:underline"
+                      >Open →</button>
                     )}
                     <button onClick={() => markRead(n.id, !n.read_at)} className="text-xs text-silver-dim hover:text-silver-bright inline-flex items-center gap-1">
                       <Check className="h-3 w-3" /> {n.read_at ? "Mark unread" : "Mark read"}

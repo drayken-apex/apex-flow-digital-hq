@@ -63,8 +63,8 @@ function IndustriesPage() {
     <>
       <PageHero
         eyebrow="Industries"
-        title={<>Built for service businesses. Designed to scale beyond them.</>}
-        description="Apex Flow Solutions specializes in home services — plumbing, HVAC, electrical, roofing — but the underlying platform is built to serve any business where customer communication, scheduling, and follow-up determine the win."
+        title={<>Launching in home services. Built for SMBs everywhere.</>}
+        description="Home services — plumbing, HVAC, electrical, roofing — is our primary launch market because the pain is sharpest there. But the underlying platform is industry-agnostic: any small or mid-sized business that runs on customer communication, scheduling, and follow-up is a fit."
       >
         <div className="flex flex-wrap gap-3">
           <CTAButton to="/demo">Book a demo</CTAButton>
@@ -73,6 +73,7 @@ function IndustriesPage() {
           </CTAButton>
         </div>
       </PageHero>
+
 
       <Section>
         <SectionHeader eyebrow="Primary verticals" title="Where we shine today." />

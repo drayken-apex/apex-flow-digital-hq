@@ -15,17 +15,17 @@ import { CTAButton, Section, SectionHeader } from "@/components/site/Section";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Apex Flow Solutions — Premium Intelligent Business Platform" },
+      { title: "Apex Flow Solutions — One Platform. Every System Your Business Needs." },
       {
         name: "description",
         content:
-          "Apex Flow Solutions builds the systems organizations rely on to grow — websites, communications, automation, and intelligence. Start Discovery to learn what we can improve for you.",
+          "Apex unifies AI, automation, communications, CRM, analytics, websites, customer experiences, and custom software into one connected business operating platform.",
       },
-      { property: "og:title", content: "Apex Flow Solutions" },
+      { property: "og:title", content: "Apex Flow Solutions — One Operating Platform" },
       {
         property: "og:description",
         content:
-          "A premium intelligent business platform for organizations of every size.",
+          "Replace fragmented subscriptions with one intelligent business operating platform.",
       },
       { property: "og:url", content: "/" },
     ],
@@ -35,11 +35,11 @@ export const Route = createFileRoute("/")({
 });
 
 const quickLinks = [
-  { to: "/how-it-works", label: "How It Works", icon: Workflow, body: "The Apex process, end to end." },
-  { to: "/capabilities", label: "Capabilities", icon: Layers, body: "Every area we can improve." },
-  { to: "/flow-pillars", label: "Flow Pillars", icon: Sparkles, body: "Where your organization fits today." },
-  { to: "/our-approach", label: "Our Approach", icon: Compass, body: "The philosophy behind every build." },
-  { to: "/proof", label: "Proof", icon: ShieldCheck, body: "Trust, transparency, results." },
+  { to: "/how-it-works", label: "How It Works", icon: Workflow, body: "The Apex implementation process, end to end." },
+  { to: "/capabilities", label: "Capabilities", icon: Layers, body: "Every product inside the platform." },
+  { to: "/ecosystem", label: "The Apex Ecosystem", icon: Sparkles, body: "How every capability connects." },
+  { to: "/flow-pillars", label: "Flow Pillars", icon: Compass, body: "Where your organization fits today." },
+  { to: "/our-approach", label: "Our Approach", icon: ShieldCheck, body: "The principles behind the platform." },
   { to: "/knowledge", label: "Knowledge", icon: BookOpen, body: "Guides, articles, and resources." },
 ];
 

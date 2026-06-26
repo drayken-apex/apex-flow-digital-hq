@@ -56,6 +56,7 @@ import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_aut
 import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
 import { Route as AuthenticatedAdminOrganizationsIndexRouteImport } from './routes/_authenticated/admin/organizations.index'
 import { Route as AuthenticatedAdminLeadsIndexRouteImport } from './routes/_authenticated/admin/leads.index'
+import { Route as AuthenticatedPortalProjectsIdRouteImport } from './routes/_authenticated/portal/projects.$id'
 import { Route as AuthenticatedAdminOrganizationsIdRouteImport } from './routes/_authenticated/admin/organizations.$id'
 import { Route as AuthenticatedAdminLeadsIdRouteImport } from './routes/_authenticated/admin/leads.$id'
 
@@ -303,6 +304,12 @@ const AuthenticatedAdminLeadsIndexRoute =
     path: '/leads/',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedPortalProjectsIdRoute =
+  AuthenticatedPortalProjectsIdRouteImport.update({
+    id: '/projects/$id',
+    path: '/projects/$id',
+    getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
 const AuthenticatedAdminOrganizationsIdRoute =
   AuthenticatedAdminOrganizationsIdRouteImport.update({
     id: '/organizations/$id',
@@ -362,6 +369,7 @@ export interface FileRoutesByFullPath {
   '/portal/': typeof AuthenticatedPortalIndexRoute
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
+  '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/admin/leads/': typeof AuthenticatedAdminLeadsIndexRoute
   '/admin/organizations/': typeof AuthenticatedAdminOrganizationsIndexRoute
   '/portal/projects/': typeof AuthenticatedPortalProjectsIndexRoute
@@ -410,6 +418,7 @@ export interface FileRoutesByTo {
   '/portal': typeof AuthenticatedPortalIndexRoute
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
+  '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/admin/leads': typeof AuthenticatedAdminLeadsIndexRoute
   '/admin/organizations': typeof AuthenticatedAdminOrganizationsIndexRoute
   '/portal/projects': typeof AuthenticatedPortalProjectsIndexRoute
@@ -462,6 +471,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
   '/_authenticated/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/_authenticated/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
+  '/_authenticated/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/_authenticated/admin/leads/': typeof AuthenticatedAdminLeadsIndexRoute
   '/_authenticated/admin/organizations/': typeof AuthenticatedAdminOrganizationsIndexRoute
   '/_authenticated/portal/projects/': typeof AuthenticatedPortalProjectsIndexRoute
@@ -514,6 +524,7 @@ export interface FileRouteTypes {
     | '/portal/'
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
+    | '/portal/projects/$id'
     | '/admin/leads/'
     | '/admin/organizations/'
     | '/portal/projects/'
@@ -562,6 +573,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
+    | '/portal/projects/$id'
     | '/admin/leads'
     | '/admin/organizations'
     | '/portal/projects'
@@ -613,6 +625,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/'
     | '/_authenticated/admin/leads/$id'
     | '/_authenticated/admin/organizations/$id'
+    | '/_authenticated/portal/projects/$id'
     | '/_authenticated/admin/leads/'
     | '/_authenticated/admin/organizations/'
     | '/_authenticated/portal/projects/'
@@ -982,6 +995,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminLeadsIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/portal/projects/$id': {
+      id: '/_authenticated/portal/projects/$id'
+      path: '/projects/$id'
+      fullPath: '/portal/projects/$id'
+      preLoaderRoute: typeof AuthenticatedPortalProjectsIdRouteImport
+      parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
     '/_authenticated/admin/organizations/$id': {
       id: '/_authenticated/admin/organizations/$id'
       path: '/organizations/$id'
@@ -1029,12 +1049,14 @@ const AuthenticatedAdminRouteRouteWithChildren =
 
 interface AuthenticatedPortalRouteRouteChildren {
   AuthenticatedPortalIndexRoute: typeof AuthenticatedPortalIndexRoute
+  AuthenticatedPortalProjectsIdRoute: typeof AuthenticatedPortalProjectsIdRoute
   AuthenticatedPortalProjectsIndexRoute: typeof AuthenticatedPortalProjectsIndexRoute
 }
 
 const AuthenticatedPortalRouteRouteChildren: AuthenticatedPortalRouteRouteChildren =
   {
     AuthenticatedPortalIndexRoute: AuthenticatedPortalIndexRoute,
+    AuthenticatedPortalProjectsIdRoute: AuthenticatedPortalProjectsIdRoute,
     AuthenticatedPortalProjectsIndexRoute:
       AuthenticatedPortalProjectsIndexRoute,
   }

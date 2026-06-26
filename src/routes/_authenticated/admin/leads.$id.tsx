@@ -40,7 +40,7 @@ function LeadDetail() {
   const load = async () => {
     const { data } = await supabase
       .from("leads")
-      .select("id, full_name, email, phone, business_name, source, status, message, sms_consent, marketing_consent, referrer_path, user_agent, metadata, admin_notes, created_at")
+      .select("id, full_name, email, phone, business_name, source, status, message, sms_consent, marketing_consent, referrer_path, user_agent, metadata, admin_notes, organization_id, created_at")
       .eq("id", id)
       .maybeSingle();
     if (data) {

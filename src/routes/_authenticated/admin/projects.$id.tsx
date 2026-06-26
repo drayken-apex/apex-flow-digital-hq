@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { ArrowLeft, Plus, Trash2, CheckCircle2, Circle, FileText, UserPlus, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { HealthScore } from "@/components/admin/HealthScore";
 import {
   PROJECT_STATUSES,
   PROJECT_STATUS_LABEL,

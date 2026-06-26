@@ -134,13 +134,13 @@ function ServicesPage() {
     <>
       <PageHero
         eyebrow="Services"
-        title={<>Four pillars. One studio. Built for small and mid-sized businesses.</>}
-        description="Apex is structured into four distinct service lines so you always know what you're buying. Home services is our launch market — but the platform fits any SMB that runs on customer communication, scheduling, and follow-up."
+        title={<>Four pillars. One studio. Built for organizations of every size.</>}
+        description="Apex is structured into four distinct service lines so you always know what you're buying. The platform fits any organization that runs on communication, scheduling, and follow-up."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/demo">Book a demo</CTAButton>
-          <CTAButton to="/consultation" variant="ghost">
-            Free consultation
+          <CTAButton to="/consultation">Start Discovery</CTAButton>
+          <CTAButton to="/capabilities" variant="ghost">
+            Explore Capabilities
           </CTAButton>
         </div>
       </PageHero>
@@ -183,13 +183,13 @@ function ServicesPage() {
             Not sure where to start?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-silver-dim">
-            Book a free 20-minute consultation. We'll map your fastest path to
-            ROI and tell you exactly which system to deploy first.
+            Discovery is how every Apex partnership begins. We learn your
+            organization and sequence what to improve first — no sales pitch.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/consultation">Free consultation</CTAButton>
-            <CTAButton to="/contact" variant="ghost">
-              Talk to a human
+            <CTAButton to="/consultation">Start Discovery</CTAButton>
+            <CTAButton to="/how-it-works" variant="ghost">
+              Learn How It Works
             </CTAButton>
           </div>
         </div>

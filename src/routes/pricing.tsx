@@ -413,15 +413,15 @@ function PricingPage() {
       <Section className="pb-32 border-t border-white/[0.06]">
         <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-16">
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">
-            Not sure which plan fits?
+            Not sure which pillar fits?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-silver-dim">
-            Run our Solution Builder or book a 20-minute consultation — both are free.
+            Discovery places your organization at the right pillar and surfaces capability-level pricing tailored to you.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/build">Build your solution</CTAButton>
-            <CTAButton to="/consultation" variant="ghost">
-              Free consultation
+            <CTAButton to="/consultation">Start Discovery</CTAButton>
+            <CTAButton to="/flow-pillars" variant="ghost">
+              See Flow Pillars
             </CTAButton>
           </div>
         </div>

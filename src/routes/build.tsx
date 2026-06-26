@@ -375,9 +375,9 @@ function BuildPage() {
                 </div>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <CTAButton to="/consultation">Book consultation</CTAButton>
-                  <CTAButton to="/contact" variant="ghost">
-                    Request proposal
+                  <CTAButton to="/consultation">Start Discovery</CTAButton>
+                  <CTAButton to="/capabilities" variant="ghost">
+                    Explore Capabilities
                   </CTAButton>
                   <button
                     type="button"

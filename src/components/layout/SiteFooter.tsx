@@ -43,12 +43,12 @@ const cols: { title: string; links: { to: string; label: string }[] }[] = [
   {
     title: "Resources",
     links: [
-      { to: "/resources", label: "Knowledge Center" },
-      { to: "/blog", label: "Blog" },
+      { to: "/knowledge", label: "Knowledge Center" },
+      { to: "/proof", label: "Proof" },
+      { to: "/tools", label: "Tools" },
       { to: "/faq", label: "FAQ" },
-      { to: "/demo", label: "Book a Demo" },
-      { to: "/consultation", label: "Free Consultation" },
-      { to: "/login", label: "Client Login" },
+      { to: "/consultation", label: "Start Discovery" },
+      { to: "/login", label: "Portal Login" },
     ],
   },
   {
@@ -74,10 +74,11 @@ export function SiteFooter() {
           <div className="space-y-6">
             <Logo />
             <p className="max-w-sm text-sm leading-relaxed text-silver-dim">
-              Apex Flow Solutions is a premium AI automation, website
-              development, and business systems company. We help service
-              businesses communicate faster, automate the repetitive, and grow
-              with confidence.
+              Apex Flow Solutions is a premium intelligent business platform.
+              We partner with organizations of every size — businesses,
+              nonprofits, schools, churches, healthcare, and community
+              organizations — to improve presence, communications,
+              operations, and intelligence.
             </p>
             <ul className="space-y-2 text-sm text-silver-dim">
               <li className="flex items-start gap-3">

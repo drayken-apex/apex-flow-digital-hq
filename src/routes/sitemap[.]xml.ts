@@ -1,8 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-// TODO: replace with your project URL once a project name or custom domain is set.
-const BASE_URL = "";
+const BASE_URL = "https://apex-flow-digital-hq.lovable.app";
 
 interface SitemapEntry {
   path: string;
@@ -24,15 +23,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/knowledge", changefreq: "weekly", priority: "0.7" },
           { path: "/experiences", changefreq: "monthly", priority: "0.7" },
           { path: "/tools", changefreq: "monthly", priority: "0.7" },
-          { path: "/services", changefreq: "monthly", priority: "0.9" },
-          { path: "/services/ai-phone", changefreq: "monthly", priority: "0.8" },
-          { path: "/services/ai-communication", changefreq: "monthly", priority: "0.8" },
-          { path: "/services/ai-automation", changefreq: "monthly", priority: "0.8" },
-          { path: "/services/website-development", changefreq: "monthly", priority: "0.9" },
-          { path: "/services/business-automation", changefreq: "monthly", priority: "0.8" },
-          { path: "/services/crm-workflows", changefreq: "monthly", priority: "0.8" },
-          { path: "/services/scheduling", changefreq: "monthly", priority: "0.8" },
-          { path: "/services/digital-growth", changefreq: "monthly", priority: "0.8" },
+          { path: "/ecosystem", changefreq: "monthly", priority: "0.9" },
           { path: "/build", changefreq: "monthly", priority: "0.9" },
           { path: "/roi-calculator", changefreq: "monthly", priority: "0.9" },
           { path: "/transformation", changefreq: "monthly", priority: "0.8" },

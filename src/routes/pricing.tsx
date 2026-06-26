@@ -43,10 +43,15 @@ function PricingPage() {
   return (
     <>
       <PageHero
-        eyebrow="Pricing"
-        title={<>Pricing built for service businesses, not enterprises.</>}
-        description="Two simple plans for AI automation and customer communication. Custom website projects and full-platform builds are quoted separately."
-      />
+        eyebrow="AI Phone Automation — Pricing"
+        title={<>Pricing for our AI Phone Automation packages.</>}
+        description="These two plans cover our AI phone & customer-communication system — the fastest way to stop losing leads to voicemail. Website Development, Business Automation, and Consulting are scoped and priced separately below."
+      >
+        <div className="mt-6 flex flex-wrap gap-3 text-xs">
+          <span className="chip-blue">Legacy AI Phone plans · being restructured</span>
+          <span className="chip">Full pricing overhaul coming soon</span>
+        </div>
+      </PageHero>
 
       <Section>
         <div className="grid items-stretch gap-6 lg:grid-cols-2">

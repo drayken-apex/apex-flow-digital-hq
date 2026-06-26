@@ -106,17 +106,21 @@ function AboutPage() {
 
       {/* Trust: Missouri LLC + Certificate */}
       <Section className="border-t border-white/[0.06]">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
+        <SectionHeader
+          eyebrow="Trust & verification"
+          title="A real company. Registered, accountable, owner-operated."
+          description="In a market full of anonymous AI agencies and overseas resellers, we think proof of identity matters. Here's ours."
+        />
+        <div className="mt-12 grid items-start gap-12 lg:grid-cols-[1.05fr_1fr]">
           <div>
-            <div className="chip-blue mb-5">Registered & verified</div>
-            <h2 className="text-3xl font-semibold text-silver-bright md:text-5xl">
-              A real company. Registered, accountable, owner-operated.
-            </h2>
-            <p className="mt-5 text-pretty text-silver-dim md:text-lg">
+            <p className="text-pretty text-silver md:text-lg">
               Apex Flow Solutions LLC is a Limited Liability Company organized
               in the State of Missouri on June 25, 2026, under registration
               number <span className="font-mono text-silver-bright">LC014751477</span>,
-              filed and certified by Secretary of State Denny Hoskins.
+              filed and certified by Secretary of State Denny Hoskins. The
+              certificate to the right is the official, state-issued document
+              of organization — verifiable in the Missouri Secretary of
+              State's business registry.
             </p>
             <dl className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3">
               {[
@@ -140,6 +144,11 @@ function AboutPage() {
                 </div>
               ))}
             </dl>
+            <p className="mt-8 text-sm text-silver-dim">
+              Why this matters: contracts, refunds, support escalations, and
+              data-handling obligations all flow through a real U.S. legal
+              entity — not a freelancer behind a logo.
+            </p>
           </div>
 
           <div className="relative">
@@ -156,12 +165,12 @@ function AboutPage() {
               />
             </div>
             <p className="mt-4 text-center text-xs text-silver-dim">
-              Official State of Missouri Certificate of Organization · Issued
-              June 25, 2026
+              Official State of Missouri Certificate of Organization · Issued June 25, 2026
             </p>
           </div>
         </div>
       </Section>
+
 
       <Section className="pb-32">
         <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-16">

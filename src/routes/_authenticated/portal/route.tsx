@@ -4,7 +4,7 @@ export const Route = createFileRoute("/_authenticated/portal")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Client Portal — Apex Flow Solutions" },
+      { title: "Apex Workspace — Apex Flow Solutions" },
       { name: "robots", content: "noindex" },
     ],
   }),

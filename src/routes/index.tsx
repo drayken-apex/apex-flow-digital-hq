@@ -179,8 +179,9 @@ function Home() {
               <p className="mt-6 max-w-xl text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
                 Apex Flow Solutions builds premium AI communication systems,
                 conversion-engineered websites, and business automations for
-                service companies that refuse to lose another lead.
+                small and mid-sized businesses that refuse to lose another lead.
               </p>
+
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 <CTAButton to="/demo">Book a demo</CTAButton>
                 <CTAButton to="/services" variant="ghost">

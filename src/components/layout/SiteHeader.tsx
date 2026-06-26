@@ -131,7 +131,7 @@ export function SiteHeader() {
                     onClick={() => setOpen(false)}
                     className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
                   >
-                    Portal
+                    Open Workspace
                   </Link>
                   <button
                     type="button"

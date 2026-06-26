@@ -1,0 +1,50 @@
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { LogOut, FolderKanban, ArrowLeft } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/_authenticated/employee")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Employee Console — Apex Flow Solutions" },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: EmployeeLayout,
+});
+
+function EmployeeLayout() {
+  const navigate = useNavigate();
+  const signOut = async () => {
+    await supabase.auth.signOut();
+    navigate({ to: "/" });
+  };
+  return (
+    <div className="min-h-screen">
+      <div className="border-b border-white/[0.06] bg-[color:var(--surface-1)]/60 backdrop-blur">
+        <div className="container-page flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
+          <div>
+            <div className="text-xs uppercase tracking-[0.18em] text-silver-dim">Apex Team</div>
+            <div className="font-display text-2xl font-semibold text-silver-bright">Employee Console</div>
+          </div>
+          <div className="flex items-center gap-3">
+            <Link to="/portal" className="inline-flex items-center gap-2 text-sm text-silver-dim hover:text-silver-bright">
+              <ArrowLeft className="h-4 w-4" /> Portal
+            </Link>
+            <button onClick={signOut} className="inline-flex items-center gap-2 rounded-full border border-white/10 px-3 py-1.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+              <LogOut className="h-4 w-4" /> Sign out
+            </button>
+          </div>
+        </div>
+        <div className="container-page flex flex-wrap gap-1 pb-3">
+          <Link to="/employee/projects" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm text-silver-dim hover:bg-white/[0.04] hover:text-silver-bright [&.active]:bg-primary/15 [&.active]:text-primary" activeProps={{ className: "active" }}>
+            <FolderKanban className="h-4 w-4" /> Projects
+          </Link>
+        </div>
+      </div>
+      <div className="container-page py-10">
+        <Outlet />
+      </div>
+    </div>
+  );
+}

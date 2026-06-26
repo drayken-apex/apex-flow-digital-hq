@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Save, Check, Calendar, Trophy, X } from "lucide-react";
+import { ArrowLeft, Save, Check, Calendar, Trophy, X, Building2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { StatusBadge, formatDate } from "./index";
 

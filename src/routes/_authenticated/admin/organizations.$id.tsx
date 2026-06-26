@@ -575,4 +575,3 @@ function InvitePortalCard({ orgId }: { orgId: string }) {
     </Card>
   );
 }
-}

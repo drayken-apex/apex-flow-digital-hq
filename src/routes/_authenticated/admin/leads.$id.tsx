@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Save, Check, Calendar, Trophy, X } from "lucide-react";
+import { ArrowLeft, Save, Check, Calendar, Trophy, X, Building2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { StatusBadge, formatDate } from "./index";
 
@@ -23,6 +23,7 @@ type Lead = {
   user_agent: string | null;
   metadata: Record<string, unknown> | null;
   admin_notes: string | null;
+  organization_id: string | null;
   created_at: string;
 };
 
@@ -39,7 +40,7 @@ function LeadDetail() {
   const load = async () => {
     const { data } = await supabase
       .from("leads")
-      .select("id, full_name, email, phone, business_name, source, status, message, sms_consent, marketing_consent, referrer_path, user_agent, metadata, admin_notes, created_at")
+      .select("id, full_name, email, phone, business_name, source, status, message, sms_consent, marketing_consent, referrer_path, user_agent, metadata, admin_notes, organization_id, created_at")
       .eq("id", id)
       .maybeSingle();
     if (data) {
@@ -65,6 +66,20 @@ function LeadDetail() {
     setSavedAt(new Date().toLocaleTimeString());
   };
 
+  const convert = async () => {
+    if (!lead) return;
+    if (lead.organization_id) {
+      navigate({ to: "/admin/organizations/$id", params: { id: lead.organization_id } });
+      return;
+    }
+    const { data, error } = await supabase.rpc("convert_lead_to_organization", {
+      _lead_id: lead.id,
+      _relationship_status: "discovery",
+      _organization_type: "other",
+    });
+    if (!error && data) navigate({ to: "/admin/organizations/$id", params: { id: data as string } });
+  };
+
   if (!lead) {
     return <div className="text-sm text-silver-dim">Loading lead…</div>;
   }
@@ -86,6 +101,12 @@ function LeadDetail() {
       </header>
 
       <div className="flex flex-wrap gap-2">
+        <Action
+          icon={Building2}
+          label={lead.organization_id ? "Open organization" : "Convert to organization"}
+          onClick={convert}
+          active={!!lead.organization_id}
+        />
         <Action icon={Check} label="Mark contacted" onClick={() => updateStatus("contacted")} active={lead.status === "contacted"} />
         <Action icon={Calendar} label="Consultation scheduled" onClick={() => updateStatus("consultation_scheduled")} active={lead.status === "consultation_scheduled"} />
         <Action icon={Trophy} label="Mark converted" onClick={() => updateStatus("converted")} active={lead.status === "converted"} />

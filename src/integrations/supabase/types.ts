@@ -82,6 +82,7 @@ export type Database = {
           marketing_consent: boolean
           message: string | null
           metadata: Json
+          organization_id: string | null
           phone: string | null
           referrer_path: string | null
           sms_consent: boolean
@@ -101,6 +102,7 @@ export type Database = {
           marketing_consent?: boolean
           message?: string | null
           metadata?: Json
+          organization_id?: string | null
           phone?: string | null
           referrer_path?: string | null
           sms_consent?: boolean
@@ -120,6 +122,7 @@ export type Database = {
           marketing_consent?: boolean
           message?: string | null
           metadata?: Json
+          organization_id?: string | null
           phone?: string | null
           referrer_path?: string | null
           sms_consent?: boolean
@@ -129,7 +132,385 @@ export type Database = {
           user_agent?: string | null
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "leads_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_consultations: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          id: string
+          organization_id: string
+          outcome: string | null
+          scheduled_at: string | null
+          summary: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          organization_id: string
+          outcome?: string | null
+          scheduled_at?: string | null
+          summary?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          organization_id?: string
+          outcome?: string | null
+          scheduled_at?: string | null
+          summary?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_consultations_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_contacts: {
+        Row: {
+          created_at: string
+          email: string | null
+          full_name: string
+          id: string
+          is_primary: boolean
+          notes: string | null
+          organization_id: string
+          phone: string | null
+          title: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          full_name: string
+          id?: string
+          is_primary?: boolean
+          notes?: string | null
+          organization_id: string
+          phone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          full_name?: string
+          id?: string
+          is_primary?: boolean
+          notes?: string | null
+          organization_id?: string
+          phone?: string | null
+          title?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_contacts_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_documents: {
+        Row: {
+          created_at: string
+          description: string | null
+          file_type: string | null
+          file_url: string | null
+          id: string
+          name: string
+          organization_id: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          file_type?: string | null
+          file_url?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          file_type?: string | null
+          file_url?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          uploaded_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_documents_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_employees: {
+        Row: {
+          created_at: string
+          id: string
+          organization_id: string
+          role_label: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          organization_id: string
+          role_label?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          organization_id?: string
+          role_label?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_employees_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_notes: {
+        Row: {
+          author_id: string | null
+          body: string
+          created_at: string
+          id: string
+          organization_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          body: string
+          created_at?: string
+          id?: string
+          organization_id: string
+        }
+        Update: {
+          author_id?: string | null
+          body?: string
+          created_at?: string
+          id?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_notes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_projects: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          organization_id: string
+          start_date: string | null
+          status: string
+          target_date: string | null
+          updated_at: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          organization_id: string
+          start_date?: string | null
+          status?: string
+          target_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          organization_id?: string
+          start_date?: string | null
+          status?: string
+          target_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_projects_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_timeline: {
+        Row: {
+          actor_id: string | null
+          created_at: string
+          description: string
+          event_type: Database["public"]["Enums"]["timeline_event_type"]
+          id: string
+          metadata: Json
+          occurred_at: string
+          organization_id: string
+        }
+        Insert: {
+          actor_id?: string | null
+          created_at?: string
+          description: string
+          event_type: Database["public"]["Enums"]["timeline_event_type"]
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          organization_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          created_at?: string
+          description?: string
+          event_type?: Database["public"]["Enums"]["timeline_event_type"]
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          organization_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_timeline_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          address_line1: string | null
+          address_line2: string | null
+          areas_of_improvement: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          created_by: string | null
+          current_technology: string | null
+          email: string | null
+          flow_pillar: Database["public"]["Enums"]["flow_pillar"] | null
+          id: string
+          industry: string | null
+          legal_name: string | null
+          name: string
+          organization_type: Database["public"]["Enums"]["organization_type"]
+          phone: string | null
+          postal_code: string | null
+          relationship_status: Database["public"]["Enums"]["relationship_status"]
+          source_lead_id: string | null
+          state: string | null
+          summary: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          address_line1?: string | null
+          address_line2?: string | null
+          areas_of_improvement?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_technology?: string | null
+          email?: string | null
+          flow_pillar?: Database["public"]["Enums"]["flow_pillar"] | null
+          id?: string
+          industry?: string | null
+          legal_name?: string | null
+          name: string
+          organization_type?: Database["public"]["Enums"]["organization_type"]
+          phone?: string | null
+          postal_code?: string | null
+          relationship_status?: Database["public"]["Enums"]["relationship_status"]
+          source_lead_id?: string | null
+          state?: string | null
+          summary?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          address_line1?: string | null
+          address_line2?: string | null
+          areas_of_improvement?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          created_by?: string | null
+          current_technology?: string | null
+          email?: string | null
+          flow_pillar?: Database["public"]["Enums"]["flow_pillar"] | null
+          id?: string
+          industry?: string | null
+          legal_name?: string | null
+          name?: string
+          organization_type?: Database["public"]["Enums"]["organization_type"]
+          phone?: string | null
+          postal_code?: string | null
+          relationship_status?: Database["public"]["Enums"]["relationship_status"]
+          source_lead_id?: string | null
+          state?: string | null
+          summary?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organizations_source_lead_id_fkey"
+            columns: ["source_lead_id"]
+            isOneToOne: false
+            referencedRelation: "leads"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       profiles: {
         Row: {
@@ -235,6 +616,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      convert_lead_to_organization: {
+        Args: {
+          _flow_pillar?: Database["public"]["Enums"]["flow_pillar"]
+          _lead_id: string
+          _organization_type?: Database["public"]["Enums"]["organization_type"]
+          _relationship_status?: Database["public"]["Enums"]["relationship_status"]
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -245,6 +635,12 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "customer" | "partner" | "referrer"
+      flow_pillar:
+        | "flow_foundation"
+        | "flow_growth"
+        | "flow_domination"
+        | "flow_infinity"
+        | "flow_international"
       lead_source:
         | "contact"
         | "demo"
@@ -260,6 +656,38 @@ export type Database = {
         | "converted"
         | "lost"
         | "consultation_scheduled"
+      organization_type:
+        | "home_services"
+        | "professional_services"
+        | "retail"
+        | "healthcare"
+        | "hospitality"
+        | "real_estate"
+        | "trades"
+        | "other"
+      relationship_status:
+        | "lead"
+        | "discovery"
+        | "planning"
+        | "active"
+        | "growing"
+        | "optimizing"
+        | "inactive"
+        | "former"
+      timeline_event_type:
+        | "organization_created"
+        | "lead_converted"
+        | "discovery_scheduled"
+        | "discovery_completed"
+        | "flow_pillar_changed"
+        | "status_changed"
+        | "consultation_completed"
+        | "project_created"
+        | "document_uploaded"
+        | "note_added"
+        | "contact_added"
+        | "employee_assigned"
+        | "custom"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -388,6 +816,13 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "customer", "partner", "referrer"],
+      flow_pillar: [
+        "flow_foundation",
+        "flow_growth",
+        "flow_domination",
+        "flow_infinity",
+        "flow_international",
+      ],
       lead_source: [
         "contact",
         "demo",
@@ -404,6 +839,41 @@ export const Constants = {
         "converted",
         "lost",
         "consultation_scheduled",
+      ],
+      organization_type: [
+        "home_services",
+        "professional_services",
+        "retail",
+        "healthcare",
+        "hospitality",
+        "real_estate",
+        "trades",
+        "other",
+      ],
+      relationship_status: [
+        "lead",
+        "discovery",
+        "planning",
+        "active",
+        "growing",
+        "optimizing",
+        "inactive",
+        "former",
+      ],
+      timeline_event_type: [
+        "organization_created",
+        "lead_converted",
+        "discovery_scheduled",
+        "discovery_completed",
+        "flow_pillar_changed",
+        "status_changed",
+        "consultation_completed",
+        "project_created",
+        "document_uploaded",
+        "note_added",
+        "contact_added",
+        "employee_assigned",
+        "custom",
       ],
     },
   },

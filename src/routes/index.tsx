@@ -113,7 +113,7 @@ function Home() {
                 The operational intelligence platform
               </div>
               <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-silver-bright md:text-6xl lg:text-[4.25rem]">
-                Run your entire business from{" "}
+                Run your entire organization from{" "}
                 <span className="text-gradient-blue">one intelligent platform.</span>
               </h1>
               <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">

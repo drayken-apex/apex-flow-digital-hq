@@ -56,6 +56,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedPortalDiscoveryRouteImport } from './routes/_authenticated/portal/discovery'
 import { Route as AuthenticatedEmployeeProjectsRouteImport } from './routes/_authenticated/employee/projects'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
+import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
 import { Route as AuthenticatedAdminRoadmapsIndexRouteImport } from './routes/_authenticated/admin/roadmaps.index'
@@ -316,6 +317,12 @@ const AuthenticatedAdminTestimonialsRoute =
     path: '/testimonials',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminPricingRequestsRoute =
+  AuthenticatedAdminPricingRequestsRouteImport.update({
+    id: '/pricing-requests',
+    path: '/pricing-requests',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminCaseStudiesRoute =
   AuthenticatedAdminCaseStudiesRouteImport.update({
     id: '/case-studies',
@@ -449,6 +456,7 @@ export interface FileRoutesByFullPath {
   '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
@@ -509,6 +517,7 @@ export interface FileRoutesByTo {
   '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
@@ -574,6 +583,7 @@ export interface FileRoutesById {
   '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/_authenticated/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
   '/_authenticated/portal/discovery': typeof AuthenticatedPortalDiscoveryRoute
@@ -639,6 +649,7 @@ export interface FileRouteTypes {
     | '/services/scheduling'
     | '/services/website-development'
     | '/admin/case-studies'
+    | '/admin/pricing-requests'
     | '/admin/testimonials'
     | '/employee/projects'
     | '/portal/discovery'
@@ -699,6 +710,7 @@ export interface FileRouteTypes {
     | '/services/scheduling'
     | '/services/website-development'
     | '/admin/case-studies'
+    | '/admin/pricing-requests'
     | '/admin/testimonials'
     | '/employee/projects'
     | '/portal/discovery'
@@ -763,6 +775,7 @@ export interface FileRouteTypes {
     | '/services/scheduling'
     | '/services/website-development'
     | '/_authenticated/admin/case-studies'
+    | '/_authenticated/admin/pricing-requests'
     | '/_authenticated/admin/testimonials'
     | '/_authenticated/employee/projects'
     | '/_authenticated/portal/discovery'
@@ -1149,6 +1162,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTestimonialsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/pricing-requests': {
+      id: '/_authenticated/admin/pricing-requests'
+      path: '/pricing-requests'
+      fullPath: '/admin/pricing-requests'
+      preLoaderRoute: typeof AuthenticatedAdminPricingRequestsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/case-studies': {
       id: '/_authenticated/admin/case-studies'
       path: '/case-studies'
@@ -1259,6 +1279,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
+  AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
   AuthenticatedAdminTestimonialsRoute: typeof AuthenticatedAdminTestimonialsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminCapabilitiesIdRoute: typeof AuthenticatedAdminCapabilitiesIdRoute
@@ -1278,6 +1299,8 @@ interface AuthenticatedAdminRouteRouteChildren {
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminCaseStudiesRoute: AuthenticatedAdminCaseStudiesRoute,
+    AuthenticatedAdminPricingRequestsRoute:
+      AuthenticatedAdminPricingRequestsRoute,
     AuthenticatedAdminTestimonialsRoute: AuthenticatedAdminTestimonialsRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
     AuthenticatedAdminCapabilitiesIdRoute:

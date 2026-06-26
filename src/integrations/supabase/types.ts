@@ -904,6 +904,20 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "customer" | "partner" | "referrer" | "employee"
+      budget_range:
+        | "under_5k"
+        | "5k_15k"
+        | "15k_50k"
+        | "50k_150k"
+        | "150k_plus"
+        | "undisclosed"
+      discovery_status:
+        | "requested"
+        | "scheduled"
+        | "in_progress"
+        | "completed"
+        | "cancelled"
+        | "follow_up_needed"
       flow_pillar:
         | "flow_foundation"
         | "flow_growth"
@@ -955,6 +969,18 @@ export type Database = {
         | "seo"
         | "custom_development"
         | "other"
+      recommendation_status:
+        | "draft"
+        | "presented"
+        | "approved"
+        | "declined"
+        | "deferred"
+        | "converted"
+      relationship_preference:
+        | "project_based"
+        | "ongoing_partnership"
+        | "retainer"
+        | "undecided"
       relationship_status:
         | "lead"
         | "discovery"
@@ -964,6 +990,19 @@ export type Database = {
         | "optimizing"
         | "inactive"
         | "former"
+      roadmap_item_status:
+        | "recommended"
+        | "approved"
+        | "declined"
+        | "deferred"
+        | "converted"
+      roadmap_status:
+        | "draft"
+        | "presented"
+        | "approved"
+        | "active"
+        | "completed"
+        | "archived"
       timeline_event_type:
         | "organization_created"
         | "lead_converted"
@@ -983,6 +1022,20 @@ export type Database = {
         | "project_assigned"
         | "milestone_added"
         | "milestone_completed"
+        | "discovery_created"
+        | "discovery_status_changed"
+        | "roadmap_created"
+        | "roadmap_approved"
+        | "roadmap_item_added"
+        | "roadmap_item_converted"
+        | "recommendation_created"
+        | "recommendation_converted"
+      timeline_preference:
+        | "immediate"
+        | "one_to_three_months"
+        | "three_to_six_months"
+        | "six_to_twelve_months"
+        | "exploratory"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1111,6 +1164,22 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "customer", "partner", "referrer", "employee"],
+      budget_range: [
+        "under_5k",
+        "5k_15k",
+        "15k_50k",
+        "50k_150k",
+        "150k_plus",
+        "undisclosed",
+      ],
+      discovery_status: [
+        "requested",
+        "scheduled",
+        "in_progress",
+        "completed",
+        "cancelled",
+        "follow_up_needed",
+      ],
       flow_pillar: [
         "flow_foundation",
         "flow_growth",
@@ -1168,6 +1237,20 @@ export const Constants = {
         "custom_development",
         "other",
       ],
+      recommendation_status: [
+        "draft",
+        "presented",
+        "approved",
+        "declined",
+        "deferred",
+        "converted",
+      ],
+      relationship_preference: [
+        "project_based",
+        "ongoing_partnership",
+        "retainer",
+        "undecided",
+      ],
       relationship_status: [
         "lead",
         "discovery",
@@ -1177,6 +1260,21 @@ export const Constants = {
         "optimizing",
         "inactive",
         "former",
+      ],
+      roadmap_item_status: [
+        "recommended",
+        "approved",
+        "declined",
+        "deferred",
+        "converted",
+      ],
+      roadmap_status: [
+        "draft",
+        "presented",
+        "approved",
+        "active",
+        "completed",
+        "archived",
       ],
       timeline_event_type: [
         "organization_created",
@@ -1197,6 +1295,21 @@ export const Constants = {
         "project_assigned",
         "milestone_added",
         "milestone_completed",
+        "discovery_created",
+        "discovery_status_changed",
+        "roadmap_created",
+        "roadmap_approved",
+        "roadmap_item_added",
+        "roadmap_item_converted",
+        "recommendation_created",
+        "recommendation_converted",
+      ],
+      timeline_preference: [
+        "immediate",
+        "one_to_three_months",
+        "three_to_six_months",
+        "six_to_twelve_months",
+        "exploratory",
       ],
     },
   },

@@ -73,6 +73,7 @@ export type Database = {
       }
       leads: {
         Row: {
+          admin_notes: string | null
           business_name: string | null
           created_at: string
           email: string
@@ -91,6 +92,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          admin_notes?: string | null
           business_name?: string | null
           created_at?: string
           email: string
@@ -109,6 +111,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          admin_notes?: string | null
           business_name?: string | null
           created_at?: string
           email?: string
@@ -250,7 +253,13 @@ export type Database = {
         | "build_wizard"
         | "newsletter"
         | "other"
-      lead_status: "new" | "contacted" | "qualified" | "converted" | "lost"
+      lead_status:
+        | "new"
+        | "contacted"
+        | "qualified"
+        | "converted"
+        | "lost"
+        | "consultation_scheduled"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -388,7 +397,14 @@ export const Constants = {
         "newsletter",
         "other",
       ],
-      lead_status: ["new", "contacted", "qualified", "converted", "lost"],
+      lead_status: [
+        "new",
+        "contacted",
+        "qualified",
+        "converted",
+        "lost",
+        "consultation_scheduled",
+      ],
     },
   },
 } as const

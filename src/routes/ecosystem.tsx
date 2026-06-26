@@ -126,7 +126,7 @@ function Page() {
       <Section className="border-t border-white/[0.06] pb-32">
         <div className="mx-auto max-w-2xl rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-14">
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Map your platform.</h2>
-          <p className="mx-auto mt-4 max-w-md text-silver-dim">In two minutes, the Discovery Builder will model which Apex modules fit your business today — and which ones to add as you grow.</p>
+          <p className="mx-auto mt-4 max-w-md text-silver-dim">In two minutes, the Discovery Builder will model which Apex modules fit your organization today — and which ones to add as you grow.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <CTAButton to="/build">Build Your Platform</CTAButton>
             <CTAButton to="/pricing" variant="ghost">View Pricing</CTAButton>

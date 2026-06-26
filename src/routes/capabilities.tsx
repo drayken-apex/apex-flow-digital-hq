@@ -43,7 +43,7 @@ const areas: Area[] = [
   {
     id: "presence",
     name: "Digital Presence",
-    tagline: "How your business shows up — and converts.",
+    tagline: "How your organization shows up — and converts.",
     icon: Globe,
     items: [
       { icon: Globe, title: "Premium Website Development", body: "Hand-engineered marketing sites built to software-company standards.", href: "/services/website-development" },
@@ -72,7 +72,7 @@ const areas: Area[] = [
   {
     id: "operations",
     name: "Operations Platform",
-    tagline: "The internal systems that keep the business running.",
+    tagline: "The internal systems that keep the organization running.",
     icon: Workflow,
     items: [
       { icon: Database, title: "CRM", body: "One source of truth for contacts, organizations, projects, and revenue.", href: "/services/crm-workflows" },
@@ -189,7 +189,7 @@ function Page() {
             <div className="relative max-w-3xl">
               <div className="chip-blue mb-5"><Layers className="h-3.5 w-3.5" /> The Apex Platform</div>
               <h2 className="text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
-                Every capability Apex builds becomes part of one connected business operating system.
+                Every capability Apex builds becomes part of one connected organization operating system.
               </h2>
               <p className="mt-5 text-pretty text-silver-dim md:text-lg">
                 The Apex Platform is the long-term vision your investment compounds into. Every module you adopt — presence, engagement, operations, intelligence — shares one identity layer, one data model, one automation engine, and one executive view. The longer you partner with Apex, the more leverage the platform creates.

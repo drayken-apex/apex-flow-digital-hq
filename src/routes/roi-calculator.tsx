@@ -79,7 +79,7 @@ function ROIPage() {
                 <Calculator className="h-5 w-5" />
               </div>
               <div className="font-display text-xl font-semibold text-silver-bright">
-                Your business
+                Your organization
               </div>
             </div>
 
@@ -113,7 +113,7 @@ function ROIPage() {
               />
               <div>
                 <label className="mb-3 block text-xs font-semibold uppercase tracking-[0.14em] text-silver-dim">
-                  Business type
+                  Organization type
                 </label>
                 <select
                   value={type}

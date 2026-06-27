@@ -28,7 +28,7 @@ const cols: { title: string; links: { to: string; label: string; hash?: string }
       { to: "/pricing", label: "Pricing" },
       { to: "/careers", label: "Careers" },
       { to: "/partners", label: "Partner Program" },
-      { to: "/referral", label: "Referral Program" },
+      { to: "/referrals", label: "Referral Program" },
       { to: "/contact", label: "Contact" },
     ],
   },

@@ -18,6 +18,7 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as RoiCalculatorRouteImport } from './routes/roi-calculator'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as ReferralsRouteImport } from './routes/referrals'
 import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as ProofRouteImport } from './routes/proof'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -157,6 +158,11 @@ const ResourcesRoute = ResourcesRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReferralsRoute = ReferralsRouteImport.update({
+  id: '/referrals',
+  path: '/referrals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReferralRoute = ReferralRouteImport.update({
@@ -718,6 +724,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/proof': typeof ProofRoute
   '/referral': typeof ReferralRoute
+  '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
@@ -823,6 +830,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/proof': typeof ProofRoute
   '/referral': typeof ReferralRoute
+  '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
@@ -926,6 +934,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/proof': typeof ProofRoute
   '/referral': typeof ReferralRoute
+  '/referrals': typeof ReferralsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
@@ -1033,6 +1042,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/proof'
     | '/referral'
+    | '/referrals'
     | '/reset-password'
     | '/resources'
     | '/roi-calculator'
@@ -1138,6 +1148,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/proof'
     | '/referral'
+    | '/referrals'
     | '/reset-password'
     | '/resources'
     | '/roi-calculator'
@@ -1240,6 +1251,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/proof'
     | '/referral'
+    | '/referrals'
     | '/reset-password'
     | '/resources'
     | '/roi-calculator'
@@ -1347,6 +1359,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ProofRoute: typeof ProofRoute
   ReferralRoute: typeof ReferralRoute
+  ReferralsRoute: typeof ReferralsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ResourcesRoute: typeof ResourcesRoute
   RoiCalculatorRoute: typeof RoiCalculatorRoute
@@ -1424,6 +1437,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/referrals': {
+      id: '/referrals'
+      path: '/referrals'
+      fullPath: '/referrals'
+      preLoaderRoute: typeof ReferralsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/referral': {
@@ -2345,6 +2365,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ProofRoute: ProofRoute,
   ReferralRoute: ReferralRoute,
+  ReferralsRoute: ReferralsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ResourcesRoute: ResourcesRoute,
   RoiCalculatorRoute: RoiCalculatorRoute,

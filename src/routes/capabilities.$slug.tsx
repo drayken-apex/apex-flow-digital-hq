@@ -40,7 +40,7 @@ function CapabilityDetailPage() {
   const { item, area } = Route.useLoaderData();
   const Icon = item.icon;
 
-  const related = area.items.filter((i) => i.slug !== item.slug).slice(0, 3);
+  const related = area.items.filter((i: CapabilityDetail) => i.slug !== item.slug).slice(0, 3);
 
   return (
     <>

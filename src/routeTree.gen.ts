@@ -81,6 +81,7 @@ import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin/messages'
 import { Route as AuthenticatedAdminLaunchReadinessRouteImport } from './routes/_authenticated/admin/launch-readiness'
 import { Route as AuthenticatedAdminIntegrationLogsRouteImport } from './routes/_authenticated/admin/integration-logs'
+import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_authenticated/admin/feature-flags'
 import { Route as AuthenticatedAdminExecutiveRouteImport } from './routes/_authenticated/admin/executive'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedAdminAutomationRunsRouteImport } from './routes/_authenticated/admin/automation-runs'
@@ -490,6 +491,12 @@ const AuthenticatedAdminIntegrationLogsRoute =
     path: '/integration-logs',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminFeatureFlagsRoute =
+  AuthenticatedAdminFeatureFlagsRouteImport.update({
+    id: '/feature-flags',
+    path: '/feature-flags',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminExecutiveRoute =
   AuthenticatedAdminExecutiveRouteImport.update({
     id: '/executive',
@@ -696,6 +703,7 @@ export interface FileRoutesByFullPath {
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
+  '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
@@ -791,6 +799,7 @@ export interface FileRoutesByTo {
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
+  '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
@@ -891,6 +900,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/_authenticated/admin/executive': typeof AuthenticatedAdminExecutiveRoute
+  '/_authenticated/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/_authenticated/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/_authenticated/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
@@ -991,6 +1001,7 @@ export interface FileRouteTypes {
     | '/admin/automation-runs'
     | '/admin/case-studies'
     | '/admin/executive'
+    | '/admin/feature-flags'
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
@@ -1086,6 +1097,7 @@ export interface FileRouteTypes {
     | '/admin/automation-runs'
     | '/admin/case-studies'
     | '/admin/executive'
+    | '/admin/feature-flags'
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
@@ -1185,6 +1197,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/automation-runs'
     | '/_authenticated/admin/case-studies'
     | '/_authenticated/admin/executive'
+    | '/_authenticated/admin/feature-flags'
     | '/_authenticated/admin/integration-logs'
     | '/_authenticated/admin/launch-readiness'
     | '/_authenticated/admin/messages'
@@ -1779,6 +1792,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIntegrationLogsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/feature-flags': {
+      id: '/_authenticated/admin/feature-flags'
+      path: '/feature-flags'
+      fullPath: '/admin/feature-flags'
+      preLoaderRoute: typeof AuthenticatedAdminFeatureFlagsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/executive': {
       id: '/_authenticated/admin/executive'
       path: '/executive'
@@ -1961,6 +1981,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAutomationRunsRoute: typeof AuthenticatedAdminAutomationRunsRoute
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
   AuthenticatedAdminExecutiveRoute: typeof AuthenticatedAdminExecutiveRoute
+  AuthenticatedAdminFeatureFlagsRoute: typeof AuthenticatedAdminFeatureFlagsRoute
   AuthenticatedAdminIntegrationLogsRoute: typeof AuthenticatedAdminIntegrationLogsRoute
   AuthenticatedAdminLaunchReadinessRoute: typeof AuthenticatedAdminLaunchReadinessRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
@@ -1997,6 +2018,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminAutomationRunsRoute,
     AuthenticatedAdminCaseStudiesRoute: AuthenticatedAdminCaseStudiesRoute,
     AuthenticatedAdminExecutiveRoute: AuthenticatedAdminExecutiveRoute,
+    AuthenticatedAdminFeatureFlagsRoute: AuthenticatedAdminFeatureFlagsRoute,
     AuthenticatedAdminIntegrationLogsRoute:
       AuthenticatedAdminIntegrationLogsRoute,
     AuthenticatedAdminLaunchReadinessRoute:

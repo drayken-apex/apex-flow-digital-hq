@@ -1,6 +1,8 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { LogOut, FolderKanban, ArrowLeft, MessageSquare, Bell } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { rememberWorkspacePath } from "@/hooks/use-role";
 
 export const Route = createFileRoute("/_authenticated/employee")({
   ssr: false,

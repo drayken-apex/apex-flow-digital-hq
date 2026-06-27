@@ -79,7 +79,7 @@ function CapabilityDetailPage() {
             <div>
               <h2 className="font-display text-xs uppercase tracking-[0.18em] text-primary/80">What's included</h2>
               <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-                {item.includes.map((inc) => (
+                {item.includes.map((inc: string) => (
                   <li key={inc} className="flex items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.015] p-4">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <span className="text-sm text-silver">{inc}</span>
@@ -91,7 +91,7 @@ function CapabilityDetailPage() {
             <div>
               <h2 className="font-display text-xs uppercase tracking-[0.18em] text-primary/80">Outcomes</h2>
               <ul className="mt-4 space-y-3">
-                {item.outcomes.map((o) => (
+                {item.outcomes.map((o: string) => (
                   <li key={o} className="flex items-start gap-3">
                     <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <span className="text-base text-silver">{o}</span>
@@ -116,7 +116,7 @@ function CapabilityDetailPage() {
             <div className="rounded-2xl surface-card p-6">
               <h3 className="font-display text-sm uppercase tracking-[0.16em] text-primary/80">More in {area.name}</h3>
               <ul className="mt-4 space-y-3">
-                {related.map((r) => (
+                {related.map((r: CapabilityDetail) => (
                   <li key={r.slug}>
                     <Link
                       to="/capabilities/$slug"

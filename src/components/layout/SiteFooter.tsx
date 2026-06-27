@@ -5,7 +5,7 @@ import { MapPin, Phone, Mail, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
-const APP_PREFIXES = ["/portal", "/admin", "/employee"];
+const APP_PREFIXES = ["/portal", "/admin", "/employee", "/partner"];
 
 const cols: { title: string; links: { to: string; label: string; hash?: string }[] }[] = [
   {

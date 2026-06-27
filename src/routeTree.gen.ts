@@ -59,9 +59,11 @@ import { Route as ExperienceWebsiteBuildRouteImport } from './routes/experience.
 import { Route as ExperienceAutomationFlowRouteImport } from './routes/experience.automation-flow'
 import { Route as ExperienceAiCallRouteImport } from './routes/experience.ai-call'
 import { Route as AuthenticatedPortalRouteRouteImport } from './routes/_authenticated/portal/route'
+import { Route as AuthenticatedPartnerRouteRouteImport } from './routes/_authenticated/partner/route'
 import { Route as AuthenticatedEmployeeRouteRouteImport } from './routes/_authenticated/employee/route'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenticated/portal/index'
+import { Route as AuthenticatedPartnerIndexRouteImport } from './routes/_authenticated/partner/index'
 import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedPortalNotificationsRouteImport } from './routes/_authenticated/portal/notifications'
@@ -75,15 +77,19 @@ import { Route as AuthenticatedEmployeeProjectsRouteImport } from './routes/_aut
 import { Route as AuthenticatedEmployeeNotificationsRouteImport } from './routes/_authenticated/employee/notifications'
 import { Route as AuthenticatedEmployeeMessagesRouteImport } from './routes/_authenticated/employee/messages'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
+import { Route as AuthenticatedAdminSystemHealthRouteImport } from './routes/_authenticated/admin/system-health'
 import { Route as AuthenticatedAdminSecurityChecklistRouteImport } from './routes/_authenticated/admin/security-checklist'
 import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
+import { Route as AuthenticatedAdminPlatformSettingsRouteImport } from './routes/_authenticated/admin/platform-settings'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin/notifications'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin/messages'
 import { Route as AuthenticatedAdminLaunchReadinessRouteImport } from './routes/_authenticated/admin/launch-readiness'
 import { Route as AuthenticatedAdminIntegrationLogsRouteImport } from './routes/_authenticated/admin/integration-logs'
+import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_authenticated/admin/feature-flags'
 import { Route as AuthenticatedAdminExecutiveRouteImport } from './routes/_authenticated/admin/executive'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedAdminAutomationRunsRouteImport } from './routes/_authenticated/admin/automation-runs'
+import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin/audit-logs'
 import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
 import { Route as AuthenticatedAdminRoadmapsIndexRouteImport } from './routes/_authenticated/admin/roadmaps.index'
 import { Route as AuthenticatedAdminProjectsIndexRouteImport } from './routes/_authenticated/admin/projects.index'
@@ -360,6 +366,12 @@ const AuthenticatedPortalRouteRoute =
     path: '/portal',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPartnerRouteRoute =
+  AuthenticatedPartnerRouteRouteImport.update({
+    id: '/partner',
+    path: '/partner',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEmployeeRouteRoute =
   AuthenticatedEmployeeRouteRouteImport.update({
     id: '/employee',
@@ -376,6 +388,12 @@ const AuthenticatedPortalIndexRoute =
     id: '/',
     path: '/',
     getParentRoute: () => AuthenticatedPortalRouteRoute,
+  } as any)
+const AuthenticatedPartnerIndexRoute =
+  AuthenticatedPartnerIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedPartnerRouteRoute,
   } as any)
 const AuthenticatedEmployeeIndexRoute =
   AuthenticatedEmployeeIndexRouteImport.update({
@@ -454,6 +472,12 @@ const AuthenticatedAdminTestimonialsRoute =
     path: '/testimonials',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminSystemHealthRoute =
+  AuthenticatedAdminSystemHealthRouteImport.update({
+    id: '/system-health',
+    path: '/system-health',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminSecurityChecklistRoute =
   AuthenticatedAdminSecurityChecklistRouteImport.update({
     id: '/security-checklist',
@@ -464,6 +488,12 @@ const AuthenticatedAdminPricingRequestsRoute =
   AuthenticatedAdminPricingRequestsRouteImport.update({
     id: '/pricing-requests',
     path: '/pricing-requests',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminPlatformSettingsRoute =
+  AuthenticatedAdminPlatformSettingsRouteImport.update({
+    id: '/platform-settings',
+    path: '/platform-settings',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminNotificationsRoute =
@@ -490,6 +520,12 @@ const AuthenticatedAdminIntegrationLogsRoute =
     path: '/integration-logs',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminFeatureFlagsRoute =
+  AuthenticatedAdminFeatureFlagsRouteImport.update({
+    id: '/feature-flags',
+    path: '/feature-flags',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminExecutiveRoute =
   AuthenticatedAdminExecutiveRouteImport.update({
     id: '/executive',
@@ -506,6 +542,12 @@ const AuthenticatedAdminAutomationRunsRoute =
   AuthenticatedAdminAutomationRunsRouteImport.update({
     id: '/automation-runs',
     path: '/automation-runs',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAuditLogsRoute =
+  AuthenticatedAdminAuditLogsRouteImport.update({
+    id: '/audit-logs',
+    path: '/audit-logs',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedPortalProjectsIndexRoute =
@@ -681,6 +723,7 @@ export interface FileRoutesByFullPath {
   '/why-apex': typeof WhyApexRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
+  '/partner': typeof AuthenticatedPartnerRouteRouteWithChildren
   '/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
@@ -693,15 +736,19 @@ export interface FileRoutesByFullPath {
   '/services/digital-growth': typeof ServicesDigitalGrowthRoute
   '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
+  '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
+  '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
+  '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
   '/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
@@ -715,6 +762,7 @@ export interface FileRoutesByFullPath {
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/employee/': typeof AuthenticatedEmployeeIndexRoute
+  '/partner/': typeof AuthenticatedPartnerIndexRoute
   '/portal/': typeof AuthenticatedPortalIndexRoute
   '/admin/agreements/$id': typeof AuthenticatedAdminAgreementsIdRoute
   '/admin/automations/$id': typeof AuthenticatedAdminAutomationsIdRoute
@@ -788,15 +836,19 @@ export interface FileRoutesByTo {
   '/services/digital-growth': typeof ServicesDigitalGrowthRoute
   '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
+  '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
+  '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
+  '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
   '/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
@@ -810,6 +862,7 @@ export interface FileRoutesByTo {
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/employee': typeof AuthenticatedEmployeeIndexRoute
+  '/partner': typeof AuthenticatedPartnerIndexRoute
   '/portal': typeof AuthenticatedPortalIndexRoute
   '/admin/agreements/$id': typeof AuthenticatedAdminAgreementsIdRoute
   '/admin/automations/$id': typeof AuthenticatedAdminAutomationsIdRoute
@@ -876,6 +929,7 @@ export interface FileRoutesById {
   '/why-apex': typeof WhyApexRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
+  '/_authenticated/partner': typeof AuthenticatedPartnerRouteRouteWithChildren
   '/_authenticated/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
@@ -888,15 +942,19 @@ export interface FileRoutesById {
   '/services/digital-growth': typeof ServicesDigitalGrowthRoute
   '/services/scheduling': typeof ServicesSchedulingRoute
   '/services/website-development': typeof ServicesWebsiteDevelopmentRoute
+  '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/_authenticated/admin/executive': typeof AuthenticatedAdminExecutiveRoute
+  '/_authenticated/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/_authenticated/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/_authenticated/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/_authenticated/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/_authenticated/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
+  '/_authenticated/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/_authenticated/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
   '/_authenticated/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
@@ -910,6 +968,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/employee/': typeof AuthenticatedEmployeeIndexRoute
+  '/_authenticated/partner/': typeof AuthenticatedPartnerIndexRoute
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
   '/_authenticated/admin/agreements/$id': typeof AuthenticatedAdminAgreementsIdRoute
   '/_authenticated/admin/automations/$id': typeof AuthenticatedAdminAutomationsIdRoute
@@ -976,6 +1035,7 @@ export interface FileRouteTypes {
     | '/why-apex'
     | '/admin'
     | '/employee'
+    | '/partner'
     | '/portal'
     | '/experience/ai-call'
     | '/experience/automation-flow'
@@ -988,15 +1048,19 @@ export interface FileRouteTypes {
     | '/services/digital-growth'
     | '/services/scheduling'
     | '/services/website-development'
+    | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
     | '/admin/executive'
+    | '/admin/feature-flags'
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
     | '/admin/notifications'
+    | '/admin/platform-settings'
     | '/admin/pricing-requests'
     | '/admin/security-checklist'
+    | '/admin/system-health'
     | '/admin/testimonials'
     | '/employee/messages'
     | '/employee/notifications'
@@ -1010,6 +1074,7 @@ export interface FileRouteTypes {
     | '/portal/notifications'
     | '/admin/'
     | '/employee/'
+    | '/partner/'
     | '/portal/'
     | '/admin/agreements/$id'
     | '/admin/automations/$id'
@@ -1083,15 +1148,19 @@ export interface FileRouteTypes {
     | '/services/digital-growth'
     | '/services/scheduling'
     | '/services/website-development'
+    | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
     | '/admin/executive'
+    | '/admin/feature-flags'
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
     | '/admin/notifications'
+    | '/admin/platform-settings'
     | '/admin/pricing-requests'
     | '/admin/security-checklist'
+    | '/admin/system-health'
     | '/admin/testimonials'
     | '/employee/messages'
     | '/employee/notifications'
@@ -1105,6 +1174,7 @@ export interface FileRouteTypes {
     | '/portal/notifications'
     | '/admin'
     | '/employee'
+    | '/partner'
     | '/portal'
     | '/admin/agreements/$id'
     | '/admin/automations/$id'
@@ -1170,6 +1240,7 @@ export interface FileRouteTypes {
     | '/why-apex'
     | '/_authenticated/admin'
     | '/_authenticated/employee'
+    | '/_authenticated/partner'
     | '/_authenticated/portal'
     | '/experience/ai-call'
     | '/experience/automation-flow'
@@ -1182,15 +1253,19 @@ export interface FileRouteTypes {
     | '/services/digital-growth'
     | '/services/scheduling'
     | '/services/website-development'
+    | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/automation-runs'
     | '/_authenticated/admin/case-studies'
     | '/_authenticated/admin/executive'
+    | '/_authenticated/admin/feature-flags'
     | '/_authenticated/admin/integration-logs'
     | '/_authenticated/admin/launch-readiness'
     | '/_authenticated/admin/messages'
     | '/_authenticated/admin/notifications'
+    | '/_authenticated/admin/platform-settings'
     | '/_authenticated/admin/pricing-requests'
     | '/_authenticated/admin/security-checklist'
+    | '/_authenticated/admin/system-health'
     | '/_authenticated/admin/testimonials'
     | '/_authenticated/employee/messages'
     | '/_authenticated/employee/notifications'
@@ -1204,6 +1279,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/notifications'
     | '/_authenticated/admin/'
     | '/_authenticated/employee/'
+    | '/_authenticated/partner/'
     | '/_authenticated/portal/'
     | '/_authenticated/admin/agreements/$id'
     | '/_authenticated/admin/automations/$id'
@@ -1625,6 +1701,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/partner': {
+      id: '/_authenticated/partner'
+      path: '/partner'
+      fullPath: '/partner'
+      preLoaderRoute: typeof AuthenticatedPartnerRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/employee': {
       id: '/_authenticated/employee'
       path: '/employee'
@@ -1645,6 +1728,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/portal/'
       preLoaderRoute: typeof AuthenticatedPortalIndexRouteImport
       parentRoute: typeof AuthenticatedPortalRouteRoute
+    }
+    '/_authenticated/partner/': {
+      id: '/_authenticated/partner/'
+      path: '/'
+      fullPath: '/partner/'
+      preLoaderRoute: typeof AuthenticatedPartnerIndexRouteImport
+      parentRoute: typeof AuthenticatedPartnerRouteRoute
     }
     '/_authenticated/employee/': {
       id: '/_authenticated/employee/'
@@ -1737,6 +1827,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTestimonialsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/system-health': {
+      id: '/_authenticated/admin/system-health'
+      path: '/system-health'
+      fullPath: '/admin/system-health'
+      preLoaderRoute: typeof AuthenticatedAdminSystemHealthRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/security-checklist': {
       id: '/_authenticated/admin/security-checklist'
       path: '/security-checklist'
@@ -1749,6 +1846,13 @@ declare module '@tanstack/react-router' {
       path: '/pricing-requests'
       fullPath: '/admin/pricing-requests'
       preLoaderRoute: typeof AuthenticatedAdminPricingRequestsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/platform-settings': {
+      id: '/_authenticated/admin/platform-settings'
+      path: '/platform-settings'
+      fullPath: '/admin/platform-settings'
+      preLoaderRoute: typeof AuthenticatedAdminPlatformSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/notifications': {
@@ -1779,6 +1883,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIntegrationLogsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/feature-flags': {
+      id: '/_authenticated/admin/feature-flags'
+      path: '/feature-flags'
+      fullPath: '/admin/feature-flags'
+      preLoaderRoute: typeof AuthenticatedAdminFeatureFlagsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/executive': {
       id: '/_authenticated/admin/executive'
       path: '/executive'
@@ -1798,6 +1909,13 @@ declare module '@tanstack/react-router' {
       path: '/automation-runs'
       fullPath: '/admin/automation-runs'
       preLoaderRoute: typeof AuthenticatedAdminAutomationRunsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/audit-logs': {
+      id: '/_authenticated/admin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AuthenticatedAdminAuditLogsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/portal/projects/': {
@@ -1958,15 +2076,19 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
   AuthenticatedAdminAutomationRunsRoute: typeof AuthenticatedAdminAutomationRunsRoute
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
   AuthenticatedAdminExecutiveRoute: typeof AuthenticatedAdminExecutiveRoute
+  AuthenticatedAdminFeatureFlagsRoute: typeof AuthenticatedAdminFeatureFlagsRoute
   AuthenticatedAdminIntegrationLogsRoute: typeof AuthenticatedAdminIntegrationLogsRoute
   AuthenticatedAdminLaunchReadinessRoute: typeof AuthenticatedAdminLaunchReadinessRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
+  AuthenticatedAdminPlatformSettingsRoute: typeof AuthenticatedAdminPlatformSettingsRoute
   AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
   AuthenticatedAdminSecurityChecklistRoute: typeof AuthenticatedAdminSecurityChecklistRoute
+  AuthenticatedAdminSystemHealthRoute: typeof AuthenticatedAdminSystemHealthRoute
   AuthenticatedAdminTestimonialsRoute: typeof AuthenticatedAdminTestimonialsRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminAgreementsIdRoute: typeof AuthenticatedAdminAgreementsIdRoute
@@ -1993,20 +2115,25 @@ interface AuthenticatedAdminRouteRouteChildren {
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,
     AuthenticatedAdminAutomationRunsRoute:
       AuthenticatedAdminAutomationRunsRoute,
     AuthenticatedAdminCaseStudiesRoute: AuthenticatedAdminCaseStudiesRoute,
     AuthenticatedAdminExecutiveRoute: AuthenticatedAdminExecutiveRoute,
+    AuthenticatedAdminFeatureFlagsRoute: AuthenticatedAdminFeatureFlagsRoute,
     AuthenticatedAdminIntegrationLogsRoute:
       AuthenticatedAdminIntegrationLogsRoute,
     AuthenticatedAdminLaunchReadinessRoute:
       AuthenticatedAdminLaunchReadinessRoute,
     AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
     AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
+    AuthenticatedAdminPlatformSettingsRoute:
+      AuthenticatedAdminPlatformSettingsRoute,
     AuthenticatedAdminPricingRequestsRoute:
       AuthenticatedAdminPricingRequestsRoute,
     AuthenticatedAdminSecurityChecklistRoute:
       AuthenticatedAdminSecurityChecklistRoute,
+    AuthenticatedAdminSystemHealthRoute: AuthenticatedAdminSystemHealthRoute,
     AuthenticatedAdminTestimonialsRoute: AuthenticatedAdminTestimonialsRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
     AuthenticatedAdminAgreementsIdRoute: AuthenticatedAdminAgreementsIdRoute,
@@ -2066,6 +2193,20 @@ const AuthenticatedEmployeeRouteRouteWithChildren =
     AuthenticatedEmployeeRouteRouteChildren,
   )
 
+interface AuthenticatedPartnerRouteRouteChildren {
+  AuthenticatedPartnerIndexRoute: typeof AuthenticatedPartnerIndexRoute
+}
+
+const AuthenticatedPartnerRouteRouteChildren: AuthenticatedPartnerRouteRouteChildren =
+  {
+    AuthenticatedPartnerIndexRoute: AuthenticatedPartnerIndexRoute,
+  }
+
+const AuthenticatedPartnerRouteRouteWithChildren =
+  AuthenticatedPartnerRouteRoute._addFileChildren(
+    AuthenticatedPartnerRouteRouteChildren,
+  )
+
 interface AuthenticatedPortalRouteRouteChildren {
   AuthenticatedPortalAgreementsRoute: typeof AuthenticatedPortalAgreementsRoute
   AuthenticatedPortalBillingRoute: typeof AuthenticatedPortalBillingRoute
@@ -2103,12 +2244,14 @@ const AuthenticatedPortalRouteRouteWithChildren =
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedEmployeeRouteRoute: typeof AuthenticatedEmployeeRouteRouteWithChildren
+  AuthenticatedPartnerRouteRoute: typeof AuthenticatedPartnerRouteRouteWithChildren
   AuthenticatedPortalRouteRoute: typeof AuthenticatedPortalRouteRouteWithChildren
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
   AuthenticatedEmployeeRouteRoute: AuthenticatedEmployeeRouteRouteWithChildren,
+  AuthenticatedPartnerRouteRoute: AuthenticatedPartnerRouteRouteWithChildren,
   AuthenticatedPortalRouteRoute: AuthenticatedPortalRouteRouteWithChildren,
 }
 

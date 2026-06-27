@@ -67,7 +67,7 @@ const cols: { title: string; links: { to: string; label: string; hash?: string }
   },
 ];
 
-const APP_VERSION = "v1.0";
+const APP_VERSION = "v1.1";
 
 export function SiteFooter() {
   const path = useRouterState({ select: (s) => s.location.pathname });

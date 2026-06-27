@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUpRight, CheckCircle2, Sparkles } from "lucide-react";
 import { CTAButton, Section } from "@/components/site/Section";
-import { capabilityAreas, getCapabilityBySlug } from "@/lib/capabilities-catalog";
+import { capabilityAreas, getCapabilityBySlug, type CapabilityDetail } from "@/lib/capabilities-catalog";
 
 export const Route = createFileRoute("/capabilities/$slug")({
   loader: ({ params }) => {

@@ -3940,7 +3940,13 @@ export type Database = {
         | "maintenance"
         | "custom"
         | "other"
-      app_role: "admin" | "customer" | "partner" | "referrer" | "employee"
+      app_role:
+        | "admin"
+        | "customer"
+        | "partner"
+        | "referrer"
+        | "employee"
+        | "platform_owner"
       automation_action_type:
         | "create_notification"
         | "create_timeline_event"
@@ -4418,7 +4424,14 @@ export const Constants = {
         "custom",
         "other",
       ],
-      app_role: ["admin", "customer", "partner", "referrer", "employee"],
+      app_role: [
+        "admin",
+        "customer",
+        "partner",
+        "referrer",
+        "employee",
+        "platform_owner",
+      ],
       automation_action_type: [
         "create_notification",
         "create_timeline_event",

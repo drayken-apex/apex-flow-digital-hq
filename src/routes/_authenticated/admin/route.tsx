@@ -1,29 +1,31 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket } from "lucide-react";
+import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown } from "lucide-react";
+import { rememberWorkspacePath } from "@/hooks/use-role";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   ssr: false,
   beforeLoad: async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) throw redirect({ to: "/auth" });
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: u.user.id,
-      _role: "admin",
-    });
-    if (!isAdmin) throw redirect({ to: "/portal" });
-    return { user: u.user };
+    const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
+      supabase.rpc("has_role", { _user_id: u.user.id, _role: "admin" }),
+      supabase.rpc("is_platform_owner", { _user_id: u.user.id }),
+    ]);
+    if (!isAdmin && !isOwner) throw redirect({ to: "/portal" });
+    return { user: u.user, isOwner: !!isOwner };
   },
   head: () => ({
     meta: [
-      { title: "Admin — Apex Flow Solutions" },
+      { title: "Operations Console — Apex Flow Solutions" },
       { name: "robots", content: "noindex,nofollow" },
     ],
   }),
   component: AdminLayout,
 });
 
-const NAV = [
+const ADMIN_NAV = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/admin/executive", label: "Executive", icon: Gauge, exact: false },
   { to: "/admin/leads", label: "Leads", icon: Inbox, exact: false },
@@ -47,26 +49,57 @@ const NAV = [
   { to: "/admin/launch-readiness", label: "Launch", icon: Rocket, exact: false },
 ] as const;
 
+const OWNER_NAV = [
+  { to: "/admin/feature-flags", label: "Feature Flags", icon: Flag, exact: false },
+  { to: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText, exact: false },
+  { to: "/admin/system-health", label: "System Health", icon: Activity, exact: false },
+  { to: "/admin/platform-settings", label: "Platform Settings", icon: Settings, exact: false },
+] as const;
+
 function AdminLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const [isOwner, setIsOwner] = useState(false);
+
+  useEffect(() => {
+    rememberWorkspacePath(path);
+  }, [path]);
+
+  useEffect(() => {
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      if (!u.user) return;
+      const { data } = await supabase.rpc("is_platform_owner", { _user_id: u.user.id });
+      setIsOwner(!!data);
+    })();
+  }, []);
+
+  const nav = isOwner ? [...ADMIN_NAV, ...OWNER_NAV] : ADMIN_NAV;
+  const eyebrow = isOwner ? "Apex Platform" : "Apex Admin";
+  const title = isOwner ? "Owner Console" : "Operations Console";
+
   return (
     <div className="min-h-screen border-b border-white/[0.06]">
       <div className="border-b border-white/[0.06] bg-[color:var(--surface-1)]/60 backdrop-blur">
         <div className="container-page flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
           <div>
-            <div className="text-xs uppercase tracking-[0.18em] text-silver-dim">Apex Admin</div>
-            <div className="font-display text-2xl font-semibold text-silver-bright">Operations Console</div>
+            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-silver-dim">
+              {isOwner && <Crown className="h-3.5 w-3.5 text-primary" />} {eyebrow}
+            </div>
+            <div className="font-display text-2xl font-semibold text-silver-bright">{title}</div>
           </div>
-          <Link
-            to="/portal"
-            className="inline-flex items-center gap-2 text-sm text-silver-dim transition-colors hover:text-silver-bright"
-          >
-            <ArrowLeft className="h-4 w-4" /> Back to portal
-          </Link>
+          <div className="flex items-center gap-3">
+            <Link to="/" className="inline-flex items-center gap-2 text-sm text-silver-dim transition-colors hover:text-silver-bright">
+              <ArrowLeft className="h-4 w-4" /> Return to Website
+            </Link>
+            <Link to="/portal" className="inline-flex items-center gap-2 text-sm text-silver-dim transition-colors hover:text-silver-bright">
+              Workspace
+            </Link>
+          </div>
         </div>
         <div className="container-page flex flex-wrap gap-1 pb-3">
-          {NAV.map((n) => {
+          {nav.map((n) => {
             const active = n.exact ? path === n.to : path.startsWith(n.to);
+            const isOwnerItem = (OWNER_NAV as readonly { to: string }[]).some((o) => o.to === n.to);
             return (
               <Link
                 key={n.to}
@@ -74,11 +107,14 @@ function AdminLayout() {
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm transition-colors ${
                   active
                     ? "bg-primary/15 text-primary"
+                    : isOwnerItem
+                    ? "text-silver-dim hover:bg-white/[0.04] hover:text-primary"
                     : "text-silver-dim hover:bg-white/[0.04] hover:text-silver-bright"
                 }`}
               >
                 <n.icon className="h-4 w-4" />
                 {n.label}
+                {isOwnerItem && !active && <Crown className="h-3 w-3 text-primary/70" />}
               </Link>
             );
           })}

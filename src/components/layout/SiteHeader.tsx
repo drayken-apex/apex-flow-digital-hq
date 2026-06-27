@@ -1,8 +1,9 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { Menu, X, ArrowUpRight, LogOut, LayoutDashboard } from "lucide-react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { useEffect, useRef, useState } from "react";
+import { Menu, X, ArrowUpRight, LogOut, LayoutDashboard, ChevronDown, Bell, Settings, User as UserIcon, Crown } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { useAuth } from "@/hooks/use-auth";
+import { useRoles, getLastWorkspacePath } from "@/hooks/use-role";
 import { supabase } from "@/integrations/supabase/client";
 
 const primary = [
@@ -17,11 +18,16 @@ const primary = [
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-  const { isAuthenticated } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const { isAuthenticated, user } = useAuth();
+  const { label, isPlatformOwner, workspaceHome } = useRoles();
+  const path = useRouterState({ select: (s) => s.location.pathname });
   const navigate = useNavigate();
 
   const signOut = async () => {
     await supabase.auth.signOut();
+    setMenuOpen(false);
     navigate({ to: "/" });
   };
 
@@ -38,6 +44,25 @@ export function SiteHeader() {
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [path]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setMenuOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [menuOpen]);
+
+  const workspaceTarget = getLastWorkspacePath(workspaceHome);
+  const firstName = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0]
+    || user?.email?.split("@")[0]
+    || "there";
+  const initial = firstName.charAt(0).toUpperCase();
 
   return (
     <header
@@ -66,20 +91,55 @@ export function SiteHeader() {
         <div className="hidden items-center gap-2 lg:flex">
           {isAuthenticated ? (
             <>
-              <Link
-                to="/portal"
+              <a
+                href={workspaceTarget}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-silver-bright transition-colors hover:bg-white/[0.04]"
               >
                 <LayoutDashboard className="h-4 w-4" /> Open Workspace
-              </Link>
-              <button
-                type="button"
-                onClick={signOut}
-                aria-label="Sign out"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-silver-dim transition-colors hover:bg-white/[0.04] hover:text-silver-bright"
-              >
-                <LogOut className="h-4 w-4" />
-              </button>
+              </a>
+              <div ref={menuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen((v) => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={menuOpen}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/10 px-2 py-1.5 text-sm text-silver-bright transition-colors hover:bg-white/[0.04]"
+                >
+                  <span className={`grid h-7 w-7 place-items-center rounded-full text-xs font-semibold ${isPlatformOwner ? "bg-primary/30 text-primary" : "bg-white/10 text-silver-bright"}`}>
+                    {isPlatformOwner ? <Crown className="h-3.5 w-3.5" /> : initial}
+                  </span>
+                  <ChevronDown className="h-3.5 w-3.5 text-silver-dim" />
+                </button>
+                {menuOpen && (
+                  <div role="menu" className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-white/10 bg-[color:var(--surface-1)] shadow-2xl">
+                    <div className="border-b border-white/[0.06] px-4 py-3">
+                      <div className="text-sm font-semibold text-silver-bright">Welcome back, {firstName}</div>
+                      <div className="mt-0.5 flex items-center gap-1 text-xs text-silver-dim">
+                        {isPlatformOwner && <Crown className="h-3 w-3 text-primary" />}
+                        {label ?? "Signed in"}
+                      </div>
+                    </div>
+                    <a href={workspaceTarget} className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                      <LayoutDashboard className="h-4 w-4" /> Workspace
+                    </a>
+                    <Link to="/portal/notifications" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                      <Bell className="h-4 w-4" /> Notifications
+                    </Link>
+                    <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                      <UserIcon className="h-4 w-4" /> Profile
+                    </Link>
+                    <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                      <Settings className="h-4 w-4" /> Settings
+                    </Link>
+                    <button
+                      onClick={signOut}
+                      className="flex w-full items-center gap-2 border-t border-white/[0.06] px-4 py-2.5 text-left text-sm text-silver-dim hover:bg-white/[0.04] hover:text-silver-bright"
+                    >
+                      <LogOut className="h-4 w-4" /> Sign out
+                    </button>
+                  </div>
+                )}
+              </div>
             </>
           ) : (
             <Link
@@ -126,13 +186,16 @@ export function SiteHeader() {
               <div className="my-3 hairline" />
               {isAuthenticated ? (
                 <>
-                  <Link
-                    to="/portal"
+                  <div className="px-3 pb-2 text-xs uppercase tracking-wider text-silver-dim">
+                    {label ?? "Signed in"}
+                  </div>
+                  <a
+                    href={workspaceTarget}
                     onClick={() => setOpen(false)}
                     className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
                   >
                     Open Workspace
-                  </Link>
+                  </a>
                   <button
                     type="button"
                     onClick={() => {

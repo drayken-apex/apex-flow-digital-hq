@@ -58,6 +58,7 @@ import { Route as ServicesAiAutomationRouteImport } from './routes/services.ai-a
 import { Route as ExperienceWebsiteBuildRouteImport } from './routes/experience.website-build'
 import { Route as ExperienceAutomationFlowRouteImport } from './routes/experience.automation-flow'
 import { Route as ExperienceAiCallRouteImport } from './routes/experience.ai-call'
+import { Route as CapabilitiesSlugRouteImport } from './routes/capabilities.$slug'
 import { Route as AuthenticatedPortalRouteRouteImport } from './routes/_authenticated/portal/route'
 import { Route as AuthenticatedPartnerRouteRouteImport } from './routes/_authenticated/partner/route'
 import { Route as AuthenticatedEmployeeRouteRouteImport } from './routes/_authenticated/employee/route'
@@ -359,6 +360,11 @@ const ExperienceAiCallRoute = ExperienceAiCallRouteImport.update({
   id: '/experience/ai-call',
   path: '/experience/ai-call',
   getParentRoute: () => rootRouteImport,
+} as any)
+const CapabilitiesSlugRoute = CapabilitiesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => CapabilitiesRoute,
 } as any)
 const AuthenticatedPortalRouteRoute =
   AuthenticatedPortalRouteRouteImport.update({
@@ -690,7 +696,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/build': typeof BuildRoute
-  '/capabilities': typeof CapabilitiesRoute
+  '/capabilities': typeof CapabilitiesRouteWithChildren
   '/careers': typeof CareersRoute
   '/compare': typeof CompareRoute
   '/consultation': typeof ConsultationRoute
@@ -725,6 +731,7 @@ export interface FileRoutesByFullPath {
   '/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
   '/partner': typeof AuthenticatedPartnerRouteRouteWithChildren
   '/portal': typeof AuthenticatedPortalRouteRouteWithChildren
+  '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -794,7 +801,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/build': typeof BuildRoute
-  '/capabilities': typeof CapabilitiesRoute
+  '/capabilities': typeof CapabilitiesRouteWithChildren
   '/careers': typeof CareersRoute
   '/compare': typeof CompareRoute
   '/consultation': typeof ConsultationRoute
@@ -825,6 +832,7 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
+  '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -896,7 +904,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/blog': typeof BlogRoute
   '/build': typeof BuildRoute
-  '/capabilities': typeof CapabilitiesRoute
+  '/capabilities': typeof CapabilitiesRouteWithChildren
   '/careers': typeof CareersRoute
   '/compare': typeof CompareRoute
   '/consultation': typeof ConsultationRoute
@@ -931,6 +939,7 @@ export interface FileRoutesById {
   '/_authenticated/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
   '/_authenticated/partner': typeof AuthenticatedPartnerRouteRouteWithChildren
   '/_authenticated/portal': typeof AuthenticatedPortalRouteRouteWithChildren
+  '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -1037,6 +1046,7 @@ export interface FileRouteTypes {
     | '/employee'
     | '/partner'
     | '/portal'
+    | '/capabilities/$slug'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -1137,6 +1147,7 @@ export interface FileRouteTypes {
     | '/tools'
     | '/transformation'
     | '/why-apex'
+    | '/capabilities/$slug'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -1242,6 +1253,7 @@ export interface FileRouteTypes {
     | '/_authenticated/employee'
     | '/_authenticated/partner'
     | '/_authenticated/portal'
+    | '/capabilities/$slug'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -1313,7 +1325,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BlogRoute: typeof BlogRoute
   BuildRoute: typeof BuildRoute
-  CapabilitiesRoute: typeof CapabilitiesRoute
+  CapabilitiesRoute: typeof CapabilitiesRouteWithChildren
   CareersRoute: typeof CareersRoute
   CompareRoute: typeof CompareRoute
   ConsultationRoute: typeof ConsultationRoute
@@ -1693,6 +1705,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/experience/ai-call'
       preLoaderRoute: typeof ExperienceAiCallRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/capabilities/$slug': {
+      id: '/capabilities/$slug'
+      path: '/$slug'
+      fullPath: '/capabilities/$slug'
+      preLoaderRoute: typeof CapabilitiesSlugRouteImport
+      parentRoute: typeof CapabilitiesRoute
     }
     '/_authenticated/portal': {
       id: '/_authenticated/portal'
@@ -2258,6 +2277,18 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
+interface CapabilitiesRouteChildren {
+  CapabilitiesSlugRoute: typeof CapabilitiesSlugRoute
+}
+
+const CapabilitiesRouteChildren: CapabilitiesRouteChildren = {
+  CapabilitiesSlugRoute: CapabilitiesSlugRoute,
+}
+
+const CapabilitiesRouteWithChildren = CapabilitiesRoute._addFileChildren(
+  CapabilitiesRouteChildren,
+)
+
 interface ServicesRouteChildren {
   ServicesAiAutomationRoute: typeof ServicesAiAutomationRoute
   ServicesAiCommunicationRoute: typeof ServicesAiCommunicationRoute
@@ -2292,7 +2323,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BlogRoute: BlogRoute,
   BuildRoute: BuildRoute,
-  CapabilitiesRoute: CapabilitiesRoute,
+  CapabilitiesRoute: CapabilitiesRouteWithChildren,
   CareersRoute: CareersRoute,
   CompareRoute: CompareRoute,
   ConsultationRoute: ConsultationRoute,

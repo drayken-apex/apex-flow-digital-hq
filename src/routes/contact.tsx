@@ -98,7 +98,7 @@ function ContactPage() {
                 required
                 error={errors.name}
               />
-              <Field label="Business name" name="business" error={errors.business} />
+              <Field label="Organization name" name="business" error={errors.business} />
               <Field label="Email" name="email" type="email" required error={errors.email} />
               <Field label="Phone" name="phone" type="tel" required error={errors.phone} />
             </div>

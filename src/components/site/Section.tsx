@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
+import { useCTARoute, type CTAIntent } from "@/lib/cta-routes";
 
 export function PageHero({
   eyebrow,
@@ -88,14 +89,17 @@ export function SectionHeader({
 export function CTAButton({
   to,
   href,
+  intent,
   children,
   variant = "primary",
 }: {
   to?: string;
   href?: string;
+  intent?: CTAIntent;
   children: ReactNode;
   variant?: "primary" | "ghost";
 }) {
+  const intentRoute = useCTARoute(intent ?? "buildPlatform");
   const base =
     "group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300";
   const styles =
@@ -115,8 +119,9 @@ export function CTAButton({
       </a>
     );
   }
+  const dest = intent ? intentRoute : (to ?? "/");
   return (
-    <Link to={to ?? "/"} className={`${base} ${styles}`}>
+    <Link to={dest} className={`${base} ${styles}`}>
       {inner}
     </Link>
   );

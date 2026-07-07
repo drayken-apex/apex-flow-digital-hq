@@ -150,7 +150,7 @@ export function SiteHeader() {
             </Link>
           )}
           <Link
-            to="/build"
+            to="/contact"
             className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all duration-300 hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
           >
             Build My Platform
@@ -217,7 +217,7 @@ export function SiteHeader() {
                 </Link>
               )}
               <Link
-                to="/build"
+                to="/contact"
                 onClick={() => setOpen(false)}
                 className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
               >

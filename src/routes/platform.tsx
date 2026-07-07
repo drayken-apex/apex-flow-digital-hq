@@ -5,16 +5,16 @@ import {
   Workflow, BarChart3, Brain, LayoutDashboard, Layers, ArrowDown,
 } from "lucide-react";
 
-export const Route = createFileRoute("/ecosystem")({
+export const Route = createFileRoute("/platform")({
   head: () => ({
     meta: [
       { title: "The Apex Ecosystem — Apex Flow Solutions" },
       { name: "description", content: "How every Apex capability connects — website, lead capture, CRM, AI receptionist, scheduling, automation, analytics, decision support, executive dashboard, and the Apex Platform." },
       { property: "og:title", content: "The Apex Ecosystem" },
       { property: "og:description", content: "One connected operating platform — every capability flows into the next." },
-      { property: "og:url", content: "/ecosystem" },
+      { property: "og:url", content: "/platform" },
     ],
-    links: [{ rel: "canonical", href: "/ecosystem" }],
+    links: [{ rel: "canonical", href: "/platform" }],
   }),
   component: Page,
 });

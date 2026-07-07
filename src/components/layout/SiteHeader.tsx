@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 const primary = [
   { to: "/capabilities", label: "Capabilities" },
-  { to: "/ecosystem", label: "Platform" },
+  { to: "/platform", label: "Platform" },
   { to: "/how-it-works", label: "How It Works" },
   { to: "/pricing", label: "Pricing" },
   { to: "/knowledge", label: "Knowledge" },

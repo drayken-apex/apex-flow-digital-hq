@@ -1629,9 +1629,37 @@ export const capabilityAreas: CapabilityArea[] = [
   },
 ];
 
+// Public/marketing slug aliases → canonical catalog slug.
+// Keeps human-friendly service URLs (e.g. /services/brand-identity-systems)
+// mapping onto the real capability record.
+export const SERVICE_SLUG_ALIASES: Record<string, string> = {
+  "brand-identity-systems": "brand-identity",
+  "crm-lead-management": "crm",
+  "crm-workflows": "crm",
+  "lead-management": "crm",
+  "customer-communication": "sms-automation",
+  "customer-communications": "sms-automation",
+  "ai-communication": "sms-automation",
+  "ai-automation": "ai-systems",
+  "ai-phone": "ai-phone-systems",
+  "business-automation": "workflow-automation",
+  "business-operations-platform": "internal-operations",
+  "operations-platform": "internal-operations",
+  "digital-growth": "seo-local-discovery",
+  "analytics-reporting": "operational-reporting",
+  "analytics-and-reporting": "operational-reporting",
+  "team-inbox": "team-portal",
+  "appointments": "appointment-scheduling",
+};
+
+export function resolveServiceSlug(slug: string): string {
+  return SERVICE_SLUG_ALIASES[slug] ?? slug;
+}
+
 export function getCapabilityBySlug(slug: string) {
+  const canonical = resolveServiceSlug(slug);
   for (const area of capabilityAreas) {
-    const item = area.items.find((i) => i.slug === slug);
+    const item = area.items.find((i) => i.slug === canonical);
     if (item) return { area, item };
   }
   return null;
@@ -1642,3 +1670,4 @@ export function getAllCapabilitySlugs() {
 }
 
 export { HONEST_PRICING_NOTE };
+

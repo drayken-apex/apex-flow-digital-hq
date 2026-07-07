@@ -207,10 +207,11 @@ function ReferralsPage() {
             </div>
           </form>
         )}
-
-        </form>
       </Section>
     </>
+  );
+}
+
   );
 }
 

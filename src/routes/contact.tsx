@@ -40,10 +40,12 @@ const schema = z.object({
 function ContactPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState<z.infer<typeof schema> | null>(null);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const parsed = schema.safeParse(Object.fromEntries(fd));
     if (!parsed.success) {
       const map: Record<string, string> = {};
@@ -64,12 +66,14 @@ function ContactPage() {
         business_name: parsed.data.business ?? null,
         message: parsed.data.message,
       });
+      setSubmitted(parsed.data);
       setStatus("sent");
-      e.currentTarget.reset();
+      form.reset();
     } catch {
       setStatus("error");
     }
   };
+
 
   return (
     <>

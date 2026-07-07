@@ -57,6 +57,7 @@ import { Route as ServicesBusinessAutomationRouteImport } from './routes/service
 import { Route as ServicesAiPhoneRouteImport } from './routes/services.ai-phone'
 import { Route as ServicesAiCommunicationRouteImport } from './routes/services.ai-communication'
 import { Route as ServicesAiAutomationRouteImport } from './routes/services.ai-automation'
+import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as ExperienceWebsiteBuildRouteImport } from './routes/experience.website-build'
 import { Route as ExperienceAutomationFlowRouteImport } from './routes/experience.automation-flow'
 import { Route as ExperienceAiCallRouteImport } from './routes/experience.ai-call'
@@ -355,6 +356,11 @@ const ServicesAiCommunicationRoute = ServicesAiCommunicationRouteImport.update({
 const ServicesAiAutomationRoute = ServicesAiAutomationRouteImport.update({
   id: '/ai-automation',
   path: '/ai-automation',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ServicesSlugRoute = ServicesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
   getParentRoute: () => ServicesRoute,
 } as any)
 const ExperienceWebsiteBuildRoute = ExperienceWebsiteBuildRouteImport.update({
@@ -749,6 +755,7 @@ export interface FileRoutesByFullPath {
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/services/ai-automation': typeof ServicesAiAutomationRoute
   '/services/ai-communication': typeof ServicesAiCommunicationRoute
   '/services/ai-phone': typeof ServicesAiPhoneRoute
@@ -852,6 +859,7 @@ export interface FileRoutesByTo {
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/services/ai-automation': typeof ServicesAiAutomationRoute
   '/services/ai-communication': typeof ServicesAiCommunicationRoute
   '/services/ai-phone': typeof ServicesAiPhoneRoute
@@ -961,6 +969,7 @@ export interface FileRoutesById {
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
+  '/services/$slug': typeof ServicesSlugRoute
   '/services/ai-automation': typeof ServicesAiAutomationRoute
   '/services/ai-communication': typeof ServicesAiCommunicationRoute
   '/services/ai-phone': typeof ServicesAiPhoneRoute
@@ -1070,6 +1079,7 @@ export interface FileRouteTypes {
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
+    | '/services/$slug'
     | '/services/ai-automation'
     | '/services/ai-communication'
     | '/services/ai-phone'
@@ -1173,6 +1183,7 @@ export interface FileRouteTypes {
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
+    | '/services/$slug'
     | '/services/ai-automation'
     | '/services/ai-communication'
     | '/services/ai-phone'
@@ -1281,6 +1292,7 @@ export interface FileRouteTypes {
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
+    | '/services/$slug'
     | '/services/ai-automation'
     | '/services/ai-communication'
     | '/services/ai-phone'
@@ -1723,6 +1735,13 @@ declare module '@tanstack/react-router' {
       path: '/ai-automation'
       fullPath: '/services/ai-automation'
       preLoaderRoute: typeof ServicesAiAutomationRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/$slug': {
+      id: '/services/$slug'
+      path: '/$slug'
+      fullPath: '/services/$slug'
+      preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof ServicesRoute
     }
     '/experience/website-build': {
@@ -2330,6 +2349,7 @@ const CapabilitiesRouteWithChildren = CapabilitiesRoute._addFileChildren(
 )
 
 interface ServicesRouteChildren {
+  ServicesSlugRoute: typeof ServicesSlugRoute
   ServicesAiAutomationRoute: typeof ServicesAiAutomationRoute
   ServicesAiCommunicationRoute: typeof ServicesAiCommunicationRoute
   ServicesAiPhoneRoute: typeof ServicesAiPhoneRoute
@@ -2341,6 +2361,7 @@ interface ServicesRouteChildren {
 }
 
 const ServicesRouteChildren: ServicesRouteChildren = {
+  ServicesSlugRoute: ServicesSlugRoute,
   ServicesAiAutomationRoute: ServicesAiAutomationRoute,
   ServicesAiCommunicationRoute: ServicesAiCommunicationRoute,
   ServicesAiPhoneRoute: ServicesAiPhoneRoute,

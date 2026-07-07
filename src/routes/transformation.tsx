@@ -79,7 +79,7 @@ function TransformationPage() {
         description="Apex is a five-stage transformation, not a software install. Here's exactly how a business moves from 'before' to 'after.'"
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/build">Build your solution</CTAButton>
+          <CTAButton to="/contact">Build your solution</CTAButton>
           <CTAButton to="/consultation" variant="ghost">
             Free consultation
           </CTAButton>
@@ -188,7 +188,7 @@ function TransformationPage() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <CTAButton to="/consultation">Book consultation</CTAButton>
-            <CTAButton to="/build" variant="ghost">
+            <CTAButton to="/contact" variant="ghost">
               Build your solution
             </CTAButton>
           </div>

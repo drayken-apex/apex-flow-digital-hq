@@ -41,7 +41,7 @@ function Page() {
         description="Each Apex capability is a module on the same architecture, sharing the same data, identity, and automation layer. The result: every signal flows from the first website visit to the executive dashboard — and back into the next automated decision."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/build">Build Your Platform</CTAButton>
+          <CTAButton to="/contact">Build Your Platform</CTAButton>
           <CTAButton to="/capabilities" variant="ghost">Explore Capabilities</CTAButton>
         </div>
       </PageHero>
@@ -128,7 +128,7 @@ function Page() {
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Map your platform.</h2>
           <p className="mx-auto mt-4 max-w-md text-silver-dim">In two minutes, the Discovery Builder will model which Apex modules fit your organization today — and which ones to add as you grow.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/build">Build Your Platform</CTAButton>
+            <CTAButton to="/contact">Build Your Platform</CTAButton>
             <CTAButton to="/pricing" variant="ghost">View Pricing</CTAButton>
           </div>
         </div>

@@ -34,6 +34,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FlowPillarsRouteImport } from './routes/flow-pillars'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ExperiencesRouteImport } from './routes/experiences'
+import { Route as EcosystemRouteImport } from './routes/ecosystem'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -238,6 +239,11 @@ const FaqRoute = FaqRouteImport.update({
 const ExperiencesRoute = ExperiencesRouteImport.update({
   id: '/experiences',
   path: '/experiences',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EcosystemRoute = EcosystemRouteImport.update({
+  id: '/ecosystem',
+  path: '/ecosystem',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoRoute = DemoRouteImport.update({
@@ -709,6 +715,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/demo': typeof DemoRoute
+  '/ecosystem': typeof EcosystemRoute
   '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
   '/flow-pillars': typeof FlowPillarsRoute
@@ -815,6 +822,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/demo': typeof DemoRoute
+  '/ecosystem': typeof EcosystemRoute
   '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
   '/flow-pillars': typeof FlowPillarsRoute
@@ -919,6 +927,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/demo': typeof DemoRoute
+  '/ecosystem': typeof EcosystemRoute
   '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
   '/flow-pillars': typeof FlowPillarsRoute
@@ -1027,6 +1036,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/demo'
+    | '/ecosystem'
     | '/experiences'
     | '/faq'
     | '/flow-pillars'
@@ -1133,6 +1143,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/demo'
+    | '/ecosystem'
     | '/experiences'
     | '/faq'
     | '/flow-pillars'
@@ -1236,6 +1247,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/demo'
+    | '/ecosystem'
     | '/experiences'
     | '/faq'
     | '/flow-pillars'
@@ -1344,6 +1356,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   DemoRoute: typeof DemoRoute
+  EcosystemRoute: typeof EcosystemRoute
   ExperiencesRoute: typeof ExperiencesRoute
   FaqRoute: typeof FaqRoute
   FlowPillarsRoute: typeof FlowPillarsRoute
@@ -1549,6 +1562,13 @@ declare module '@tanstack/react-router' {
       path: '/experiences'
       fullPath: '/experiences'
       preLoaderRoute: typeof ExperiencesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ecosystem': {
+      id: '/ecosystem'
+      path: '/ecosystem'
+      fullPath: '/ecosystem'
+      preLoaderRoute: typeof EcosystemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo': {
@@ -2350,6 +2370,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   DemoRoute: DemoRoute,
+  EcosystemRoute: EcosystemRoute,
   ExperiencesRoute: ExperiencesRoute,
   FaqRoute: FaqRoute,
   FlowPillarsRoute: FlowPillarsRoute,

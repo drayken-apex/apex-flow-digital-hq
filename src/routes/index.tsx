@@ -123,7 +123,7 @@ function Home() {
                 organization.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-3">
-                <CTAButton to="/build">Build My Platform</CTAButton>
+                <CTAButton to="/contact">Build My Platform</CTAButton>
                 <CTAButton to="/capabilities" variant="ghost">
                   Explore Capabilities
                 </CTAButton>
@@ -315,8 +315,8 @@ function Home() {
               The Discovery Builder models the right Apex platform tier, recommended stack, and estimated ROI for your organization — instantly.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <CTAButton to="/build">Build My Platform</CTAButton>
-              <CTAButton to="/ecosystem" variant="ghost">See the Ecosystem</CTAButton>
+              <CTAButton to="/contact">Build My Platform</CTAButton>
+              <CTAButton to="/platform" variant="ghost">See the Ecosystem</CTAButton>
             </div>
           </div>
         </div>

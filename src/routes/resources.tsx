@@ -124,7 +124,7 @@ function KnowledgeCenter() {
         description="A growing library of playbooks, calculators, videos, and templates — organized by the things that actually move revenue."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/build">Build your solution</CTAButton>
+          <CTAButton to="/contact">Build your solution</CTAButton>
           <CTAButton to="/contact" variant="ghost">
             Get notified
           </CTAButton>
@@ -253,7 +253,7 @@ function KnowledgeCenter() {
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <CTAButton to="/contact">Get notified</CTAButton>
-            <CTAButton to="/build" variant="ghost">
+            <CTAButton to="/contact" variant="ghost">
               Build your solution
             </CTAButton>
           </div>

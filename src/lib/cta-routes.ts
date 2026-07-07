@@ -6,11 +6,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { getLastWorkspacePath, useRoles, workspaceHomeFor } from "@/hooks/use-role";
 
 export const CTA_ROUTES = {
-  buildPlatform: "/build",
-  startDiscovery: "/build",
+  buildPlatform: "/contact",
+  startDiscovery: "/contact",
   exploreCapabilities: "/capabilities",
-  seeEcosystem: "/ecosystem",
-  platform: "/ecosystem", // there is no /platform route; platform overview lives at /ecosystem
+  seeEcosystem: "/platform",
+  platform: "/platform",
   howItWorks: "/how-it-works",
   pricing: "/pricing",
   knowledge: "/knowledge",

@@ -22,7 +22,7 @@ function Page() {
       <PageHero
         eyebrow="Free consultation"
         title={<>Twenty minutes that could change your operation.</>}
-        description="No slides. No pressure. A real conversation about where your business is leaking time, leads, or revenue — and exactly what we'd build to fix it."
+        description="No slides. No pressure. A real conversation about what you're trying to fix — and exactly what we'd build to make it easier."
       >
         <div className="flex flex-wrap gap-3">
           <CTAButton href="tel:+14175987587">Call (417) 598-7587</CTAButton>

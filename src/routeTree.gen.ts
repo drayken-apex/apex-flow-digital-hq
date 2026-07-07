@@ -14,7 +14,6 @@ import { Route as TransformationRouteImport } from './routes/transformation'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as ServicesRouteImport } from './routes/services'
 import { Route as RoiCalculatorRouteImport } from './routes/roi-calculator'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -49,6 +48,7 @@ import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as ExperienceWebsiteBuildRouteImport } from './routes/experience.website-build'
 import { Route as ExperienceAutomationFlowRouteImport } from './routes/experience.automation-flow'
@@ -132,11 +132,6 @@ const TermsRoute = TermsRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesRoute = ServicesRouteImport.update({
-  id: '/services',
-  path: '/services',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoiCalculatorRoute = RoiCalculatorRouteImport.update({
@@ -308,10 +303,15 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServicesIndexRoute = ServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesSlugRoute = ServicesSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => ServicesRoute,
+  id: '/services/$slug',
+  path: '/services/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ExperienceWebsiteBuildRoute = ExperienceWebsiteBuildRouteImport.update({
   id: '/experience/website-build',
@@ -691,7 +691,6 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
-  '/services': typeof ServicesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
@@ -706,6 +705,7 @@ export interface FileRoutesByFullPath {
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/services/': typeof ServicesIndexRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -791,7 +791,6 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
-  '/services': typeof ServicesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
@@ -802,6 +801,7 @@ export interface FileRoutesByTo {
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/services': typeof ServicesIndexRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -889,7 +889,6 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/resources': typeof ResourcesRoute
   '/roi-calculator': typeof RoiCalculatorRoute
-  '/services': typeof ServicesRouteWithChildren
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
@@ -904,6 +903,7 @@ export interface FileRoutesById {
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/services/': typeof ServicesIndexRoute
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -991,7 +991,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/resources'
     | '/roi-calculator'
-    | '/services'
     | '/sitemap.xml'
     | '/terms'
     | '/tools'
@@ -1006,6 +1005,7 @@ export interface FileRouteTypes {
     | '/experience/automation-flow'
     | '/experience/website-build'
     | '/services/$slug'
+    | '/services/'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
@@ -1091,7 +1091,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/resources'
     | '/roi-calculator'
-    | '/services'
     | '/sitemap.xml'
     | '/terms'
     | '/tools'
@@ -1102,6 +1101,7 @@ export interface FileRouteTypes {
     | '/experience/automation-flow'
     | '/experience/website-build'
     | '/services/$slug'
+    | '/services'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
@@ -1188,7 +1188,6 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/resources'
     | '/roi-calculator'
-    | '/services'
     | '/sitemap.xml'
     | '/terms'
     | '/tools'
@@ -1203,6 +1202,7 @@ export interface FileRouteTypes {
     | '/experience/automation-flow'
     | '/experience/website-build'
     | '/services/$slug'
+    | '/services/'
     | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/automation-runs'
     | '/_authenticated/admin/case-studies'
@@ -1290,7 +1290,6 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   ResourcesRoute: typeof ResourcesRoute
   RoiCalculatorRoute: typeof RoiCalculatorRoute
-  ServicesRoute: typeof ServicesRouteWithChildren
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
@@ -1299,6 +1298,8 @@ export interface RootRouteChildren {
   ExperienceAiCallRoute: typeof ExperienceAiCallRoute
   ExperienceAutomationFlowRoute: typeof ExperienceAutomationFlowRoute
   ExperienceWebsiteBuildRoute: typeof ExperienceWebsiteBuildRoute
+  ServicesSlugRoute: typeof ServicesSlugRoute
+  ServicesIndexRoute: typeof ServicesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1336,13 +1337,6 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services': {
-      id: '/services'
-      path: '/services'
-      fullPath: '/services'
-      preLoaderRoute: typeof ServicesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roi-calculator': {
@@ -1583,12 +1577,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/services/': {
+      id: '/services/'
+      path: '/services'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/$slug': {
       id: '/services/$slug'
-      path: '/$slug'
+      path: '/services/$slug'
       fullPath: '/services/$slug'
       preLoaderRoute: typeof ServicesSlugRouteImport
-      parentRoute: typeof ServicesRoute
+      parentRoute: typeof rootRouteImport
     }
     '/experience/website-build': {
       id: '/experience/website-build'
@@ -2194,18 +2195,6 @@ const CapabilitiesRouteWithChildren = CapabilitiesRoute._addFileChildren(
   CapabilitiesRouteChildren,
 )
 
-interface ServicesRouteChildren {
-  ServicesSlugRoute: typeof ServicesSlugRoute
-}
-
-const ServicesRouteChildren: ServicesRouteChildren = {
-  ServicesSlugRoute: ServicesSlugRoute,
-}
-
-const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
-  ServicesRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
@@ -2241,7 +2230,6 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   ResourcesRoute: ResourcesRoute,
   RoiCalculatorRoute: RoiCalculatorRoute,
-  ServicesRoute: ServicesRouteWithChildren,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
@@ -2250,6 +2238,8 @@ const rootRouteChildren: RootRouteChildren = {
   ExperienceAiCallRoute: ExperienceAiCallRoute,
   ExperienceAutomationFlowRoute: ExperienceAutomationFlowRoute,
   ExperienceWebsiteBuildRoute: ExperienceWebsiteBuildRoute,
+  ServicesSlugRoute: ServicesSlugRoute,
+  ServicesIndexRoute: ServicesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

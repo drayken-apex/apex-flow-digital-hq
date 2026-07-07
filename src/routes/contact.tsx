@@ -73,8 +73,8 @@ function ContactPage() {
     <>
       <PageHero
         eyebrow="Contact"
-        title={<>Tell us about your business. We'll handle the rest.</>}
-        description="We respond to every inquiry within one business day — usually much faster. For urgent needs, call us directly."
+        title={<>Say hello. We'll take it from there.</>}
+        description="Tell us who you are and what's on your mind. We reply personally, usually within a few hours. For anything urgent, call us directly."
       />
 
       <Section>

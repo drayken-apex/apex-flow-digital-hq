@@ -23,6 +23,7 @@ import { Route as ReferralRouteImport } from './routes/referral'
 import { Route as ProofRouteImport } from './routes/proof'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as OurApproachRouteImport } from './routes/our-approach'
 import { Route as LoginRouteImport } from './routes/login'
@@ -33,7 +34,6 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as FlowPillarsRouteImport } from './routes/flow-pillars'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as ExperiencesRouteImport } from './routes/experiences'
-import { Route as EcosystemRouteImport } from './routes/ecosystem'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -185,6 +185,11 @@ const PricingRoute = PricingRouteImport.update({
   path: '/pricing',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlatformRoute = PlatformRouteImport.update({
+  id: '/platform',
+  path: '/platform',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PartnersRoute = PartnersRouteImport.update({
   id: '/partners',
   path: '/partners',
@@ -233,11 +238,6 @@ const FaqRoute = FaqRouteImport.update({
 const ExperiencesRoute = ExperiencesRouteImport.update({
   id: '/experiences',
   path: '/experiences',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EcosystemRoute = EcosystemRouteImport.update({
-  id: '/ecosystem',
-  path: '/ecosystem',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DemoRoute = DemoRouteImport.update({
@@ -709,7 +709,6 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/demo': typeof DemoRoute
-  '/ecosystem': typeof EcosystemRoute
   '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
   '/flow-pillars': typeof FlowPillarsRoute
@@ -720,6 +719,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/our-approach': typeof OurApproachRoute
   '/partners': typeof PartnersRoute
+  '/platform': typeof PlatformRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/proof': typeof ProofRoute
@@ -815,7 +815,6 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/demo': typeof DemoRoute
-  '/ecosystem': typeof EcosystemRoute
   '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
   '/flow-pillars': typeof FlowPillarsRoute
@@ -826,6 +825,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/our-approach': typeof OurApproachRoute
   '/partners': typeof PartnersRoute
+  '/platform': typeof PlatformRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/proof': typeof ProofRoute
@@ -919,7 +919,6 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/demo': typeof DemoRoute
-  '/ecosystem': typeof EcosystemRoute
   '/experiences': typeof ExperiencesRoute
   '/faq': typeof FaqRoute
   '/flow-pillars': typeof FlowPillarsRoute
@@ -930,6 +929,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/our-approach': typeof OurApproachRoute
   '/partners': typeof PartnersRoute
+  '/platform': typeof PlatformRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/proof': typeof ProofRoute
@@ -1027,7 +1027,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/demo'
-    | '/ecosystem'
     | '/experiences'
     | '/faq'
     | '/flow-pillars'
@@ -1038,6 +1037,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/our-approach'
     | '/partners'
+    | '/platform'
     | '/pricing'
     | '/privacy'
     | '/proof'
@@ -1133,7 +1133,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/demo'
-    | '/ecosystem'
     | '/experiences'
     | '/faq'
     | '/flow-pillars'
@@ -1144,6 +1143,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/our-approach'
     | '/partners'
+    | '/platform'
     | '/pricing'
     | '/privacy'
     | '/proof'
@@ -1236,7 +1236,6 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/demo'
-    | '/ecosystem'
     | '/experiences'
     | '/faq'
     | '/flow-pillars'
@@ -1247,6 +1246,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/our-approach'
     | '/partners'
+    | '/platform'
     | '/pricing'
     | '/privacy'
     | '/proof'
@@ -1344,7 +1344,6 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   DemoRoute: typeof DemoRoute
-  EcosystemRoute: typeof EcosystemRoute
   ExperiencesRoute: typeof ExperiencesRoute
   FaqRoute: typeof FaqRoute
   FlowPillarsRoute: typeof FlowPillarsRoute
@@ -1355,6 +1354,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   OurApproachRoute: typeof OurApproachRoute
   PartnersRoute: typeof PartnersRoute
+  PlatformRoute: typeof PlatformRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ProofRoute: typeof ProofRoute
@@ -1474,6 +1474,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PricingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/platform': {
+      id: '/platform'
+      path: '/platform'
+      fullPath: '/platform'
+      preLoaderRoute: typeof PlatformRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/partners': {
       id: '/partners'
       path: '/partners'
@@ -1542,13 +1549,6 @@ declare module '@tanstack/react-router' {
       path: '/experiences'
       fullPath: '/experiences'
       preLoaderRoute: typeof ExperiencesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ecosystem': {
-      id: '/ecosystem'
-      path: '/ecosystem'
-      fullPath: '/ecosystem'
-      preLoaderRoute: typeof EcosystemRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/demo': {
@@ -2350,7 +2350,6 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   DemoRoute: DemoRoute,
-  EcosystemRoute: EcosystemRoute,
   ExperiencesRoute: ExperiencesRoute,
   FaqRoute: FaqRoute,
   FlowPillarsRoute: FlowPillarsRoute,
@@ -2361,6 +2360,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   OurApproachRoute: OurApproachRoute,
   PartnersRoute: PartnersRoute,
+  PlatformRoute: PlatformRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ProofRoute: ProofRoute,

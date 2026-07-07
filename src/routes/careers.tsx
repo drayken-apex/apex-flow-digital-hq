@@ -1,28 +1,183 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ComingSoonBlock, PageHero } from "@/components/site/Section";
+import { useState } from "react";
+import { z } from "zod";
+import { Send } from "lucide-react";
+import { PageHero, Section } from "@/components/site/Section";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/careers")({
   head: () => ({
     meta: [
       { title: "Careers — Apex Flow Solutions" },
-      { name: "description", content: "Join Apex Flow Solutions. Roles in engineering, design, AI, and operations." },
+      { name: "description", content: "Join Apex Flow Solutions. Submit an application for engineering, design, AI, and operations roles." },
       { property: "og:title", content: "Careers — Apex Flow Solutions" },
-      { property: "og:description", content: "Join Apex Flow Solutions — engineering, design, AI, and operations." },
+      { property: "og:description", content: "Apply to join Apex Flow — engineering, design, AI, and operations." },
       { property: "og:url", content: "/careers" },
     ],
     links: [{ rel: "canonical", href: "/careers" }],
   }),
-  component: () => (
+  component: CareersPage,
+});
+
+const schema = z.object({
+  full_name: z.string().trim().min(2, "Enter your name").max(120),
+  email: z.string().trim().email("Enter a valid email").max(255),
+  phone: z.string().trim().max(30).optional().or(z.literal("")),
+  location: z.string().trim().max(160).optional().or(z.literal("")),
+  role_interest: z.string().trim().min(2, "What role are you applying for?").max(160),
+  experience_years: z.string().trim().max(4).optional().or(z.literal("")),
+  work_eligibility: z.string().trim().max(200).optional().or(z.literal("")),
+  earliest_start: z.string().trim().max(120).optional().or(z.literal("")),
+  desired_pay: z.string().trim().max(80).optional().or(z.literal("")),
+  resume_url: z.string().trim().url("Enter a valid URL").max(500).optional().or(z.literal("")),
+  portfolio_url: z.string().trim().url("Enter a valid URL").max(500).optional().or(z.literal("")),
+  linkedin_url: z.string().trim().url("Enter a valid URL").max(500).optional().or(z.literal("")),
+  referral_source: z.string().trim().max(200).optional().or(z.literal("")),
+  cover_letter: z.string().trim().max(4000).optional().or(z.literal("")),
+});
+
+function CareersPage() {
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errorMsg, setErrorMsg] = useState<string>("");
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const fd = new FormData(form);
+    const parsed = schema.safeParse(Object.fromEntries(fd));
+    if (!parsed.success) {
+      const map: Record<string, string> = {};
+      for (const issue of parsed.error.issues) map[issue.path[0] as string] = issue.message;
+      setErrors(map);
+      return;
+    }
+    setErrors({});
+    setStatus("sending");
+    const d = parsed.data;
+    const yearsNum = d.experience_years ? Number.parseInt(d.experience_years, 10) : null;
+    const { error } = await (supabase as unknown as { from: (t: string) => { insert: (v: unknown) => Promise<{ error: unknown }> } })
+      .from("job_applications")
+      .insert({
+        full_name: d.full_name,
+        email: d.email.toLowerCase(),
+        phone: d.phone || null,
+        location: d.location || null,
+        role_interest: d.role_interest,
+        experience_years: Number.isFinite(yearsNum as number) ? yearsNum : null,
+        work_eligibility: d.work_eligibility || null,
+        earliest_start: d.earliest_start || null,
+        desired_pay: d.desired_pay || null,
+        resume_url: d.resume_url || null,
+        portfolio_url: d.portfolio_url || null,
+        linkedin_url: d.linkedin_url || null,
+        referral_source: d.referral_source || null,
+        cover_letter: d.cover_letter || null,
+        user_agent: typeof navigator !== "undefined" ? navigator.userAgent : null,
+        referrer_path: typeof window !== "undefined" ? window.location.pathname : null,
+      });
+    if (error) {
+      console.error(error);
+      setErrorMsg("We couldn't submit your application. Please try again.");
+      setStatus("error");
+      return;
+    }
+    setStatus("sent");
+    form.reset();
+  };
+
+  return (
     <>
       <PageHero
         eyebrow="Careers"
         title={<>Build the operating system of the modern service business.</>}
-        description="We're not hiring publicly yet — but if your craft is uncommonly high and you want in early, we want to hear from you."
+        description="We're small, senior, and shipping. If your craft is uncommonly high, tell us about yourself — we read every application."
       />
-      <ComingSoonBlock
-        title="Public roles coming soon."
-        description="Engineering, design, AI, and operations roles will open as we scale. Get on our list to hear first."
-      />
+
+      <Section className="pb-32">
+        <form onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
+          <h2 className="font-display text-2xl font-semibold text-silver-bright">Apply to join Apex Flow</h2>
+          <p className="mt-2 text-sm text-silver-dim">
+            Takes about 5 minutes. Links (resume, portfolio, LinkedIn) are welcome — we'd rather see the work than read a template.
+          </p>
+
+          <div className="mt-8">
+            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">About you</div>
+            <div className="mt-3 grid gap-5 sm:grid-cols-2">
+              <Field label="Full name" name="full_name" required error={errors.full_name} />
+              <Field label="Email" name="email" type="email" required error={errors.email} />
+              <Field label="Phone (optional)" name="phone" type="tel" error={errors.phone} />
+              <Field label="Location (city, state)" name="location" error={errors.location} />
+            </div>
+          </div>
+
+          <div className="mt-8">
+            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">The role</div>
+            <div className="mt-3 grid gap-5 sm:grid-cols-2">
+              <Field label="Role you're applying for" name="role_interest" required error={errors.role_interest} full />
+              <Field label="Years of relevant experience" name="experience_years" type="number" error={errors.experience_years} />
+              <Field label="Desired compensation (optional)" name="desired_pay" error={errors.desired_pay} />
+              <Field label="Work eligibility" name="work_eligibility" placeholder="e.g. US citizen, need sponsorship, contractor" error={errors.work_eligibility} full />
+              <Field label="Earliest start date" name="earliest_start" placeholder="e.g. 2 weeks, immediate, June 1" error={errors.earliest_start} full />
+            </div>
+          </div>
+
+          <div className="mt-8">
+            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Your work</div>
+            <div className="mt-3 grid gap-5 sm:grid-cols-2">
+              <Field label="Résumé link (Drive, Notion, PDF URL)" name="resume_url" type="url" placeholder="https://…" error={errors.resume_url} full />
+              <Field label="Portfolio / GitHub" name="portfolio_url" type="url" placeholder="https://…" error={errors.portfolio_url} />
+              <Field label="LinkedIn" name="linkedin_url" type="url" placeholder="https://…" error={errors.linkedin_url} />
+              <Field label="How did you hear about us? (optional)" name="referral_source" error={errors.referral_source} full />
+            </div>
+            <div className="mt-5">
+              <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">
+                Cover letter — why Apex, and what you'd bring
+              </label>
+              <textarea
+                name="cover_letter"
+                rows={6}
+                className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                placeholder="A few paragraphs is plenty. Show us how you think."
+              />
+              {errors.cover_letter && <p className="mt-2 text-xs text-destructive">{errors.cover_letter}</p>}
+            </div>
+          </div>
+
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <button
+              type="submit"
+              disabled={status === "sending"}
+              className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all hover:-translate-y-0.5 disabled:opacity-60"
+            >
+              {status === "sending" ? "Submitting…" : "Submit application"}
+              <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </button>
+            {status === "sent" && <p className="text-sm text-primary">Thanks — your application is in. We'll follow up personally.</p>}
+            {status === "error" && <p className="text-sm text-destructive">{errorMsg}</p>}
+          </div>
+        </form>
+      </Section>
     </>
-  ),
-});
+  );
+}
+
+function Field({
+  label, name, type = "text", required, error, full, placeholder,
+}: {
+  label: string; name: string; type?: string; required?: boolean; error?: string; full?: boolean; placeholder?: string;
+}) {
+  return (
+    <div className={full ? "sm:col-span-2" : ""}>
+      <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">{label}</label>
+      <input
+        name={name}
+        type={type}
+        required={required}
+        placeholder={placeholder}
+        className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+      />
+      {error && <p className="mt-2 text-xs text-destructive">{error}</p>}
+    </div>
+  );
+}

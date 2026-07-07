@@ -22,7 +22,7 @@ function Page() {
       <PageHero
         eyebrow="Free consultation"
         title={<>Twenty minutes that could change your operation.</>}
-        description="No slides. No pressure. A real conversation about where your business is leaking time, leads, or revenue — and exactly what we'd build to fix it."
+        description="No slides. No pressure. A real conversation about what you're trying to fix — and exactly what we'd build to make it easier."
       >
         <div className="flex flex-wrap gap-3">
           <CTAButton href="tel:+14175987587">Call (417) 598-7587</CTAButton>
@@ -32,7 +32,7 @@ function Page() {
       <Section className="pb-32">
         <div className="grid gap-5 md:grid-cols-3">
           {[
-            { icon: ClipboardList, t: "Discovery", b: "We learn your business, team, and current systems." },
+            { icon: ClipboardList, t: "Discovery", b: "We learn about you, your team, and how you work today." },
             { icon: MessageCircle, t: "Diagnosis", b: "We identify the biggest leverage points for your goals." },
             { icon: CalendarCheck2, t: "Recommendation", b: "A clear, prioritized plan — yours to keep either way." },
           ].map((f) => (

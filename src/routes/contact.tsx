@@ -3,7 +3,9 @@ import { Mail, MapPin, Phone, Clock, Send } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { PageHero, Section } from "@/components/site/Section";
+import { ConfirmationCard } from "@/components/site/ConfirmationCard";
 import { submitLead } from "@/lib/leads";
+
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -38,10 +40,12 @@ const schema = z.object({
 function ContactPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState<z.infer<typeof schema> | null>(null);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const fd = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const fd = new FormData(form);
     const parsed = schema.safeParse(Object.fromEntries(fd));
     if (!parsed.success) {
       const map: Record<string, string> = {};
@@ -62,12 +66,14 @@ function ContactPage() {
         business_name: parsed.data.business ?? null,
         message: parsed.data.message,
       });
+      setSubmitted(parsed.data);
       setStatus("sent");
-      e.currentTarget.reset();
+      form.reset();
     } catch {
       setStatus("error");
     }
   };
+
 
   return (
     <>
@@ -79,66 +85,89 @@ function ContactPage() {
 
       <Section>
         <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
-          <form
-            onSubmit={submit}
-            noValidate
-            className="rounded-2xl surface-card p-8 md:p-10"
-          >
-            <h2 className="font-display text-2xl font-semibold text-silver-bright">
-              Send us a message
-            </h2>
-            <p className="mt-2 text-sm text-silver-dim">
-              We'll get back to you within one business day.
-            </p>
+          {status === "sent" && submitted ? (
+            <ConfirmationCard
+              firstName={submitted.name}
+              headline={`Message received, ${submitted.name.split(" ")[0]}.`}
+              body={
+                <>
+                  <p>
+                    Thanks for reaching out. I read every message that comes in here
+                    personally — no autoresponder, no ticket queue.
+                  </p>
+                  <p>
+                    I'll write you back at <span className="text-silver-bright">{submitted.email}</span>
+                    {submitted.phone ? <> or give you a call at <span className="text-silver-bright">{submitted.phone}</span></> : null}{" "}
+                    within one business day (usually much sooner).
+                  </p>
+                </>
+              }
+              echo={[
+                { label: "Name", value: submitted.name },
+                { label: "Organization", value: submitted.business ?? "" },
+                { label: "Email", value: submitted.email },
+                { label: "Phone", value: submitted.phone },
+                { label: "Your message", value: submitted.message },
+              ]}
+              onReset={() => {
+                setSubmitted(null);
+                setStatus("idle");
+              }}
+              ctaLabel="Send another message"
+            />
+          ) : (
+            <form
+              onSubmit={submit}
+              noValidate
+              className="rounded-2xl surface-card p-8 md:p-10"
+            >
+              <h2 className="font-display text-2xl font-semibold text-silver-bright">
+                Send us a message
+              </h2>
+              <p className="mt-2 text-sm text-silver-dim">
+                We'll get back to you within one business day.
+              </p>
 
-            <div className="mt-8 grid gap-5 sm:grid-cols-2">
-              <Field
-                label="Your name"
-                name="name"
-                required
-                error={errors.name}
-              />
-              <Field label="Organization (optional)" name="business" error={errors.business} />
-              <Field label="Email" name="email" type="email" required error={errors.email} />
-              <Field label="Phone" name="phone" type="tel" required error={errors.phone} />
-            </div>
-            <div className="mt-5">
-              <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">
-                What's on your mind?
-              </label>
-              <textarea
-                name="message"
-                rows={5}
-                required
-                className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
-                placeholder="A few sentences about what you're working on and how we might help."
-              />
-              {errors.message && (
-                <p className="mt-2 text-xs text-destructive">{errors.message}</p>
-              )}
-            </div>
+              <div className="mt-8 grid gap-5 sm:grid-cols-2">
+                <Field label="Your name" name="name" required error={errors.name} />
+                <Field label="Organization (optional)" name="business" error={errors.business} />
+                <Field label="Email" name="email" type="email" required error={errors.email} />
+                <Field label="Phone" name="phone" type="tel" required error={errors.phone} />
+              </div>
+              <div className="mt-5">
+                <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">
+                  What's on your mind?
+                </label>
+                <textarea
+                  name="message"
+                  rows={5}
+                  required
+                  className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  placeholder="A few sentences about what you're working on and how we might help."
+                />
+                {errors.message && (
+                  <p className="mt-2 text-xs text-destructive">{errors.message}</p>
+                )}
+              </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button
-                type="submit"
-                disabled={status === "sending"}
-                className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all hover:-translate-y-0.5 disabled:opacity-60"
-              >
-                {status === "sending" ? "Sending…" : "Send message"}
-                <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-              </button>
-              {status === "sent" && (
-                <p className="text-sm text-primary">
-                  Thanks — we'll be in touch shortly.
-                </p>
-              )}
-              {status === "error" && (
-                <p className="text-sm text-destructive">
-                  Something went wrong. Please try again or call us directly.
-                </p>
-              )}
-            </div>
-          </form>
+              <div className="mt-8 flex flex-wrap items-center gap-4">
+                <button
+                  type="submit"
+                  disabled={status === "sending"}
+                  className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all hover:-translate-y-0.5 disabled:opacity-60"
+                >
+                  {status === "sending" ? "Sending…" : "Send message"}
+                  <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </button>
+                {status === "error" && (
+                  <p className="text-sm text-destructive">
+                    Something went wrong. Please try again or call us directly.
+                  </p>
+                )}
+              </div>
+            </form>
+          )}
+
 
           <aside className="space-y-4">
             {[

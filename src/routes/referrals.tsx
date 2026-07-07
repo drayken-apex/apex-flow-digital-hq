@@ -3,7 +3,9 @@ import { Gift, DollarSign, Users, Send } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { PageHero, Section } from "@/components/site/Section";
+import { ConfirmationCard } from "@/components/site/ConfirmationCard";
 import { submitLead } from "@/lib/leads";
+
 
 export const Route = createFileRoute("/referrals")({
   head: () => ({
@@ -34,6 +36,8 @@ const schema = z.object({
 function ReferralsPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitted, setSubmitted] = useState<z.infer<typeof schema> | null>(null);
+
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -73,12 +77,14 @@ function ReferralsPage() {
           },
         },
       });
+      setSubmitted(parsed.data);
       setStatus("sent");
       form.reset();
     } catch {
       setStatus("error");
     }
   };
+
 
   return (
     <>
@@ -105,73 +111,108 @@ function ReferralsPage() {
       </Section>
 
       <Section className="pb-32">
-        <form onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
-          <h2 className="font-display text-2xl font-semibold text-silver-bright">Send us a referral</h2>
-          <p className="mt-2 text-sm text-silver-dim">Takes about a minute. We'll follow up with you before we reach out to them.</p>
-
-          <div className="mt-8">
-            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">About you</div>
-            <div className="mt-3 grid gap-5 sm:grid-cols-2">
-              <Field label="Your name" name="your_name" required error={errors.your_name} />
-              <Field label="Your email" name="your_email" type="email" required error={errors.your_email} />
-              <Field label="Your phone (optional)" name="your_phone" type="tel" error={errors.your_phone} />
-            </div>
+        {status === "sent" && submitted ? (
+          <div className="mx-auto max-w-3xl">
+            <ConfirmationCard
+              firstName={submitted.your_name}
+              headline={`Thank you, ${submitted.your_name.split(" ")[0]} — this means a lot.`}
+              body={
+                <>
+                  <p>
+                    Referrals from people I trust are how this business grows, so
+                    I take them personally. Here's how I'll handle it from here:
+                  </p>
+                  <ul className="list-disc pl-5 space-y-1">
+                    <li>I'll reach out to you first at <span className="text-silver-bright">{submitted.your_email}</span> to make sure we're aligned on the intro.</li>
+                    <li>Then I'll contact <span className="text-silver-bright">{submitted.referral_name}</span> warmly — no cold-pitch, no pressure.</li>
+                    <li>If they sign on, I'll set up your <span className="text-silver-bright">{submitted.reward === "cash" ? "cash bonus" : submitted.reward === "credit" ? "service credit" : "thank-you (your pick)"}</span> right away.</li>
+                  </ul>
+                </>
+              }
+              echo={[
+                { label: "Referring", value: `${submitted.referral_name}${submitted.referral_org ? ` (${submitted.referral_org})` : ""}` },
+                { label: "Best contact", value: submitted.referral_contact },
+                { label: "Relationship", value: submitted.relationship ?? "" },
+                { label: "Preferred thank-you", value: submitted.reward === "cash" ? "Cash bonus" : submitted.reward === "credit" ? "Service credit" : "Surprise me" },
+                { label: "Your note", value: submitted.note ?? "" },
+              ]}
+              onReset={() => {
+                setSubmitted(null);
+                setStatus("idle");
+              }}
+              ctaLabel="Refer someone else"
+            />
           </div>
+        ) : (
+          <form onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
+            <h2 className="font-display text-2xl font-semibold text-silver-bright">Send us a referral</h2>
+            <p className="mt-2 text-sm text-silver-dim">Takes about a minute. We'll follow up with you before we reach out to them.</p>
 
-          <div className="mt-8">
-            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Who you're referring</div>
-            <div className="mt-3 grid gap-5 sm:grid-cols-2">
-              <Field label="Their name" name="referral_name" required error={errors.referral_name} />
-              <Field label="Their organization (optional)" name="referral_org" error={errors.referral_org} />
-              <Field label="How to reach them (email or phone)" name="referral_contact" required error={errors.referral_contact} full />
-              <Field label="How do you know them? (optional)" name="relationship" error={errors.relationship} full />
+            <div className="mt-8">
+              <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">About you</div>
+              <div className="mt-3 grid gap-5 sm:grid-cols-2">
+                <Field label="Your name" name="your_name" required error={errors.your_name} />
+                <Field label="Your email" name="your_email" type="email" required error={errors.your_email} />
+                <Field label="Your phone (optional)" name="your_phone" type="tel" error={errors.your_phone} />
+              </div>
             </div>
-            <div className="mt-5">
-              <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">Anything we should know before we reach out?</label>
-              <textarea
-                name="note"
-                rows={4}
-                className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
-                placeholder="What they're working on, what prompted the intro, when's a good time — anything helpful."
-              />
-              {errors.note && <p className="mt-2 text-xs text-destructive">{errors.note}</p>}
-            </div>
-          </div>
 
-          <div className="mt-8">
-            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">How should we thank you?</div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              {[
-                { v: "cash", t: "Cash bonus" },
-                { v: "credit", t: "Service credit" },
-                { v: "either", t: "Surprise me" },
-              ].map((o, i) => (
-                <label key={o.v} className="flex cursor-pointer items-center gap-3 rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright has-[:checked]:border-primary/60 has-[:checked]:bg-primary/10">
-                  <input type="radio" name="reward" value={o.v} defaultChecked={i === 0} className="accent-primary" />
-                  {o.t}
-                </label>
-              ))}
+            <div className="mt-8">
+              <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Who you're referring</div>
+              <div className="mt-3 grid gap-5 sm:grid-cols-2">
+                <Field label="Their name" name="referral_name" required error={errors.referral_name} />
+                <Field label="Their organization (optional)" name="referral_org" error={errors.referral_org} />
+                <Field label="How to reach them (email or phone)" name="referral_contact" required error={errors.referral_contact} full />
+                <Field label="How do you know them? (optional)" name="relationship" error={errors.relationship} full />
+              </div>
+              <div className="mt-5">
+                <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">Anything we should know before we reach out?</label>
+                <textarea
+                  name="note"
+                  rows={4}
+                  className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  placeholder="What they're working on, what prompted the intro, when's a good time — anything helpful."
+                />
+                {errors.note && <p className="mt-2 text-xs text-destructive">{errors.note}</p>}
+              </div>
             </div>
-            {errors.reward && <p className="mt-2 text-xs text-destructive">{errors.reward}</p>}
-          </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all hover:-translate-y-0.5 disabled:opacity-60"
-            >
-              {status === "sending" ? "Sending…" : "Send referral"}
-              <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </button>
-            {status === "sent" && <p className="text-sm text-primary">Thanks — we'll be in touch with you first.</p>}
-            {status === "error" && <p className="text-sm text-destructive">Something went wrong. Please try again or call (417) 598-7587.</p>}
-          </div>
-        </form>
+            <div className="mt-8">
+              <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">How should we thank you?</div>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                {[
+                  { v: "cash", t: "Cash bonus" },
+                  { v: "credit", t: "Service credit" },
+                  { v: "either", t: "Surprise me" },
+                ].map((o, i) => (
+                  <label key={o.v} className="flex cursor-pointer items-center gap-3 rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright has-[:checked]:border-primary/60 has-[:checked]:bg-primary/10">
+                    <input type="radio" name="reward" value={o.v} defaultChecked={i === 0} className="accent-primary" />
+                    {o.t}
+                  </label>
+                ))}
+              </div>
+              {errors.reward && <p className="mt-2 text-xs text-destructive">{errors.reward}</p>}
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all hover:-translate-y-0.5 disabled:opacity-60"
+              >
+                {status === "sending" ? "Sending…" : "Send referral"}
+                <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+              {status === "error" && <p className="text-sm text-destructive">Something went wrong. Please try again or call (417) 598-7587.</p>}
+            </div>
+          </form>
+        )}
       </Section>
     </>
   );
 }
+
+
 
 function Field({
   label,

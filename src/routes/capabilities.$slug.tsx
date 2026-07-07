@@ -177,7 +177,7 @@ function CapabilityDetailPage() {
             </div>
             <div className="flex flex-wrap gap-3 md:justify-end">
               <CTAButton to="/pricing" variant="ghost">See platform tiers</CTAButton>
-              <CTAButton to="/build">Model my tier</CTAButton>
+              <CTAButton to="/contact">Model my tier</CTAButton>
             </div>
           </div>
         </div>
@@ -207,7 +207,7 @@ function CapabilityDetailPage() {
           </p>
           <div className="mt-7 grid gap-4 md:grid-cols-3">
             <NextStep
-              to="/build"
+              to="/contact"
               icon={Compass}
               title="Start Discovery"
               body="Two-minute interactive builder. Models the right Apex tier for your organization — including this module."

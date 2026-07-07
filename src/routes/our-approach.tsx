@@ -35,8 +35,8 @@ function Page() {
         description="Seven commitments that govern every system Apex ships — engineering, design, operations, and the partnership itself."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/build">Build Your Platform</CTAButton>
-          <CTAButton to="/ecosystem" variant="ghost">See the Ecosystem</CTAButton>
+          <CTAButton to="/contact">Build Your Platform</CTAButton>
+          <CTAButton to="/platform" variant="ghost">See the Ecosystem</CTAButton>
         </div>
       </PageHero>
 
@@ -74,7 +74,7 @@ function Page() {
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Like how we think?</h2>
           <p className="mx-auto mt-4 max-w-md text-silver-dim">Build the platform that fits your business — in under two minutes.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/build">Build Your Platform</CTAButton>
+            <CTAButton to="/contact">Build Your Platform</CTAButton>
             <CTAButton to="/proof" variant="ghost">See the proof</CTAButton>
           </div>
         </div>

@@ -137,7 +137,7 @@ function AuthPage() {
 
           <p className="mt-6 text-center text-xs text-silver-dim">
             Apex accounts are created by our team. To request access,{" "}
-            <Link to="/build" className="text-silver-bright underline-offset-4 hover:underline">start a discovery</Link>.
+            <Link to="/contact" className="text-silver-bright underline-offset-4 hover:underline">start a discovery</Link>.
           </p>
         </div>
       </Section>

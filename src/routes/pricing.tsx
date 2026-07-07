@@ -89,7 +89,7 @@ function PricingPage() {
         description="Apex is one platform that grows with your organization. You don't unlock features by paying more — you graduate into deeper architecture as your business matures."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/build">Find your tier</CTAButton>
+          <CTAButton to="/contact">Find your tier</CTAButton>
           <CTAButton to="/capabilities" variant="ghost">Explore Capabilities</CTAButton>
         </div>
       </PageHero>
@@ -181,7 +181,7 @@ function PricingPage() {
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Not sure which tier fits?</h2>
           <p className="mx-auto mt-4 max-w-md text-silver-dim">The Discovery Builder models your tier, stack, and ROI in under two minutes.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/build">Build Your Platform</CTAButton>
+            <CTAButton to="/contact">Build Your Platform</CTAButton>
             <CTAButton to="/flow-pillars" variant="ghost">See Flow Pillars</CTAButton>
           </div>
         </div>

@@ -26,8 +26,8 @@ function Page() {
         description="Apex isn't a menu of services — it's an operating system. Every capability below is a module on the same architecture, sharing the same data, identity, and automation layer."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/build">Build Your Platform</CTAButton>
-          <CTAButton to="/ecosystem" variant="ghost">See how they connect</CTAButton>
+          <CTAButton to="/contact">Build Your Platform</CTAButton>
+          <CTAButton to="/platform" variant="ghost">See how they connect</CTAButton>
         </div>
       </PageHero>
 
@@ -86,7 +86,7 @@ function Page() {
                 The Apex Platform is the long-term vision your investment compounds into. Every module you adopt — presence, engagement, operations, intelligence — shares one identity layer, one data model, one automation engine, and one executive view. The longer you partner with Apex, the more leverage the platform creates.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <CTAButton to="/ecosystem">See the Ecosystem</CTAButton>
+                <CTAButton to="/platform">See the Ecosystem</CTAButton>
                 <CTAButton to="/flow-pillars" variant="ghost">View Flow Pillars</CTAButton>
               </div>
             </div>
@@ -99,7 +99,7 @@ function Page() {
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Not sure where to start?</h2>
           <p className="mx-auto mt-4 max-w-md text-silver-dim">The Discovery Builder maps the right Apex modules to your industry, size, and goals — in under two minutes.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/build">Build Your Platform</CTAButton>
+            <CTAButton to="/contact">Build Your Platform</CTAButton>
             <CTAButton to="/pricing" variant="ghost">View Pricing</CTAButton>
           </div>
         </div>

@@ -42,6 +42,7 @@ const ADMIN_NAV = [
   { to: "/admin/integrations", label: "Integrations", icon: Plug, exact: false },
   { to: "/admin/integration-logs", label: "Integration Logs", icon: ScrollText, exact: false },
   { to: "/admin/messages", label: "Messages", icon: MessageSquare, exact: false },
+  { to: "/admin/workforce", label: "Workforce", icon: Users, exact: false },
   { to: "/admin/notifications", label: "Notifications", icon: Bell, exact: false },
   { to: "/admin/testimonials", label: "Testimonials", icon: Quote, exact: false },
   { to: "/admin/case-studies", label: "Case Studies", icon: FileText, exact: false },

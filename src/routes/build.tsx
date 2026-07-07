@@ -341,7 +341,7 @@ function BuildPage() {
 
                 <div className="mt-8 flex flex-wrap gap-3">
                   <CTAButton to="/consultation">Continue to Discovery</CTAButton>
-                  <CTAButton to="/ecosystem" variant="ghost">See the Ecosystem</CTAButton>
+                  <CTAButton to="/platform" variant="ghost">See the Ecosystem</CTAButton>
                   <button
                     type="button"
                     onClick={reset}

@@ -93,25 +93,25 @@ function ContactPage() {
 
             <div className="mt-8 grid gap-5 sm:grid-cols-2">
               <Field
-                label="Full name"
+                label="Your name"
                 name="name"
                 required
                 error={errors.name}
               />
-              <Field label="Organization name" name="business" error={errors.business} />
+              <Field label="Organization (optional)" name="business" error={errors.business} />
               <Field label="Email" name="email" type="email" required error={errors.email} />
               <Field label="Phone" name="phone" type="tel" required error={errors.phone} />
             </div>
             <div className="mt-5">
               <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">
-                How can we help?
+                What's on your mind?
               </label>
               <textarea
                 name="message"
                 rows={5}
                 required
                 className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
-                placeholder="Tell us about your business and what you'd like to improve."
+                placeholder="A few sentences about what you're working on and how we might help."
               />
               {errors.message && (
                 <p className="mt-2 text-xs text-destructive">{errors.message}</p>

@@ -212,8 +212,7 @@ function ReferralsPage() {
   );
 }
 
-  );
-}
+
 
 function Field({
   label,

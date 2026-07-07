@@ -53,7 +53,7 @@ function Page() {
               {area.items.map((c) => (
                 <Link
                   key={c.slug}
-                  to="/capabilities/$slug"
+                  to="/services/$slug"
                   params={{ slug: c.slug }}
                   className="group rounded-2xl surface-card surface-card-hover p-6 h-full flex flex-col"
                 >

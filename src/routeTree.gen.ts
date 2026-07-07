@@ -72,6 +72,7 @@ import { Route as AuthenticatedPortalAgreementsRouteImport } from './routes/_aut
 import { Route as AuthenticatedEmployeeProjectsRouteImport } from './routes/_authenticated/employee/projects'
 import { Route as AuthenticatedEmployeeNotificationsRouteImport } from './routes/_authenticated/employee/notifications'
 import { Route as AuthenticatedEmployeeMessagesRouteImport } from './routes/_authenticated/employee/messages'
+import { Route as AuthenticatedAdminWorkforceRouteImport } from './routes/_authenticated/admin/workforce'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
 import { Route as AuthenticatedAdminSystemHealthRouteImport } from './routes/_authenticated/admin/system-health'
 import { Route as AuthenticatedAdminSecurityChecklistRouteImport } from './routes/_authenticated/admin/security-checklist'
@@ -440,6 +441,12 @@ const AuthenticatedEmployeeMessagesRoute =
     path: '/messages',
     getParentRoute: () => AuthenticatedEmployeeRouteRoute,
   } as any)
+const AuthenticatedAdminWorkforceRoute =
+  AuthenticatedAdminWorkforceRouteImport.update({
+    id: '/workforce',
+    path: '/workforce',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminTestimonialsRoute =
   AuthenticatedAdminTestimonialsRouteImport.update({
     id: '/testimonials',
@@ -720,6 +727,7 @@ export interface FileRoutesByFullPath {
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
   '/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
@@ -816,6 +824,7 @@ export interface FileRoutesByTo {
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
   '/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
@@ -918,6 +927,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/_authenticated/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/_authenticated/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
   '/_authenticated/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
   '/_authenticated/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
   '/_authenticated/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
@@ -1020,6 +1030,7 @@ export interface FileRouteTypes {
     | '/admin/security-checklist'
     | '/admin/system-health'
     | '/admin/testimonials'
+    | '/admin/workforce'
     | '/employee/messages'
     | '/employee/notifications'
     | '/employee/projects'
@@ -1116,6 +1127,7 @@ export interface FileRouteTypes {
     | '/admin/security-checklist'
     | '/admin/system-health'
     | '/admin/testimonials'
+    | '/admin/workforce'
     | '/employee/messages'
     | '/employee/notifications'
     | '/employee/projects'
@@ -1217,6 +1229,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/security-checklist'
     | '/_authenticated/admin/system-health'
     | '/_authenticated/admin/testimonials'
+    | '/_authenticated/admin/workforce'
     | '/_authenticated/employee/messages'
     | '/_authenticated/employee/notifications'
     | '/_authenticated/employee/projects'
@@ -1745,6 +1758,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEmployeeMessagesRouteImport
       parentRoute: typeof AuthenticatedEmployeeRouteRoute
     }
+    '/_authenticated/admin/workforce': {
+      id: '/_authenticated/admin/workforce'
+      path: '/workforce'
+      fullPath: '/admin/workforce'
+      preLoaderRoute: typeof AuthenticatedAdminWorkforceRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/testimonials': {
       id: '/_authenticated/admin/testimonials'
       path: '/testimonials'
@@ -2015,6 +2035,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminSecurityChecklistRoute: typeof AuthenticatedAdminSecurityChecklistRoute
   AuthenticatedAdminSystemHealthRoute: typeof AuthenticatedAdminSystemHealthRoute
   AuthenticatedAdminTestimonialsRoute: typeof AuthenticatedAdminTestimonialsRoute
+  AuthenticatedAdminWorkforceRoute: typeof AuthenticatedAdminWorkforceRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminAgreementsIdRoute: typeof AuthenticatedAdminAgreementsIdRoute
   AuthenticatedAdminAutomationsIdRoute: typeof AuthenticatedAdminAutomationsIdRoute
@@ -2060,6 +2081,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminSecurityChecklistRoute,
     AuthenticatedAdminSystemHealthRoute: AuthenticatedAdminSystemHealthRoute,
     AuthenticatedAdminTestimonialsRoute: AuthenticatedAdminTestimonialsRoute,
+    AuthenticatedAdminWorkforceRoute: AuthenticatedAdminWorkforceRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
     AuthenticatedAdminAgreementsIdRoute: AuthenticatedAdminAgreementsIdRoute,
     AuthenticatedAdminAutomationsIdRoute: AuthenticatedAdminAutomationsIdRoute,

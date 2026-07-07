@@ -62,6 +62,7 @@ import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedPartnerIndexRouteImport } from './routes/_authenticated/partner/index'
 import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as ApiPublicVoicePreviewRouteImport } from './routes/api/public/voice-preview'
 import { Route as AuthenticatedPortalNotificationsRouteImport } from './routes/_authenticated/portal/notifications'
 import { Route as AuthenticatedPortalMessagesRouteImport } from './routes/_authenticated/portal/messages'
 import { Route as AuthenticatedPortalIntegrationsRouteImport } from './routes/_authenticated/portal/integrations'
@@ -380,6 +381,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const ApiPublicVoicePreviewRoute = ApiPublicVoicePreviewRouteImport.update({
+  id: '/api/public/voice-preview',
+  path: '/api/public/voice-preview',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedPortalNotificationsRoute =
   AuthenticatedPortalNotificationsRouteImport.update({
@@ -738,6 +744,7 @@ export interface FileRoutesByFullPath {
   '/portal/integrations': typeof AuthenticatedPortalIntegrationsRoute
   '/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
+  '/api/public/voice-preview': typeof ApiPublicVoicePreviewRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/partner/': typeof AuthenticatedPartnerIndexRoute
@@ -835,6 +842,7 @@ export interface FileRoutesByTo {
   '/portal/integrations': typeof AuthenticatedPortalIntegrationsRoute
   '/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
+  '/api/public/voice-preview': typeof ApiPublicVoicePreviewRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/employee': typeof AuthenticatedEmployeeIndexRoute
   '/partner': typeof AuthenticatedPartnerIndexRoute
@@ -938,6 +946,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/integrations': typeof AuthenticatedPortalIntegrationsRoute
   '/_authenticated/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/_authenticated/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
+  '/api/public/voice-preview': typeof ApiPublicVoicePreviewRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/_authenticated/partner/': typeof AuthenticatedPartnerIndexRoute
@@ -1041,6 +1050,7 @@ export interface FileRouteTypes {
     | '/portal/integrations'
     | '/portal/messages'
     | '/portal/notifications'
+    | '/api/public/voice-preview'
     | '/admin/'
     | '/employee/'
     | '/partner/'
@@ -1138,6 +1148,7 @@ export interface FileRouteTypes {
     | '/portal/integrations'
     | '/portal/messages'
     | '/portal/notifications'
+    | '/api/public/voice-preview'
     | '/admin'
     | '/employee'
     | '/partner'
@@ -1240,6 +1251,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/integrations'
     | '/_authenticated/portal/messages'
     | '/_authenticated/portal/notifications'
+    | '/api/public/voice-preview'
     | '/_authenticated/admin/'
     | '/_authenticated/employee/'
     | '/_authenticated/partner/'
@@ -1313,6 +1325,7 @@ export interface RootRouteChildren {
   ExperienceWebsiteBuildRoute: typeof ExperienceWebsiteBuildRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
+  ApiPublicVoicePreviewRoute: typeof ApiPublicVoicePreviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1687,6 +1700,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/api/public/voice-preview': {
+      id: '/api/public/voice-preview'
+      path: '/api/public/voice-preview'
+      fullPath: '/api/public/voice-preview'
+      preLoaderRoute: typeof ApiPublicVoicePreviewRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/portal/notifications': {
       id: '/_authenticated/portal/notifications'
@@ -2262,6 +2282,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExperienceWebsiteBuildRoute: ExperienceWebsiteBuildRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   ServicesIndexRoute: ServicesIndexRoute,
+  ApiPublicVoicePreviewRoute: ApiPublicVoicePreviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

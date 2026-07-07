@@ -188,6 +188,18 @@ function AICallExperience() {
         />
       </Section>
 
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
+          eyebrow="Test the voice"
+          title="Tap a line. Hear what your callers would actually hear."
+          description="These aren't pre-recorded clips — the audio is generated on the spot in a natural, brand-safe voice. Your production voice, tone, and script are dialed in during Discovery."
+        />
+        <div className="mx-auto mt-8 max-w-3xl">
+          <VoicePreview />
+        </div>
+      </Section>
+
+
       <Section className="pb-32 border-t border-white/[0.06]">
         <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-16">
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">

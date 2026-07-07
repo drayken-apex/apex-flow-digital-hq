@@ -77,12 +77,14 @@ function ReferralsPage() {
           },
         },
       });
+      setSubmitted(parsed.data);
       setStatus("sent");
       form.reset();
     } catch {
       setStatus("error");
     }
   };
+
 
   return (
     <>

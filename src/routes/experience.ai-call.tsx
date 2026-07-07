@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { CTAButton, PageHero, Section, SectionHeader } from "@/components/site/Section";
 import { StageExperience, type Stage } from "@/components/site/StageExperience";
+import { VoicePreview } from "@/components/site/VoicePreview";
+
 
 export const Route = createFileRoute("/experience/ai-call")({
   head: () => ({

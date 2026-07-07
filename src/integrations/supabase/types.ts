@@ -1579,6 +1579,81 @@ export type Database = {
           },
         ]
       }
+      job_applications: {
+        Row: {
+          admin_notes: string | null
+          cover_letter: string | null
+          created_at: string
+          desired_pay: string | null
+          earliest_start: string | null
+          email: string
+          experience_years: number | null
+          full_name: string
+          id: string
+          linkedin_url: string | null
+          location: string | null
+          metadata: Json
+          phone: string | null
+          portfolio_url: string | null
+          referral_source: string | null
+          referrer_path: string | null
+          resume_url: string | null
+          role_interest: string
+          status: Database["public"]["Enums"]["job_application_status"]
+          updated_at: string
+          user_agent: string | null
+          work_eligibility: string | null
+        }
+        Insert: {
+          admin_notes?: string | null
+          cover_letter?: string | null
+          created_at?: string
+          desired_pay?: string | null
+          earliest_start?: string | null
+          email: string
+          experience_years?: number | null
+          full_name: string
+          id?: string
+          linkedin_url?: string | null
+          location?: string | null
+          metadata?: Json
+          phone?: string | null
+          portfolio_url?: string | null
+          referral_source?: string | null
+          referrer_path?: string | null
+          resume_url?: string | null
+          role_interest: string
+          status?: Database["public"]["Enums"]["job_application_status"]
+          updated_at?: string
+          user_agent?: string | null
+          work_eligibility?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          cover_letter?: string | null
+          created_at?: string
+          desired_pay?: string | null
+          earliest_start?: string | null
+          email?: string
+          experience_years?: number | null
+          full_name?: string
+          id?: string
+          linkedin_url?: string | null
+          location?: string | null
+          metadata?: Json
+          phone?: string | null
+          portfolio_url?: string | null
+          referral_source?: string | null
+          referrer_path?: string | null
+          resume_url?: string | null
+          role_interest?: string
+          status?: Database["public"]["Enums"]["job_application_status"]
+          updated_at?: string
+          user_agent?: string | null
+          work_eligibility?: string | null
+        }
+        Relationships: []
+      }
       launch_checklist_items: {
         Row: {
           created_at: string
@@ -4168,6 +4243,13 @@ export type Database = {
         | "overdue"
         | "cancelled"
         | "refunded"
+      job_application_status:
+        | "new"
+        | "reviewing"
+        | "interview"
+        | "offered"
+        | "hired"
+        | "rejected"
       launch_status:
         | "not_started"
         | "in_progress"
@@ -4668,6 +4750,14 @@ export const Constants = {
         "overdue",
         "cancelled",
         "refunded",
+      ],
+      job_application_status: [
+        "new",
+        "reviewing",
+        "interview",
+        "offered",
+        "hired",
+        "rejected",
       ],
       launch_status: [
         "not_started",

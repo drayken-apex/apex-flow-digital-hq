@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown } from "lucide-react";
+import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users } from "lucide-react";
 import { rememberWorkspacePath } from "@/hooks/use-role";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -42,6 +42,7 @@ const ADMIN_NAV = [
   { to: "/admin/integrations", label: "Integrations", icon: Plug, exact: false },
   { to: "/admin/integration-logs", label: "Integration Logs", icon: ScrollText, exact: false },
   { to: "/admin/messages", label: "Messages", icon: MessageSquare, exact: false },
+  { to: "/admin/workforce", label: "Workforce", icon: Users, exact: false },
   { to: "/admin/notifications", label: "Notifications", icon: Bell, exact: false },
   { to: "/admin/testimonials", label: "Testimonials", icon: Quote, exact: false },
   { to: "/admin/case-studies", label: "Case Studies", icon: FileText, exact: false },

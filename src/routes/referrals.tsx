@@ -3,7 +3,9 @@ import { Gift, DollarSign, Users, Send } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { PageHero, Section } from "@/components/site/Section";
+import { ConfirmationCard } from "@/components/site/ConfirmationCard";
 import { submitLead } from "@/lib/leads";
+
 
 export const Route = createFileRoute("/referrals")({
   head: () => ({

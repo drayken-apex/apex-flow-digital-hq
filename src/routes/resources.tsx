@@ -94,8 +94,8 @@ const formats = [
 const featured = [
   {
     cat: "Customer Experience",
-    title: "Why speed-to-lead is the #1 revenue lever for service businesses",
-    sub: "How sub-10-second response time changes your conversion math.",
+    title: "Why speed-to-lead is the #1 revenue lever for any organization that answers inquiries",
+    sub: "How sub-10-second response time changes your conversion and constituent-experience math.",
     href: "/experience/ai-call",
     cta: "Watch the experience",
   },

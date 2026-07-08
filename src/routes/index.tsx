@@ -94,7 +94,7 @@ const faqs = [
   },
   {
     q: "What happens to the tools we're already paying for?",
-    a: "Discovery audits your current stack. Where Apex modules replace a subscription, we migrate the data and shut the old tool off. Where a vendor stays best-in-class, we integrate it through the unified platform — no rip and replace.",
+    a: "Discovery starts with an audit of your current stack. Tools you rely on — Microsoft 365, your ERP, your accounting system, an enterprise CRM your team is committed to — stay in place and integrate through Apex. Tools that overlap with Apex modules (or that your team already dislikes) are migrated and shut off on your timeline. Nothing gets ripped out until the replacement is running.",
   },
   {
     q: "How fast does an organization typically go live?",

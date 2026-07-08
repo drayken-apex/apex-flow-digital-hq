@@ -38,7 +38,7 @@ const cols: { title: string; links: { to: string; label: string; hash?: string }
       { to: "/experience/website-build", label: "Website Build" },
       { to: "/experience/ai-call", label: "AI Phone Call" },
       { to: "/experience/automation-flow", label: "Automation Flow" },
-      { to: "/contact", label: "Build My Platform" },
+      { to: "/contact", label: "Build Your Platform" },
       { to: "/roi-calculator", label: "ROI Calculator" },
       { to: "/transformation", label: "Transformation" },
       { to: "/compare", label: "Apex vs Traditional" },

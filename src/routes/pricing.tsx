@@ -86,7 +86,7 @@ function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title={<>Priced by maturity, not by feature gates.</>}
-        description="Apex is one platform that grows with your organization. You don't unlock features by paying more — you graduate into deeper architecture as your business matures."
+        description="Apex is one platform that grows with your organization. You don't unlock features by paying more — you graduate into deeper architecture as your operations mature."
       >
         <div className="flex flex-wrap gap-3">
           <CTAButton to="/contact">Find your tier</CTAButton>

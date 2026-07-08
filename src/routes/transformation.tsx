@@ -17,7 +17,7 @@ export const Route = createFileRoute("/transformation")({
       {
         name: "description",
         content:
-          "From overwhelmed to operational. The Apex transformation journey — discovery, planning, implementation, automation, optimization.",
+          "From overwhelmed to operational. The Apex transformation journey — Discovery, planning, implementation, automation, optimization.",
       },
       { property: "og:title", content: "Business Transformation — Apex Flow Solutions" },
       {

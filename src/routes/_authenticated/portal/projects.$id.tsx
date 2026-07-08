@@ -175,7 +175,7 @@ function PortalProjectDetail() {
             <h2 className="font-display text-lg font-semibold text-silver-bright">Activity</h2>
             <div className="mt-4 space-y-3">
               {timeline.length === 0 ? (
-                <p className="text-sm text-silver-dim">No activity yet.</p>
+                <p className="text-sm text-silver-dim">Project activity — status changes, milestone completions, updates — will stream in here.</p>
               ) : timeline.map((t) => (
                 <div key={t.id} className="border-l border-white/10 pl-3">
                   <div className="text-xs uppercase tracking-wider text-silver-dim">{t.event_type.replace(/_/g, " ")}</div>

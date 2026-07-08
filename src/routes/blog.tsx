@@ -4,10 +4,10 @@ import { ComingSoonBlock, PageHero } from "@/components/site/Section";
 export const Route = createFileRoute("/blog")({
   head: () => ({
     meta: [
-      { title: "Blog — Apex Flow Solutions" },
-      { name: "description", content: "Strategy, playbooks, and case studies for service businesses adopting AI and automation." },
-      { property: "og:title", content: "Blog — Apex Flow Solutions" },
-      { property: "og:description", content: "Strategy and playbooks for service businesses adopting AI." },
+      { title: "Blog — Apex Flow Solutions | Operations, AI & Automation" },
+      { name: "description", content: "Strategy, playbooks, and case studies for organizations adopting AI and automation — businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers." },
+      { property: "og:title", content: "Apex Flow Blog — Playbooks for AI-Powered Operations" },
+      { property: "og:description", content: "Strategy, playbooks, and case studies for organizations running daily operations on AI and automation." },
       { property: "og:url", content: "/blog" },
     ],
     links: [{ rel: "canonical", href: "/blog" }],

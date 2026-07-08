@@ -103,7 +103,7 @@ function DemoPage() {
                   Request your Apex Flow demo
                 </h2>
                 <p className="mt-2 text-sm text-silver-dim">
-                  Tell us a bit about your organization — we'll tailor the demo.
+                  Tell us a bit about your organization — we'll tailor the demo. No credit card, no obligation, no automated dialer follow-up. We use your details only to prepare and confirm the demo.
                 </p>
 
                 <div className="mt-8 grid gap-5 sm:grid-cols-2">

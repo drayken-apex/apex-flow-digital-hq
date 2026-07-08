@@ -17,12 +17,42 @@ export const Route = createFileRoute("/how-it-works")({
 });
 
 const stages = [
-  { icon: Compass, title: "Discovery", body: "We learn your organization — goals, challenges, people, and the systems already in place. Discovery is always the first step.", anchor: "Every relationship begins here." },
-  { icon: Map, title: "Roadmap", body: "A personalized roadmap of recommendations, sequenced by impact. You see exactly what we'd improve and why.", anchor: "Clarity before commitment." },
-  { icon: FileSignature, title: "Agreement", body: "A simple, written agreement — scope, expectations, timeline, and pricing. Digitally signed, fully reversible.", anchor: "Transparent from day one." },
-  { icon: Wrench, title: "Build", body: "We build to software-company standards. You track milestones, documents, and progress live inside your portal.", anchor: "Built to last, not to bill." },
-  { icon: Rocket, title: "Launch", body: "We launch carefully. Every system is documented, monitored, and verified before it goes live.", anchor: "Calm, professional launches." },
-  { icon: TrendingUp, title: "Continuous Improvement", body: "Apex is a long-term partner. We refine, extend, and improve your systems as your organization evolves.", anchor: "The partnership continues." },
+  {
+    icon: Compass,
+    title: "Discovery",
+    body: "Within one business day of your request, we schedule a 20–45 minute working call — video or phone, your choice. We walk through your goals, the tools you already use (CRM, phone, scheduler, website, accounting, productivity suite), where the handoffs break, and who on your team touches each system. No slides, no sales script, and no obligation. You leave the call with a clear diagnosis, whether or not you continue.",
+    anchor: "Every relationship begins here.",
+  },
+  {
+    icon: Map,
+    title: "Roadmap",
+    body: "Within a few business days of Discovery, you receive a written roadmap: which modules to build first, which existing tools stay integrated, which get migrated and retired, a realistic timeline, and a fixed, itemized price. Nothing is scheduled, billed, or auto-renewed — the roadmap is yours to keep, share, or act on with anyone.",
+    anchor: "Clarity before commitment.",
+  },
+  {
+    icon: FileSignature,
+    title: "Agreement",
+    body: "When you're ready, a plain-English agreement covers scope, milestones, pricing, response-time commitments, data ownership, and how you can leave. Digitally signed. Monthly plans stay month-to-month; annual plans save roughly 13% and remain cancellable per our terms. You keep your data, credentials, and configuration either way.",
+    anchor: "Transparent from day one.",
+  },
+  {
+    icon: Wrench,
+    title: "Build",
+    body: "Kickoff happens within about a week of signing. Your portal goes live on day one with every milestone, document, decision, and integration status visible in real time. We migrate data from legacy systems in parallel — your old tools keep running until the replacements are proven. Integrations to systems that stay (Microsoft 365, your ERP, accounting, existing CRM) are configured, tested, and monitored. AI voice and messaging are trained on your language, your call flows, and your rules; you review and approve every script, voice, and automation before it touches a real customer. Expect a weekly async update from your implementation lead and a live checkpoint on the cadence you choose.",
+    anchor: "Built to last, not to bill.",
+  },
+  {
+    icon: Rocket,
+    title: "Launch",
+    body: "Before cutover we run the new stack alongside the old one so nothing goes dark. Your team gets role-based training — recorded sessions plus a written playbook — and a runbook for the first 30 days. On launch day, monitoring, backups, and disaster recovery are in place and your implementation lead is on call. First results (captured leads, booked appointments, response times, missed-call recovery) start showing up in your executive dashboard within the first weeks; the exact numbers depend on your call volume, market, and starting point, and we'll tell you what a realistic baseline looks like during Discovery.",
+    anchor: "Calm, professional launches.",
+  },
+  {
+    icon: TrendingUp,
+    title: "Continuous Improvement",
+    body: "After launch, you keep a direct line to your implementation lead — not a ticket queue — with response-time commitments in writing. Quarterly reviews tune AI, workflows, integrations, and reporting against the outcomes you told us mattered. New modules can be added on your timeline without restarting the relationship, and every improvement is versioned and reversible.",
+    anchor: "The partnership continues.",
+  },
 ];
 
 function Page() {

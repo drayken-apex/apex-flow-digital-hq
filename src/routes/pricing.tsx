@@ -164,7 +164,7 @@ function PricingPage() {
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            { t: "No feature gates", b: "We don't restrict capabilities to push you into a higher tier. You graduate when your business demands deeper architecture." },
+            { t: "No feature gates", b: "We don't restrict capabilities to push you into a higher tier. You graduate when your operations demand deeper architecture." },
             { t: "No surprise invoices", b: "Engagements are scoped in writing during Discovery. Quarterly reviews keep scope and outcomes aligned." },
             { t: "Implementation + platform", b: "Every tier includes white-glove implementation, documentation, and the long-term platform partnership." },
           ].map((b) => (

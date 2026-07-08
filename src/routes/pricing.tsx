@@ -179,9 +179,9 @@ function PricingPage() {
       <Section className="border-t border-white/[0.06] pb-32">
         <div className="mx-auto max-w-2xl rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-14">
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Not sure which tier fits?</h2>
-          <p className="mx-auto mt-4 max-w-md text-silver-dim">The Discovery Builder models your tier, stack, and ROI in under two minutes.</p>
+          <p className="mx-auto mt-4 max-w-md text-silver-dim">Discovery is free, no-obligation, and ends with a written recommendation of the tier and modules that match where your organization is today — not the one that costs the most.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/contact">Build Your Platform</CTAButton>
+            <CTAButton to="/consultation">Start Discovery</CTAButton>
             <CTAButton to="/flow-pillars" variant="ghost">See Flow Pillars</CTAButton>
           </div>
         </div>

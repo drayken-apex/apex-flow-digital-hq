@@ -226,6 +226,109 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
         </div>
       </Section>
 
+      {/* WHO IT'S FOR — organization types + trigger signals */}
+      <Section className="!pt-0">
+        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-6 md:p-10">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-primary/80">
+              <Compass className="h-3.5 w-3.5" /> Who it's for
+            </div>
+            <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+              Built for organizations that run on people, not paperwork.
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-silver-dim">
+              {item.title} inside Apex is calibrated to your sector during Discovery. It fits businesses, nonprofits, churches, municipalities, contractors, healthcare organizations, educational institutions, and manufacturers — anywhere daily operations depend on communications, workflows, or accountability.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Building2, t: "Businesses" },
+              { icon: HeartHandshake, t: "Nonprofits" },
+              { icon: Church, t: "Churches & ministries" },
+              { icon: Landmark, t: "Municipalities" },
+              { icon: Stethoscope, t: "Healthcare" },
+              { icon: GraduationCap, t: "Education" },
+              { icon: Factory, t: "Manufacturing" },
+              { icon: Compass, t: "Growing organizations" },
+            ].map((o) => (
+              <div key={o.t} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary">
+                  <o.icon className="h-4 w-4" />
+                </span>
+                <span className="text-sm font-medium text-silver-bright">{o.t}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+              <div className="text-xs uppercase tracking-[0.16em] text-primary/80">You'll get real value if…</div>
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-silver">
+                {[
+                  "Your team is stitching together spreadsheets, inboxes, and disconnected SaaS to run daily operations.",
+                  "You lose visibility the moment work leaves one tool and enters another.",
+                  "You want a technology partner accountable for outcomes, not a vendor accountable for tickets.",
+                ].map((line) => (
+                  <li key={line} className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.03] p-5">
+              <div className="text-xs uppercase tracking-[0.16em] text-amber-300/90">Probably not a fit if…</div>
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-silver">
+                {item.notFor.slice(0, 3).map((line) => (
+                  <li key={line} className="flex items-start gap-3">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ROI — value framing: cost avoided, revenue captured, time reclaimed */}
+      <Section className="!pt-0">
+        <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-[oklch(0.13_0.02_252)] to-[oklch(0.09_0.018_252)] p-6 md:p-10">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-primary/80">
+              <DollarSign className="h-3.5 w-3.5" /> The ROI conversation
+            </div>
+            <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+              The three places {item.title.toLowerCase()} pays for itself.
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-silver-dim">
+              Apex doesn't publish generic ROI numbers — every organization runs different math. During Discovery we model yours honestly. Here's the shape of where the return typically shows up.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {[
+              { icon: DollarSign, t: "Subscriptions replaced", b: "Every module that consolidates a paid tool retires a line item. Most Apex organizations replace three to eight subscriptions inside their first year." },
+              { icon: TrendingUp, t: "Revenue captured, not lost", b: "Missed calls, slow follow-ups, and dropped handoffs stop leaking out of the pipeline. Every signal has a next step and an owner." },
+              { icon: Clock, t: "Hours returned to your team", b: "Manual work that used to eat a person's week gets automated. That capacity goes back to the work only humans can do." },
+            ].map((c) => (
+              <div key={c.t} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+                <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                  <c.icon className="h-4 w-4" />
+                </div>
+                <div className="mt-3 font-display text-base font-semibold text-silver-bright">{c.t}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-silver-dim">{c.b}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <CTAButton to="/roi-calculator" variant="ghost">Run the ROI calculator</CTAButton>
+            <CTAButton to="/consultation">Model my numbers in Discovery</CTAButton>
+          </div>
+        </div>
+      </Section>
+
+
       <Section className="!pt-0">
         <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-br from-[oklch(0.11_0.012_252)] to-[oklch(0.09_0.018_252)] p-6 md:p-8">
           <div className="grid items-center gap-6 md:grid-cols-[1.5fr_1fr]">

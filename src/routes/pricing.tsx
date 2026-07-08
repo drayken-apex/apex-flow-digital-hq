@@ -5,14 +5,14 @@ import { CTAButton, PageHero, Section, SectionHeader } from "@/components/site/S
 export const Route = createFileRoute("/pricing")({
   head: () => ({
     meta: [
-      { title: "Pricing — Apex Flow Solutions" },
+      { title: "Pricing — Apex Flow Operations Platform" },
       {
         name: "description",
         content:
-          "Apex pricing is organized by business maturity, not by feature gates. Starter, Growth, Professional, Enterprise, and the full Apex Platform.",
+          "Apex pricing is organized by organizational maturity, not feature gates. Starter, Growth, Professional, Enterprise, and the full Apex Platform — pick the stage that matches your organization today.",
       },
       { property: "og:title", content: "Pricing — Apex Flow Solutions" },
-      { property: "og:description", content: "Platform pricing by business maturity — built to scale with you, not against you." },
+      { property: "og:description", content: "Platform pricing by organizational maturity — one AI-powered operations platform, priced to scale with you, not against you." },
       { property: "og:url", content: "/pricing" },
     ],
     links: [{ rel: "canonical", href: "/pricing" }],

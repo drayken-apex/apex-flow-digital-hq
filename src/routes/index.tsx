@@ -53,7 +53,7 @@ export const Route = createFileRoute("/")({
           "@type": "FAQPage",
           mainEntity: [
             { "@type": "Question", name: "Is Apex a software product, an agency, or a consultancy?", acceptedAnswer: { "@type": "Answer", text: "Apex is an operational intelligence platform. We design and build the platform for your organization, then operate, improve, and extend it as a long-term partner. Every engagement results in software you own." } },
-            { "@type": "Question", name: "What happens to the tools we're already paying for?", acceptedAnswer: { "@type": "Answer", text: "Discovery audits your current stack. Where Apex modules replace a subscription, we migrate the data and shut the old tool off. Where a vendor stays best-in-class, we integrate it through the unified platform." } },
+            { "@type": "Question", name: "What happens to the tools we're already paying for?", acceptedAnswer: { "@type": "Answer", text: "Discovery starts with an audit of your current stack. Tools you rely on — Microsoft 365, your ERP, your accounting system, an enterprise CRM your team is committed to — stay in place and integrate through Apex. Tools that overlap with Apex modules are migrated and shut off on your timeline. Nothing gets ripped out until the replacement is running." } },
             { "@type": "Question", name: "How fast does an organization typically go live?", acceptedAnswer: { "@type": "Answer", text: "Starter and Growth platforms typically launch in two to five weeks. Professional and Enterprise platforms run five to twelve weeks depending on integrations, migrations, and module count." } },
             { "@type": "Question", name: "Do we own our data and our platform?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every module is documented, observable, and reversible. Your data, identity, and configuration are portable on day one and every day after." } },
             { "@type": "Question", name: "How is pricing structured?", acceptedAnswer: { "@type": "Answer", text: "Pricing is organized by organizational maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it." } },
@@ -94,7 +94,7 @@ const faqs = [
   },
   {
     q: "What happens to the tools we're already paying for?",
-    a: "Discovery audits your current stack. Where Apex modules replace a subscription, we migrate the data and shut the old tool off. Where a vendor stays best-in-class, we integrate it through the unified platform — no rip and replace.",
+    a: "Discovery starts with an audit of your current stack. Tools you rely on — Microsoft 365, your ERP, your accounting system, an enterprise CRM your team is committed to — stay in place and integrate through Apex. Tools that overlap with Apex modules (or that your team already dislikes) are migrated and shut off on your timeline. Nothing gets ripped out until the replacement is running.",
   },
   {
     q: "How fast does an organization typically go live?",
@@ -133,10 +133,11 @@ function Home() {
                 <span className="text-gradient-blue">one intelligent platform.</span>
               </h1>
               <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
-                Apex unifies AI, automation, communications, CRM, analytics,
-                websites, customer experiences, and custom software into one
-                connected operating platform built to grow with your
-                organization.
+                Most organizations run on a CRM, a website, a scheduler, an
+                email tool, a phone system, and a productivity suite — from six
+                different vendors that don't fully talk to each other. Apex
+                unifies those layers into one connected operating platform, and
+                keeps the systems you already trust wired in through it.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 <CTAButton to="/contact">Build My Platform</CTAButton>
@@ -195,14 +196,14 @@ function Home() {
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
           eyebrow="The Apex thesis"
-          title="Organizations shouldn't have to stitch together their own software stack."
-          description="The modern organization runs on twenty disconnected tools that don't talk to each other. Apex replaces that fragmentation with one AI-powered operating platform — engineered to enterprise SaaS standards, operated like a long-term partner, and calibrated to the way your team already works."
+          title="You don't need another tool. You need the layer that connects the ones you already have."
+          description="Every leadership team we meet is paying for a CRM, a website platform, a scheduler, an email tool, a phone system, and a productivity suite — and still stitching data between them by hand. Apex is the operating layer underneath: it replaces the tools that overlap, integrates the ones that stay, and gives your team one place to run the work."
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            { icon: Layers, title: "One platform, not ten subscriptions", body: "Website, CRM, AI, automation, analytics, portals — unified under one architecture and one accountable team." },
-            { icon: ShieldCheck, title: "Enterprise-grade engineering", body: "Documented, observable, and reversible by design. Built to the standards Stripe, Linear, and Vercel set." },
-            { icon: Sparkles, title: "Long-term partnership", body: "We measure success in years. Quarterly improvement is included — your platform gets sharper, not staler." },
+            { icon: Layers, title: "Replace what overlaps, keep what works", body: "Discovery audits your current stack. We migrate off tools Apex replaces and integrate the ones — Microsoft 365, your ERP, your accounting system — that stay best-in-class." },
+            { icon: ShieldCheck, title: "Engineered, not assembled", body: "Documented, observable, and reversible by design. Built to the standards Stripe, Linear, and Vercel set — not glued together from off-the-shelf plugins." },
+            { icon: Sparkles, title: "A partner, not another vendor", body: "One accountable team owns the platform. Quarterly improvement is included — your system gets sharper each cycle instead of drifting between renewal negotiations." },
           ].map((b) => (
             <div key={b.title} className="rounded-2xl surface-card surface-card-hover p-7">
               <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
@@ -325,10 +326,10 @@ function Home() {
               <Rocket className="h-3.5 w-3.5" /> Build with Apex
             </div>
             <h2 className="mx-auto max-w-3xl text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
-              Your operating platform is two minutes away.
+              See what your stack looks like on one platform.
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-pretty text-silver-dim md:text-lg">
-              The Discovery Builder models the right Apex platform tier, recommended stack, and estimated ROI for your organization — instantly.
+              The Discovery Builder maps your current tools, models the right Apex tier, and estimates the ROI of consolidating — in about two minutes, no call required.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <CTAButton to="/contact">Build My Platform</CTAButton>

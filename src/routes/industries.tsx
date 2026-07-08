@@ -12,6 +12,14 @@ import {
   Sun,
   Car,
   HeartPulse,
+  Church,
+  HeartHandshake,
+  Stethoscope,
+  GraduationCap,
+  Landmark,
+  Factory,
+  Briefcase,
+  Store,
 } from "lucide-react";
 import { CTAButton, PageHero, Section, SectionHeader } from "@/components/site/Section";
 
@@ -22,7 +30,7 @@ export const Route = createFileRoute("/industries")({
       {
         name: "description",
         content:
-          "Built for plumbing, HVAC, electrical, roofing, restoration, landscaping and other service-based businesses — extensible to any industry.",
+          "One AI-powered operations platform for businesses, nonprofits, churches, municipalities, contractors, healthcare, education, manufacturers, and growing organizations of every size.",
       },
       {
         property: "og:title",
@@ -31,7 +39,7 @@ export const Route = createFileRoute("/industries")({
       {
         property: "og:description",
         content:
-          "Built for home services and adaptable to any business that benefits from automation, communication, and digital systems.",
+          "Calibrated to your sector — home services, nonprofits, churches, municipalities, healthcare, education, manufacturing, professional services, and more.",
       },
       { property: "og:url", content: "/industries" },
     ],
@@ -47,8 +55,19 @@ const primary = [
   { icon: HomeIcon, t: "Roofing", b: "Storm-season volume managed; inspections booked while competitors are at voicemail." },
   { icon: Trees, t: "Landscaping", b: "Convert seasonal inquiries into recurring contracts with intelligent follow-up." },
   { icon: Droplets, t: "Restoration", b: "24/7 emergency intake — water, fire, mold — with urgency prioritization." },
-  { icon: Construction, t: "Garage Doors", b: "Same-day repair leads captured and scheduled without staff bandwidth." },
+  { icon: Construction, t: "Contractors", b: "Bid, schedule, dispatch, and invoice from one platform — no more clipboard-to-QuickBooks gaps." },
   { icon: Clean, t: "Cleaning Services", b: "Recurring schedules, automated reminders, frictionless rescheduling." },
+];
+
+const organizations = [
+  { icon: Church, t: "Churches & Ministries", b: "Member care, giving, communications, volunteer coordination, and event operations on one platform." },
+  { icon: HeartHandshake, t: "Nonprofits", b: "Donor CRM, program tracking, grant reporting, and constituent communications — unified and measurable." },
+  { icon: Stethoscope, t: "Healthcare & Clinics", b: "Patient intake, scheduling, recall campaigns, and HIPAA-conscious communications wired into one operating layer." },
+  { icon: GraduationCap, t: "Education & Training", b: "Enrollment, family communications, staff workflows, and program analytics without duct-taped SaaS." },
+  { icon: Landmark, t: "Municipalities & Civic", b: "Constituent services, service requests, notifications, and department workflows on one accountable platform." },
+  { icon: Factory, t: "Manufacturing", b: "Lead intake, quoting, production visibility, and customer portals connected to the ops floor." },
+  { icon: Briefcase, t: "Professional Services", b: "Client intake, engagement management, invoicing, and knowledge operations — one intelligent workspace." },
+  { icon: Store, t: "Retail & Hospitality", b: "Guest engagement, reviews, reservations, loyalty, and staff operations from one operating system." },
 ];
 
 const expanding = [
@@ -62,12 +81,12 @@ function IndustriesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Industries"
-        title={<>Launching in home services. Built for SMBs everywhere.</>}
-        description="Home services — plumbing, HVAC, electrical, roofing — is our primary launch market because the pain is sharpest there. But the underlying platform is industry-agnostic: any small or mid-sized business that runs on customer communication, scheduling, and follow-up is a fit."
+        eyebrow="Industries we serve"
+        title={<>One platform. Calibrated to your sector.</>}
+        description="Apex Flow is an AI-powered operations platform for organizations of every kind — businesses, nonprofits, churches, municipalities, contractors, healthcare, education, and manufacturers. Discovery tailors the modules, language, and workflows to the operational realities of your industry."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/demo">Book a demo</CTAButton>
+          <CTAButton to="/consultation">Start Discovery</CTAButton>
           <CTAButton to="/contact" variant="ghost">
             Talk to us
           </CTAButton>
@@ -76,7 +95,11 @@ function IndustriesPage() {
 
 
       <Section>
-        <SectionHeader eyebrow="Primary verticals" title="Where we shine today." />
+        <SectionHeader
+          eyebrow="Home services"
+          title="Where we launched."
+          description="Home services is where the operating-platform pain is sharpest — after-hours calls, storm-season volume, dispatch chaos. Apex was proven here first."
+        />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {primary.map((i) => (
             <div key={i.t} className="rounded-2xl surface-card surface-card-hover p-7">
@@ -94,9 +117,30 @@ function IndustriesPage() {
 
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
+          eyebrow="Organizations of every size"
+          title="Beyond home services — one platform for every kind of organization."
+          description="Nonprofits, churches, municipalities, healthcare, education, manufacturing, and professional services run on the same fundamentals: people, communications, operations, and outcomes. Apex unifies all four."
+        />
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {organizations.map((i) => (
+            <div key={i.t} className="rounded-2xl surface-card surface-card-hover p-7">
+              <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+                <i.icon className="h-5 w-5" />
+              </div>
+              <h3 className="font-display text-lg font-semibold text-silver-bright">
+                {i.t}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-silver-dim">{i.b}</p>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section className="border-t border-white/[0.06]">
+        <SectionHeader
           eyebrow="Expanding into"
           title="The platform isn't limited to one industry."
-          description="If your business runs on customer communication, scheduling, or lead follow-up — Apex Flow fits."
+          description="If your organization runs on people, communications, scheduling, or follow-up — Apex fits."
         />
         <div className="mt-10 flex flex-wrap gap-4">
           {expanding.map((e) => (
@@ -115,11 +159,11 @@ function IndustriesPage() {
             Don't see your industry?
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-silver-dim">
-            Most service businesses have the same problem — missed calls,
-            slow follow-up, calendar chaos. If that's you, we can help.
+            Most organizations share the same operational reality — missed communications,
+            slow follow-up, fragmented tools, invisible metrics. If that's you, Apex fits.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/contact">Tell us about your business</CTAButton>
+            <CTAButton to="/contact">Tell us about your organization</CTAButton>
           </div>
         </div>
       </Section>

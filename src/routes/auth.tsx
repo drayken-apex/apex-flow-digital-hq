@@ -13,7 +13,7 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Sign in to your Apex Flow Solutions portal. Accounts are created by Apex for organizations after discovery, agreement, or activation.",
+          "Sign in to your Apex Flow Solutions portal. Accounts are created by Apex for organizations after Discovery, agreement, or activation.",
       },
       { name: "robots", content: "noindex" },
     ],

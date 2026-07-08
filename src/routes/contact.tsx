@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Mail, MapPin, Phone, Clock, Send } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";

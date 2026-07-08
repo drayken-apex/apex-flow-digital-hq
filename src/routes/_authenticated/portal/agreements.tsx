@@ -24,7 +24,10 @@ function PortalAgreements() {
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
-    const { data } = await supabase.from("agreements").select("*").order("created_at", { ascending: false });
+    const { data } = await supabase
+      .from("agreements")
+      .select("id, organization_id, title, summary, body, status, agreement_type, relationship_model, currency, total_amount, created_at, sent_at, viewed_at, accepted_at, declined_at, expires_at")
+      .order("created_at", { ascending: false });
     setRows((data ?? []) as Agreement[]);
   };
   useEffect(() => { load(); }, []);

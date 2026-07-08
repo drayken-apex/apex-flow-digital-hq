@@ -80,7 +80,7 @@ function CareersPage() {
       });
     if (error) {
       console.error(error);
-      setErrorMsg("We couldn't submit your application. Please try again.");
+      setErrorMsg("We couldn't submit your application right now. Please try again in a moment, or email careers@apexflowsolutions.org.");
       setStatus("error");
       return;
     }

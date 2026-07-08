@@ -53,6 +53,7 @@ import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
 import { Route as ExperienceWebsiteBuildRouteImport } from './routes/experience.website-build'
 import { Route as ExperienceAutomationFlowRouteImport } from './routes/experience.automation-flow'
 import { Route as ExperienceAiCallRouteImport } from './routes/experience.ai-call'
+import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as CapabilitiesSlugRouteImport } from './routes/capabilities.$slug'
 import { Route as AuthenticatedPortalRouteRouteImport } from './routes/_authenticated/portal/route'
 import { Route as AuthenticatedPartnerRouteRouteImport } from './routes/_authenticated/partner/route'
@@ -62,6 +63,7 @@ import { Route as AuthenticatedPortalIndexRouteImport } from './routes/_authenti
 import { Route as AuthenticatedPartnerIndexRouteImport } from './routes/_authenticated/partner/index'
 import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
 import { Route as ApiPublicVoicePreviewRouteImport } from './routes/api/public/voice-preview'
 import { Route as AuthenticatedPortalNotificationsRouteImport } from './routes/_authenticated/portal/notifications'
 import { Route as AuthenticatedPortalMessagesRouteImport } from './routes/_authenticated/portal/messages'
@@ -99,6 +101,8 @@ import { Route as AuthenticatedAdminCapabilitiesIndexRouteImport } from './route
 import { Route as AuthenticatedAdminBillingIndexRouteImport } from './routes/_authenticated/admin/billing.index'
 import { Route as AuthenticatedAdminAutomationsIndexRouteImport } from './routes/_authenticated/admin/automations.index'
 import { Route as AuthenticatedAdminAgreementsIndexRouteImport } from './routes/_authenticated/admin/agreements.index'
+import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
+import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as AuthenticatedPortalProjectsIdRouteImport } from './routes/_authenticated/portal/projects.$id'
 import { Route as AuthenticatedAdminRoadmapsIdRouteImport } from './routes/_authenticated/admin/roadmaps.$id'
@@ -332,6 +336,11 @@ const ExperienceAiCallRoute = ExperienceAiCallRouteImport.update({
   path: '/experience/ai-call',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmailUnsubscribeRoute = EmailUnsubscribeRouteImport.update({
+  id: '/email/unsubscribe',
+  path: '/email/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CapabilitiesSlugRoute = CapabilitiesSlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
@@ -382,6 +391,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const LovableEmailSuppressionRoute = LovableEmailSuppressionRouteImport.update({
+  id: '/lovable/email/suppression',
+  path: '/lovable/email/suppression',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicVoicePreviewRoute = ApiPublicVoicePreviewRouteImport.update({
   id: '/api/public/voice-preview',
@@ -604,6 +618,18 @@ const AuthenticatedAdminAgreementsIndexRoute =
     path: '/agreements/',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const LovableEmailTransactionalSendRoute =
+  LovableEmailTransactionalSendRouteImport.update({
+    id: '/lovable/email/transactional/send',
+    path: '/lovable/email/transactional/send',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const LovableEmailTransactionalPreviewRoute =
+  LovableEmailTransactionalPreviewRouteImport.update({
+    id: '/lovable/email/transactional/preview',
+    path: '/lovable/email/transactional/preview',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailQueueProcessRoute =
   LovableEmailQueueProcessRouteImport.update({
     id: '/lovable/email/queue/process',
@@ -721,6 +747,7 @@ export interface FileRoutesByFullPath {
   '/partner': typeof AuthenticatedPartnerRouteRouteWithChildren
   '/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
+  '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -752,6 +779,7 @@ export interface FileRoutesByFullPath {
   '/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/api/public/voice-preview': typeof ApiPublicVoicePreviewRoute
+  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/partner/': typeof AuthenticatedPartnerIndexRoute
@@ -768,6 +796,8 @@ export interface FileRoutesByFullPath {
   '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
   '/admin/agreements/': typeof AuthenticatedAdminAgreementsIndexRoute
   '/admin/automations/': typeof AuthenticatedAdminAutomationsIndexRoute
   '/admin/billing/': typeof AuthenticatedAdminBillingIndexRoute
@@ -820,6 +850,7 @@ export interface FileRoutesByTo {
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
+  '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -851,6 +882,7 @@ export interface FileRoutesByTo {
   '/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/api/public/voice-preview': typeof ApiPublicVoicePreviewRoute
+  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/employee': typeof AuthenticatedEmployeeIndexRoute
   '/partner': typeof AuthenticatedPartnerIndexRoute
@@ -867,6 +899,8 @@ export interface FileRoutesByTo {
   '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
   '/admin/agreements': typeof AuthenticatedAdminAgreementsIndexRoute
   '/admin/automations': typeof AuthenticatedAdminAutomationsIndexRoute
   '/admin/billing': typeof AuthenticatedAdminBillingIndexRoute
@@ -925,6 +959,7 @@ export interface FileRoutesById {
   '/_authenticated/partner': typeof AuthenticatedPartnerRouteRouteWithChildren
   '/_authenticated/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
+  '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
@@ -956,6 +991,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/_authenticated/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
   '/api/public/voice-preview': typeof ApiPublicVoicePreviewRoute
+  '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/employee/': typeof AuthenticatedEmployeeIndexRoute
   '/_authenticated/partner/': typeof AuthenticatedPartnerIndexRoute
@@ -972,6 +1008,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/_authenticated/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
+  '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
+  '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
   '/_authenticated/admin/agreements/': typeof AuthenticatedAdminAgreementsIndexRoute
   '/_authenticated/admin/automations/': typeof AuthenticatedAdminAutomationsIndexRoute
   '/_authenticated/admin/billing/': typeof AuthenticatedAdminBillingIndexRoute
@@ -1030,6 +1068,7 @@ export interface FileRouteTypes {
     | '/partner'
     | '/portal'
     | '/capabilities/$slug'
+    | '/email/unsubscribe'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -1061,6 +1100,7 @@ export interface FileRouteTypes {
     | '/portal/messages'
     | '/portal/notifications'
     | '/api/public/voice-preview'
+    | '/lovable/email/suppression'
     | '/admin/'
     | '/employee/'
     | '/partner/'
@@ -1077,6 +1117,8 @@ export interface FileRouteTypes {
     | '/admin/roadmaps/$id'
     | '/portal/projects/$id'
     | '/lovable/email/queue/process'
+    | '/lovable/email/transactional/preview'
+    | '/lovable/email/transactional/send'
     | '/admin/agreements/'
     | '/admin/automations/'
     | '/admin/billing/'
@@ -1129,6 +1171,7 @@ export interface FileRouteTypes {
     | '/transformation'
     | '/why-apex'
     | '/capabilities/$slug'
+    | '/email/unsubscribe'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -1160,6 +1203,7 @@ export interface FileRouteTypes {
     | '/portal/messages'
     | '/portal/notifications'
     | '/api/public/voice-preview'
+    | '/lovable/email/suppression'
     | '/admin'
     | '/employee'
     | '/partner'
@@ -1176,6 +1220,8 @@ export interface FileRouteTypes {
     | '/admin/roadmaps/$id'
     | '/portal/projects/$id'
     | '/lovable/email/queue/process'
+    | '/lovable/email/transactional/preview'
+    | '/lovable/email/transactional/send'
     | '/admin/agreements'
     | '/admin/automations'
     | '/admin/billing'
@@ -1233,6 +1279,7 @@ export interface FileRouteTypes {
     | '/_authenticated/partner'
     | '/_authenticated/portal'
     | '/capabilities/$slug'
+    | '/email/unsubscribe'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
@@ -1264,6 +1311,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/messages'
     | '/_authenticated/portal/notifications'
     | '/api/public/voice-preview'
+    | '/lovable/email/suppression'
     | '/_authenticated/admin/'
     | '/_authenticated/employee/'
     | '/_authenticated/partner/'
@@ -1280,6 +1328,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/roadmaps/$id'
     | '/_authenticated/portal/projects/$id'
     | '/lovable/email/queue/process'
+    | '/lovable/email/transactional/preview'
+    | '/lovable/email/transactional/send'
     | '/_authenticated/admin/agreements/'
     | '/_authenticated/admin/automations/'
     | '/_authenticated/admin/billing/'
@@ -1333,13 +1383,17 @@ export interface RootRouteChildren {
   ToolsRoute: typeof ToolsRoute
   TransformationRoute: typeof TransformationRoute
   WhyApexRoute: typeof WhyApexRoute
+  EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   ExperienceAiCallRoute: typeof ExperienceAiCallRoute
   ExperienceAutomationFlowRoute: typeof ExperienceAutomationFlowRoute
   ExperienceWebsiteBuildRoute: typeof ExperienceWebsiteBuildRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
   ApiPublicVoicePreviewRoute: typeof ApiPublicVoicePreviewRoute
+  LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
+  LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
+  LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1652,6 +1706,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExperienceAiCallRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/email/unsubscribe': {
+      id: '/email/unsubscribe'
+      path: '/email/unsubscribe'
+      fullPath: '/email/unsubscribe'
+      preLoaderRoute: typeof EmailUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/capabilities/$slug': {
       id: '/capabilities/$slug'
       path: '/$slug'
@@ -1714,6 +1775,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/lovable/email/suppression': {
+      id: '/lovable/email/suppression'
+      path: '/lovable/email/suppression'
+      fullPath: '/lovable/email/suppression'
+      preLoaderRoute: typeof LovableEmailSuppressionRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/voice-preview': {
       id: '/api/public/voice-preview'
@@ -1973,6 +2041,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/agreements/'
       preLoaderRoute: typeof AuthenticatedAdminAgreementsIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/lovable/email/transactional/send': {
+      id: '/lovable/email/transactional/send'
+      path: '/lovable/email/transactional/send'
+      fullPath: '/lovable/email/transactional/send'
+      preLoaderRoute: typeof LovableEmailTransactionalSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/transactional/preview': {
+      id: '/lovable/email/transactional/preview'
+      path: '/lovable/email/transactional/preview'
+      fullPath: '/lovable/email/transactional/preview'
+      preLoaderRoute: typeof LovableEmailTransactionalPreviewRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/lovable/email/queue/process': {
       id: '/lovable/email/queue/process'
@@ -2298,13 +2380,17 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsRoute: ToolsRoute,
   TransformationRoute: TransformationRoute,
   WhyApexRoute: WhyApexRoute,
+  EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   ExperienceAiCallRoute: ExperienceAiCallRoute,
   ExperienceAutomationFlowRoute: ExperienceAutomationFlowRoute,
   ExperienceWebsiteBuildRoute: ExperienceWebsiteBuildRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   ApiPublicVoicePreviewRoute: ApiPublicVoicePreviewRoute,
+  LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
+  LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
+  LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -39,4 +39,33 @@ export async function submitLead(input: LeadInput) {
     console.error("Lead submission failed", error);
     throw new Error("We couldn't submit your request. Please try again.");
   }
+
+  // Fire-and-forget admin notification email. Never block the user flow on this.
+  try {
+    void fetch("/lovable/email/transactional/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      keepalive: true,
+      body: JSON.stringify({
+        templateName: "admin-notification",
+        recipientEmail: "drayken@apexflowsolutions.org",
+        idempotencyKey: `lead-${input.source}-${input.email}-${Date.now()}`,
+        templateData: {
+          source: input.source,
+          fullName: input.full_name,
+          email: input.email,
+          phone: input.phone ?? "",
+          businessName: input.business_name ?? "",
+          message: input.message ?? "",
+          referrerPath: referrer_path ?? "",
+          submittedAt: new Date().toISOString(),
+          metadataJson: JSON.stringify(input.metadata ?? {}, null, 2),
+        },
+      }),
+    }).catch((err) => {
+      console.warn("Admin notification failed", err);
+    });
+  } catch (err) {
+    console.warn("Admin notification failed to dispatch", err);
+  }
 }

@@ -37,7 +37,7 @@ const questions = [
   {
     icon: Crown,
     q: "Why Apex?",
-    a: "We build the technology a service business would build for itself — if it had a software company on staff. Premium engineering standards, owner-operated accountability, and no agency markup.",
+    a: "We build the technology any serious organization would build for itself — if it had a software company on staff. Premium engineering standards, owner-operated accountability, and no agency markup.",
   },
   {
     icon: Zap,

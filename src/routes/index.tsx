@@ -195,8 +195,8 @@ function Home() {
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
           eyebrow="The Apex thesis"
-          title="Businesses shouldn't have to stitch together their own software stack."
-          description="The modern organization runs on twenty disconnected tools that don't talk to each other. Apex replaces that fragmentation with one intelligent operating platform — engineered to the standards of the software companies you admire, operated like a long-term partner."
+          title="Organizations shouldn't have to stitch together their own software stack."
+          description="The modern organization runs on twenty disconnected tools that don't talk to each other. Apex replaces that fragmentation with one AI-powered operating platform — engineered to enterprise SaaS standards, operated like a long-term partner, and calibrated to the way your team already works."
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[

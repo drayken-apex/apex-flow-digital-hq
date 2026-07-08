@@ -37,7 +37,7 @@ const questions = [
   {
     icon: Crown,
     q: "Why Apex?",
-    a: "We build the technology any serious organization would build for itself — if it had a software company on staff. Premium engineering standards, owner-operated accountability, and no agency markup.",
+    a: "Because the alternative is assembling and maintaining the stack yourself — a website vendor, a CRM, an AI voice tool, an automation consultant, a scheduler, a phone system, and the integrations between them. Apex is one connected platform under one accountable team, engineered to the standards a serious organization would apply if it had a software company on staff. Owner-operated accountability, no agency markup, and no vendors pointing fingers at each other when something breaks.",
   },
   {
     icon: Zap,

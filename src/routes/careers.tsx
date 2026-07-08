@@ -9,10 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/careers")({
   head: () => ({
     meta: [
-      { title: "Careers — Apex Flow Solutions" },
-      { name: "description", content: "Join Apex Flow Solutions. Submit an application for engineering, design, AI, and operations roles." },
+      { title: "Careers at Apex Flow Solutions — Build the Operating Platform for Every Organization" },
+      { name: "description", content: "Join the team building the AI-powered operations platform for businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers. Engineering, design, AI, and operations roles." },
       { property: "og:title", content: "Careers — Apex Flow Solutions" },
-      { property: "og:description", content: "Apply to join Apex Flow — engineering, design, AI, and operations." },
+      { property: "og:description", content: "Help build the AI-powered operations platform for organizations of every kind. Engineering, design, AI, and operations." },
       { property: "og:url", content: "/careers" },
     ],
     links: [{ rel: "canonical", href: "/careers" }],

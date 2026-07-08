@@ -28,7 +28,7 @@ export const Route = createFileRoute("/privacy")({
             services.
           </p>
           <h2 className="font-display text-2xl font-semibold text-silver-bright">Information we collect</h2>
-          <p>We collect information you provide directly — name, business name, email, phone number, and messages — plus standard analytics data (pages viewed, device type, approximate location).</p>
+          <p>We collect information you provide directly — name, organization name, email, phone number, and messages — plus standard analytics data (pages viewed, device type, approximate location).</p>
           <h2 className="font-display text-2xl font-semibold text-silver-bright">How we use it</h2>
           <p>To respond to inquiries, deliver and operate services you've requested, send transactional and (with consent) marketing communications, and improve our website and offerings.</p>
           <h2 className="font-display text-2xl font-semibold text-silver-bright">SMS & messaging</h2>

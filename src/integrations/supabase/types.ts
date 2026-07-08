@@ -4112,6 +4112,15 @@ export type Database = {
         }
         Returns: string
       }
+      log_platform_action: {
+        Args: {
+          _action: string
+          _metadata?: Json
+          _target_id?: string
+          _target_type?: string
+        }
+        Returns: undefined
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string

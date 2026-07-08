@@ -109,7 +109,7 @@ function DemoPage() {
 
                 <div className="mt-8 grid gap-5 sm:grid-cols-2">
                   <Field name="name" label="Full name" required error={errors.name} />
-                  <Field name="business" label="Business name" required error={errors.business} />
+                  <Field name="business" label="Organization name" required error={errors.business} />
                   <Field name="email" label="Email" type="email" required error={errors.email} />
                   <Field name="phone" label="Phone" type="tel" required error={errors.phone} />
                 </div>

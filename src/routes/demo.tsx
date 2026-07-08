@@ -79,7 +79,7 @@ function DemoPage() {
       <PageHero
         eyebrow="Book a demo"
         title={<>Watch AI book a customer — on your phone number.</>}
-        description="Twenty minutes. No slides. We'll spin up a live AI agent for your business and demonstrate the full missed-call recovery flow end-to-end."
+        description="Twenty minutes. No slides. We'll spin up a live AI agent for your organization and demonstrate the full missed-call recovery flow end-to-end."
       />
 
       <Section>

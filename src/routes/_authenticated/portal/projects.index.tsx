@@ -54,11 +54,11 @@ function PortalProjects() {
         </Link>
         <div className="rounded-2xl surface-card overflow-hidden">
           {loading ? (
-            <div className="p-8 text-center text-silver-dim">Loading…</div>
+            <div className="p-8 text-center text-silver-dim">Loading your projects…</div>
           ) : rows.length === 0 ? (
             <div className="p-12 text-center text-silver-dim">
               <FolderKanban className="mx-auto mb-2 h-6 w-6 opacity-50" />
-              No active projects yet. Your Apex team will set these up after discovery.
+              No active projects yet. Your Apex team will set these up right after Discovery is complete.
             </div>
           ) : (
             <table className="w-full text-sm">

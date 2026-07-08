@@ -139,6 +139,72 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
         </div>
       </Section>
 
+      {/* WHY APEX — the case for choosing us for this specific capability */}
+      <Section className="!pt-0">
+        <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] p-6 md:p-10">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-primary/80">
+              <ShieldCheck className="h-3.5 w-3.5" /> Why Apex
+            </div>
+            <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+              Most vendors sell a feature. Apex delivers a system that keeps compounding.
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-silver-dim">
+              {item.title} shouldn't live in a silo. Inside Apex, it's a module on the same architecture, identity, and automation layer as everything else your organization runs on — so every new capability makes the whole operation smarter, not just longer.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Layers, t: "One connected platform", b: "Every Apex module shares one data model, one identity layer, and one automation engine — by design, not by integration." },
+              { icon: ShieldCheck, t: "Engineered, not assembled", b: "Typed, tested, version-controlled, and documented. Built to the standards of the software companies you admire." },
+              { icon: HandshakeIcon, t: "Long-term partnership", b: "Continuous improvement is included. We measure success in years — your platform gets sharper, never staler." },
+              { icon: Gauge, t: "Transparent by default", b: "Predictable timelines, honest pricing, every milestone visible in your portal. No black boxes." },
+            ].map((c) => (
+              <div key={c.t} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+                <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                  <c.icon className="h-4 w-4" />
+                </div>
+                <div className="mt-3 font-display text-base font-semibold text-silver-bright">{c.t}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-silver-dim">{c.b}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {/* BENEFITS — what changes for the human/team, not just the metric */}
+      <Section className="!pt-0">
+        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-6 md:p-10">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-primary/80">
+              <TrendingUp className="h-3.5 w-3.5" /> What changes for your organization
+            </div>
+            <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+              Fewer moving parts. More time on the work that actually matters.
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-silver-dim">
+              The point of {item.title.toLowerCase()} inside Apex isn't the feature itself — it's what your team stops doing, what your leadership starts seeing, and how the people you serve start experiencing you.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { icon: Clock, t: "Hours reclaimed weekly", b: "Manual copy-paste, chasing status updates, and reconciling tools disappears. Your team spends time on judgment, not upkeep." },
+              { icon: Target, t: "Signals stop slipping through", b: "Every lead, message, task, and follow-up lands in one place — with an owner and a next step attached." },
+              { icon: TrendingUp, t: "Leadership sees the truth in real time", b: "One dashboard, one source of truth. No more asking three people to reconstruct what happened last week." },
+            ].map((c) => (
+              <div key={c.t} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+                <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                  <c.icon className="h-4 w-4" />
+                </div>
+                <div className="mt-3 font-display text-base font-semibold text-silver-bright">{c.t}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-silver-dim">{c.b}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+
       <Section className="!pt-0">
         <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-6 md:p-10">
           <div className="grid gap-8 lg:grid-cols-[280px_1fr]">

@@ -161,7 +161,7 @@ const ACTIONS = [
 const RULE_TEMPLATES: Record<string, Record<string, string>> = {
   new_lead: {
     send_sms: "Text the lead a personalized intro within 60 seconds.",
-    send_email: "Send the welcome email with discovery booking link.",
+    send_email: "Send the welcome email with a Discovery booking link.",
     assign_owner: "Round-robin assign to next available rep based on territory.",
     create_task: "Create a follow-up task for the assigned rep, due in 4 hours.",
   },

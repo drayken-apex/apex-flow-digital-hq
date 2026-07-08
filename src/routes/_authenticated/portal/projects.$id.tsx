@@ -125,7 +125,7 @@ function PortalProjectDetail() {
               </div>
               <div className="mt-5 space-y-3">
                 {milestones.length === 0 ? (
-                  <p className="text-sm text-silver-dim">No milestones defined yet.</p>
+                  <p className="text-sm text-silver-dim">Milestones will appear here once your delivery plan is finalized.</p>
                 ) : milestones.map((m) => (
                   <div key={m.id} className="flex gap-3 rounded-xl border border-white/[0.06] p-3">
                     {m.status === "completed" ? (
@@ -150,7 +150,7 @@ function PortalProjectDetail() {
               <h2 className="font-display text-lg font-semibold text-silver-bright">Documents</h2>
               <div className="mt-4 space-y-2">
                 {docs.length === 0 ? (
-                  <p className="text-sm text-silver-dim">No documents shared yet.</p>
+                  <p className="text-sm text-silver-dim">Contracts, briefs, and deliverables will show up here as your team shares them.</p>
                 ) : docs.map((d) => (
                   <div key={d.id} className="flex items-center justify-between rounded-xl border border-white/[0.06] p-3">
                     <div className="flex items-center gap-3">
@@ -175,7 +175,7 @@ function PortalProjectDetail() {
             <h2 className="font-display text-lg font-semibold text-silver-bright">Activity</h2>
             <div className="mt-4 space-y-3">
               {timeline.length === 0 ? (
-                <p className="text-sm text-silver-dim">No activity yet.</p>
+                <p className="text-sm text-silver-dim">Project activity — status changes, milestone completions, updates — will stream in here.</p>
               ) : timeline.map((t) => (
                 <div key={t.id} className="border-l border-white/10 pl-3">
                   <div className="text-xs uppercase tracking-wider text-silver-dim">{t.event_type.replace(/_/g, " ")}</div>

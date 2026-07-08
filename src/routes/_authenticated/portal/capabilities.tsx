@@ -133,7 +133,7 @@ function PortalCapabilities() {
         ) : caps.length === 0 ? (
           <div className="rounded-2xl surface-card p-10 text-center text-silver-dim">
             <Sparkles className="mx-auto mb-2 h-6 w-6 opacity-50" />
-            No active capabilities yet.
+            No capabilities active yet. As modules are turned on for your organization, they'll appear here with pricing and status.
           </div>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">

@@ -80,7 +80,7 @@ function CareersPage() {
       });
     if (error) {
       console.error(error);
-      setErrorMsg("We couldn't submit your application. Please try again.");
+      setErrorMsg("We couldn't submit your application right now. Please try again in a moment, or email careers@apexflowsolutions.org.");
       setStatus("error");
       return;
     }
@@ -226,7 +226,7 @@ function CareersPage() {
                   name="cover_letter"
                   rows={6}
                   className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
-                  placeholder="A few paragraphs is plenty. Show us how you think."
+                  placeholder="A few paragraphs is plenty. Tell us how you think about the craft — not just what you've shipped."
                 />
                 {errors.cover_letter && <p className="mt-2 text-xs text-destructive">{errors.cover_letter}</p>}
               </div>

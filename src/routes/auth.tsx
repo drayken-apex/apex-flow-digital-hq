@@ -111,8 +111,8 @@ function AuthPage() {
           </div>
 
           <form onSubmit={handleEmailSubmit} className="space-y-4" noValidate>
-            <Field icon={Mail} name="email" type="email" placeholder="you@business.com" autoComplete="email" required />
-            <Field icon={Lock} name="password" type="password" placeholder="Password" autoComplete="current-password" required />
+            <Field icon={Mail} name="email" type="email" placeholder="you@company.com" autoComplete="email" required />
+            <Field icon={Lock} name="password" type="password" placeholder="Enter your password" autoComplete="current-password" required />
 
             {error && (
               <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">

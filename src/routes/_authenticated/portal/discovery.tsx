@@ -55,7 +55,7 @@ function PortalDiscovery() {
 
       <Section icon={<Compass className="h-5 w-5" />} title="Discovery">
         {discoveries.length === 0 ? (
-          <Empty text="No discovery on file yet. Your Apex strategist will schedule one shortly." />
+          <Empty text="No Discovery session on file yet. Your Apex strategist will reach out shortly to schedule one." />
         ) : (
           <ul className="space-y-3">
             {discoveries.map((d) => (
@@ -89,7 +89,7 @@ function PortalDiscovery() {
 
       <Section icon={<Map className="h-5 w-5" />} title="Your roadmap">
         {roadmaps.length === 0 ? (
-          <Empty text="No roadmap published yet. We'll share it after your discovery is complete." />
+          <Empty text="Your roadmap will appear here once Discovery is complete and your Apex team has published it." />
         ) : (
           <ul className="space-y-4">
             {roadmaps.map((r) => (
@@ -133,7 +133,7 @@ function PortalDiscovery() {
 
       <Section icon={<Lightbulb className="h-5 w-5" />} title="Recommendations">
         {recs.length === 0 ? (
-          <Empty text="No recommendations shared yet." />
+          <Empty text="Strategic recommendations from your Apex team will surface here as they're published." />
         ) : (
           <ul className="space-y-2">
             {recs.map((r) => (

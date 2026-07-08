@@ -56,11 +56,11 @@ function PortalIntegrations() {
       </div>
 
       <div className="rounded-2xl surface-card overflow-hidden">
-        {loading ? <div className="p-8 text-center text-silver-dim">Loading…</div>
+        {loading ? <div className="p-8 text-center text-silver-dim">Loading your integrations…</div>
           : rows.length === 0 ? (
             <div className="p-12 text-center text-silver-dim">
               <Plug className="mx-auto mb-2 h-6 w-6 opacity-50" />
-              No active integrations yet. Request one below.
+              No active integrations yet. Request one below and your Apex team will handle the wiring.
             </div>
           ) : (
           <div className="divide-y divide-white/[0.06]">
@@ -82,14 +82,14 @@ function PortalIntegrations() {
 
       <div className="rounded-2xl surface-card p-5 space-y-3">
         <h2 className="font-display text-lg text-silver-bright">Request a new integration</h2>
-        <p className="text-sm text-silver-dim">Tell us what you'd like Apex to connect to. We'll review and follow up.</p>
+        <p className="text-sm text-silver-dim">Tell us what you'd like Apex to connect to. Your team will review and follow up within one business day.</p>
         <div className="grid gap-3 md:grid-cols-[1fr_2fr]">
           <select value={requestProvider} onChange={(e) => setRequestProvider(e.target.value as IntegrationProvider)}
             className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-silver-bright outline-none">
             {PROVIDERS.map((p) => <option key={p} value={p} className="bg-[#0b0f14]">{PROVIDER_LABEL[p]}</option>)}
           </select>
           <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)}
-            placeholder="What should it do? Which account / workspace?"
+            placeholder="What should it do, and which account or workspace should we connect?"
             className="rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-silver-bright outline-none" />
         </div>
         <button onClick={requestIntegration} disabled={sent}

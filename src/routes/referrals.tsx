@@ -171,7 +171,7 @@ function ReferralsPage() {
                   name="note"
                   rows={4}
                   className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
-                  placeholder="What they're working on, what prompted the intro, when's a good time — anything helpful."
+                  placeholder="What they're working on, what prompted the intro, and when a good time to reach out might be — anything helpful."
                 />
                 {errors.note && <p className="mt-2 text-xs text-destructive">{errors.note}</p>}
               </div>
@@ -203,7 +203,7 @@ function ReferralsPage() {
                 {status === "sending" ? "Sending…" : "Send referral"}
                 <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </button>
-              {status === "error" && <p className="text-sm text-destructive">Something went wrong. Please try again or call (417) 598-7587.</p>}
+              {status === "error" && <p className="text-sm text-destructive">We couldn't submit your referral. Please try again in a moment, or call us at (417) 598-7587.</p>}
             </div>
           </form>
         )}

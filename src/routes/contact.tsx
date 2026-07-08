@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Mail, MapPin, Phone, Clock, Send } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
@@ -125,7 +125,7 @@ function ContactPage() {
                 Send us a message
               </h2>
               <p className="mt-2 text-sm text-silver-dim">
-                A real person replies within one business day — usually much sooner. We don't share your details with anyone, and we won't add you to a marketing list unless you ask. Want to know exactly what happens next? <a href="/how-it-works" className="text-primary hover:underline">Walk through the six stages</a>.
+                A real person replies within one business day — usually much sooner. We don't share your details with anyone, and we won't add you to a marketing list unless you ask. Want to know exactly what happens next? <Link to="/how-it-works" className="text-primary hover:underline">Walk through the six stages</Link>.
               </p>
 
               <div className="mt-8 grid gap-5 sm:grid-cols-2">

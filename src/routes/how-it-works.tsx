@@ -61,7 +61,7 @@ function Page() {
       <PageHero
         eyebrow="How It Works"
         title={<>Discovery to launched platform — in weeks, not quarters.</>}
-        description="Six stages engineered so your organization always knows what's next, what it costs, and what it produces. No black boxes. No surprises. Every milestone visible in your portal in real time."
+        description="Here is exactly what happens after you click Get Started: a real person replies within one business day, we scope a written roadmap before you're asked to sign anything, and every milestone from kickoff to launch is visible in your portal in real time. No auto-billing, no black boxes, no surprises."
       >
         <CTAButton to="/consultation">Start Discovery</CTAButton>
       </PageHero>

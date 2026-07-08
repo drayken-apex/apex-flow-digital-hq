@@ -90,16 +90,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#0a0d14" },
-      { title: "Apex Flow Solutions — Premium Intelligent Business Platform" },
+      { title: "Apex Flow Solutions — AI-Powered Operations Platform for Organizations" },
       {
         name: "description",
         content:
-          "Apex Flow Solutions is a premium intelligent business platform — websites, communications, automation, and intelligence for organizations of every size.",
+          "Apex Flow Solutions is an AI-powered organizational operations platform for businesses, nonprofits, churches, municipalities, contractors, healthcare, education, and manufacturers — one intelligent system for daily operations.",
       },
       { name: "author", content: "Apex Flow Solutions LLC" },
       { property: "og:site_name", content: "Apex Flow Solutions" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: "@apexflowsolutions" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -125,6 +126,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           url: "https://www.apexflowsolutions.org",
           email: "apex@apexflowsolutions.org",
           telephone: "+1-417-598-7587",
+          description:
+            "AI-powered organizational operations platform helping businesses, nonprofits, churches, municipalities, contractors, healthcare, education, and manufacturers run daily operations from one intelligent system.",
           address: {
             "@type": "PostalAddress",
             addressLocality: "Branson",
@@ -132,6 +135,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
             addressCountry: "US",
           },
           areaServed: "US",
+          knowsAbout: [
+            "AI operations platform",
+            "Business automation",
+            "CRM",
+            "AI receptionist",
+            "Workflow automation",
+            "Nonprofit operations",
+            "Church management",
+            "Healthcare operations",
+            "Municipal operations",
+            "Contractor management",
+          ],
+        }),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Apex Flow Solutions",
+          url: "https://www.apexflowsolutions.org",
+          publisher: { "@type": "Organization", name: "Apex Flow Solutions LLC" },
         }),
       },
     ],

@@ -11,17 +11,17 @@ import { Compass, Eye, Flag, Heart, Hammer, Sparkles } from "lucide-react";
 export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
-      { title: "About — Apex Flow Solutions" },
+      { title: "About Apex Flow Solutions — The Team Behind the Platform" },
       {
         name: "description",
         content:
-          "Apex Flow Solutions LLC is a Missouri-registered, founder-led premium intelligent business platform — built for organizations of every size.",
+          "Apex Flow Solutions LLC is a Missouri-registered, founder-led AI-powered operations platform built for organizations of every size — businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers.",
       },
       { property: "og:title", content: "About — Apex Flow Solutions" },
       {
         property: "og:description",
         content:
-          "A premium intelligent business platform built for organizations of every size.",
+          "Founder-led. Missouri-registered. Built to give every organization the operating platform normally reserved for venture-backed enterprises.",
       },
       { property: "og:url", content: "/about" },
     ],

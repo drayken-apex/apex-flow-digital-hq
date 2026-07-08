@@ -133,11 +133,14 @@ function Home() {
                 <span className="text-gradient-blue">one intelligent platform.</span>
               </h1>
               <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
-                Most organizations run on a CRM, a website, a scheduler, an
-                email tool, a phone system, and a productivity suite — from six
-                different vendors that don't fully talk to each other. Apex
-                unifies those layers into one connected operating platform, and
-                keeps the systems you already trust wired in through it.
+                Most organizations run their business on six vendors that don't
+                fully talk to each other — a CRM, a website platform, a
+                scheduler, an email tool, a phone system, and a productivity
+                suite. Six logins, six invoices, six roadmaps, and a team
+                stitching the data by hand. Apex is one connected operating
+                platform underneath all of it — replacing what overlaps,
+                integrating what stays, so your team runs the work in one
+                place instead of managing tools.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 <CTAButton to="/contact">Build Your Platform</CTAButton>
@@ -148,8 +151,8 @@ function Home() {
 
               <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/[0.06] pt-6 max-w-md">
                 {[
-                  { n: "10+", l: "Connected modules" },
-                  { n: "1", l: "Operating platform" },
+                  { n: "1", l: "Platform, one login" },
+                  { n: "10+", l: "Modules, one roadmap" },
                   { n: "24/7", l: "Always answering" },
                 ].map((s) => (
                   <div key={s.l}>
@@ -201,9 +204,9 @@ function Home() {
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            { icon: Layers, title: "Replace what overlaps, keep what works", body: "Discovery audits your current stack. We migrate off tools Apex replaces and integrate the ones — Microsoft 365, your ERP, your accounting system — that stay best-in-class." },
-            { icon: ShieldCheck, title: "Engineered, not assembled", body: "Documented, observable, and reversible by design. Built to the standards Stripe, Linear, and Vercel set — not glued together from off-the-shelf plugins." },
-            { icon: Sparkles, title: "A partner, not another vendor", body: "One accountable team owns the platform. Quarterly improvement is included — your system gets sharper each cycle instead of drifting between renewal negotiations." },
+            { icon: Layers, title: "Replace what overlaps, keep what works", body: "Discovery audits your current stack. We migrate off tools Apex replaces — and integrate the ones (Microsoft 365, your ERP, your accounting system) that stay best-in-class. Nothing gets ripped out until the replacement is running." },
+            { icon: ShieldCheck, title: "Engineered as one system, not glued together", body: "Shared identity, shared data, and shared automation across every module. No brittle Zaps between vendors, no duplicate customer records, no finger-pointing when something breaks — one team owns the whole platform." },
+            { icon: Sparkles, title: "A partner, not another vendor", body: "One accountable team owns the platform, from Discovery through year three. Quarterly improvement is included — your system gets sharper each cycle instead of drifting between renewal negotiations." },
           ].map((b) => (
             <div key={b.title} className="rounded-2xl surface-card surface-card-hover p-7">
               <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">

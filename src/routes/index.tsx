@@ -332,7 +332,7 @@ function Home() {
               The Discovery Builder maps your current tools, models the right Apex tier, and estimates the ROI of consolidating — in about two minutes, no call required.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <CTAButton to="/contact">Build My Platform</CTAButton>
+              <CTAButton to="/contact">Build Your Platform</CTAButton>
               <CTAButton to="/platform" variant="ghost">See the Ecosystem</CTAButton>
             </div>
           </div>

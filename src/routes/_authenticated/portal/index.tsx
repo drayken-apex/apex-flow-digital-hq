@@ -75,7 +75,7 @@ const MODULES: {
   week: string;
   team: string;
 }[] = [
-  { icon: Globe, title: "Website", status: "In Progress", description: "High-performance, conversion-focused website tailored to your business.", week: "Week 1", team: "Web Engineering" },
+  { icon: Globe, title: "Website", status: "In Progress", description: "High-performance, conversion-focused website tailored to your organization.", week: "Week 1", team: "Web Engineering" },
   { icon: Database, title: "CRM", status: "In Progress", description: "Customer database, sales pipeline, automations, and reporting configured to your workflow.", week: "Week 2", team: "Platform Engineering" },
   { icon: Phone, title: "AI Phone Calls", status: "Scheduled", description: "AI receptionist that answers, qualifies leads, schedules appointments, and routes emergencies.", week: "Week 2", team: "Communications Engineering" },
   { icon: Workflow, title: "Automation", status: "Pending", description: "Workflows that move leads, customers, and tasks across your platform automatically.", week: "Week 3", team: "Automation Engineering" },

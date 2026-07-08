@@ -47,7 +47,7 @@ function PortalProjects() {
 
   return (
     <>
-      <PageHero eyebrow="Portal" title="Your projects" description="Live status across every initiative Apex is delivering for your business." />
+      <PageHero eyebrow="Portal" title="Your projects" description="Live status across every initiative Apex is delivering for your organization." />
       <Section>
         <Link to="/portal" className="mb-6 inline-flex items-center gap-2 text-sm text-silver-dim hover:text-silver-bright">
           <ArrowLeft className="h-4 w-4" /> Back to portal

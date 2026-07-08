@@ -79,7 +79,7 @@ function DemoPage() {
       <PageHero
         eyebrow="Book a demo"
         title={<>Watch AI book a customer — on your phone number.</>}
-        description="Twenty minutes. No slides. We'll spin up a live AI agent for your business and demonstrate the full missed-call recovery flow end-to-end."
+        description="Twenty minutes. No slides. We'll spin up a live AI agent for your organization and demonstrate the full missed-call recovery flow end-to-end."
       />
 
       <Section>
@@ -104,12 +104,12 @@ function DemoPage() {
                   Request your Apex Flow demo
                 </h2>
                 <p className="mt-2 text-sm text-silver-dim">
-                  Tell us a bit about your business — we'll tailor the demo.
+                  Tell us a bit about your organization — we'll tailor the demo.
                 </p>
 
                 <div className="mt-8 grid gap-5 sm:grid-cols-2">
                   <Field name="name" label="Full name" required error={errors.name} />
-                  <Field name="business" label="Business name" required error={errors.business} />
+                  <Field name="business" label="Organization name" required error={errors.business} />
                   <Field name="email" label="Email" type="email" required error={errors.email} />
                   <Field name="phone" label="Phone" type="tel" required error={errors.phone} />
                 </div>
@@ -193,7 +193,7 @@ function DemoPage() {
               <ul className="mt-4 space-y-3 text-sm text-silver">
                 {[
                   "20-minute Zoom or phone walkthrough",
-                  "Live AI agent demo using your business details",
+                  "Live AI agent demo using your organization's details",
                   "Custom ROI estimate for your call volume",
                   "Honest answers — no high-pressure sales",
                 ].map((b) => (

@@ -136,7 +136,7 @@ function CareersPage() {
     <>
       <PageHero
         eyebrow="Careers"
-        title={<>Build the operating system of the modern service business.</>}
+        title={<>Build the operating system of the modern organization.</>}
         description="We're small, senior, and shipping. If your craft is uncommonly high, tell us about yourself — we read every application."
       />
 

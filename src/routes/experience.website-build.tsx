@@ -60,9 +60,9 @@ const stages: Stage[] = [
     label: "Discovery",
     eyebrow: "Stage 02",
     icon: Search,
-    title: "We map your business before we draw a single pixel.",
+    title: "We map your organization before we draw a single pixel.",
     description:
-      "Audience, offers, competition, conversion goals. The output is a shared brief — so we're building the right thing, fast.",
+      "Audience, offers, programs, competition, conversion goals. The output is a shared brief — so we're building the right thing, fast.",
     detail: [
       "Brand and audience workshop",
       "Competitor and SEO baseline",

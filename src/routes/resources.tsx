@@ -30,7 +30,7 @@ export const Route = createFileRoute("/resources")({
       {
         property: "og:description",
         content:
-          "A growing library of playbooks, calculators, videos, and templates for service businesses.",
+          "A growing library of playbooks, calculators, videos, and templates for organizations of every size — businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers.",
       },
       { property: "og:url", content: "/resources" },
     ],
@@ -94,8 +94,8 @@ const formats = [
 const featured = [
   {
     cat: "Customer Experience",
-    title: "Why speed-to-lead is the #1 revenue lever for service businesses",
-    sub: "How sub-10-second response time changes your conversion math.",
+    title: "Why speed-to-lead is the #1 revenue lever for any organization that answers inquiries",
+    sub: "How sub-10-second response time changes your conversion and constituent-experience math.",
     href: "/experience/ai-call",
     cta: "Watch the experience",
   },
@@ -108,7 +108,7 @@ const featured = [
   },
   {
     cat: "Automation",
-    title: "The 8-stage automation flow that runs your business while you sleep",
+    title: "The 8-stage automation flow that runs your operations while you sleep",
     sub: "Lead → CRM → AI → scheduling → notification → follow-up → reviews → analytics.",
     href: "/experience/automation-flow",
     cta: "See the workflow",

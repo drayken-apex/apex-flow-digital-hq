@@ -37,7 +37,7 @@ const questions = [
   {
     icon: Crown,
     q: "Why Apex?",
-    a: "We build the technology a service business would build for itself — if it had a software company on staff. Premium engineering standards, owner-operated accountability, and no agency markup.",
+    a: "We build the technology any serious organization would build for itself — if it had a software company on staff. Premium engineering standards, owner-operated accountability, and no agency markup.",
   },
   {
     icon: Zap,
@@ -150,7 +150,7 @@ function WhyApexPage() {
             },
             {
               t: "Premium without the markup",
-              b: "Software-company engineering at a price built for SMBs, not enterprises.",
+              b: "Software-company engineering at a price built for organizations of every size — not just Fortune 500 budgets.",
             },
           ].map((b) => (
             <div

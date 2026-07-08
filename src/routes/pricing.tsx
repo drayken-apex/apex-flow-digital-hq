@@ -75,7 +75,7 @@ const tiers: Tier[] = [
     description: "Custom platform engagement with bespoke modules and dedicated engineering.",
     who: "Organizations building proprietary platforms on top of the Apex stack.",
     modules: ["Bespoke modules", "Dedicated engineering team", "Custom AI systems", "Strategic roadmap", "Co-engineered platform"],
-    outcomes: ["Proprietary capability moats", "Platform built around your business", "Long-term technology partnership"],
+    outcomes: ["Proprietary capability moats", "Platform built around your organization", "Long-term technology partnership"],
     cta: { label: "Engage Apex", to: "/consultation" },
   },
 ];
@@ -86,7 +86,7 @@ function PricingPage() {
       <PageHero
         eyebrow="Pricing"
         title={<>Priced by maturity, not by feature gates.</>}
-        description="Apex is one platform that grows with your organization. You don't unlock features by paying more — you graduate into deeper architecture as your business matures."
+        description="Apex is one platform that grows with your organization. You don't unlock features by paying more — you graduate into deeper architecture as your operations mature."
       >
         <div className="flex flex-wrap gap-3">
           <CTAButton to="/contact">Find your tier</CTAButton>
@@ -164,7 +164,7 @@ function PricingPage() {
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            { t: "No feature gates", b: "We don't restrict capabilities to push you into a higher tier. You graduate when your business demands deeper architecture." },
+            { t: "No feature gates", b: "We don't restrict capabilities to push you into a higher tier. You graduate when your operations demand deeper architecture." },
             { t: "No surprise invoices", b: "Engagements are scoped in writing during Discovery. Quarterly reviews keep scope and outcomes aligned." },
             { t: "Implementation + platform", b: "Every tier includes white-glove implementation, documentation, and the long-term platform partnership." },
           ].map((b) => (

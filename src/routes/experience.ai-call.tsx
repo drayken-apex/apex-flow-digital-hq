@@ -60,7 +60,7 @@ const stages: CallStage[] = [
     icon: Mic,
     title: "Apex AI answers in your voice.",
     description:
-      "Trained on your business, your hours, your brand. Customers don't realize they're talking to AI.",
+      "Trained on your organization, your hours, your brand. Callers don't realize they're talking to AI.",
     transcript: [
       { from: "ai", text: "Thanks for calling Apex Plumbing, this is Avery — how can I help today?" },
     ],

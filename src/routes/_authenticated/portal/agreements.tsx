@@ -83,7 +83,7 @@ function PortalAgreements() {
                 </button>
               </li>
             ))}
-            {rows.length === 0 && <li className="text-sm text-silver-dim">No agreements yet.</li>}
+            {rows.length === 0 && <li className="text-sm text-silver-dim">No agreements yet. Contracts and statements of work from Apex will appear here, ready to review and sign.</li>}
           </ul>
         ) : (
           <div className="space-y-6">

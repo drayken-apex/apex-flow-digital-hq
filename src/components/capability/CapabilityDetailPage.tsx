@@ -28,7 +28,13 @@ type Props = {
 
 export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLabel }: Props) {
   const Icon = item.icon;
-  const related = area.items.filter((i) => i.slug !== item.slug).slice(0, 4);
+  const curated = getRelatedCapabilities(item.slug);
+  const related = curated.length > 0
+    ? curated.slice(0, 4)
+    : area.items
+        .filter((i) => i.slug !== item.slug)
+        .slice(0, 4)
+        .map((i) => ({ item: i, area }));
 
   return (
     <>

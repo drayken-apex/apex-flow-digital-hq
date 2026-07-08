@@ -44,22 +44,7 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
           )
         }
 
-        // Verify the caller has a valid Supabase auth token.
-        // In TanStack, there is no Supabase gateway — we validate the JWT ourselves.
-        const authHeader = request.headers.get('Authorization')
-        if (!authHeader?.startsWith('Bearer ')) {
-          return Response.json({ error: 'Unauthorized' }, { status: 401 })
-        }
-
-        const token = authHeader.slice('Bearer '.length).trim()
-        const supabase = createClient(supabaseUrl, supabaseServiceKey)
-        const { data: { user }, error: authError } = await supabase.auth.getUser(token)
-
-        if (authError || !user) {
-          return Response.json({ error: 'Unauthorized' }, { status: 401 })
-        }
-
-        // Parse request body
+        // Parse request body first — we need templateName to decide auth policy.
         let templateName: string
         let recipientEmail: string
         let idempotencyKey: string
@@ -80,6 +65,27 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
             { status: 400 }
           )
         }
+
+        const supabase = createClient(supabaseUrl, supabaseServiceKey)
+
+        // Internal admin notifications have a fixed recipient defined in the template
+        // and carry no user-controlled recipient — safe to allow unauthenticated calls
+        // (the underlying form endpoints are already public).
+        const PUBLIC_TEMPLATES = new Set(['admin-notification'])
+
+        if (!PUBLIC_TEMPLATES.has(templateName)) {
+          // Verify the caller has a valid Supabase auth token.
+          const authHeader = request.headers.get('Authorization')
+          if (!authHeader?.startsWith('Bearer ')) {
+            return Response.json({ error: 'Unauthorized' }, { status: 401 })
+          }
+          const token = authHeader.slice('Bearer '.length).trim()
+          const { data: { user }, error: authError } = await supabase.auth.getUser(token)
+          if (authError || !user) {
+            return Response.json({ error: 'Unauthorized' }, { status: 401 })
+          }
+        }
+
 
         if (!templateName) {
           return Response.json(

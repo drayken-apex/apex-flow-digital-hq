@@ -161,7 +161,7 @@ function ContactPage() {
                 </button>
                 {status === "error" && (
                   <p className="text-sm text-destructive">
-                    Something went wrong. Please try again or call us directly.
+                    We couldn't send your message. Please try again in a moment, or reach us directly at hello@apexflowsolutions.org.
                   </p>
                 )}
               </div>

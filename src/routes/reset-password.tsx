@@ -67,8 +67,8 @@ function ResetPassword() {
             <p className="text-sm text-silver-dim">Verifying your reset link…</p>
           ) : (
             <form onSubmit={submit} className="space-y-4" noValidate>
-              <Field name="password" placeholder="New password (min. 8 characters)" />
-              <Field name="confirm" placeholder="Confirm password" />
+              <Field name="password" placeholder="New password (at least 8 characters)" />
+              <Field name="confirm" placeholder="Confirm new password" />
               {error && (
                 <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</p>
               )}

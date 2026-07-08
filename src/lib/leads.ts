@@ -37,7 +37,7 @@ export async function submitLead(input: LeadInput) {
 
   if (error) {
     console.error("Lead submission failed", error);
-    throw new Error("We couldn't submit your request. Please try again.");
+    throw new Error("We couldn't submit your request right now. Please try again in a moment.");
   }
 
   // Fire-and-forget admin notification email. Never block the user flow on this.

@@ -133,11 +133,14 @@ function Home() {
                 <span className="text-gradient-blue">one intelligent platform.</span>
               </h1>
               <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
-                Most organizations run on a CRM, a website, a scheduler, an
-                email tool, a phone system, and a productivity suite — from six
-                different vendors that don't fully talk to each other. Apex
-                unifies those layers into one connected operating platform, and
-                keeps the systems you already trust wired in through it.
+                Most organizations run their business on six vendors that don't
+                fully talk to each other — a CRM, a website platform, a
+                scheduler, an email tool, a phone system, and a productivity
+                suite. Six logins, six invoices, six roadmaps, and a team
+                stitching the data by hand. Apex is one connected operating
+                platform underneath all of it — replacing what overlaps,
+                integrating what stays, so your team runs the work in one
+                place instead of managing tools.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 <CTAButton to="/contact">Build Your Platform</CTAButton>
@@ -148,8 +151,8 @@ function Home() {
 
               <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/[0.06] pt-6 max-w-md">
                 {[
-                  { n: "10+", l: "Connected modules" },
-                  { n: "1", l: "Operating platform" },
+                  { n: "1", l: "Platform, one login" },
+                  { n: "10+", l: "Modules, one roadmap" },
                   { n: "24/7", l: "Always answering" },
                 ].map((s) => (
                   <div key={s.l}>

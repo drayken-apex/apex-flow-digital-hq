@@ -55,7 +55,7 @@ function PortalDiscovery() {
 
       <Section icon={<Compass className="h-5 w-5" />} title="Discovery">
         {discoveries.length === 0 ? (
-          <Empty text="No discovery on file yet. Your Apex strategist will schedule one shortly." />
+          <Empty text="No Discovery session on file yet. Your Apex strategist will reach out shortly to schedule one." />
         ) : (
           <ul className="space-y-3">
             {discoveries.map((d) => (

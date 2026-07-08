@@ -150,7 +150,7 @@ function WhyApexPage() {
             },
             {
               t: "Premium without the markup",
-              b: "Software-company engineering at a price built for SMBs, not enterprises.",
+              b: "Software-company engineering at a price built for organizations of every size — not just Fortune 500 budgets.",
             },
           ].map((b) => (
             <div

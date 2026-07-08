@@ -125,7 +125,7 @@ function PortalProjectDetail() {
               </div>
               <div className="mt-5 space-y-3">
                 {milestones.length === 0 ? (
-                  <p className="text-sm text-silver-dim">No milestones defined yet.</p>
+                  <p className="text-sm text-silver-dim">Milestones will appear here once your delivery plan is finalized.</p>
                 ) : milestones.map((m) => (
                   <div key={m.id} className="flex gap-3 rounded-xl border border-white/[0.06] p-3">
                     {m.status === "completed" ? (

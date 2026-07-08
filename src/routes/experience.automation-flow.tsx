@@ -125,7 +125,7 @@ function AutomationExperience() {
     <>
       <PageHero
         eyebrow="The Apex Experience"
-        title={<>Click through the workflow that runs your business while you sleep.</>}
+        title={<>Click through the workflow that runs your operations while you sleep.</>}
         description="Eight automated stages. Every click reveals what's happening behind the scenes. This is the operating system Apex builds for your team."
       >
         <div className="flex flex-wrap gap-3">

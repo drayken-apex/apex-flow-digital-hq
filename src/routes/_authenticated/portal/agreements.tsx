@@ -121,7 +121,7 @@ function PortalAgreements() {
 
               {(active.status === "sent" || active.status === "viewed") && (
                 <div className="mt-6 rounded-xl border border-primary/30 bg-primary/[0.06] p-4">
-                  <div className="text-sm text-silver-bright mb-2">By typing your full legal name and accepting, you sign this agreement electronically.</div>
+                  <div className="text-sm text-silver-bright mb-2">Type your full legal name below and select Accept & sign to complete this agreement electronically.</div>
                   <div className="flex flex-wrap gap-2">
                     <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Type your full legal name"
                       className="flex-1 min-w-[220px] rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-silver-bright" />

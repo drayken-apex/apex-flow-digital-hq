@@ -30,7 +30,7 @@ export const Route = createFileRoute("/resources")({
       {
         property: "og:description",
         content:
-          "A growing library of playbooks, calculators, videos, and templates for service businesses.",
+          "A growing library of playbooks, calculators, videos, and templates for organizations of every size — businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers.",
       },
       { property: "og:url", content: "/resources" },
     ],

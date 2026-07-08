@@ -10,6 +10,7 @@ import {
 import { CTAButton, Section } from "@/components/site/Section";
 import {
   HONEST_PRICING_NOTE,
+  getRelatedCapabilities,
   type CapabilityDetail,
   type CapabilityArea,
 } from "@/lib/capabilities-catalog";

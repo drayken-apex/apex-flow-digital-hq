@@ -153,7 +153,7 @@ export function SiteHeader() {
             to="/contact"
             className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all duration-300 hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
           >
-            Build My Platform
+            Build Your Platform
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
         </div>

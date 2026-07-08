@@ -84,9 +84,9 @@ function Page() {
       <Section>
         <div className="grid gap-5 md:grid-cols-3">
           {[
-            { icon: ClipboardList, t: "Discovery", b: "We learn about you, your team, and how you work today." },
-            { icon: MessageCircle, t: "Diagnosis", b: "We identify the biggest leverage points for your goals." },
-            { icon: CalendarCheck2, t: "Recommendation", b: "A clear, prioritized plan — yours to keep either way." },
+            { icon: ClipboardList, t: "Discovery", b: "We learn about you, your team, and how you work today. No pitch — just questions." },
+            { icon: MessageCircle, t: "Diagnosis", b: "We identify the biggest leverage points for your goals and flag anything that doesn't need us at all." },
+            { icon: CalendarCheck2, t: "Recommendation", b: "A clear, prioritized plan — yours to keep, act on with anyone, or ignore. No commitment either way." },
           ].map((f) => (
             <div key={f.t} className="rounded-2xl surface-card p-7">
               <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary"><f.icon className="h-5 w-5" /></div>

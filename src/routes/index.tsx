@@ -133,10 +133,11 @@ function Home() {
                 <span className="text-gradient-blue">one intelligent platform.</span>
               </h1>
               <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
-                Apex unifies AI, automation, communications, CRM, analytics,
-                websites, customer experiences, and custom software into one
-                connected operating platform built to grow with your
-                organization.
+                Most organizations run on a CRM, a website, a scheduler, an
+                email tool, a phone system, and a productivity suite — from six
+                different vendors that don't fully talk to each other. Apex
+                unifies those layers into one connected operating platform, and
+                keeps the systems you already trust wired in through it.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 <CTAButton to="/contact">Build My Platform</CTAButton>

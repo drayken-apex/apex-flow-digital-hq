@@ -9,7 +9,7 @@ export const Route = createFileRoute("/compare")({
       {
         name: "description",
         content:
-          "Apex websites vs traditional sites. Apex AI vs manual call handling. Apex automation vs manual processes — side by side, in business outcomes.",
+          "Apex websites vs traditional sites. Apex AI vs manual call handling. Apex automation vs manual processes — side by side, in operational outcomes.",
       },
       { property: "og:title", content: "Compare — Apex vs Traditional" },
       {

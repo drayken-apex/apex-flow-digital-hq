@@ -21,10 +21,10 @@ const faqs = [
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ — Apex Flow Solutions" },
-      { name: "description", content: "Common questions about Apex Flow Solutions: pricing, setup, AI agents, integrations, contracts, and more." },
-      { property: "og:title", content: "FAQ — Apex Flow Solutions" },
-      { property: "og:description", content: "Common questions about Apex Flow Solutions." },
+      { title: "FAQ — Apex Flow Solutions Operations Platform" },
+      { name: "description", content: "Answers about pricing, implementation timelines, data ownership, security, integrations, AI, contracts, and which organizations Apex serves — businesses, nonprofits, churches, municipalities, healthcare, education, and more." },
+      { property: "og:title", content: "Apex Flow Solutions — Frequently Asked Questions" },
+      { property: "og:description", content: "Everything organizations ask before Discovery — pricing, timelines, data ownership, security, integrations, and AI." },
       { property: "og:url", content: "/faq" },
     ],
     links: [{ rel: "canonical", href: "/faq" }],
@@ -49,9 +49,9 @@ function Page() {
   return (
     <>
       <PageHero
-        eyebrow="FAQ"
-        title={<>Answers to the questions we get most.</>}
-        description="Still curious? Reach out — we'd rather answer your specific question than make you guess."
+        eyebrow="Frequently asked"
+        title={<>The questions organizations ask before Discovery.</>}
+        description="Straight answers on pricing, timelines, data ownership, security, integrations, and how Apex actually gets built. If your question isn't here, we'd rather answer it directly than have you guess."
       />
       <Section>
         <div className="mx-auto max-w-3xl space-y-3">

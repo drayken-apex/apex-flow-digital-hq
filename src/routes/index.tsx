@@ -30,21 +30,37 @@ import { EcosystemDiagram } from "@/components/site/EcosystemDiagram";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Apex Flow Solutions — Run your entire organization from one intelligent platform." },
+      { title: "Apex Flow Solutions — AI-Powered Operations Platform" },
       {
         name: "description",
         content:
-          "Apex unifies AI, automation, communications, CRM, analytics, websites, customer experiences, and custom software into one connected operating platform built to grow with your organization.",
+          "Run your entire organization from one intelligent platform. Apex unifies AI, automation, CRM, communications, analytics, websites, and custom software for businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers.",
       },
-      { property: "og:title", content: "Apex Flow Solutions — One Operating Platform" },
+      { property: "og:title", content: "Apex Flow Solutions — One Operating Platform for Organizations" },
       {
         property: "og:description",
         content:
-          "Replace fragmented subscriptions with one intelligent organization operating platform.",
+          "One AI-powered operating platform replacing 10+ disconnected tools — built for organizations that run on people, not paperwork.",
       },
       { property: "og:url", content: "/" },
     ],
     links: [{ rel: "canonical", href: "/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: [
+            { "@type": "Question", name: "Is Apex a software product, an agency, or a consultancy?", acceptedAnswer: { "@type": "Answer", text: "Apex is an operational intelligence platform. We design and build the platform for your organization, then operate, improve, and extend it as a long-term partner. Every engagement results in software you own." } },
+            { "@type": "Question", name: "What happens to the tools we're already paying for?", acceptedAnswer: { "@type": "Answer", text: "Discovery audits your current stack. Where Apex modules replace a subscription, we migrate the data and shut the old tool off. Where a vendor stays best-in-class, we integrate it through the unified platform." } },
+            { "@type": "Question", name: "How fast does an organization typically go live?", acceptedAnswer: { "@type": "Answer", text: "Starter and Growth platforms typically launch in two to five weeks. Professional and Enterprise platforms run five to twelve weeks depending on integrations, migrations, and module count." } },
+            { "@type": "Question", name: "Do we own our data and our platform?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every module is documented, observable, and reversible. Your data, identity, and configuration are portable on day one and every day after." } },
+            { "@type": "Question", name: "How is pricing structured?", acceptedAnswer: { "@type": "Answer", text: "Pricing is organized by organizational maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it." } },
+          ],
+        }),
+      },
+    ],
   }),
   component: Home,
 });

@@ -376,8 +376,8 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
           <div className="mt-7 grid gap-4 md:grid-cols-3">
             <NextStep to="/consultation" icon={Compass} title="Book a Discovery call"
               body="A free 20-minute working session. We diagnose what you'd build first — and why — with no sales script." />
-            <NextStep to="/pricing" icon={Layers} title="See pricing tiers"
-              body="Maturity-based tiers, what's included in each, and where this module sits in the platform." />
+            <NextStep to="/how-it-works" icon={HandshakeIcon} title="See what happens after Get Started"
+              body="Six stages, plain-English — onboarding, migration, AI setup, training, launch, and ongoing support, with the timelines and commitments spelled out." />
             <NextStep
               href={`mailto:apex@apexflowsolutions.org?subject=Question%20about%20${encodeURIComponent(item.title)}`}
               icon={Mail} title="Email the founder"

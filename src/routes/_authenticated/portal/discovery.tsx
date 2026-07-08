@@ -89,7 +89,7 @@ function PortalDiscovery() {
 
       <Section icon={<Map className="h-5 w-5" />} title="Your roadmap">
         {roadmaps.length === 0 ? (
-          <Empty text="No roadmap published yet. We'll share it after your discovery is complete." />
+          <Empty text="Your roadmap will appear here once Discovery is complete and your Apex team has published it." />
         ) : (
           <ul className="space-y-4">
             {roadmaps.map((r) => (

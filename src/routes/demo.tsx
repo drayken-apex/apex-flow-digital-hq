@@ -94,8 +94,7 @@ function DemoPage() {
                   We've got your request.
                 </h2>
                 <p className="mx-auto mt-3 max-w-md text-silver-dim">
-                  A team member will reach out within one business day to
-                  confirm a demo slot. Keep an eye on your inbox and phone.
+                  A real team member — not an autoresponder — will reach out within one business day to confirm a demo time that works for you. Nothing is scheduled or billed until you say yes.
                 </p>
               </div>
             ) : (

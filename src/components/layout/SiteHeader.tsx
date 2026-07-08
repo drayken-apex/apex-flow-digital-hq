@@ -221,7 +221,7 @@ export function SiteHeader() {
                 onClick={() => setOpen(false)}
                 className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
               >
-                Build My Platform
+                Build Your Platform
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </nav>

@@ -16,8 +16,8 @@ export const Route = createFileRoute("/blog")({
     <>
       <PageHero
         eyebrow="Blog"
-        title={<>Playbooks for the modern service business.</>}
-        description="Tactical guides on AI, automation, and operations — published as we ship them."
+        title={<>Playbooks for the modern organization.</>}
+        description="Tactical guides on AI, automation, and operations — written for the operators actually running businesses, nonprofits, churches, clinics, and civic teams. Published as we ship them."
       />
       <ComingSoonBlock
         title="First posts are in the queue."

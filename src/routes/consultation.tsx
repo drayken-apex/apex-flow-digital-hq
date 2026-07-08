@@ -176,7 +176,7 @@ function Page() {
               </button>
               {status === "error" && (
                 <p className="text-sm text-destructive">
-                  Something went wrong. Please try again or call (417) 598-7587.
+                  We couldn't submit your request. Please try again in a moment, or call us at (417) 598-7587.
                 </p>
               )}
             </div>

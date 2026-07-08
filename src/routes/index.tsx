@@ -140,7 +140,7 @@ function Home() {
                 keeps the systems you already trust wired in through it.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-3">
-                <CTAButton to="/contact">Build My Platform</CTAButton>
+                <CTAButton to="/contact">Build Your Platform</CTAButton>
                 <CTAButton to="/capabilities" variant="ghost">
                   Explore Capabilities
                 </CTAButton>

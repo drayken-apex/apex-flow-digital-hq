@@ -133,7 +133,7 @@ function PortalDiscovery() {
 
       <Section icon={<Lightbulb className="h-5 w-5" />} title="Recommendations">
         {recs.length === 0 ? (
-          <Empty text="No recommendations shared yet." />
+          <Empty text="Strategic recommendations from your Apex team will surface here as they're published." />
         ) : (
           <ul className="space-y-2">
             {recs.map((r) => (

@@ -108,7 +108,7 @@ const featured = [
   },
   {
     cat: "Automation",
-    title: "The 8-stage automation flow that runs your business while you sleep",
+    title: "The 8-stage automation flow that runs your operations while you sleep",
     sub: "Lead → CRM → AI → scheduling → notification → follow-up → reviews → analytics.",
     href: "/experience/automation-flow",
     cta: "See the workflow",

@@ -160,7 +160,7 @@ function Page() {
                 rows={5}
                 required
                 className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
-                placeholder="What are you trying to fix, build, or figure out? A few sentences is plenty."
+                placeholder="What are you trying to fix, build, or figure out? A few sentences is plenty — we'll come to the call prepared."
               />
               {errors.focus && <p className="mt-2 text-xs text-destructive">{errors.focus}</p>}
             </div>

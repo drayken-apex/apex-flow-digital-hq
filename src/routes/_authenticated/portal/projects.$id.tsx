@@ -150,7 +150,7 @@ function PortalProjectDetail() {
               <h2 className="font-display text-lg font-semibold text-silver-bright">Documents</h2>
               <div className="mt-4 space-y-2">
                 {docs.length === 0 ? (
-                  <p className="text-sm text-silver-dim">No documents shared yet.</p>
+                  <p className="text-sm text-silver-dim">Contracts, briefs, and deliverables will show up here as your team shares them.</p>
                 ) : docs.map((d) => (
                   <div key={d.id} className="flex items-center justify-between rounded-xl border border-white/[0.06] p-3">
                     <div className="flex items-center gap-3">

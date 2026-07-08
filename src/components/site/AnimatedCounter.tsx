@@ -18,22 +18,36 @@ export function AnimatedCounter({
   const ref = useRef<HTMLSpanElement>(null);
   const [display, setDisplay] = useState(0);
   const started = useRef(false);
+  const fromRef = useRef(0);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    const animate = () => {
+      const from = fromRef.current;
+      const start = performance.now();
+      const tick = (now: number) => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const next = from + (value - from) * eased;
+        setDisplay(next);
+        if (t < 1) requestAnimationFrame(tick);
+        else fromRef.current = value;
+      };
+      requestAnimationFrame(tick);
+    };
+
+    if (started.current) {
+      animate();
+      return;
+    }
+
     const io = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting && !started.current) {
           started.current = true;
-          const start = performance.now();
-          const tick = (now: number) => {
-            const t = Math.min(1, (now - start) / duration);
-            const eased = 1 - Math.pow(1 - t, 3);
-            setDisplay(value * eased);
-            if (t < 1) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
+          animate();
         }
       },
       { threshold: 0.3 }

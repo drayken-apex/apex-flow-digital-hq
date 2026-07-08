@@ -3,6 +3,9 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft, ArrowUpRight, CheckCircle2, AlertCircle, Sparkles, Calendar, Layers,
   Plus, Minus, Mail, Compass,
+  AlertTriangle, ShieldCheck, HandshakeIcon, Gauge, TrendingUp, Clock, DollarSign,
+  Building2, HeartHandshake, Church, Stethoscope, GraduationCap, Landmark, Factory,
+  Target,
 } from "lucide-react";
 import { CTAButton, Section } from "@/components/site/Section";
 import {
@@ -68,6 +71,42 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
         </div>
       </section>
 
+      {/* PROBLEM — the operational pain this capability resolves */}
+      <Section className="!pb-0">
+        <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.03] p-6 md:p-10">
+          <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-amber-300/90">
+                <AlertTriangle className="h-3.5 w-3.5" /> The problem
+              </div>
+              <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright">
+                Where organizations lose ground without {item.title.toLowerCase()}.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-silver-dim">
+                Most organizations don't fail here because their team isn't working hard enough. They fail here because the work has outgrown the tools they inherited. {area.name.toLowerCase()} is where that friction shows up first.
+              </p>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {[
+                "Signals get lost between disconnected tools — nothing has one place to live.",
+                "Team members duplicate work because no single source of truth exists.",
+                "Leadership can't see what's actually happening in real time.",
+                "The people you serve feel the gap before you do.",
+              ].map((line) => (
+                <li
+                  key={line}
+                  className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-sm leading-relaxed text-silver"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Section>
+
+
       <Section className="!pb-0">
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] p-6 md:p-8">
@@ -100,6 +139,72 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
         </div>
       </Section>
 
+      {/* WHY APEX — the case for choosing us for this specific capability */}
+      <Section className="!pt-0">
+        <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] p-6 md:p-10">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-primary/80">
+              <ShieldCheck className="h-3.5 w-3.5" /> Why Apex
+            </div>
+            <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+              Most vendors sell a feature. Apex delivers a system that keeps compounding.
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-silver-dim">
+              {item.title} shouldn't live in a silo. Inside Apex, it's a module on the same architecture, identity, and automation layer as everything else your organization runs on — so every new capability makes the whole operation smarter, not just longer.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Layers, t: "One connected platform", b: "Every Apex module shares one data model, one identity layer, and one automation engine — by design, not by integration." },
+              { icon: ShieldCheck, t: "Engineered, not assembled", b: "Typed, tested, version-controlled, and documented. Built to the standards of the software companies you admire." },
+              { icon: HandshakeIcon, t: "Long-term partnership", b: "Continuous improvement is included. We measure success in years — your platform gets sharper, never staler." },
+              { icon: Gauge, t: "Transparent by default", b: "Predictable timelines, honest pricing, every milestone visible in your portal. No black boxes." },
+            ].map((c) => (
+              <div key={c.t} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+                <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                  <c.icon className="h-4 w-4" />
+                </div>
+                <div className="mt-3 font-display text-base font-semibold text-silver-bright">{c.t}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-silver-dim">{c.b}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+      {/* BENEFITS — what changes for the human/team, not just the metric */}
+      <Section className="!pt-0">
+        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-6 md:p-10">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-primary/80">
+              <TrendingUp className="h-3.5 w-3.5" /> What changes for your organization
+            </div>
+            <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+              Fewer moving parts. More time on the work that actually matters.
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-silver-dim">
+              The point of {item.title.toLowerCase()} inside Apex isn't the feature itself — it's what your team stops doing, what your leadership starts seeing, and how the people you serve start experiencing you.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {[
+              { icon: Clock, t: "Hours reclaimed weekly", b: "Manual copy-paste, chasing status updates, and reconciling tools disappears. Your team spends time on judgment, not upkeep." },
+              { icon: Target, t: "Signals stop slipping through", b: "Every lead, message, task, and follow-up lands in one place — with an owner and a next step attached." },
+              { icon: TrendingUp, t: "Leadership sees the truth in real time", b: "One dashboard, one source of truth. No more asking three people to reconstruct what happened last week." },
+            ].map((c) => (
+              <div key={c.t} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+                <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                  <c.icon className="h-4 w-4" />
+                </div>
+                <div className="mt-3 font-display text-base font-semibold text-silver-bright">{c.t}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-silver-dim">{c.b}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Section>
+
+
       <Section className="!pt-0">
         <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-6 md:p-10">
           <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
@@ -120,6 +225,109 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
           </div>
         </div>
       </Section>
+
+      {/* WHO IT'S FOR — organization types + trigger signals */}
+      <Section className="!pt-0">
+        <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-6 md:p-10">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-primary/80">
+              <Compass className="h-3.5 w-3.5" /> Who it's for
+            </div>
+            <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+              Built for organizations that run on people, not paperwork.
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-silver-dim">
+              {item.title} inside Apex is calibrated to your sector during Discovery. It fits businesses, nonprofits, churches, municipalities, contractors, healthcare organizations, educational institutions, and manufacturers — anywhere daily operations depend on communications, workflows, or accountability.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { icon: Building2, t: "Businesses" },
+              { icon: HeartHandshake, t: "Nonprofits" },
+              { icon: Church, t: "Churches & ministries" },
+              { icon: Landmark, t: "Municipalities" },
+              { icon: Stethoscope, t: "Healthcare" },
+              { icon: GraduationCap, t: "Education" },
+              { icon: Factory, t: "Manufacturing" },
+              { icon: Compass, t: "Growing organizations" },
+            ].map((o) => (
+              <div key={o.t} className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-primary/30 bg-primary/10 text-primary">
+                  <o.icon className="h-4 w-4" />
+                </span>
+                <span className="text-sm font-medium text-silver-bright">{o.t}</span>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+              <div className="text-xs uppercase tracking-[0.16em] text-primary/80">You'll get real value if…</div>
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-silver">
+                {[
+                  "Your team is stitching together spreadsheets, inboxes, and disconnected SaaS to run daily operations.",
+                  "You lose visibility the moment work leaves one tool and enters another.",
+                  "You want a technology partner accountable for outcomes, not a vendor accountable for tickets.",
+                ].map((line) => (
+                  <li key={line} className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-amber-400/20 bg-amber-400/[0.03] p-5">
+              <div className="text-xs uppercase tracking-[0.16em] text-amber-300/90">Probably not a fit if…</div>
+              <ul className="mt-3 space-y-2 text-sm leading-relaxed text-silver">
+                {item.notFor.slice(0, 3).map((line) => (
+                  <li key={line} className="flex items-start gap-3">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                    <span>{line}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </Section>
+
+      {/* ROI — value framing: cost avoided, revenue captured, time reclaimed */}
+      <Section className="!pt-0">
+        <div className="rounded-2xl border border-primary/20 bg-gradient-to-br from-[oklch(0.13_0.02_252)] to-[oklch(0.09_0.018_252)] p-6 md:p-10">
+          <div className="max-w-3xl">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-primary/80">
+              <DollarSign className="h-3.5 w-3.5" /> The ROI conversation
+            </div>
+            <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright md:text-3xl">
+              The three places {item.title.toLowerCase()} pays for itself.
+            </h2>
+            <p className="mt-3 text-pretty leading-relaxed text-silver-dim">
+              Apex doesn't publish generic ROI numbers — every organization runs different math. During Discovery we model yours honestly. Here's the shape of where the return typically shows up.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {[
+              { icon: DollarSign, t: "Subscriptions replaced", b: "Every module that consolidates a paid tool retires a line item. Most Apex organizations replace three to eight subscriptions inside their first year." },
+              { icon: TrendingUp, t: "Revenue captured, not lost", b: "Missed calls, slow follow-ups, and dropped handoffs stop leaking out of the pipeline. Every signal has a next step and an owner." },
+              { icon: Clock, t: "Hours returned to your team", b: "Manual work that used to eat a person's week gets automated. That capacity goes back to the work only humans can do." },
+            ].map((c) => (
+              <div key={c.t} className="rounded-xl border border-white/[0.07] bg-white/[0.02] p-5">
+                <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                  <c.icon className="h-4 w-4" />
+                </div>
+                <div className="mt-3 font-display text-base font-semibold text-silver-bright">{c.t}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-silver-dim">{c.b}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <CTAButton to="/roi-calculator" variant="ghost">Run the ROI calculator</CTAButton>
+            <CTAButton to="/consultation">Model my numbers in Discovery</CTAButton>
+          </div>
+        </div>
+      </Section>
+
 
       <Section className="!pt-0">
         <div className="rounded-2xl border border-white/[0.07] bg-gradient-to-br from-[oklch(0.11_0.012_252)] to-[oklch(0.09_0.018_252)] p-6 md:p-8">
@@ -153,20 +361,20 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
       <Section className="!pt-0">
         <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-8 md:p-12">
           <h2 className="font-display text-2xl font-semibold text-silver-bright md:text-3xl">
-            Ready to build this into your platform?
+            The next step is a conversation, not a contract.
           </h2>
           <p className="mt-3 max-w-2xl text-silver-dim">
-            Every module Apex builds becomes part of one connected operating system. Start with a short discovery — no commitment, no sales script.
+            Discovery is a short, honest working session — we map how your organization runs today, where {item.title.toLowerCase()} fits inside the wider Apex platform, and what a realistic first phase looks like. No slides. No commitment. You leave with a clearer picture either way.
           </p>
           <div className="mt-7 grid gap-4 md:grid-cols-3">
-            <NextStep to="/contact" icon={Compass} title="Build Your Platform"
-              body="Two-minute interactive builder. Models the right Apex tier for your organization — including this module." />
+            <NextStep to="/consultation" icon={Compass} title="Book a Discovery call"
+              body="A free 20-minute working session. We diagnose what you'd build first — and why — with no sales script." />
             <NextStep to="/pricing" icon={Layers} title="See pricing tiers"
-              body="Maturity-based tiers, what's in each, and where this capability sits." />
+              body="Maturity-based tiers, what's included in each, and where this module sits in the platform." />
             <NextStep
               href={`mailto:apex@apexflowsolutions.org?subject=Question%20about%20${encodeURIComponent(item.title)}`}
               icon={Mail} title="Email the founder"
-              body="One question, one human reply. No demo gate, no sales sequence." />
+              body="One specific question, one human reply. No demo gate, no sales sequence." />
           </div>
         </div>
       </Section>

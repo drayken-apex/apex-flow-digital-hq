@@ -94,8 +94,7 @@ function DemoPage() {
                   We've got your request.
                 </h2>
                 <p className="mx-auto mt-3 max-w-md text-silver-dim">
-                  A team member will reach out within one business day to
-                  confirm a demo slot. Keep an eye on your inbox and phone.
+                  A real team member — not an autoresponder — will reach out within one business day to confirm a demo time that works for you. Nothing is scheduled or billed until you say yes.
                 </p>
               </div>
             ) : (
@@ -104,7 +103,7 @@ function DemoPage() {
                   Request your Apex Flow demo
                 </h2>
                 <p className="mt-2 text-sm text-silver-dim">
-                  Tell us a bit about your organization — we'll tailor the demo.
+                  Tell us a bit about your organization — we'll tailor the demo. No credit card, no obligation, no automated dialer follow-up. We use your details only to prepare and confirm the demo.
                 </p>
 
                 <div className="mt-8 grid gap-5 sm:grid-cols-2">

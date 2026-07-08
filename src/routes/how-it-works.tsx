@@ -60,9 +60,34 @@ function Page() {
       </Section>
 
       <Section className="border-t border-white/[0.06]">
+        <div className="mx-auto max-w-4xl grid gap-5 md:grid-cols-2">
+          <div className="rounded-2xl surface-card p-7">
+            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">What you can expect</div>
+            <ul className="mt-3 space-y-2 text-sm text-silver-dim">
+              <li>• A written roadmap before any agreement is signed.</li>
+              <li>• Fixed, itemized pricing scoped during Discovery — not by the hour.</li>
+              <li>• A live portal showing every milestone, document, and decision.</li>
+              <li>• Direct access to the person building your systems.</li>
+              <li>• Your data, credentials, and configuration owned by you from day one.</li>
+            </ul>
+          </div>
+          <div className="rounded-2xl surface-card p-7">
+            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">What you won't experience</div>
+            <ul className="mt-3 space-y-2 text-sm text-silver-dim">
+              <li>• Automated sales sequences or high-pressure follow-up.</li>
+              <li>• Surprise invoices or scope creep between reviews.</li>
+              <li>• Long-term lock-in contracts or exit fees.</li>
+              <li>• A hand-off to a stranger after the sale.</li>
+              <li>• Your data used to train public AI models or resold to anyone.</li>
+            </ul>
+          </div>
+        </div>
+      </Section>
+
+      <Section className="border-t border-white/[0.06]">
         <div className="mx-auto max-w-2xl rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-14">
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Ready to begin?</h2>
-          <p className="mx-auto mt-4 max-w-md text-silver-dim">Discovery is free, low-pressure, and where every Apex partnership starts.</p>
+          <p className="mx-auto mt-4 max-w-md text-silver-dim">Discovery is free, low-pressure, and where every Apex partnership starts. You'll leave with a written roadmap — whether or not you work with us next.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <CTAButton to="/consultation">Start Discovery</CTAButton>
             <CTAButton to="/capabilities" variant="ghost">Explore Capabilities</CTAButton>

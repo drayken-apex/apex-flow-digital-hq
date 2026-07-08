@@ -125,7 +125,7 @@ function ContactPage() {
                 Send us a message
               </h2>
               <p className="mt-2 text-sm text-silver-dim">
-                We'll get back to you within one business day.
+                A real person replies within one business day — usually much sooner. We don't share your details with anyone, and we won't add you to a marketing list unless you ask.
               </p>
 
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -161,7 +161,7 @@ function ContactPage() {
                 </button>
                 {status === "error" && (
                   <p className="text-sm text-destructive">
-                    We couldn't send your message. Please try again in a moment, or reach us directly at hello@apexflowsolutions.org.
+                    We couldn't send your message. Please try again in a moment, or reach us directly at apex@apexflowsolutions.org or (417) 598-7587.
                   </p>
                 )}
               </div>

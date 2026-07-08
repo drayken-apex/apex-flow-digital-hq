@@ -41,6 +41,7 @@ function CareersPage() {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [errorMsg, setErrorMsg] = useState<string>("");
+  const [submitted, setSubmitted] = useState<z.infer<typeof schema> | null>(null);
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -83,6 +84,50 @@ function CareersPage() {
       setStatus("error");
       return;
     }
+
+    // Fire-and-forget admin notification email to drayken@apexflowsolutions.org
+    try {
+      void fetch("/lovable/email/transactional/send", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        keepalive: true,
+        body: JSON.stringify({
+          templateName: "admin-notification",
+          recipientEmail: "drayken@apexflowsolutions.org",
+          idempotencyKey: `career-${d.email}-${Date.now()}`,
+          templateData: {
+            source: "career_application",
+            fullName: d.full_name,
+            email: d.email,
+            phone: d.phone ?? "",
+            businessName: "",
+            message: d.cover_letter ?? "",
+            referrerPath: typeof window !== "undefined" ? window.location.pathname : "",
+            submittedAt: new Date().toISOString(),
+            metadataJson: JSON.stringify(
+              {
+                role: d.role_interest,
+                location: d.location,
+                experience_years: d.experience_years,
+                work_eligibility: d.work_eligibility,
+                earliest_start: d.earliest_start,
+                desired_pay: d.desired_pay,
+                resume_url: d.resume_url,
+                portfolio_url: d.portfolio_url,
+                linkedin_url: d.linkedin_url,
+                referral_source: d.referral_source,
+              },
+              null,
+              2,
+            ),
+          },
+        }),
+      }).catch((err) => console.warn("Admin notification failed", err));
+    } catch (err) {
+      console.warn("Admin notification failed to dispatch", err);
+    }
+
+    setSubmitted(d);
     setStatus("sent");
     form.reset();
   };

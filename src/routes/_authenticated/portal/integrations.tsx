@@ -56,11 +56,11 @@ function PortalIntegrations() {
       </div>
 
       <div className="rounded-2xl surface-card overflow-hidden">
-        {loading ? <div className="p-8 text-center text-silver-dim">Loading…</div>
+        {loading ? <div className="p-8 text-center text-silver-dim">Loading your integrations…</div>
           : rows.length === 0 ? (
             <div className="p-12 text-center text-silver-dim">
               <Plug className="mx-auto mb-2 h-6 w-6 opacity-50" />
-              No active integrations yet. Request one below.
+              No active integrations yet. Request one below and your Apex team will handle the wiring.
             </div>
           ) : (
           <div className="divide-y divide-white/[0.06]">

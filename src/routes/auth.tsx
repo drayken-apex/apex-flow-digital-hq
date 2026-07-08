@@ -89,7 +89,7 @@ function AuthPage() {
       <PageHero
         eyebrow="Portal Login"
         title={<>Welcome back.</>}
-        description="Sign in to access your Apex Workspace. Apex is an invite-only platform — accounts are provisioned by our team after discovery, agreement, or activation."
+        description="Sign in to access your Apex Workspace. Apex is an invite-only platform — accounts are provisioned by our team after Discovery, agreement, or activation."
       />
 
       <Section>

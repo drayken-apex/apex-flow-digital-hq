@@ -38,7 +38,7 @@ const cols: { title: string; links: { to: string; label: string; hash?: string }
       { to: "/experience/website-build", label: "Website Build" },
       { to: "/experience/ai-call", label: "AI Phone Call" },
       { to: "/experience/automation-flow", label: "Automation Flow" },
-      { to: "/contact", label: "Build My Platform" },
+      { to: "/contact", label: "Build Your Platform" },
       { to: "/roi-calculator", label: "ROI Calculator" },
       { to: "/transformation", label: "Transformation" },
       { to: "/compare", label: "Apex vs Traditional" },
@@ -118,10 +118,10 @@ export function SiteFooter() {
             <Logo />
             <p className="max-w-sm text-sm leading-relaxed text-silver-dim">
               Apex Flow Solutions is a premium operational intelligence
-              platform. We partner with organizations of every size —
-              businesses, nonprofits, schools, churches, healthcare, and
-              community organizations — to improve presence, communications,
-              operations, and intelligence.
+              platform. We partner with organizations of every kind —
+              businesses, nonprofits, churches, municipalities, healthcare,
+              education, and manufacturers — to improve presence,
+              communications, operations, and intelligence.
             </p>
             <ul className="space-y-2 text-sm text-silver-dim">
               <li className="flex items-start gap-3">

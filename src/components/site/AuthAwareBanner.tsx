@@ -10,7 +10,7 @@ const CONTEXT: { match: (path: string) => boolean; eyebrow: string; label: strin
   { match: (p) => p.startsWith("/capabilities"), eyebrow: "Your platform", label: "See your active capabilities" },
   { match: (p) => p.startsWith("/pricing"), eyebrow: "Your account", label: "View invoices & private pricing" },
   { match: (p) => p.startsWith("/knowledge"), eyebrow: "Your library", label: "Open documentation & guides" },
-  { match: (p) => p.startsWith("/build") || p.startsWith("/discovery") || p.startsWith("/our-approach"), eyebrow: "Your roadmap", label: "Continue your discovery" },
+  { match: (p) => p.startsWith("/build") || p.startsWith("/discovery") || p.startsWith("/our-approach"), eyebrow: "Your roadmap", label: "Continue your Discovery" },
   { match: (p) => p.startsWith("/proof"), eyebrow: "Your implementation", label: "View milestones & deliverables" },
 ];
 

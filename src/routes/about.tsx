@@ -43,7 +43,7 @@ function AboutPage() {
       <PageHero
         eyebrow="About Apex Flow Solutions"
         title={<>We build the technology serious organizations actually deserve.</>}
-        description="Apex Flow Solutions was founded to give organizations of every size — businesses, nonprofits, schools, churches, healthcare, and community organizations — the kind of premium technology normally reserved for venture-backed startups. Without the venture-backed price tag, and without the agency runaround."
+        description="Apex Flow Solutions was founded to give organizations of every kind — businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers — the kind of premium technology normally reserved for venture-backed startups. Without the venture-backed price tag, and without the agency runaround."
       >
         <div className="flex flex-wrap gap-3">
           <CTAButton to="/consultation">Start Discovery</CTAButton>

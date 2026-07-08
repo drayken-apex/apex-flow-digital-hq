@@ -22,7 +22,7 @@ const experiences = [
     icon: Globe,
     eyebrow: "Website Transformation",
     title: "From blank canvas to launched website.",
-    body: "Walk through every stage of an Apex website build — discovery, design system, performance, accessibility, launch, and growth.",
+    body: "Walk through every stage of an Apex website build — Discovery, design system, performance, accessibility, launch, and growth.",
     why: "Explore this if your organization is considering a new website or transforming a legacy one.",
   },
   {

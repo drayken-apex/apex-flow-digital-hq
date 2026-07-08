@@ -106,7 +106,7 @@ const faqs = [
   },
   {
     q: "How is pricing structured?",
-    a: "Pricing is organized by business maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it.",
+    a: "Pricing is organized by organizational maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it.",
   },
 ];
 
@@ -140,7 +140,7 @@ function Home() {
                 keeps the systems you already trust wired in through it.
               </p>
               <div className="mt-10 flex flex-wrap items-center gap-3">
-                <CTAButton to="/contact">Build My Platform</CTAButton>
+                <CTAButton to="/contact">Build Your Platform</CTAButton>
                 <CTAButton to="/capabilities" variant="ghost">
                   Explore Capabilities
                 </CTAButton>
@@ -332,7 +332,7 @@ function Home() {
               The Discovery Builder maps your current tools, models the right Apex tier, and estimates the ROI of consolidating — in about two minutes, no call required.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <CTAButton to="/contact">Build My Platform</CTAButton>
+              <CTAButton to="/contact">Build Your Platform</CTAButton>
               <CTAButton to="/platform" variant="ghost">See the Ecosystem</CTAButton>
             </div>
           </div>

@@ -60,11 +60,10 @@ function Page() {
           <div className="chip-blue mb-5">Who we serve</div>
           <h2 className="text-balance text-3xl font-semibold text-silver-bright md:text-4xl">Organizations of every kind.</h2>
           <p className="mt-5 text-pretty text-silver-dim md:text-lg">
-            Apex partners with startups, growing businesses, established
-            companies, nonprofits, religious organizations, schools, community
-            organizations, healthcare organizations, and government
-            organizations. The platform — and the principles — apply equally
-            to all of them.
+            Apex partners with businesses, nonprofits, churches,
+            municipalities, healthcare organizations, educational institutions,
+            and manufacturers. The platform — and the principles — apply
+            equally to all of them.
           </p>
         </div>
       </Section>

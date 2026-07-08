@@ -13,7 +13,7 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Sign in to your Apex Flow Solutions portal. Accounts are created by Apex for organizations after discovery, agreement, or activation.",
+          "Sign in to your Apex Flow Solutions portal. Accounts are created by Apex for organizations after Discovery, agreement, or activation.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -89,7 +89,7 @@ function AuthPage() {
       <PageHero
         eyebrow="Portal Login"
         title={<>Welcome back.</>}
-        description="Sign in to access your Apex Workspace. Apex is an invite-only platform — accounts are provisioned by our team after discovery, agreement, or activation."
+        description="Sign in to access your Apex Workspace. Apex is an invite-only platform — accounts are provisioned by our team after Discovery, agreement, or activation."
       />
 
       <Section>
@@ -137,7 +137,7 @@ function AuthPage() {
 
           <p className="mt-6 text-center text-xs text-silver-dim">
             Apex accounts are created by our team. To request access,{" "}
-            <Link to="/contact" className="text-silver-bright underline-offset-4 hover:underline">start a discovery</Link>.
+            <Link to="/contact" className="text-silver-bright underline-offset-4 hover:underline">start Discovery</Link>.
           </p>
         </div>
       </Section>

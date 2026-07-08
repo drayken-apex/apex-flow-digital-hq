@@ -106,7 +106,7 @@ const faqs = [
   },
   {
     q: "How is pricing structured?",
-    a: "Pricing is organized by business maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it.",
+    a: "Pricing is organized by organizational maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it.",
   },
 ];
 

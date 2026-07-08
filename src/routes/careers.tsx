@@ -141,68 +141,110 @@ function CareersPage() {
       />
 
       <Section className="pb-32">
-        <form onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
-          <h2 className="font-display text-2xl font-semibold text-silver-bright">Apply to join Apex Flow</h2>
-          <p className="mt-2 text-sm text-silver-dim">
-            Takes about 5 minutes. Links (resume, portfolio, LinkedIn) are welcome — we'd rather see the work than read a template.
-          </p>
-
-          <div className="mt-8">
-            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">About you</div>
-            <div className="mt-3 grid gap-5 sm:grid-cols-2">
-              <Field label="Full name" name="full_name" required error={errors.full_name} />
-              <Field label="Email" name="email" type="email" required error={errors.email} />
-              <Field label="Phone (optional)" name="phone" type="tel" error={errors.phone} />
-              <Field label="Location (city, state)" name="location" error={errors.location} />
-            </div>
+        {status === "sent" && submitted ? (
+          <div className="mx-auto max-w-3xl">
+            <ConfirmationCard
+              firstName={submitted.full_name}
+              headline={`Application received, ${submitted.full_name.split(" ")[0]}.`}
+              body={
+                <>
+                  <p>
+                    Thanks for applying to join Apex Flow. Every application is read
+                    personally — no black hole, no auto-reject bots.
+                  </p>
+                  <p>
+                    If your background lines up with what we're building, I'll reach
+                    out to <span className="text-silver-bright">{submitted.email}</span> to schedule a first conversation.
+                  </p>
+                </>
+              }
+              echo={[
+                { label: "Name", value: submitted.full_name },
+                { label: "Email", value: submitted.email },
+                { label: "Role", value: submitted.role_interest },
+                submitted.location ? { label: "Location", value: submitted.location } : null,
+                submitted.experience_years ? { label: "Experience", value: `${submitted.experience_years} yrs` } : null,
+                submitted.resume_url ? { label: "Résumé", value: submitted.resume_url } : null,
+                submitted.portfolio_url ? { label: "Portfolio", value: submitted.portfolio_url } : null,
+                submitted.linkedin_url ? { label: "LinkedIn", value: submitted.linkedin_url } : null,
+              ].filter(Boolean) as { label: string; value: string }[]}
+              nextSteps={
+                <>
+                  Expect to hear from me within a few business days at{" "}
+                  <span className="text-silver-bright">{submitted.email}</span>. In the meantime, feel free to send anything
+                  else you'd like us to see to <a href="mailto:drayken@apexflowsolutions.org" className="text-primary hover:underline">drayken@apexflowsolutions.org</a>.
+                </>
+              }
+              onReset={() => {
+                setSubmitted(null);
+                setStatus("idle");
+              }}
+              ctaLabel="Submit another application"
+            />
           </div>
+        ) : (
+          <form onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
+            <h2 className="font-display text-2xl font-semibold text-silver-bright">Apply to join Apex Flow</h2>
+            <p className="mt-2 text-sm text-silver-dim">
+              Takes about 5 minutes. Links (resume, portfolio, LinkedIn) are welcome — we'd rather see the work than read a template.
+            </p>
 
-          <div className="mt-8">
-            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">The role</div>
-            <div className="mt-3 grid gap-5 sm:grid-cols-2">
-              <Field label="Role you're applying for" name="role_interest" required error={errors.role_interest} full />
-              <Field label="Years of relevant experience" name="experience_years" type="number" error={errors.experience_years} />
-              <Field label="Desired compensation (optional)" name="desired_pay" error={errors.desired_pay} />
-              <Field label="Work eligibility" name="work_eligibility" placeholder="e.g. US citizen, need sponsorship, contractor" error={errors.work_eligibility} full />
-              <Field label="Earliest start date" name="earliest_start" placeholder="e.g. 2 weeks, immediate, June 1" error={errors.earliest_start} full />
+            <div className="mt-8">
+              <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">About you</div>
+              <div className="mt-3 grid gap-5 sm:grid-cols-2">
+                <Field label="Full name" name="full_name" required error={errors.full_name} />
+                <Field label="Email" name="email" type="email" required error={errors.email} />
+                <Field label="Phone (optional)" name="phone" type="tel" error={errors.phone} />
+                <Field label="Location (city, state)" name="location" error={errors.location} />
+              </div>
             </div>
-          </div>
 
-          <div className="mt-8">
-            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Your work</div>
-            <div className="mt-3 grid gap-5 sm:grid-cols-2">
-              <Field label="Résumé link (Drive, Notion, PDF URL)" name="resume_url" type="url" placeholder="https://…" error={errors.resume_url} full />
-              <Field label="Portfolio / GitHub" name="portfolio_url" type="url" placeholder="https://…" error={errors.portfolio_url} />
-              <Field label="LinkedIn" name="linkedin_url" type="url" placeholder="https://…" error={errors.linkedin_url} />
-              <Field label="How did you hear about us? (optional)" name="referral_source" error={errors.referral_source} full />
+            <div className="mt-8">
+              <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">The role</div>
+              <div className="mt-3 grid gap-5 sm:grid-cols-2">
+                <Field label="Role you're applying for" name="role_interest" required error={errors.role_interest} full />
+                <Field label="Years of relevant experience" name="experience_years" type="number" error={errors.experience_years} />
+                <Field label="Desired compensation (optional)" name="desired_pay" error={errors.desired_pay} />
+                <Field label="Work eligibility" name="work_eligibility" placeholder="e.g. US citizen, need sponsorship, contractor" error={errors.work_eligibility} full />
+                <Field label="Earliest start date" name="earliest_start" placeholder="e.g. 2 weeks, immediate, June 1" error={errors.earliest_start} full />
+              </div>
             </div>
-            <div className="mt-5">
-              <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">
-                Cover letter — why Apex, and what you'd bring
-              </label>
-              <textarea
-                name="cover_letter"
-                rows={6}
-                className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
-                placeholder="A few paragraphs is plenty. Show us how you think."
-              />
-              {errors.cover_letter && <p className="mt-2 text-xs text-destructive">{errors.cover_letter}</p>}
-            </div>
-          </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <button
-              type="submit"
-              disabled={status === "sending"}
-              className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all hover:-translate-y-0.5 disabled:opacity-60"
-            >
-              {status === "sending" ? "Submitting…" : "Submit application"}
-              <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-            </button>
-            {status === "sent" && <p className="text-sm text-primary">Thanks — your application is in. We'll follow up personally.</p>}
-            {status === "error" && <p className="text-sm text-destructive">{errorMsg}</p>}
-          </div>
-        </form>
+            <div className="mt-8">
+              <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Your work</div>
+              <div className="mt-3 grid gap-5 sm:grid-cols-2">
+                <Field label="Résumé link (Drive, Notion, PDF URL)" name="resume_url" type="url" placeholder="https://…" error={errors.resume_url} full />
+                <Field label="Portfolio / GitHub" name="portfolio_url" type="url" placeholder="https://…" error={errors.portfolio_url} />
+                <Field label="LinkedIn" name="linkedin_url" type="url" placeholder="https://…" error={errors.linkedin_url} />
+                <Field label="How did you hear about us? (optional)" name="referral_source" error={errors.referral_source} full />
+              </div>
+              <div className="mt-5">
+                <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">
+                  Cover letter — why Apex, and what you'd bring
+                </label>
+                <textarea
+                  name="cover_letter"
+                  rows={6}
+                  className="w-full rounded-lg border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  placeholder="A few paragraphs is plenty. Show us how you think."
+                />
+                {errors.cover_letter && <p className="mt-2 text-xs text-destructive">{errors.cover_letter}</p>}
+              </div>
+            </div>
+
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                disabled={status === "sending"}
+                className="group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all hover:-translate-y-0.5 disabled:opacity-60"
+              >
+                {status === "sending" ? "Submitting…" : "Submit application"}
+                <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+              {status === "error" && <p className="text-sm text-destructive">{errorMsg}</p>}
+            </div>
+          </form>
+        )}
       </Section>
     </>
   );

@@ -193,7 +193,7 @@ function DemoPage() {
               <ul className="mt-4 space-y-3 text-sm text-silver">
                 {[
                   "20-minute Zoom or phone walkthrough",
-                  "Live AI agent demo using your business details",
+                  "Live AI agent demo using your organization's details",
                   "Custom ROI estimate for your call volume",
                   "Honest answers — no high-pressure sales",
                 ].map((b) => (

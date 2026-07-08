@@ -64,7 +64,7 @@ function PortalBilling() {
                 </button>
               </li>
             ))}
-            {invs.length === 0 && <li className="text-sm text-silver-dim">No invoices yet.</li>}
+            {invs.length === 0 && <li className="text-sm text-silver-dim">No invoices yet. Any invoices Apex issues will appear here for review and download.</li>}
           </ul>
         ) : (
           <div className="space-y-4">

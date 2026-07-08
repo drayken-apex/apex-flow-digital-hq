@@ -55,8 +55,10 @@ export const Route = createFileRoute("/")({
             { "@type": "Question", name: "Is Apex a software product, an agency, or a consultancy?", acceptedAnswer: { "@type": "Answer", text: "Apex is an operational intelligence platform. We design and build the platform for your organization, then operate, improve, and extend it as a long-term partner. Every engagement results in software you own." } },
             { "@type": "Question", name: "What happens to the tools we're already paying for?", acceptedAnswer: { "@type": "Answer", text: "Discovery starts with an audit of your current stack. Tools you rely on — Microsoft 365, your ERP, your accounting system, an enterprise CRM your team is committed to — stay in place and integrate through Apex. Tools that overlap with Apex modules are migrated and shut off on your timeline. Nothing gets ripped out until the replacement is running." } },
             { "@type": "Question", name: "How fast does an organization typically go live?", acceptedAnswer: { "@type": "Answer", text: "Starter and Growth platforms typically launch in two to five weeks. Professional and Enterprise platforms run five to twelve weeks depending on integrations, migrations, and module count." } },
-            { "@type": "Question", name: "Do we own our data and our platform?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every module is documented, observable, and reversible. Your data, identity, and configuration are portable on day one and every day after." } },
-            { "@type": "Question", name: "How is pricing structured?", acceptedAnswer: { "@type": "Answer", text: "Pricing is organized by organizational maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it." } },
+            { "@type": "Question", name: "Do we own our data and our platform?", acceptedAnswer: { "@type": "Answer", text: "Yes. Every module is documented, observable, and reversible. Your data, identity, and configuration are portable on day one and every day after. You can export at any time, and if you ever leave you take everything — including credentials to any third-party accounts we set up on your behalf. No exit fees." } },
+            { "@type": "Question", name: "How is security handled?", acceptedAnswer: { "@type": "Answer", text: "Customer data is encrypted in transit and at rest, access is role-based and audit-logged, and every environment runs on managed cloud infrastructure with monitoring, encrypted backups, and documented disaster recovery. We never sell your data, share it for marketing, or train public AI models on it." } },
+            { "@type": "Question", name: "How does Apex scale as we grow?", acceptedAnswer: { "@type": "Answer", text: "The same platform supports a one-person operation and a multi-location, multi-team organization. Modules, users, integrations, and locations are added on your timeline — you don't migrate to a new product when you outgrow the current one." } },
+            { "@type": "Question", name: "How is pricing structured?", acceptedAnswer: { "@type": "Answer", text: "Pricing is organized by organizational maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. Your exact investment is scoped in writing during Discovery, and you grow into the next tier when the architecture, not the price, calls for it." } },
           ],
         }),
       },
@@ -102,11 +104,19 @@ const faqs = [
   },
   {
     q: "Do we own our data and our platform?",
-    a: "Yes. Every module is documented, observable, and reversible. Your data, identity, and configuration are portable on day one and every day after.",
+    a: "Yes. Every module is documented, observable, and reversible. Your data, identity, and configuration are portable on day one and every day after. You can export your records at any time, and if you ever leave you take everything — including credentials to any third-party accounts we set up on your behalf. No exit fees.",
+  },
+  {
+    q: "How is security handled?",
+    a: "Customer data is encrypted in transit and at rest, access is role-based and audit-logged, and every environment runs on managed cloud infrastructure with monitoring, encrypted backups, and documented disaster recovery. We never sell your data, never share it for marketing, and never train public AI models on it. For healthcare, ministry, or municipal deployments, we scope BAAs and additional controls during Discovery.",
+  },
+  {
+    q: "How does Apex scale as we grow?",
+    a: "The same platform supports a one-person operation and a multi-location, multi-team organization. Modules, users, integrations, and locations are added on your timeline — you don't migrate to a new product when you outgrow the current one. Discovery models the tier that fits where you are today, not architecture you don't yet need.",
   },
   {
     q: "How is pricing structured?",
-    a: "Pricing is organized by organizational maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it.",
+    a: "Pricing is organized by organizational maturity — Starter, Growth, Professional, Enterprise, Platform — not by feature gates. Your exact investment is scoped in writing during Discovery, and you grow into the next tier when the architecture, not the price, calls for it.",
   },
 ];
 

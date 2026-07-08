@@ -150,14 +150,33 @@ function Page() {
           </div>
           <h2 className="mt-6 text-balance text-3xl font-semibold text-silver-bright md:text-4xl">Founder transparency.</h2>
           <p className="mt-5 max-w-3xl text-pretty text-silver-dim md:text-lg">
-            Apex Flow Solutions LLC is a Missouri-registered, founder-led,
-            U.S.-operated company. We're new. We're honest about that. We're
-            building the company we wished existed for the organizations we
-            grew up around — and we're choosing long-term partners
-            accordingly.
+            Apex Flow Solutions LLC is a Missouri-registered, founder-led, U.S.-operated company (LC014751477). We are in our founding year. Rather than dress that up with borrowed logos or manufactured metrics, we're telling you exactly what we do and don't publish.
           </p>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-6">
+              <div className="text-xs uppercase tracking-[0.16em] text-primary/80">What we publish</div>
+              <ul className="mt-4 space-y-2 text-sm leading-relaxed text-silver-dim">
+                <li>• A written, itemized roadmap and price before you're asked to sign anything.</li>
+                <li>• Every module we build, in plain English, with what it includes and what it doesn't.</li>
+                <li>• Response-time commitments in the agreement — not just marketing copy.</li>
+                <li>• Documentation, credentials, and export access for your data from day one.</li>
+                <li>• Testimonials and case studies only after partners approve them, in their words.</li>
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-white/[0.07] bg-white/[0.015] p-6">
+              <div className="text-xs uppercase tracking-[0.16em] text-primary/80">What we will not do</div>
+              <ul className="mt-4 space-y-2 text-sm leading-relaxed text-silver-dim">
+                <li>• Fabricate testimonials, quotes, or client logos.</li>
+                <li>• Cite statistics, awards, or partnerships we can't back up.</li>
+                <li>• Claim compliance certifications we haven't earned.</li>
+                <li>• Promise specific revenue numbers or ROI figures we can't guarantee.</li>
+                <li>• Sell your data, share it for marketing, or train public AI models on it.</li>
+              </ul>
+            </div>
+          </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <CTAButton to="/consultation">Start Discovery</CTAButton>
+            <CTAButton to="/how-it-works" variant="ghost">See what happens after Get Started</CTAButton>
             <CTAButton to="/our-approach" variant="ghost">Read our approach</CTAButton>
           </div>
         </div>

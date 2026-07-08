@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "https://apex-flow-digital-hq.lovable.app";
+const BASE_URL = "https://www.apexflowsolutions.org";
 
 interface SitemapEntry {
   path: string;

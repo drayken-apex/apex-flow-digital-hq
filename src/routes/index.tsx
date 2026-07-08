@@ -326,10 +326,10 @@ function Home() {
               <Rocket className="h-3.5 w-3.5" /> Build with Apex
             </div>
             <h2 className="mx-auto max-w-3xl text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
-              Your operating platform is two minutes away.
+              See what your stack looks like on one platform.
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-pretty text-silver-dim md:text-lg">
-              The Discovery Builder models the right Apex platform tier, recommended stack, and estimated ROI for your organization — instantly.
+              The Discovery Builder maps your current tools, models the right Apex tier, and estimates the ROI of consolidating — in about two minutes, no call required.
             </p>
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <CTAButton to="/contact">Build My Platform</CTAButton>

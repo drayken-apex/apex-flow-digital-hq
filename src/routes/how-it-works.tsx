@@ -30,8 +30,8 @@ function Page() {
     <>
       <PageHero
         eyebrow="How It Works"
-        title={<>The Apex process, end to end.</>}
-        description="Six stages — designed so your organization always knows what's next."
+        title={<>Discovery to launched platform — in weeks, not quarters.</>}
+        description="Six stages engineered so your organization always knows what's next, what it costs, and what it produces. No black boxes. No surprises. Every milestone visible in your portal in real time."
       >
         <CTAButton to="/consultation">Start Discovery</CTAButton>
       </PageHero>

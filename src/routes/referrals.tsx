@@ -203,7 +203,7 @@ function ReferralsPage() {
                 {status === "sending" ? "Sending…" : "Send referral"}
                 <Send className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </button>
-              {status === "error" && <p className="text-sm text-destructive">Something went wrong. Please try again or call (417) 598-7587.</p>}
+              {status === "error" && <p className="text-sm text-destructive">We couldn't submit your referral. Please try again in a moment, or call us at (417) 598-7587.</p>}
             </div>
           </form>
         )}

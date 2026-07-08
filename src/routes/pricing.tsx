@@ -75,7 +75,7 @@ const tiers: Tier[] = [
     description: "Custom platform engagement with bespoke modules and dedicated engineering.",
     who: "Organizations building proprietary platforms on top of the Apex stack.",
     modules: ["Bespoke modules", "Dedicated engineering team", "Custom AI systems", "Strategic roadmap", "Co-engineered platform"],
-    outcomes: ["Proprietary capability moats", "Platform built around your business", "Long-term technology partnership"],
+    outcomes: ["Proprietary capability moats", "Platform built around your organization", "Long-term technology partnership"],
     cta: { label: "Engage Apex", to: "/consultation" },
   },
 ];

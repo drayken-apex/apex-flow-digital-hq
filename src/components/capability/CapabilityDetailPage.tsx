@@ -3,6 +3,9 @@ import { Link } from "@tanstack/react-router";
 import {
   ArrowLeft, ArrowUpRight, CheckCircle2, AlertCircle, Sparkles, Calendar, Layers,
   Plus, Minus, Mail, Compass,
+  AlertTriangle, ShieldCheck, HandshakeIcon, Gauge, TrendingUp, Clock, DollarSign,
+  Building2, HeartHandshake, Church, Stethoscope, GraduationCap, Landmark, Factory,
+  Target,
 } from "lucide-react";
 import { CTAButton, Section } from "@/components/site/Section";
 import {

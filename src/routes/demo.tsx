@@ -94,7 +94,7 @@ function DemoPage() {
                   We've got your request.
                 </h2>
                 <p className="mx-auto mt-3 max-w-md text-silver-dim">
-                  A real team member — not an autoresponder — will reach out within one business day to confirm a demo time that works for you. Nothing is scheduled or billed until you say yes.
+                  A real team member — not an autoresponder — will reach out within one business day to confirm a demo time that works for you. Nothing is scheduled or billed until you say yes. In the meantime, <a href="/how-it-works" className="text-primary hover:underline">here's exactly what happens after the demo</a>, from Discovery through launch.
                 </p>
               </div>
             ) : (

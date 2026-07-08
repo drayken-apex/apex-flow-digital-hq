@@ -5,10 +5,10 @@ import { Compass, Map, FileSignature, Wrench, Rocket, TrendingUp } from "lucide-
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
     meta: [
-      { title: "How It Works — Apex Flow Solutions" },
-      { name: "description", content: "The Apex process, end to end: Discovery, Roadmap, Agreement, Build, Launch, and Continuous Improvement." },
-      { property: "og:title", content: "How Apex Works" },
-      { property: "og:description", content: "Six stages from first conversation to long-term partnership." },
+      { title: "How Apex Works — Discovery to Launch in Weeks, Not Quarters" },
+      { name: "description", content: "The six-stage Apex process: Discovery, Roadmap, Agreement, Build, Launch, and Continuous Improvement. Predictable timelines, transparent pricing, and every milestone visible in your portal." },
+      { property: "og:title", content: "How Apex Works — Discovery to Launch" },
+      { property: "og:description", content: "A predictable, instrumented delivery cadence with no black boxes — six stages from first conversation to long-term partnership." },
       { property: "og:url", content: "/how-it-works" },
     ],
     links: [{ rel: "canonical", href: "/how-it-works" }],
@@ -30,8 +30,8 @@ function Page() {
     <>
       <PageHero
         eyebrow="How It Works"
-        title={<>The Apex process, end to end.</>}
-        description="Six stages — designed so your organization always knows what's next."
+        title={<>Discovery to launched platform — in weeks, not quarters.</>}
+        description="Six stages engineered so your organization always knows what's next, what it costs, and what it produces. No black boxes. No surprises. Every milestone visible in your portal in real time."
       >
         <CTAButton to="/consultation">Start Discovery</CTAButton>
       </PageHero>

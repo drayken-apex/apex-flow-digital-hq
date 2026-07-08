@@ -4,23 +4,27 @@ import { ChevronDown } from "lucide-react";
 import { CTAButton, PageHero, Section } from "@/components/site/Section";
 
 const faqs = [
-  { q: "How fast can we get started?", a: "Most automation systems are live within 7–14 days. Custom website projects run 2–6 weeks depending on scope." },
-  { q: "Do you require long-term contracts?", a: "No. Our monthly plans are month-to-month. Annual plans save ~13% but are still cancelable per our terms." },
-  { q: "Does the AI sound robotic?", a: "No. We use natural-voice models tuned to your brand. Customers regularly don't realize they're talking to AI — and we always disclose if asked." },
-  { q: "What happens to my existing CRM / phone system?", a: "We integrate with what you have. If you're on GoHighLevel, ServiceTitan, Jobber, HubSpot, or similar — we'll plug in without rip-and-replace." },
-  { q: "Is my data secure?", a: "Yes. Customer data lives in encrypted systems with role-based access. We never sell, share, or train public models on your data." },
-  { q: "What industries do you serve?", a: "Home services is our launch market — plumbing, HVAC, electrical, roofing, restoration. The platform itself is industry-agnostic and serves small and mid-sized businesses across professional services, wellness, retail, and more. If your business runs on calls, scheduling, and follow-up, we fit." },
-  { q: "Do you build websites only, or also full platforms?", a: "Both. We do one-off marketing websites starting at $2,499 and full custom builds (member portals, integrations, etc.) on a quoted basis." },
-  { q: "Where are you located?", a: "Branson, Missouri. We're a registered Missouri LLC (LC014751477) and operate nationwide." },
+  { q: "How fast can we get started?", a: "Most automation systems are live within 7–14 days. Full platform builds run 2–6 weeks depending on scope. Discovery starts within one business day of your first call." },
+  { q: "What kinds of organizations do you serve?", a: "Businesses, nonprofits, churches, municipalities, contractors, healthcare organizations, educational institutions, manufacturers, and growing organizations of every size. Home services is where the platform was proven first — the underlying architecture is industry-agnostic and calibrates to your sector during Discovery." },
+  { q: "Do you require long-term contracts?", a: "No. Monthly plans are month-to-month with no lock-in. Annual plans save roughly 13% and remain cancellable per our terms. You are never trapped in a system you have outgrown." },
+  { q: "Do we own our platform and our data?", a: "Yes. Every module is documented, observable, and reversible. Your data, identity, and configuration are portable on day one and every day after. If you ever leave, you leave with everything." },
+  { q: "How does implementation actually work?", a: "Six stages — Discovery, Roadmap, Agreement, Build, Launch, and Continuous Improvement. Discovery is always first, always free, and always no-obligation. You see the roadmap before you sign anything." },
+  { q: "Does the AI sound robotic?", a: "No. We use natural-voice models tuned to your brand. Callers regularly do not realize they are talking to AI — and we always disclose if asked. Every interaction is logged, coachable, and improves over time." },
+  { q: "How do you handle security and sensitive data?", a: "Customer data lives in encrypted systems with role-based access, audit logging, and disaster recovery. We never sell data, never share it, and never train public models on it. For healthcare, ministry, or municipal deployments, we scope BAAs and additional controls during Discovery." },
+  { q: "What happens to my existing CRM, phone, or church/donor system?", a: "We integrate with what you have. GoHighLevel, ServiceTitan, Jobber, HubSpot, Salesforce, Planning Center, Breeze, DonorPerfect, QuickBooks — we plug in without rip-and-replace. Where an Apex module clearly replaces a subscription, we migrate the data and shut the old tool off." },
+  { q: "How is pricing structured?", a: "Pricing is organized by organizational maturity — Starter, Growth, Professional, Enterprise, and the full Apex Platform — not by feature gates. You grow into the next tier when the architecture, not the price, calls for it." },
+  { q: "Do you build websites only, or full platforms?", a: "Both. Standalone marketing websites start at $2,499. Full platform builds — CRM, AI, automation, portals, dashboards — are quoted based on the modules your organization needs." },
+  { q: "Where are you located and where do you operate?", a: "Branson, Missouri. We are a Missouri-registered LLC (LC014751477) and operate nationwide. Every engagement is founder-accountable." },
 ];
+
 
 export const Route = createFileRoute("/faq")({
   head: () => ({
     meta: [
-      { title: "FAQ — Apex Flow Solutions" },
-      { name: "description", content: "Common questions about Apex Flow Solutions: pricing, setup, AI agents, integrations, contracts, and more." },
-      { property: "og:title", content: "FAQ — Apex Flow Solutions" },
-      { property: "og:description", content: "Common questions about Apex Flow Solutions." },
+      { title: "FAQ — Apex Flow Solutions Operations Platform" },
+      { name: "description", content: "Answers about pricing, implementation timelines, data ownership, security, integrations, AI, contracts, and which organizations Apex serves — businesses, nonprofits, churches, municipalities, healthcare, education, and more." },
+      { property: "og:title", content: "Apex Flow Solutions — Frequently Asked Questions" },
+      { property: "og:description", content: "Everything organizations ask before Discovery — pricing, timelines, data ownership, security, integrations, and AI." },
       { property: "og:url", content: "/faq" },
     ],
     links: [{ rel: "canonical", href: "/faq" }],
@@ -45,9 +49,9 @@ function Page() {
   return (
     <>
       <PageHero
-        eyebrow="FAQ"
-        title={<>Answers to the questions we get most.</>}
-        description="Still curious? Reach out — we'd rather answer your specific question than make you guess."
+        eyebrow="Frequently asked"
+        title={<>The questions organizations ask before Discovery.</>}
+        description="Straight answers on pricing, timelines, data ownership, security, integrations, and how Apex actually gets built. If your question isn't here, we'd rather answer it directly than have you guess."
       />
       <Section>
         <div className="mx-auto max-w-3xl space-y-3">

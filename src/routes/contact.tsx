@@ -10,17 +10,17 @@ import { submitLead } from "@/lib/leads";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Apex Flow Solutions" },
+      { title: "Contact Apex Flow Solutions — Talk to the Team Building Your Platform" },
       {
         name: "description",
         content:
-          "Get in touch with Apex Flow Solutions. Call (417) 598-7587, email apex@apexflowsolutions.org, or send us a message.",
+          "Reach Apex Flow Solutions directly. Call (417) 598-7587, email apex@apexflowsolutions.org, or send a message — real replies from real people, usually within a few hours during business days.",
       },
       { property: "og:title", content: "Contact — Apex Flow Solutions" },
       {
         property: "og:description",
         content:
-          "Call, email, or message Apex Flow Solutions — premium AI automation and websites.",
+          "Call, email, or message the team behind Apex Flow — the AI-powered operations platform for organizations. Real replies, usually within hours.",
       },
       { property: "og:url", content: "/contact" },
     ],

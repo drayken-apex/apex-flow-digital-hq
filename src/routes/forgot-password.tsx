@@ -69,7 +69,7 @@ function ForgotPassword() {
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="you@business.com"
+                  placeholder="you@company.com"
                   className="w-full rounded-lg border border-white/10 bg-white/[0.02] py-3 pl-10 pr-4 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
                 />
               </div>

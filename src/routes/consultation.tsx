@@ -141,7 +141,7 @@ function Page() {
           <form onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
             <h2 className="font-display text-2xl font-semibold text-silver-bright">Request a slot</h2>
             <p className="mt-2 text-sm text-silver-dim">
-              Tell me a bit about you and when works. I reply personally with a couple of times that fit — no auto-scheduler, no sales sequence, no obligation. Whatever you share stays with us; we don't sell or share your information. Curious what happens after this? <a href="/how-it-works" className="text-primary hover:underline">See the six stages, step by step</a>.
+              Tell me a bit about you and when works. I reply personally with a couple of times that fit — no auto-scheduler, no sales sequence, no obligation. Whatever you share stays with us; we don't sell or share your information. Curious what happens after this? <Link to="/how-it-works" className="text-primary hover:underline">See the six stages, step by step</Link>.
             </p>
 
             <div className="mt-8 grid gap-5 sm:grid-cols-2">

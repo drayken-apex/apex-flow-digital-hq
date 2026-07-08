@@ -385,8 +385,8 @@ function Portal() {
                 <Row label="Phone" value={profile?.phone ?? "—"} />
                 <Row label="Business Address" value="—" />
                 <Row label="Industry" value="—" />
-                <Row label="Success Manager" value="To be assigned" />
-                <Row label="Implementation Engineer" value="To be assigned" />
+                <Row label="Success Manager" value="Assigned after Discovery" />
+                <Row label="Implementation Engineer" value="Assigned after Discovery" />
                 <Row label="Projected Go-Live" value="Within 14 business days" />
               </div>
               <button

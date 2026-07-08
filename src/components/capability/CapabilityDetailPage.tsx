@@ -361,20 +361,20 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
       <Section className="!pt-0">
         <div className="rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-8 md:p-12">
           <h2 className="font-display text-2xl font-semibold text-silver-bright md:text-3xl">
-            Ready to build this into your platform?
+            The next step is a conversation, not a contract.
           </h2>
           <p className="mt-3 max-w-2xl text-silver-dim">
-            Every module Apex builds becomes part of one connected operating system. Start with a short discovery — no commitment, no sales script.
+            Discovery is a short, honest working session — we map how your organization runs today, where {item.title.toLowerCase()} fits inside the wider Apex platform, and what a realistic first phase looks like. No slides. No commitment. You leave with a clearer picture either way.
           </p>
           <div className="mt-7 grid gap-4 md:grid-cols-3">
-            <NextStep to="/contact" icon={Compass} title="Build Your Platform"
-              body="Two-minute interactive builder. Models the right Apex tier for your organization — including this module." />
+            <NextStep to="/consultation" icon={Compass} title="Book a Discovery call"
+              body="A free 20-minute working session. We diagnose what you'd build first — and why — with no sales script." />
             <NextStep to="/pricing" icon={Layers} title="See pricing tiers"
-              body="Maturity-based tiers, what's in each, and where this capability sits." />
+              body="Maturity-based tiers, what's included in each, and where this module sits in the platform." />
             <NextStep
               href={`mailto:apex@apexflowsolutions.org?subject=Question%20about%20${encodeURIComponent(item.title)}`}
               icon={Mail} title="Email the founder"
-              body="One question, one human reply. No demo gate, no sales sequence." />
+              body="One specific question, one human reply. No demo gate, no sales sequence." />
           </div>
         </div>
       </Section>

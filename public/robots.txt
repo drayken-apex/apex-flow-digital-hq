@@ -2,3 +2,12 @@ User-agent: *
 Allow: /
 
 Disallow: /login
+Disallow: /auth
+Disallow: /reset-password
+Disallow: /forgot-password
+Disallow: /portal/
+Disallow: /admin/
+Disallow: /employee/
+Disallow: /partner/
+
+Sitemap: https://www.apexflowsolutions.org/sitemap.xml

@@ -389,30 +389,39 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
       <Section className="border-t border-white/[0.06] pb-32">
         <div className="flex items-end justify-between gap-4 flex-wrap">
           <div>
-            <div className="text-xs uppercase tracking-[0.18em] text-primary/80">More in {area.name}</div>
-            <h2 className="mt-2 font-display text-2xl font-semibold text-silver-bright">Related modules</h2>
+            <div className="text-xs uppercase tracking-[0.18em] text-primary/80">Connects with</div>
+            <h2 className="mt-2 font-display text-2xl font-semibold text-silver-bright">Related capabilities across the platform</h2>
+            <p className="mt-2 max-w-2xl text-sm text-silver-dim">
+              Every Apex module shares the same identity, data, and automation layer. These are the capabilities most often wired alongside {item.title}.
+            </p>
           </div>
           <Link to={indexPath} className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80">
             View all capabilities <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {related.map((r) => (
-            <Link
-              key={r.slug}
-              to={`${basePath}/${r.slug}`}
-              className="group rounded-2xl surface-card surface-card-hover p-5"
-            >
-              <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
-                <r.icon className="h-4 w-4" />
-              </div>
-              <div className="mt-4 font-display text-base font-semibold text-silver-bright">{r.title}</div>
-              <p className="mt-1.5 text-sm leading-relaxed text-silver-dim line-clamp-2">{r.body}</p>
-              <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary opacity-80 group-hover:opacity-100">
-                Open <ArrowUpRight className="h-3 w-3" />
-              </div>
-            </Link>
-          ))}
+          {related.map((r) => {
+            const RIcon = r.item.icon;
+            return (
+              <Link
+                key={r.item.slug}
+                to={`${basePath}/${r.item.slug}`}
+                className="group rounded-2xl surface-card surface-card-hover p-5"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-primary/30 bg-primary/10 text-primary">
+                    <RIcon className="h-4 w-4" />
+                  </div>
+                  <span className="text-[10px] uppercase tracking-[0.14em] text-silver-dim">{r.area.name}</span>
+                </div>
+                <div className="mt-4 font-display text-base font-semibold text-silver-bright">{r.item.title}</div>
+                <p className="mt-1.5 text-sm leading-relaxed text-silver-dim line-clamp-2">{r.item.body}</p>
+                <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-primary opacity-80 group-hover:opacity-100">
+                  Open <ArrowUpRight className="h-3 w-3" />
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </Section>
     </>

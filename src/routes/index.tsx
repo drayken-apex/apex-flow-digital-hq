@@ -196,14 +196,14 @@ function Home() {
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
           eyebrow="The Apex thesis"
-          title="Organizations shouldn't have to stitch together their own software stack."
-          description="The modern organization runs on twenty disconnected tools that don't talk to each other. Apex replaces that fragmentation with one AI-powered operating platform — engineered to enterprise SaaS standards, operated like a long-term partner, and calibrated to the way your team already works."
+          title="You don't need another tool. You need the layer that connects the ones you already have."
+          description="Every leadership team we meet is paying for a CRM, a website platform, a scheduler, an email tool, a phone system, and a productivity suite — and still stitching data between them by hand. Apex is the operating layer underneath: it replaces the tools that overlap, integrates the ones that stay, and gives your team one place to run the work."
         />
         <div className="mt-12 grid gap-5 md:grid-cols-3">
           {[
-            { icon: Layers, title: "One platform, not ten subscriptions", body: "Website, CRM, AI, automation, analytics, portals — unified under one architecture and one accountable team." },
-            { icon: ShieldCheck, title: "Enterprise-grade engineering", body: "Documented, observable, and reversible by design. Built to the standards Stripe, Linear, and Vercel set." },
-            { icon: Sparkles, title: "Long-term partnership", body: "We measure success in years. Quarterly improvement is included — your platform gets sharper, not staler." },
+            { icon: Layers, title: "Replace what overlaps, keep what works", body: "Discovery audits your current stack. We migrate off tools Apex replaces and integrate the ones — Microsoft 365, your ERP, your accounting system — that stay best-in-class." },
+            { icon: ShieldCheck, title: "Engineered, not assembled", body: "Documented, observable, and reversible by design. Built to the standards Stripe, Linear, and Vercel set — not glued together from off-the-shelf plugins." },
+            { icon: Sparkles, title: "A partner, not another vendor", body: "One accountable team owns the platform. Quarterly improvement is included — your system gets sharper each cycle instead of drifting between renewal negotiations." },
           ].map((b) => (
             <div key={b.title} className="rounded-2xl surface-card surface-card-hover p-7">
               <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">

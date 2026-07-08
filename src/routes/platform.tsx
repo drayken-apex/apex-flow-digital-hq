@@ -8,10 +8,10 @@ import {
 export const Route = createFileRoute("/platform")({
   head: () => ({
     meta: [
-      { title: "The Apex Ecosystem — Apex Flow Solutions" },
-      { name: "description", content: "How every Apex capability connects — website, lead capture, CRM, AI receptionist, scheduling, automation, analytics, decision support, executive dashboard, and the Apex Platform." },
-      { property: "og:title", content: "The Apex Ecosystem" },
-      { property: "og:description", content: "One connected operating platform — every capability flows into the next." },
+      { title: "The Apex Ecosystem — AI Operations Platform for Organizations" },
+      { name: "description", content: "See how every Apex capability connects — website, lead capture, CRM, AI receptionist, scheduling, automation, analytics, decision support, and executive dashboard on one AI-powered operations platform." },
+      { property: "og:title", content: "The Apex Ecosystem — One Connected Operating Platform" },
+      { property: "og:description", content: "One AI-powered operations platform. Every module shares the same architecture, identity, and data — so every signal flows from first click to executive insight." },
       { property: "og:url", content: "/platform" },
     ],
     links: [{ rel: "canonical", href: "/platform" }],

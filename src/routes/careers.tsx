@@ -3,6 +3,7 @@ import { useState } from "react";
 import { z } from "zod";
 import { Send } from "lucide-react";
 import { PageHero, Section } from "@/components/site/Section";
+import { ConfirmationCard } from "@/components/site/ConfirmationCard";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/careers")({

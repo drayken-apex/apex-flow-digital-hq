@@ -71,6 +71,42 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
         </div>
       </section>
 
+      {/* PROBLEM — the operational pain this capability resolves */}
+      <Section className="!pb-0">
+        <div className="rounded-2xl border border-amber-400/20 bg-amber-400/[0.03] p-6 md:p-10">
+          <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+            <div>
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-amber-300/90">
+                <AlertTriangle className="h-3.5 w-3.5" /> The problem
+              </div>
+              <h2 className="mt-3 font-display text-2xl font-semibold text-silver-bright">
+                Where organizations lose ground without {item.title.toLowerCase()}.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-silver-dim">
+                Most organizations don't fail here because their team isn't working hard enough. They fail here because the work has outgrown the tools they inherited. {area.name.toLowerCase()} is where that friction shows up first.
+              </p>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {[
+                "Signals get lost between disconnected tools — nothing has one place to live.",
+                "Team members duplicate work because no single source of truth exists.",
+                "Leadership can't see what's actually happening in real time.",
+                "The people you serve feel the gap before you do.",
+              ].map((line) => (
+                <li
+                  key={line}
+                  className="flex items-start gap-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 text-sm leading-relaxed text-silver"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </Section>
+
+
       <Section className="!pb-0">
         <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
           <div className="rounded-2xl border border-primary/20 bg-primary/[0.04] p-6 md:p-8">

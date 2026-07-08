@@ -1669,5 +1669,78 @@ export function getAllCapabilitySlugs() {
   return capabilityAreas.flatMap((a) => a.items.map((i) => i.slug));
 }
 
+/**
+ * Curated cross-area "related capabilities" graph. Each capability points to
+ * 3–4 other modules a visitor would naturally want to explore next — the
+ * connective tissue that makes the platform feel like one ecosystem rather
+ * than a menu of services. When a slug is missing here, the detail page
+ * falls back to same-area siblings.
+ */
+export const RELATED_CAPABILITIES: Record<string, string[]> = {
+  // Digital Presence
+  "website-development": ["seo-local-discovery", "brand-identity", "conversion-optimization", "ai-receptionist"],
+  "seo-local-discovery": ["website-development", "landing-pages", "reputation-management", "revenue-analytics"],
+  "brand-identity": ["website-development", "landing-pages", "conversion-optimization", "reputation-management"],
+  "landing-pages": ["website-development", "seo-local-discovery", "conversion-optimization", "email-automation"],
+  "conversion-optimization": ["landing-pages", "website-development", "revenue-analytics", "sms-automation"],
+  "reputation-management": ["review-automation", "seo-local-discovery", "ai-receptionist", "crm"],
+
+  // Customer Engagement
+  "ai-receptionist": ["appointment-scheduling", "crm", "sms-automation", "workflow-automation"],
+  "ai-phone-systems": ["ai-receptionist", "sms-automation", "crm", "workflow-automation"],
+  "sms-automation": ["email-automation", "crm", "workflow-automation", "ai-receptionist"],
+  "email-automation": ["sms-automation", "crm", "workflow-automation", "landing-pages"],
+  "live-chat": ["ai-receptionist", "crm", "customer-portal", "sms-automation"],
+  "appointment-scheduling": ["ai-receptionist", "crm", "dispatch", "workflow-automation"],
+  "review-automation": ["reputation-management", "crm", "sms-automation", "seo-local-discovery"],
+
+  // Operations Platform
+  "crm": ["workflow-automation", "appointment-scheduling", "customer-portal", "revenue-analytics"],
+  "workflow-automation": ["crm", "sms-automation", "email-automation", "automation-engines"],
+  "scheduling": ["appointment-scheduling", "dispatch", "team-portal", "crm"],
+  "dispatch": ["scheduling", "team-portal", "crm", "mobile-apps"],
+  "customer-portal": ["crm", "invoicing", "appointment-scheduling", "identity-management"],
+  "team-portal": ["crm", "scheduling", "dispatch", "internal-operations"],
+  "invoicing": ["crm", "customer-portal", "revenue-analytics", "workflow-automation"],
+  "internal-operations": ["workflow-automation", "team-portal", "api-integrations", "custom-software"],
+
+  // Business Intelligence
+  "executive-dashboards": ["revenue-analytics", "kpi-monitoring", "ai-decision-support", "operational-reporting"],
+  "revenue-analytics": ["executive-dashboards", "forecasting", "crm", "conversion-optimization"],
+  "kpi-monitoring": ["executive-dashboards", "operational-reporting", "revenue-analytics", "ai-decision-support"],
+  "forecasting": ["revenue-analytics", "ai-decision-support", "executive-dashboards", "kpi-monitoring"],
+  "ai-decision-support": ["executive-dashboards", "forecasting", "revenue-analytics", "ai-systems"],
+  "operational-reporting": ["executive-dashboards", "kpi-monitoring", "revenue-analytics", "crm"],
+
+  // Engineering
+  "custom-software": ["api-integrations", "internal-platforms", "ai-systems", "automation-engines"],
+  "ai-systems": ["custom-software", "ai-decision-support", "automation-engines", "api-integrations"],
+  "api-integrations": ["custom-software", "workflow-automation", "crm", "automation-engines"],
+  "internal-platforms": ["custom-software", "team-portal", "api-integrations", "ai-systems"],
+  "mobile-apps": ["custom-software", "team-portal", "dispatch", "api-integrations"],
+  "automation-engines": ["workflow-automation", "api-integrations", "ai-systems", "custom-software"],
+
+  // Infrastructure
+  "cloud-hosting": ["security", "monitoring", "disaster-recovery", "managed-infrastructure"],
+  "security": ["identity-management", "monitoring", "cloud-hosting", "disaster-recovery"],
+  "monitoring": ["cloud-hosting", "security", "disaster-recovery", "managed-infrastructure"],
+  "disaster-recovery": ["cloud-hosting", "security", "monitoring", "managed-infrastructure"],
+  "identity-management": ["security", "customer-portal", "team-portal", "cloud-hosting"],
+  "managed-infrastructure": ["cloud-hosting", "security", "monitoring", "disaster-recovery"],
+};
+
+/** Resolve a slug's curated related capabilities to full detail + area records. */
+export function getRelatedCapabilities(slug: string) {
+  const canonical = resolveServiceSlug(slug);
+  const slugs = RELATED_CAPABILITIES[canonical] ?? [];
+  const out: { item: CapabilityDetail; area: CapabilityArea }[] = [];
+  for (const s of slugs) {
+    const found = getCapabilityBySlug(s);
+    if (found) out.push({ item: found.item, area: found.area });
+  }
+  return out;
+}
+
 export { HONEST_PRICING_NOTE };
+
 

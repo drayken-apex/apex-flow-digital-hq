@@ -14,19 +14,50 @@ export const Route = createFileRoute("/capabilities/$slug")({
     const { item, area } = loaderData;
     const title = `${item.title} — Apex Capabilities`;
     const description = item.realTalk;
+    const url = `https://www.apexflowsolutions.org/services/${item.slug}`;
     return {
       meta: [
         { title },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        { property: "og:url", content: `https://www.apexflowsolutions.org/services/${item.slug}` },
+        { property: "og:url", content: url },
+        { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+        { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
         { name: "keywords", content: `${item.title}, ${area.name}, Apex Flow Solutions` },
       ],
       // Canonical is the /services/* URL — that's the public marketing surface.
-      links: [{ rel: "canonical", href: `https://www.apexflowsolutions.org/services/${item.slug}` }],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: item.title,
+            description,
+            provider: { "@type": "Organization", name: "Apex Flow Solutions LLC", url: "https://www.apexflowsolutions.org" },
+            serviceType: area.name,
+            areaServed: "US",
+            url,
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://www.apexflowsolutions.org/" },
+              { "@type": "ListItem", position: 2, name: "Capabilities", item: "https://www.apexflowsolutions.org/capabilities" },
+              { "@type": "ListItem", position: 3, name: item.title, item: url },
+            ],
+          }),
+        },
+      ],
     };
   },
+
   notFoundComponent: () => (
     <Section className="py-32 text-center">
       <h1 className="font-display text-3xl text-silver-bright">Capability not found</h1>

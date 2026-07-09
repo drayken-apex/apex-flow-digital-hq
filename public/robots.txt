@@ -1,13 +1,30 @@
+# robots.txt for apexflowsolutions.org
+# https://www.robotstxt.org/robotstxt.html
+
 User-agent: *
 Allow: /
 
+# Authentication routes
 Disallow: /login
 Disallow: /auth
 Disallow: /reset-password
 Disallow: /forgot-password
+
+# Authenticated app areas
 Disallow: /portal/
 Disallow: /admin/
 Disallow: /employee/
 Disallow: /partner/
+Disallow: /workforce/
+
+# Internal endpoints
+Disallow: /api/
+Disallow: /email/
+Disallow: /lovable/
+
+# Redirect stubs (canonical destinations are indexed instead)
+Disallow: /referral
+Disallow: /ecosystem
+Disallow: /services
 
 Sitemap: https://www.apexflowsolutions.org/sitemap.xml

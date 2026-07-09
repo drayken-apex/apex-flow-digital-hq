@@ -15,6 +15,8 @@ export const Route = createFileRoute("/referrals")({
       { property: "og:title", content: "Refer a Friend — Apex Flow Solutions" },
       { property: "og:description", content: "Refer someone to Apex Flow and earn a personal thank-you." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/referrals" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/referrals" }],
   }),

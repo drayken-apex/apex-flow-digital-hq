@@ -33,6 +33,8 @@ export const Route = createFileRoute("/resources")({
           "A growing library of playbooks, calculators, videos, and templates for organizations of every size — businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers.",
       },
       { property: "og:url", content: "https://www.apexflowsolutions.org/resources" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/resources" }],
   }),

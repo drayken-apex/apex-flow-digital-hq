@@ -9,6 +9,8 @@ export const Route = createFileRoute("/terms")({
       { property: "og:title", content: "Terms of Service — Apex Flow Solutions" },
       { property: "og:description", content: "Terms governing the use of Apex Flow Solutions services." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/terms" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/terms" }],
   }),

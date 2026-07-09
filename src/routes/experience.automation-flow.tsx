@@ -31,6 +31,8 @@ export const Route = createFileRoute("/experience/automation-flow")({
           "Click through the Apex automation workflow — lead, CRM, AI, scheduling, follow-up, reviews, analytics.",
       },
       { property: "og:url", content: "https://www.apexflowsolutions.org/experience/automation-flow" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/experience/automation-flow" }],
   }),

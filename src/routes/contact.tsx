@@ -23,6 +23,8 @@ export const Route = createFileRoute("/contact")({
           "Call, email, or message the team behind Apex Flow — the AI-powered operations platform for organizations. Real replies, usually within hours.",
       },
       { property: "og:url", content: "https://www.apexflowsolutions.org/contact" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/contact" }],
   }),

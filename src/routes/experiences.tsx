@@ -10,6 +10,8 @@ export const Route = createFileRoute("/experiences")({
       { property: "og:title", content: "Apex Experiences" },
       { property: "og:description", content: "See Apex work — before you ever talk to us." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/experiences" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/experiences" }],
   }),

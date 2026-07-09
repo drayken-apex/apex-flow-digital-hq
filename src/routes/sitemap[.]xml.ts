@@ -80,7 +80,9 @@ export const Route = createFileRoute("/sitemap.xml")({
         return new Response(xml, {
           headers: {
             "Content-Type": "application/xml; charset=utf-8",
-            "Cache-Control": "public, max-age=3600",
+            // Browsers: fresh for 1h. CDN edge: fresh for 6h, serve stale up to 24h while revalidating.
+            "Cache-Control": "public, max-age=3600, s-maxage=21600, stale-while-revalidate=86400",
+            "X-Robots-Tag": "noindex",
           },
         });
       },

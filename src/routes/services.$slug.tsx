@@ -14,18 +14,49 @@ export const Route = createFileRoute("/services/$slug")({
     const { item, area, canonicalSlug } = loaderData;
     const title = `${item.title} — Apex Flow Solutions`;
     const description = item.realTalk;
+    const url = `https://www.apexflowsolutions.org/services/${canonicalSlug}`;
     return {
       meta: [
         { title },
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        { property: "og:url", content: `https://www.apexflowsolutions.org/services/${canonicalSlug}` },
+        { property: "og:url", content: url },
+        { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+        { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
         { name: "keywords", content: `${item.title}, ${area.name}, Apex Flow Solutions` },
       ],
-      links: [{ rel: "canonical", href: `https://www.apexflowsolutions.org/services/${canonicalSlug}` }],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Service",
+            name: item.title,
+            description,
+            provider: { "@type": "Organization", name: "Apex Flow Solutions LLC", url: "https://www.apexflowsolutions.org" },
+            serviceType: area.name,
+            areaServed: "US",
+            url,
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              { "@type": "ListItem", position: 1, name: "Home", item: "https://www.apexflowsolutions.org/" },
+              { "@type": "ListItem", position: 2, name: "Services", item: "https://www.apexflowsolutions.org/capabilities" },
+              { "@type": "ListItem", position: 3, name: item.title, item: url },
+            ],
+          }),
+        },
+      ],
     };
   },
+
   notFoundComponent: () => (
     <Section className="py-32 text-center">
       <h1 className="font-display text-3xl text-silver-bright">Service not found</h1>

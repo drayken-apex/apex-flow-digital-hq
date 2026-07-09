@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { capabilityAreas } from "@/lib/capabilities-catalog";
 
 const BASE_URL = "https://www.apexflowsolutions.org";
 
@@ -51,6 +52,12 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/cookies", changefreq: "yearly", priority: "0.3" },
           { path: "/accessibility", changefreq: "yearly", priority: "0.3" },
         ];
+
+        for (const area of capabilityAreas) {
+          for (const item of area.items) {
+            entries.push({ path: `/capabilities/${item.slug}`, changefreq: "monthly", priority: "0.7" });
+          }
+        }
 
         const urls = entries.map((e) =>
           [

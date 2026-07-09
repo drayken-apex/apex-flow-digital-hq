@@ -13,6 +13,8 @@ export const Route = createFileRoute("/platform")({
       { property: "og:title", content: "The Apex Ecosystem — One Connected Operating Platform" },
       { property: "og:description", content: "One AI-powered operations platform. Every module shares the same architecture, identity, and data — so every signal flows from first click to executive insight." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/platform" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/platform" }],
   }),

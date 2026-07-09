@@ -31,6 +31,8 @@ export const Route = createFileRoute("/faq")({
       { property: "og:title", content: "Apex Flow Solutions — Frequently Asked Questions" },
       { property: "og:description", content: "Everything organizations ask before Discovery — pricing, timelines, data ownership, security, integrations, and AI." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/faq" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/faq" }],
     scripts: [{

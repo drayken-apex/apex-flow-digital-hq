@@ -10,6 +10,8 @@ export const Route = createFileRoute("/flow-pillars")({
       { property: "og:title", content: "Flow Pillars" },
       { property: "og:description", content: "Foundation, Growth, Domination, Infinity, International — where your organization fits today." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/flow-pillars" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/flow-pillars" }],
   }),

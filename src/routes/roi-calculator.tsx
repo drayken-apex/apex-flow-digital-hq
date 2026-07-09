@@ -20,6 +20,8 @@ export const Route = createFileRoute("/roi-calculator")({
           "Calculate missed-call revenue loss and projected recovery with Apex Flow.",
       },
       { property: "og:url", content: "https://www.apexflowsolutions.org/roi-calculator" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/roi-calculator" }],
   }),

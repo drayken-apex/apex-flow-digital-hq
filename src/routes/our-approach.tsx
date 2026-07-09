@@ -10,6 +10,8 @@ export const Route = createFileRoute("/our-approach")({
       { property: "og:title", content: "Our Approach — Apex Flow Solutions" },
       { property: "og:description", content: "Seven principles that govern every system Apex ships." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/our-approach" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/our-approach" }],
   }),

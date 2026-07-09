@@ -24,6 +24,8 @@ export const Route = createFileRoute("/about")({
           "Founder-led. Missouri-registered. Built to give every organization the operating platform normally reserved for venture-backed enterprises.",
       },
       { property: "og:url", content: "https://www.apexflowsolutions.org/about" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/about" }],
   }),

@@ -9,6 +9,8 @@ export const Route = createFileRoute("/accessibility")({
       { property: "og:title", content: "Accessibility — Apex Flow Solutions" },
       { property: "og:description", content: "Our commitment to building accessible digital experiences." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/accessibility" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/accessibility" }],
   }),

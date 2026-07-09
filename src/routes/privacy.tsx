@@ -9,6 +9,8 @@ export const Route = createFileRoute("/privacy")({
       { property: "og:title", content: "Privacy Policy — Apex Flow Solutions" },
       { property: "og:description", content: "How Apex Flow Solutions collects, uses, and protects your information." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/privacy" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/privacy" }],
   }),

@@ -10,6 +10,8 @@ export const Route = createFileRoute("/tools")({
       { property: "og:title", content: "Apex Tools" },
       { property: "og:description", content: "Interactive tools to help your organization decide what to improve next." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/tools" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/tools" }],
   }),

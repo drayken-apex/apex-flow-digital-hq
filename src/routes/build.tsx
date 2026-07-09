@@ -21,6 +21,8 @@ export const Route = createFileRoute("/build")({
           "An interactive platform onboarding flow that maps your industry, size, software, and goals to the right Apex stack.",
       },
       { property: "og:url", content: "https://www.apexflowsolutions.org/build" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/build" }],
   }),

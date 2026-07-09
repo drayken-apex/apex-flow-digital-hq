@@ -34,6 +34,8 @@ export const Route = createFileRoute("/experience/website-build")({
           "An interactive look at how Apex transforms a blank canvas into a launched, optimized website.",
       },
       { property: "og:url", content: "https://www.apexflowsolutions.org/experience/website-build" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/experience/website-build" }],
   }),

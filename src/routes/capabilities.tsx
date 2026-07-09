@@ -11,6 +11,8 @@ export const Route = createFileRoute("/capabilities")({
       { property: "og:title", content: "Apex Capabilities — One Connected Platform" },
       { property: "og:description", content: "Every Apex product is a module inside one connected operating platform." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/capabilities" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/capabilities" }],
   }),

@@ -10,6 +10,8 @@ export const Route = createFileRoute("/how-it-works")({
       { property: "og:title", content: "How Apex Works — Discovery to Launch" },
       { property: "og:description", content: "A predictable, instrumented delivery cadence with no black boxes — six stages from first conversation to long-term partnership." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/how-it-works" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/how-it-works" }],
   }),

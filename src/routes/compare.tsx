@@ -18,6 +18,8 @@ export const Route = createFileRoute("/compare")({
           "See how Apex Website Development, AI, and Automation outperform traditional approaches.",
       },
       { property: "og:url", content: "https://www.apexflowsolutions.org/compare" },
+      { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
+      { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
     ],
     links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/compare" }],
   }),

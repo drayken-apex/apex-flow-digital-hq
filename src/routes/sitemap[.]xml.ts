@@ -4,67 +4,87 @@ import { capabilityAreas } from "@/lib/capabilities-catalog";
 
 const BASE_URL = "https://www.apexflowsolutions.org";
 
+// Per-URL lastmod is only useful to Google when it's accurate. We track the
+// last meaningful content change per route below. Update these when a route's
+// visible content changes; leave others alone so crawl signals stay honest.
+// Dates use W3C Datetime (YYYY-MM-DD) per sitemaps.org.
+const DEFAULT_LASTMOD = "2026-07-09";
+const CAPABILITY_LASTMOD = "2026-07-09";
+
 interface SitemapEntry {
   path: string;
+  lastmod: string;
   changefreq?: "always" | "hourly" | "daily" | "weekly" | "monthly" | "yearly" | "never";
   priority?: string;
+}
+
+function escapeXml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
       GET: async () => {
-        const lastmod = new Date().toISOString().slice(0, 10);
-
         const entries: SitemapEntry[] = [
-          { path: "/", changefreq: "weekly", priority: "1.0" },
-          { path: "/how-it-works", changefreq: "monthly", priority: "0.9" },
-          { path: "/capabilities", changefreq: "monthly", priority: "0.9" },
-          { path: "/flow-pillars", changefreq: "monthly", priority: "0.9" },
-          { path: "/our-approach", changefreq: "monthly", priority: "0.8" },
-          { path: "/proof", changefreq: "monthly", priority: "0.8" },
-          { path: "/knowledge", changefreq: "weekly", priority: "0.7" },
-          { path: "/experiences", changefreq: "monthly", priority: "0.7" },
-          { path: "/tools", changefreq: "monthly", priority: "0.7" },
-          { path: "/platform", changefreq: "monthly", priority: "0.9" },
-          { path: "/build", changefreq: "monthly", priority: "0.9" },
-          { path: "/roi-calculator", changefreq: "monthly", priority: "0.9" },
-          { path: "/transformation", changefreq: "monthly", priority: "0.8" },
-          { path: "/experience/website-build", changefreq: "monthly", priority: "0.8" },
-          { path: "/experience/ai-call", changefreq: "monthly", priority: "0.8" },
-          { path: "/experience/automation-flow", changefreq: "monthly", priority: "0.8" },
-          { path: "/compare", changefreq: "monthly", priority: "0.8" },
-          { path: "/why-apex", changefreq: "monthly", priority: "0.8" },
-          { path: "/industries", changefreq: "monthly", priority: "0.8" },
-          { path: "/pricing", changefreq: "monthly", priority: "0.9" },
-          { path: "/about", changefreq: "monthly", priority: "0.7" },
-          { path: "/contact", changefreq: "monthly", priority: "0.7" },
-          { path: "/demo", changefreq: "monthly", priority: "0.9" },
-          { path: "/consultation", changefreq: "monthly", priority: "0.8" },
-          { path: "/faq", changefreq: "monthly", priority: "0.6" },
-          { path: "/blog", changefreq: "weekly", priority: "0.5" },
-          { path: "/resources", changefreq: "monthly", priority: "0.5" },
-          { path: "/careers", changefreq: "monthly", priority: "0.4" },
-          { path: "/partners", changefreq: "monthly", priority: "0.4" },
-          { path: "/referrals", changefreq: "monthly", priority: "0.5" },
-          { path: "/privacy", changefreq: "yearly", priority: "0.3" },
-          { path: "/terms", changefreq: "yearly", priority: "0.3" },
-          { path: "/cookies", changefreq: "yearly", priority: "0.3" },
-          { path: "/accessibility", changefreq: "yearly", priority: "0.3" },
+          { path: "/", lastmod: "2026-07-09", changefreq: "weekly", priority: "1.0" },
+          { path: "/how-it-works", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.9" },
+          { path: "/capabilities", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.9" },
+          { path: "/flow-pillars", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.9" },
+          { path: "/our-approach", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.8" },
+          { path: "/proof", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.8" },
+          { path: "/knowledge", lastmod: "2026-07-05", changefreq: "weekly", priority: "0.7" },
+          { path: "/experiences", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.7" },
+          { path: "/tools", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.7" },
+          { path: "/platform", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.9" },
+          { path: "/build", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.9" },
+          { path: "/roi-calculator", lastmod: "2026-07-07", changefreq: "monthly", priority: "0.9" },
+          { path: "/transformation", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.8" },
+          { path: "/experience/website-build", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.8" },
+          { path: "/experience/ai-call", lastmod: "2026-07-07", changefreq: "monthly", priority: "0.8" },
+          { path: "/experience/automation-flow", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.8" },
+          { path: "/compare", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.8" },
+          { path: "/why-apex", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.8" },
+          { path: "/industries", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.8" },
+          { path: "/pricing", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.9" },
+          { path: "/about", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.7" },
+          { path: "/contact", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.7" },
+          { path: "/demo", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.9" },
+          { path: "/consultation", lastmod: "2026-07-07", changefreq: "monthly", priority: "0.8" },
+          { path: "/faq", lastmod: "2026-07-08", changefreq: "monthly", priority: "0.6" },
+          { path: "/blog", lastmod: "2026-07-08", changefreq: "weekly", priority: "0.5" },
+          { path: "/resources", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.5" },
+          { path: "/careers", lastmod: "2026-07-07", changefreq: "monthly", priority: "0.4" },
+          { path: "/partners", lastmod: "2026-07-05", changefreq: "monthly", priority: "0.4" },
+          { path: "/referrals", lastmod: "2026-07-07", changefreq: "monthly", priority: "0.5" },
+          { path: "/privacy", lastmod: "2026-07-05", changefreq: "yearly", priority: "0.3" },
+          { path: "/terms", lastmod: "2026-07-05", changefreq: "yearly", priority: "0.3" },
+          { path: "/cookies", lastmod: "2026-07-05", changefreq: "yearly", priority: "0.3" },
+          { path: "/accessibility", lastmod: "2026-07-05", changefreq: "yearly", priority: "0.3" },
         ];
 
         for (const area of capabilityAreas) {
           for (const item of area.items) {
             // Canonical marketing surface is /services/$slug (see capabilities.$slug.tsx head())
-            entries.push({ path: `/services/${item.slug}`, changefreq: "monthly", priority: "0.7" });
+            entries.push({
+              path: `/services/${item.slug}`,
+              lastmod: CAPABILITY_LASTMOD,
+              changefreq: "monthly",
+              priority: "0.7",
+            });
           }
         }
 
         const urls = entries.map((e) =>
           [
             `  <url>`,
-            `    <loc>${BASE_URL}${e.path}</loc>`,
-            `    <lastmod>${lastmod}</lastmod>`,
+            `    <loc>${escapeXml(`${BASE_URL}${e.path}`)}</loc>`,
+            `    <lastmod>${e.lastmod || DEFAULT_LASTMOD}</lastmod>`,
             e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
             e.priority ? `    <priority>${e.priority}</priority>` : null,
             `  </url>`,

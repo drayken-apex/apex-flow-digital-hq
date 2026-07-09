@@ -90,6 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#0a0d14" },
+      { name: "google-site-verification", content: "5-Xq-9A0e_6ZHl-tTIfYFyOXMtEQzvBA_tVpMRMHtkg" },
       { title: "Apex Flow Solutions — AI-Powered Operations Platform for Organizations" },
       {
         name: "description",

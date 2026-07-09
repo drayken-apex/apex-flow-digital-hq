@@ -55,7 +55,8 @@ export const Route = createFileRoute("/sitemap.xml")({
 
         for (const area of capabilityAreas) {
           for (const item of area.items) {
-            entries.push({ path: `/capabilities/${item.slug}`, changefreq: "monthly", priority: "0.7" });
+            // Canonical marketing surface is /services/$slug (see capabilities.$slug.tsx head())
+            entries.push({ path: `/services/${item.slug}`, changefreq: "monthly", priority: "0.7" });
           }
         }
 

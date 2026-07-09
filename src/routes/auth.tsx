@@ -17,7 +17,7 @@ export const Route = createFileRoute("/auth")({
       },
       { name: "robots", content: "noindex" },
     ],
-    links: [{ rel: "canonical", href: "/auth" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/auth" }],
   }),
   component: AuthPage,
 });

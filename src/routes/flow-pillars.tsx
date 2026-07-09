@@ -9,9 +9,9 @@ export const Route = createFileRoute("/flow-pillars")({
       { name: "description", content: "The five Flow Pillars represent organizational size, complexity, and preparation — not service packages. Organizations grow upward over time." },
       { property: "og:title", content: "Flow Pillars" },
       { property: "og:description", content: "Foundation, Growth, Domination, Infinity, International — where your organization fits today." },
-      { property: "og:url", content: "/flow-pillars" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/flow-pillars" },
     ],
-    links: [{ rel: "canonical", href: "/flow-pillars" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/flow-pillars" }],
   }),
   component: Page,
 });

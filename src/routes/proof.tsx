@@ -11,9 +11,9 @@ export const Route = createFileRoute("/proof")({
       { name: "description", content: "Testimonials, case studies, trust metrics, and founder transparency. The Apex trust center." },
       { property: "og:title", content: "Proof — Apex Trust Center" },
       { property: "og:description", content: "Trust, testimonials, case studies, and transparency." },
-      { property: "og:url", content: "/proof" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/proof" },
     ],
-    links: [{ rel: "canonical", href: "/proof" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/proof" }],
   }),
   component: Page,
 });

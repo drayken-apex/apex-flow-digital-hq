@@ -12,9 +12,9 @@ export const Route = createFileRoute("/platform")({
       { name: "description", content: "See how every Apex capability connects — website, lead capture, CRM, AI receptionist, scheduling, automation, analytics, decision support, and executive dashboard on one AI-powered operations platform." },
       { property: "og:title", content: "The Apex Ecosystem — One Connected Operating Platform" },
       { property: "og:description", content: "One AI-powered operations platform. Every module shares the same architecture, identity, and data — so every signal flows from first click to executive insight." },
-      { property: "og:url", content: "/platform" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/platform" },
     ],
-    links: [{ rel: "canonical", href: "/platform" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/platform" }],
   }),
   component: Page,
 });

@@ -25,9 +25,9 @@ export const Route = createFileRoute("/transformation")({
         content:
           "How Apex transforms day-to-day operations from manual chaos into measured, automated growth.",
       },
-      { property: "og:url", content: "/transformation" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/transformation" },
     ],
-    links: [{ rel: "canonical", href: "/transformation" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/transformation" }],
   }),
   component: TransformationPage,
 });

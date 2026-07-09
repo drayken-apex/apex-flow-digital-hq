@@ -30,9 +30,9 @@ export const Route = createFileRoute("/faq")({
       { name: "description", content: "Answers about pricing, implementation timelines, data ownership, security, integrations, AI, contracts, and which organizations Apex serves — businesses, nonprofits, churches, municipalities, healthcare, education, and more." },
       { property: "og:title", content: "Apex Flow Solutions — Frequently Asked Questions" },
       { property: "og:description", content: "Everything organizations ask before Discovery — pricing, timelines, data ownership, security, integrations, and AI." },
-      { property: "og:url", content: "/faq" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/faq" },
     ],
-    links: [{ rel: "canonical", href: "/faq" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/faq" }],
     scripts: [{
       type: "application/ld+json",
       children: JSON.stringify({

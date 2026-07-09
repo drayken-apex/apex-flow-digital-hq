@@ -9,9 +9,9 @@ export const Route = createFileRoute("/how-it-works")({
       { name: "description", content: "The six-stage Apex process: Discovery, Roadmap, Agreement, Build, Launch, and Continuous Improvement. Predictable timelines, transparent pricing, and every milestone visible in your portal." },
       { property: "og:title", content: "How Apex Works — Discovery to Launch" },
       { property: "og:description", content: "A predictable, instrumented delivery cadence with no black boxes — six stages from first conversation to long-term partnership." },
-      { property: "og:url", content: "/how-it-works" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/how-it-works" },
     ],
-    links: [{ rel: "canonical", href: "/how-it-works" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/how-it-works" }],
   }),
   component: Page,
 });

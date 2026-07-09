@@ -8,9 +8,9 @@ export const Route = createFileRoute("/blog")({
       { name: "description", content: "Strategy, playbooks, and case studies for organizations adopting AI and automation — businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers." },
       { property: "og:title", content: "Apex Flow Blog — Playbooks for AI-Powered Operations" },
       { property: "og:description", content: "Strategy, playbooks, and case studies for organizations running daily operations on AI and automation." },
-      { property: "og:url", content: "/blog" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/blog" },
     ],
-    links: [{ rel: "canonical", href: "/blog" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/blog" }],
   }),
   component: () => (
     <>

@@ -20,11 +20,11 @@ export const Route = createFileRoute("/capabilities/$slug")({
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        { property: "og:url", content: `/services/${item.slug}` },
+        { property: "og:url", content: `https://www.apexflowsolutions.org/services/${item.slug}` },
         { name: "keywords", content: `${item.title}, ${area.name}, Apex Flow Solutions` },
       ],
       // Canonical is the /services/* URL — that's the public marketing surface.
-      links: [{ rel: "canonical", href: `/services/${item.slug}` }],
+      links: [{ rel: "canonical", href: `https://www.apexflowsolutions.org/services/${item.slug}` }],
     };
   },
   notFoundComponent: () => (

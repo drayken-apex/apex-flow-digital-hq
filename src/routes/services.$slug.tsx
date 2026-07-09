@@ -20,10 +20,10 @@ export const Route = createFileRoute("/services/$slug")({
         { name: "description", content: description },
         { property: "og:title", content: title },
         { property: "og:description", content: description },
-        { property: "og:url", content: `/services/${canonicalSlug}` },
+        { property: "og:url", content: `https://www.apexflowsolutions.org/services/${canonicalSlug}` },
         { name: "keywords", content: `${item.title}, ${area.name}, Apex Flow Solutions` },
       ],
-      links: [{ rel: "canonical", href: `/services/${canonicalSlug}` }],
+      links: [{ rel: "canonical", href: `https://www.apexflowsolutions.org/services/${canonicalSlug}` }],
     };
   },
   notFoundComponent: () => (

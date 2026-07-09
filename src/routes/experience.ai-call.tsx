@@ -33,9 +33,9 @@ export const Route = createFileRoute("/experience/ai-call")({
         content:
           "Step-by-step interactive walkthrough of how Apex AI handles a customer call end-to-end.",
       },
-      { property: "og:url", content: "/experience/ai-call" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/experience/ai-call" },
     ],
-    links: [{ rel: "canonical", href: "/experience/ai-call" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/experience/ai-call" }],
   }),
   component: AICallExperience,
 });

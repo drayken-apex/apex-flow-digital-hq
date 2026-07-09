@@ -13,9 +13,9 @@ export const Route = createFileRoute("/consultation")({
       { name: "description", content: "Book a free 20-minute consultation. We'll map your fastest path to ROI and recommend the system to deploy first." },
       { property: "og:title", content: "Free Consultation — Apex Flow Solutions" },
       { property: "og:description", content: "A free 20-minute strategy call — no slides, no pressure." },
-      { property: "og:url", content: "/consultation" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/consultation" },
     ],
-    links: [{ rel: "canonical", href: "/consultation" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/consultation" }],
   }),
   component: Page,
 });

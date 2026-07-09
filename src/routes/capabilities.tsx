@@ -10,9 +10,9 @@ export const Route = createFileRoute("/capabilities")({
       { name: "description", content: "Every product inside the Apex operating platform — Digital Presence, Customer Engagement, Operations, Business Intelligence, Engineering, and Infrastructure." },
       { property: "og:title", content: "Apex Capabilities — One Connected Platform" },
       { property: "og:description", content: "Every Apex product is a module inside one connected operating platform." },
-      { property: "og:url", content: "/capabilities" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/capabilities" },
     ],
-    links: [{ rel: "canonical", href: "/capabilities" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/capabilities" }],
   }),
   component: Page,
 });

@@ -13,9 +13,9 @@ export const Route = createFileRoute("/pricing")({
       },
       { property: "og:title", content: "Pricing — Apex Flow Solutions" },
       { property: "og:description", content: "Platform pricing by organizational maturity — one AI-powered operations platform, priced to scale with you, not against you." },
-      { property: "og:url", content: "/pricing" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/pricing" },
     ],
-    links: [{ rel: "canonical", href: "/pricing" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/pricing" }],
   }),
   component: PricingPage,
 });

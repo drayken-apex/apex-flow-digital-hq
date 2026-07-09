@@ -53,6 +53,12 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/accessibility", changefreq: "yearly", priority: "0.3" },
         ];
 
+        for (const area of capabilityAreas) {
+          for (const item of area.items) {
+            entries.push({ path: `/capabilities/${item.slug}`, changefreq: "monthly", priority: "0.7" });
+          }
+        }
+
         const urls = entries.map((e) =>
           [
             `  <url>`,

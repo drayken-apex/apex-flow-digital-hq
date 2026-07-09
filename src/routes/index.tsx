@@ -42,9 +42,9 @@ export const Route = createFileRoute("/")({
         content:
           "One AI-powered operating platform replacing 10+ disconnected tools — built for organizations that run on people, not paperwork.",
       },
-      { property: "og:url", content: "/" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/" },
     ],
-    links: [{ rel: "canonical", href: "/" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/" }],
     scripts: [
       {
         type: "application/ld+json",

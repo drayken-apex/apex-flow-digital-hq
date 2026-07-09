@@ -20,9 +20,9 @@ export const Route = createFileRoute("/build")({
         content:
           "An interactive platform onboarding flow that maps your industry, size, software, and goals to the right Apex stack.",
       },
-      { property: "og:url", content: "/build" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/build" },
     ],
-    links: [{ rel: "canonical", href: "/build" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/build" }],
   }),
   component: BuildPage,
 });

@@ -9,9 +9,9 @@ export const Route = createFileRoute("/tools")({
       { name: "description", content: "Free interactive tools — Solution Builder, ROI Calculator, and future assessments — to clarify what your organization needs." },
       { property: "og:title", content: "Apex Tools" },
       { property: "og:description", content: "Interactive tools to help your organization decide what to improve next." },
-      { property: "og:url", content: "/tools" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/tools" },
     ],
-    links: [{ rel: "canonical", href: "/tools" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/tools" }],
   }),
   component: Page,
 });

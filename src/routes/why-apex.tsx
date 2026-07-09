@@ -26,9 +26,9 @@ export const Route = createFileRoute("/why-apex")({
         content:
           "An executive-level answer to the question every serious operator asks before signing.",
       },
-      { property: "og:url", content: "/why-apex" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/why-apex" },
     ],
-    links: [{ rel: "canonical", href: "/why-apex" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/why-apex" }],
   }),
   component: WhyApexPage,
 });

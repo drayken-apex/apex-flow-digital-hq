@@ -13,9 +13,9 @@ export const Route = createFileRoute("/careers")({
       { name: "description", content: "Join the team building the AI-powered operations platform for businesses, nonprofits, churches, municipalities, healthcare, education, and manufacturers. Engineering, design, AI, and operations roles." },
       { property: "og:title", content: "Careers — Apex Flow Solutions" },
       { property: "og:description", content: "Help build the AI-powered operations platform for organizations of every kind. Engineering, design, AI, and operations." },
-      { property: "og:url", content: "/careers" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/careers" },
     ],
-    links: [{ rel: "canonical", href: "/careers" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/careers" }],
   }),
   component: CareersPage,
 });

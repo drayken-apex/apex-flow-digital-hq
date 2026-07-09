@@ -41,9 +41,9 @@ export const Route = createFileRoute("/industries")({
         content:
           "Calibrated to your sector — home services, nonprofits, churches, municipalities, healthcare, education, manufacturing, professional services, and more.",
       },
-      { property: "og:url", content: "/industries" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/industries" },
     ],
-    links: [{ rel: "canonical", href: "/industries" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/industries" }],
   }),
   component: IndustriesPage,
 });

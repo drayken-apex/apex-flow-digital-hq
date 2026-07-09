@@ -23,9 +23,9 @@ export const Route = createFileRoute("/about")({
         content:
           "Founder-led. Missouri-registered. Built to give every organization the operating platform normally reserved for venture-backed enterprises.",
       },
-      { property: "og:url", content: "/about" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/about" },
     ],
-    links: [{ rel: "canonical", href: "/about" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/about" }],
   }),
   component: AboutPage,
 });

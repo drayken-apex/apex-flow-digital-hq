@@ -9,9 +9,9 @@ export const Route = createFileRoute("/our-approach")({
       { name: "description", content: "The principles behind the Apex operating platform — one platform, automation first, AI where it creates real value, connected systems, scalable architecture, enterprise reliability, and long-term partnership." },
       { property: "og:title", content: "Our Approach — Apex Flow Solutions" },
       { property: "og:description", content: "Seven principles that govern every system Apex ships." },
-      { property: "og:url", content: "/our-approach" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/our-approach" },
     ],
-    links: [{ rel: "canonical", href: "/our-approach" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/our-approach" }],
   }),
   component: Page,
 });

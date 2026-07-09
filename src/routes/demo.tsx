@@ -20,9 +20,9 @@ export const Route = createFileRoute("/demo")({
         content:
           "Book a 20-minute live demo and watch AI capture, qualify, and book a customer end-to-end.",
       },
-      { property: "og:url", content: "/demo" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/demo" },
     ],
-    links: [{ rel: "canonical", href: "/demo" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/demo" }],
   }),
   component: DemoPage,
 });

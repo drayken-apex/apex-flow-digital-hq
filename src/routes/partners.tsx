@@ -8,9 +8,9 @@ export const Route = createFileRoute("/partners")({
       { name: "description", content: "Become an Apex Flow agency or implementation partner. Coming soon." },
       { property: "og:title", content: "Partner Program — Apex Flow Solutions" },
       { property: "og:description", content: "Become an Apex Flow agency or implementation partner. Coming soon." },
-      { property: "og:url", content: "/partners" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/partners" },
     ],
-    links: [{ rel: "canonical", href: "/partners" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/partners" }],
   }),
   component: () => (
     <>

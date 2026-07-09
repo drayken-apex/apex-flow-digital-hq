@@ -8,9 +8,9 @@ export const Route = createFileRoute("/cookies")({
       { name: "description", content: "How Apex Flow Solutions uses cookies and similar technologies." },
       { property: "og:title", content: "Cookie Policy — Apex Flow Solutions" },
       { property: "og:description", content: "How Apex Flow Solutions uses cookies and similar technologies." },
-      { property: "og:url", content: "/cookies" },
+      { property: "og:url", content: "https://www.apexflowsolutions.org/cookies" },
     ],
-    links: [{ rel: "canonical", href: "/cookies" }],
+    links: [{ rel: "canonical", href: "https://www.apexflowsolutions.org/cookies" }],
   }),
   component: () => (
     <>

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { capabilityAreas } from "@/lib/capabilities-catalog";
 
 const BASE_URL = "https://www.apexflowsolutions.org";
 

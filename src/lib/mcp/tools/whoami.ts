@@ -8,15 +8,16 @@ export default defineTool({
   inputSchema: {},
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async (_input, ctx) => {
-    if (!ctx.isAuthenticated()) return errorResult("Not authenticated");
+    const userId = ctx.getUserId();
+    if (!ctx.isAuthenticated() || !userId) return errorResult("Not authenticated");
     const supabase = supabaseForCaller(ctx);
     const { data: roles, error } = await supabase
       .from("user_roles")
       .select("role")
-      .eq("user_id", ctx.getUserId());
+      .eq("user_id", userId);
     if (error) return errorResult(error.message);
     return textResult({
-      userId: ctx.getUserId(),
+      userId,
       email: ctx.getUserEmail(),
       roles: (roles ?? []).map((r) => r.role),
     });

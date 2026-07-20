@@ -12,15 +12,16 @@ export default defineTool({
   },
   annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   handler: async ({ limit, unreadOnly }, ctx) => {
-    if (!ctx.isAuthenticated()) return errorResult("Not authenticated");
+    const userId = ctx.getUserId();
+    if (!ctx.isAuthenticated() || !userId) return errorResult("Not authenticated");
     const supabase = supabaseForCaller(ctx);
     let query = supabase
       .from("notifications")
-      .select("id, title, body, category, is_read, created_at")
-      .eq("user_id", ctx.getUserId())
+      .select("id, title, body, notification_type, read_at, created_at")
+      .eq("user_id", userId)
       .order("created_at", { ascending: false })
       .limit(limit ?? 20);
-    if (unreadOnly) query = query.eq("is_read", false);
+    if (unreadOnly) query = query.is("read_at", null);
     const { data, error } = await query;
     if (error) return errorResult(error.message);
     return textResult({ notifications: data ?? [] });

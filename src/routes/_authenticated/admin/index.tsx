@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Inbox, UserPlus, Quote, FileText, ArrowUpRight } from "lucide-react";
+import { Inbox, UserPlus, Quote, FileText, ArrowUpRight, Building2, FolderKanban, FileSignature, Receipt, Zap, Bell, MessageSquare, Users, Shield, Rocket } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/admin/")({
   component: Dashboard,
@@ -75,22 +76,45 @@ function Dashboard() {
     })();
   }, []);
 
-  const tiles = [
-    { label: "Total leads", value: stats?.total, tone: "primary" },
-    { label: "New", value: stats?.new },
-    { label: "Contacted", value: stats?.contacted },
-    { label: "Consultation scheduled", value: stats?.consultation },
-    { label: "Converted", value: stats?.converted, tone: "primary" },
-    { label: "Published testimonials", value: stats?.testimonials },
-    { label: "Published case studies", value: stats?.caseStudies },
+  const tiles: Array<{ label: string; value: number | undefined; tone?: string; to: string; search?: Record<string, string> }> = [
+    { label: "Total leads", value: stats?.total, tone: "primary", to: "/admin/leads" },
+    { label: "New", value: stats?.new, to: "/admin/leads" },
+    { label: "Contacted", value: stats?.contacted, to: "/admin/leads" },
+    { label: "Consultation scheduled", value: stats?.consultation, to: "/admin/leads" },
+    { label: "Converted", value: stats?.converted, tone: "primary", to: "/admin/leads" },
+    { label: "Published testimonials", value: stats?.testimonials, to: "/admin/testimonials" },
+    { label: "Published case studies", value: stats?.caseStudies, to: "/admin/case-studies" },
   ];
+
+  const quickActions = [
+    { to: "/admin/leads", icon: Inbox, label: "Manage leads" },
+    { to: "/admin/organizations", icon: Building2, label: "Organizations" },
+    { to: "/admin/projects", icon: FolderKanban, label: "Projects" },
+    { to: "/admin/agreements", icon: FileSignature, label: "Agreements" },
+    { to: "/admin/billing", icon: Receipt, label: "Billing" },
+    { to: "/admin/automations", icon: Zap, label: "Automations" },
+    { to: "/admin/messages", icon: MessageSquare, label: "Messages" },
+    { to: "/admin/notifications", icon: Bell, label: "Notifications" },
+    { to: "/admin/workforce", icon: Users, label: "Workforce" },
+    { to: "/admin/testimonials", icon: Quote, label: "Testimonials" },
+    { to: "/admin/case-studies", icon: FileText, label: "Case studies" },
+    { to: "/admin/security-checklist", icon: Shield, label: "Security" },
+    { to: "/admin/launch-readiness", icon: Rocket, label: "Launch readiness" },
+  ] as const;
 
   return (
     <div className="space-y-10">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tiles.map((t) => (
-          <div key={t.label} className="rounded-2xl surface-card p-6">
-            <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">{t.label}</div>
+          <Link
+            key={t.label}
+            to={t.to}
+            className="group rounded-2xl surface-card p-6 transition-colors hover:bg-white/[0.03]"
+          >
+            <div className="flex items-center justify-between">
+              <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">{t.label}</div>
+              <ArrowUpRight className="h-3.5 w-3.5 text-silver-dim opacity-0 transition-opacity group-hover:opacity-100" />
+            </div>
             <div
               className={`mt-2 font-display text-4xl font-semibold ${
                 t.tone === "primary" ? "text-primary" : "text-silver-bright"
@@ -98,7 +122,7 @@ function Dashboard() {
             >
               {t.value ?? "—"}
             </div>
-          </div>
+          </Link>
         ))}
       </div>
 
@@ -154,13 +178,18 @@ function Dashboard() {
         </Panel>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        <QuickLink to="/admin/testimonials" icon={Quote} label="Manage testimonials" />
-        <QuickLink to="/admin/case-studies" icon={FileText} label="Manage case studies" />
+      <div>
+        <div className="mb-3 text-xs uppercase tracking-[0.14em] text-silver-dim">Owner controls</div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {quickActions.map((q) => (
+            <QuickLink key={q.to} to={q.to} icon={q.icon} label={q.label} />
+          ))}
+        </div>
       </div>
     </div>
   );
 }
+
 
 function Panel({
   title,

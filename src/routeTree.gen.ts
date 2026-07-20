@@ -25,6 +25,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PlatformRouteImport } from './routes/platform'
 import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as OurApproachRouteImport } from './routes/our-approach'
+import { Route as McpRouteImport } from './routes/mcp'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as KnowledgeRouteImport } from './routes/knowledge'
 import { Route as IndustriesRouteImport } from './routes/industries'
@@ -55,6 +56,8 @@ import { Route as ExperienceAutomationFlowRouteImport } from './routes/experienc
 import { Route as ExperienceAiCallRouteImport } from './routes/experience.ai-call'
 import { Route as EmailUnsubscribeRouteImport } from './routes/email/unsubscribe'
 import { Route as CapabilitiesSlugRouteImport } from './routes/capabilities.$slug'
+import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
+import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as AuthenticatedPortalRouteRouteImport } from './routes/_authenticated/portal/route'
 import { Route as AuthenticatedPartnerRouteRouteImport } from './routes/_authenticated/partner/route'
 import { Route as AuthenticatedEmployeeRouteRouteImport } from './routes/_authenticated/employee/route'
@@ -90,6 +93,8 @@ import { Route as AuthenticatedAdminExecutiveRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedAdminAutomationRunsRouteImport } from './routes/_authenticated/admin/automation-runs'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin/audit-logs'
+import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
+import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
 import { Route as AuthenticatedAdminRoadmapsIndexRouteImport } from './routes/_authenticated/admin/roadmaps.index'
 import { Route as AuthenticatedAdminProjectsIndexRouteImport } from './routes/_authenticated/admin/projects.index'
@@ -194,6 +199,11 @@ const PartnersRoute = PartnersRouteImport.update({
 const OurApproachRoute = OurApproachRouteImport.update({
   id: '/our-approach',
   path: '/our-approach',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const McpRoute = McpRouteImport.update({
+  id: '/mcp',
+  path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -346,6 +356,18 @@ const CapabilitiesSlugRoute = CapabilitiesSlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => CapabilitiesRoute,
 } as any)
+const Char91DotwellKnownChar93OauthProtectedResourceRoute =
+  Char91DotwellKnownChar93OauthProtectedResourceRouteImport.update({
+    id: '/.well-known/oauth-protected-resource',
+    path: '/.well-known/oauth-protected-resource',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const Char91DotmcpChar93ListToolsRoute =
+  Char91DotmcpChar93ListToolsRouteImport.update({
+    id: '/.mcp/list-tools',
+    path: '/.mcp/list-tools',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedPortalRouteRoute =
   AuthenticatedPortalRouteRouteImport.update({
     id: '/portal',
@@ -552,6 +574,17 @@ const AuthenticatedAdminAuditLogsRoute =
     path: '/audit-logs',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const Char91DotmcpChar93InvokeToolToolRoute =
+  Char91DotmcpChar93InvokeToolToolRouteImport.update({
+    id: '/.mcp/invoke-tool/$tool',
+    path: '/.mcp/invoke-tool/$tool',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
+  id: '/.lovable/oauth/consent',
+  path: '/.lovable/oauth/consent',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedPortalProjectsIndexRoute =
   AuthenticatedPortalProjectsIndexRouteImport.update({
     id: '/projects/',
@@ -726,6 +759,7 @@ export interface FileRoutesByFullPath {
   '/industries': typeof IndustriesRoute
   '/knowledge': typeof KnowledgeRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/our-approach': typeof OurApproachRoute
   '/partners': typeof PartnersRoute
   '/platform': typeof PlatformRoute
@@ -746,6 +780,8 @@ export interface FileRoutesByFullPath {
   '/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
   '/partner': typeof AuthenticatedPartnerRouteRouteWithChildren
   '/portal': typeof AuthenticatedPortalRouteRouteWithChildren
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
@@ -753,6 +789,8 @@ export interface FileRoutesByFullPath {
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/services/': typeof ServicesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -833,6 +871,7 @@ export interface FileRoutesByTo {
   '/industries': typeof IndustriesRoute
   '/knowledge': typeof KnowledgeRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/our-approach': typeof OurApproachRoute
   '/partners': typeof PartnersRoute
   '/platform': typeof PlatformRoute
@@ -849,6 +888,8 @@ export interface FileRoutesByTo {
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
   '/why-apex': typeof WhyApexRoute
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
@@ -856,6 +897,8 @@ export interface FileRoutesByTo {
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/services': typeof ServicesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -938,6 +981,7 @@ export interface FileRoutesById {
   '/industries': typeof IndustriesRoute
   '/knowledge': typeof KnowledgeRoute
   '/login': typeof LoginRoute
+  '/mcp': typeof McpRoute
   '/our-approach': typeof OurApproachRoute
   '/partners': typeof PartnersRoute
   '/platform': typeof PlatformRoute
@@ -958,6 +1002,8 @@ export interface FileRoutesById {
   '/_authenticated/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
   '/_authenticated/partner': typeof AuthenticatedPartnerRouteRouteWithChildren
   '/_authenticated/portal': typeof AuthenticatedPortalRouteRouteWithChildren
+  '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
+  '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
@@ -965,6 +1011,8 @@ export interface FileRoutesById {
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/$slug': typeof ServicesSlugRoute
   '/services/': typeof ServicesIndexRoute
+  '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
+  '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -1047,6 +1095,7 @@ export interface FileRouteTypes {
     | '/industries'
     | '/knowledge'
     | '/login'
+    | '/mcp'
     | '/our-approach'
     | '/partners'
     | '/platform'
@@ -1067,6 +1116,8 @@ export interface FileRouteTypes {
     | '/employee'
     | '/partner'
     | '/portal'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/capabilities/$slug'
     | '/email/unsubscribe'
     | '/experience/ai-call'
@@ -1074,6 +1125,8 @@ export interface FileRouteTypes {
     | '/experience/website-build'
     | '/services/$slug'
     | '/services/'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
@@ -1154,6 +1207,7 @@ export interface FileRouteTypes {
     | '/industries'
     | '/knowledge'
     | '/login'
+    | '/mcp'
     | '/our-approach'
     | '/partners'
     | '/platform'
@@ -1170,6 +1224,8 @@ export interface FileRouteTypes {
     | '/tools'
     | '/transformation'
     | '/why-apex'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/capabilities/$slug'
     | '/email/unsubscribe'
     | '/experience/ai-call'
@@ -1177,6 +1233,8 @@ export interface FileRouteTypes {
     | '/experience/website-build'
     | '/services/$slug'
     | '/services'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
@@ -1258,6 +1316,7 @@ export interface FileRouteTypes {
     | '/industries'
     | '/knowledge'
     | '/login'
+    | '/mcp'
     | '/our-approach'
     | '/partners'
     | '/platform'
@@ -1278,6 +1337,8 @@ export interface FileRouteTypes {
     | '/_authenticated/employee'
     | '/_authenticated/partner'
     | '/_authenticated/portal'
+    | '/.mcp/list-tools'
+    | '/.well-known/oauth-protected-resource'
     | '/capabilities/$slug'
     | '/email/unsubscribe'
     | '/experience/ai-call'
@@ -1285,6 +1346,8 @@ export interface FileRouteTypes {
     | '/experience/website-build'
     | '/services/$slug'
     | '/services/'
+    | '/.lovable/oauth/consent'
+    | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/automation-runs'
     | '/_authenticated/admin/case-studies'
@@ -1367,6 +1430,7 @@ export interface RootRouteChildren {
   IndustriesRoute: typeof IndustriesRoute
   KnowledgeRoute: typeof KnowledgeRoute
   LoginRoute: typeof LoginRoute
+  McpRoute: typeof McpRoute
   OurApproachRoute: typeof OurApproachRoute
   PartnersRoute: typeof PartnersRoute
   PlatformRoute: typeof PlatformRoute
@@ -1383,12 +1447,16 @@ export interface RootRouteChildren {
   ToolsRoute: typeof ToolsRoute
   TransformationRoute: typeof TransformationRoute
   WhyApexRoute: typeof WhyApexRoute
+  Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
+  Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   EmailUnsubscribeRoute: typeof EmailUnsubscribeRoute
   ExperienceAiCallRoute: typeof ExperienceAiCallRoute
   ExperienceAutomationFlowRoute: typeof ExperienceAutomationFlowRoute
   ExperienceWebsiteBuildRoute: typeof ExperienceWebsiteBuildRoute
   ServicesSlugRoute: typeof ServicesSlugRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
+  DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicVoicePreviewRoute: typeof ApiPublicVoicePreviewRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -1508,6 +1576,13 @@ declare module '@tanstack/react-router' {
       path: '/our-approach'
       fullPath: '/our-approach'
       preLoaderRoute: typeof OurApproachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mcp': {
+      id: '/mcp'
+      path: '/mcp'
+      fullPath: '/mcp'
+      preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -1719,6 +1794,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/capabilities/$slug'
       preLoaderRoute: typeof CapabilitiesSlugRouteImport
       parentRoute: typeof CapabilitiesRoute
+    }
+    '/.well-known/oauth-protected-resource': {
+      id: '/.well-known/oauth-protected-resource'
+      path: '/.well-known/oauth-protected-resource'
+      fullPath: '/.well-known/oauth-protected-resource'
+      preLoaderRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.mcp/list-tools': {
+      id: '/.mcp/list-tools'
+      path: '/.mcp/list-tools'
+      fullPath: '/.mcp/list-tools'
+      preLoaderRoute: typeof Char91DotmcpChar93ListToolsRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/portal': {
       id: '/_authenticated/portal'
@@ -1964,6 +2053,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/audit-logs'
       preLoaderRoute: typeof AuthenticatedAdminAuditLogsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/.mcp/invoke-tool/$tool': {
+      id: '/.mcp/invoke-tool/$tool'
+      path: '/.mcp/invoke-tool/$tool'
+      fullPath: '/.mcp/invoke-tool/$tool'
+      preLoaderRoute: typeof Char91DotmcpChar93InvokeToolToolRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/.lovable/oauth/consent': {
+      id: '/.lovable/oauth/consent'
+      path: '/.lovable/oauth/consent'
+      fullPath: '/.lovable/oauth/consent'
+      preLoaderRoute: typeof DotlovableOauthConsentRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/portal/projects/': {
       id: '/_authenticated/portal/projects/'
@@ -2364,6 +2467,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndustriesRoute: IndustriesRoute,
   KnowledgeRoute: KnowledgeRoute,
   LoginRoute: LoginRoute,
+  McpRoute: McpRoute,
   OurApproachRoute: OurApproachRoute,
   PartnersRoute: PartnersRoute,
   PlatformRoute: PlatformRoute,
@@ -2380,12 +2484,17 @@ const rootRouteChildren: RootRouteChildren = {
   ToolsRoute: ToolsRoute,
   TransformationRoute: TransformationRoute,
   WhyApexRoute: WhyApexRoute,
+  Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
+  Char91DotwellKnownChar93OauthProtectedResourceRoute:
+    Char91DotwellKnownChar93OauthProtectedResourceRoute,
   EmailUnsubscribeRoute: EmailUnsubscribeRoute,
   ExperienceAiCallRoute: ExperienceAiCallRoute,
   ExperienceAutomationFlowRoute: ExperienceAutomationFlowRoute,
   ExperienceWebsiteBuildRoute: ExperienceWebsiteBuildRoute,
   ServicesSlugRoute: ServicesSlugRoute,
   ServicesIndexRoute: ServicesIndexRoute,
+  DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicVoicePreviewRoute: ApiPublicVoicePreviewRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,

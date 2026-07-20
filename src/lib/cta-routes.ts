@@ -38,6 +38,22 @@ export type CTAIntent =
   | "openWorkspace";
 
 export function resolveCTA(intent: CTAIntent, ctx: { authed: boolean; workspaceHome: string }): string {
+  // When signed in, marketing "get started / build / open workspace" CTAs
+  // should drop the user into THEIR workspace home (owner → /admin,
+  // customer → /portal) instead of bouncing them back to the public
+  // contact form or the customer portal by default.
+  const workspaceIntents: CTAIntent[] = [
+    "buildPlatform",
+    "startDiscovery",
+    "workspace",
+    "openWorkspace",
+  ];
+  if (ctx.authed && workspaceIntents.includes(intent)) {
+    if (intent === "openWorkspace") {
+      return getLastWorkspacePath(ctx.workspaceHome) || ctx.workspaceHome;
+    }
+    return ctx.workspaceHome;
+  }
   switch (intent) {
     case "messageApex":
       return ctx.authed ? CTA_ROUTES.messages : CTA_ROUTES.contact;
@@ -49,12 +65,11 @@ export function resolveCTA(intent: CTAIntent, ctx: { authed: boolean; workspaceH
       return ctx.authed ? CTA_ROUTES.billing : CTA_ROUTES.auth;
     case "reviewRoadmap":
       return ctx.authed ? CTA_ROUTES.roadmap : CTA_ROUTES.auth;
-    case "openWorkspace":
-      return ctx.authed ? (getLastWorkspacePath(ctx.workspaceHome) || ctx.workspaceHome) : CTA_ROUTES.auth;
     default:
-      return CTA_ROUTES[intent];
+      return CTA_ROUTES[intent as keyof typeof CTA_ROUTES];
   }
 }
+
 
 export function useCTARoute(intent: CTAIntent): string {
   const { isAuthenticated } = useAuth();

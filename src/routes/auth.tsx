@@ -7,6 +7,9 @@ import { lovable } from "@/integrations/lovable/index";
 import { PageHero, Section } from "@/components/site/Section";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (s: Record<string, unknown>) => ({
+    next: typeof s.next === "string" && s.next.startsWith("/") && !s.next.startsWith("//") ? s.next : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Portal Sign-in — Apex Flow Solutions" },
@@ -27,15 +30,22 @@ const passwordSchema = z.string().min(8, "At least 8 characters").max(72, "Too l
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { next } = Route.useSearch();
   const [loading, setLoading] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const goNext = () => {
+    if (next) window.location.href = next;
+    else navigate({ to: "/portal" });
+  };
+
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) navigate({ to: "/portal" });
+      if (data.session) goNext();
     });
-  }, [navigate]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleEmailSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -56,7 +66,7 @@ function AuthPage() {
         password,
       });
       if (err) throw err;
-      navigate({ to: "/portal" });
+      goNext();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
@@ -68,8 +78,11 @@ function AuthPage() {
     setError(null);
     setOauthLoading(true);
     try {
+      const redirectTarget = next
+        ? `${window.location.origin}${next}`
+        : window.location.origin;
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: redirectTarget,
       });
       if (result.error) {
         setError(result.error.message ?? "Google sign-in failed");
@@ -77,7 +90,7 @@ function AuthPage() {
         return;
       }
       if (result.redirected) return;
-      navigate({ to: "/portal" });
+      goNext();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Google sign-in failed");
       setOauthLoading(false);

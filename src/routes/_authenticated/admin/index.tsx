@@ -36,7 +36,9 @@ type Stats = {
 };
 
 function Dashboard() {
+  const { isPlatformOwner } = usePermissions();
   const [stats, setStats] = useState<Stats | null>(null);
+
   const [leads, setLeads] = useState<Lead[]>([]);
   const [signups, setSignups] = useState<Profile[]>([]);
 

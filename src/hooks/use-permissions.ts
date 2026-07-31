@@ -27,13 +27,10 @@ export function usePermissions() {
     }
     let active = true;
     (async () => {
-      const { data } = await supabase
-        .from("role_permissions")
-        .select("permission_key, allowed, role")
-        .in("role", roles)
-        .eq("allowed", true);
+      // Server-computed so the effective set can't be spoofed client-side.
+      const { data } = await supabase.rpc("my_permissions");
       if (!active) return;
-      setAllowed(new Set((data ?? []).map((r) => r.permission_key as string)));
+      setAllowed(new Set((data ?? []) as string[]));
       setLoading(false);
     })();
     return () => {

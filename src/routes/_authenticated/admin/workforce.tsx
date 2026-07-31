@@ -127,6 +127,19 @@ function WorkforcePage() {
         <InviteUserForm allowedRoles={["employee", "manager", "admin"]} defaultRole="employee" />
       </section>
 
+      <section className="rounded-2xl surface-card p-6 space-y-4">
+        <div>
+          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-silver-dim">
+            <Mail className="h-4 w-4 text-primary" /> Account emails
+          </div>
+          <h2 className="mt-2 font-display text-xl font-semibold text-silver-bright">Send a password setup email</h2>
+          <p className="mt-1 max-w-2xl text-sm text-silver-dim">
+            Send anyone an email to set or reset their password, or drop them back to the default temporary password.
+          </p>
+        </div>
+        <AccountEmailControls />
+      </section>
+
       <div className="flex flex-wrap gap-2">
         {(["all", ...STATUSES] as const).map((s) => (
           <button

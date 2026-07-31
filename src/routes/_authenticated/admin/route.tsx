@@ -1,8 +1,10 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users } from "lucide-react";
+import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users, KeyRound } from "lucide-react";
 import { rememberWorkspacePath } from "@/hooks/use-role";
+import { usePermissions } from "@/hooks/use-permissions";
+import { NAV_PERMISSION } from "@/lib/permissions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   ssr: false,
@@ -51,6 +53,7 @@ const ADMIN_NAV = [
 ] as const;
 
 const OWNER_NAV = [
+  { to: "/admin/permissions", label: "Permissions", icon: KeyRound, exact: false },
   { to: "/admin/feature-flags", label: "Feature Flags", icon: Flag, exact: false },
   { to: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText, exact: false },
   { to: "/admin/system-health", label: "System Health", icon: Activity, exact: false },
@@ -60,6 +63,7 @@ const OWNER_NAV = [
 function AdminLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [isOwner, setIsOwner] = useState(false);
+  const { can } = usePermissions();
 
   useEffect(() => {
     rememberWorkspacePath(path);
@@ -74,7 +78,13 @@ function AdminLayout() {
     })();
   }, []);
 
-  const nav = isOwner ? [...ADMIN_NAV, ...OWNER_NAV] : ADMIN_NAV;
+  // Non-owners only see sections their role has been granted in the
+  // owner-managed permissions panel.
+  const visibleAdminNav = ADMIN_NAV.filter((n) => {
+    const key = NAV_PERMISSION[n.to];
+    return !key || can(key);
+  });
+  const nav = isOwner ? [...ADMIN_NAV, ...OWNER_NAV] : visibleAdminNav;
   const eyebrow = isOwner ? "Apex Platform" : "Apex Admin";
   const title = isOwner ? "Owner Console" : "Operations Console";
 

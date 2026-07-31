@@ -86,7 +86,7 @@ function LeadsList() {
     run: async (ids) => {
       const { error } = await supabase
         .from("leads")
-        .update({ status: next as Lead["status"] })
+        .update({ status: next })
         .in("id", ids);
       if (error) throw new Error(error.message);
     },

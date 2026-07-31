@@ -1,12 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Plus, Trash2, Eye, EyeOff, Save, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Empty, formatDate } from "./index";
 
 export const Route = createFileRoute("/_authenticated/admin/testimonials")({
+  // ?view=published|draft|all lets dashboard tiles deep-link to a filtered list.
+  validateSearch: (s: Record<string, unknown>) => ({
+    view: s.view === "published" || s.view === "draft" ? (s.view as "published" | "draft") : ("all" as const),
+  }),
   component: TestimonialsAdmin,
 });
+
 
 type T = {
   id: string;
@@ -31,8 +36,10 @@ const EMPTY: Omit<T, "id" | "created_at"> = {
 };
 
 function TestimonialsAdmin() {
+  const { view } = Route.useSearch();
   const [items, setItems] = useState<T[]>([]);
   const [editing, setEditing] = useState<(typeof EMPTY & { id?: string }) | null>(null);
+
 
   const load = async () => {
     const { data } = await supabase
@@ -77,7 +84,12 @@ function TestimonialsAdmin() {
     load();
   };
 
+  const visible = items.filter((i) =>
+    view === "all" ? true : view === "published" ? i.is_published : !i.is_published,
+  );
+
   return (
+
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
@@ -92,11 +104,33 @@ function TestimonialsAdmin() {
         </button>
       </div>
 
-      {items.length === 0 ? (
-        <Empty message="No testimonials yet. Create your first draft to start building social proof." />
+      <div className="flex flex-wrap gap-2">
+        {(["all", "published", "draft"] as const).map((v) => (
+          <Link
+            key={v}
+            to="/admin/testimonials"
+            search={{ view: v }}
+            className={`rounded-full px-3 py-1.5 text-xs capitalize transition-colors ${
+              view === v ? "bg-primary/15 text-primary" : "border border-white/10 text-silver-dim hover:text-silver-bright"
+            }`}
+          >
+            {v}
+          </Link>
+        ))}
+      </div>
+
+      {visible.length === 0 ? (
+        <Empty
+          message={
+            items.length === 0
+              ? "No testimonials yet. Create your first draft to start building social proof."
+              : `No ${view} testimonials.`
+          }
+        />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
-          {items.map((t) => (
+          {visible.map((t) => (
+
             <div key={t.id} className="rounded-2xl surface-card p-6">
               <div className="flex items-start justify-between gap-3">
                 <div>

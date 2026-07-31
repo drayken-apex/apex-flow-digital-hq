@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Empty, StatusBadge, formatDate } from "./index";
+import { BulkActionBar, SelectCheckbox, useBulkSelection, type BulkAction } from "@/components/admin/BulkActions";
 
 export const Route = createFileRoute("/_authenticated/admin/leads/")({
   // Filters live in the URL so dashboard tiles can deep-link into a
@@ -27,6 +28,7 @@ type Lead = {
 };
 
 const STATUSES = ["all", "new", "contacted", "qualified", "consultation_scheduled", "converted", "lost"] as const;
+const BULK_STATUSES = ["contacted", "qualified", "consultation_scheduled", "converted", "lost"] as const;
 const SOURCES = ["all", "contact", "demo", "consultation", "roi_calculator", "build_wizard", "newsletter", "other"] as const;
 
 function LeadsList() {
@@ -45,16 +47,18 @@ function LeadsList() {
 
 
 
+  const load = async () => {
+    setLoading(true);
+    const { data } = await supabase
+      .from("leads")
+      .select("id, full_name, email, phone, business_name, source, status, created_at")
+      .order("created_at", { ascending: false });
+    setLeads((data as Lead[]) ?? []);
+    setLoading(false);
+  };
+
   useEffect(() => {
-    (async () => {
-      setLoading(true);
-      const { data } = await supabase
-        .from("leads")
-        .select("id, full_name, email, phone, business_name, source, status, created_at")
-        .order("created_at", { ascending: false });
-      setLeads((data as Lead[]) ?? []);
-      setLoading(false);
-    })();
+    void load();
   }, []);
 
   const filtered = useMemo(() => {
@@ -71,6 +75,22 @@ function LeadsList() {
       );
     });
   }, [leads, q, status, source]);
+
+  const selection = useBulkSelection(filtered.map((l) => l.id));
+
+  // Bulk status changes: apply the new status to every selected lead at once.
+  const bulkActions: BulkAction[] = BULK_STATUSES.map((next) => ({
+    key: next,
+    label: `Mark ${next.replace(/_/g, " ")}`,
+    tone: next === "lost" ? ("danger" as const) : next === "converted" ? ("primary" as const) : ("default" as const),
+    run: async (ids) => {
+      const { error } = await supabase
+        .from("leads")
+        .update({ status: next as Lead["status"] })
+        .in("id", ids);
+      if (error) throw new Error(error.message);
+    },
+  }));
 
   return (
     <div className="space-y-6">
@@ -105,6 +125,14 @@ function LeadsList() {
           <table className="w-full text-sm">
             <thead className="border-b border-white/[0.06] bg-white/[0.02] text-xs uppercase tracking-wider text-silver-dim">
               <tr>
+                <th className="px-5 py-3 text-left font-medium">
+                  <SelectCheckbox
+                    checked={selection.allSelected}
+                    indeterminate={selection.someSelected}
+                    onChange={selection.toggleAll}
+                    label="Select all leads in this view"
+                  />
+                </th>
                 <th className="px-5 py-3 text-left font-medium">Name</th>
                 <th className="px-5 py-3 text-left font-medium">Contact</th>
                 <th className="px-5 py-3 text-left font-medium">Source</th>
@@ -114,7 +142,14 @@ function LeadsList() {
             </thead>
             <tbody className="divide-y divide-white/[0.04]">
               {filtered.map((l) => (
-                <tr key={l.id} className="transition-colors hover:bg-white/[0.02]">
+                <tr key={l.id} className={`transition-colors hover:bg-white/[0.02] ${selection.isSelected(l.id) ? "bg-primary/[0.06]" : ""}`}>
+                  <td className="px-5 py-3">
+                    <SelectCheckbox
+                      checked={selection.isSelected(l.id)}
+                      onChange={() => selection.toggle(l.id)}
+                      label={`Select ${l.full_name}`}
+                    />
+                  </td>
                   <td className="px-5 py-3">
                     <Link to="/admin/leads/$id" params={{ id: l.id }} className="font-medium text-silver-bright hover:text-primary">
                       {l.full_name}
@@ -134,6 +169,15 @@ function LeadsList() {
           </table>
         )}
       </div>
+
+      <BulkActionBar
+        noun="lead"
+        count={selection.count}
+        ids={selection.ids}
+        actions={bulkActions}
+        onClear={selection.clear}
+        onDone={load}
+      />
     </div>
   );
 }

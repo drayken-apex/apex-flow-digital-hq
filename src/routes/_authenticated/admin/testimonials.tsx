@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Plus, Trash2, Eye, EyeOff, Save, Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Empty, formatDate } from "./index";
+import { BulkActionBar, SelectCheckbox, useBulkSelection, type BulkAction } from "@/components/admin/BulkActions";
 
 export const Route = createFileRoute("/_authenticated/admin/testimonials")({
   // ?view=published|draft|all lets dashboard tiles deep-link to a filtered list.
@@ -88,6 +89,55 @@ function TestimonialsAdmin() {
     view === "all" ? true : view === "published" ? i.is_published : !i.is_published,
   );
 
+  const selection = useBulkSelection(visible.map((i) => i.id));
+
+  // Bulk publish state + delete, applied to whatever is selected in this view.
+  const bulkActions: BulkAction[] = [
+    {
+      key: "publish",
+      label: "Publish",
+      tone: "primary",
+      run: async (ids) => {
+        const { error } = await supabase.from("testimonials").update({ is_published: true }).in("id", ids);
+        if (error) throw new Error(error.message);
+      },
+    },
+    {
+      key: "unpublish",
+      label: "Unpublish",
+      run: async (ids) => {
+        const { error } = await supabase.from("testimonials").update({ is_published: false }).in("id", ids);
+        if (error) throw new Error(error.message);
+      },
+    },
+    {
+      key: "feature",
+      label: "Feature",
+      run: async (ids) => {
+        const { error } = await supabase.from("testimonials").update({ is_featured: true }).in("id", ids);
+        if (error) throw new Error(error.message);
+      },
+    },
+    {
+      key: "unfeature",
+      label: "Remove feature",
+      run: async (ids) => {
+        const { error } = await supabase.from("testimonials").update({ is_featured: false }).in("id", ids);
+        if (error) throw new Error(error.message);
+      },
+    },
+    {
+      key: "delete",
+      label: "Delete",
+      tone: "danger",
+      confirm: "Delete {n} selected testimonial(s)? This cannot be undone.",
+      run: async (ids) => {
+        const { error } = await supabase.from("testimonials").delete().in("id", ids);
+        if (error) throw new Error(error.message);
+      },
+    },
+  ];
+
   return (
 
     <div className="space-y-6">
@@ -117,6 +167,17 @@ function TestimonialsAdmin() {
             {v}
           </Link>
         ))}
+        {visible.length > 0 && (
+          <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs text-silver-dim hover:text-silver-bright">
+            <SelectCheckbox
+              checked={selection.allSelected}
+              indeterminate={selection.someSelected}
+              onChange={selection.toggleAll}
+              label="Select all testimonials in this view"
+            />
+            Select all {visible.length}
+          </label>
+        )}
       </div>
 
       {visible.length === 0 ? (
@@ -131,11 +192,21 @@ function TestimonialsAdmin() {
         <div className="grid gap-4 md:grid-cols-2">
           {visible.map((t) => (
 
-            <div key={t.id} className="rounded-2xl surface-card p-6">
+            <div
+              key={t.id}
+              className={`rounded-2xl surface-card p-6 transition-colors ${selection.isSelected(t.id) ? "border-primary/40 bg-primary/[0.05]" : ""}`}
+            >
               <div className="flex items-start justify-between gap-3">
-                <div>
+                <div className="flex items-start gap-3">
+                  <SelectCheckbox
+                    checked={selection.isSelected(t.id)}
+                    onChange={() => selection.toggle(t.id)}
+                    label={`Select testimonial from ${t.author_name}`}
+                  />
+                  <div>
                   <div className="font-semibold text-silver-bright">{t.author_name}</div>
                   <div className="text-xs text-silver-dim">{[t.author_title, t.company].filter(Boolean).join(" · ") || "—"}</div>
+                  </div>
                 </div>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider ${t.is_published ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-silver-dim"}`}>
                   {t.is_published ? "Published" : "Draft"}
@@ -161,6 +232,15 @@ function TestimonialsAdmin() {
           ))}
         </div>
       )}
+
+      <BulkActionBar
+        noun="testimonial"
+        count={selection.count}
+        ids={selection.ids}
+        actions={bulkActions}
+        onClear={selection.clear}
+        onDone={load}
+      />
 
       {editing && (
         <Modal onClose={() => setEditing(null)} title={editing.id ? "Edit testimonial" : "New testimonial"}>

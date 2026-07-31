@@ -4,6 +4,7 @@ import { Plus, Trash2, Eye, EyeOff, Save } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Empty, formatDate } from "./index";
 import { Modal, Input, Textarea, Toggle } from "./testimonials";
+import { BulkActionBar, SelectCheckbox, useBulkSelection, type BulkAction } from "@/components/admin/BulkActions";
 
 export const Route = createFileRoute("/_authenticated/admin/case-studies")({
   // ?view=published|draft|all lets dashboard tiles deep-link to a filtered list.
@@ -102,6 +103,39 @@ function CaseStudiesAdmin() {
     view === "all" ? true : view === "published" ? i.is_published : !i.is_published,
   );
 
+  const selection = useBulkSelection(visible.map((i) => i.id));
+
+  // Bulk publish state + delete, applied to whatever is selected in this view.
+  const bulkActions: BulkAction[] = [
+    {
+      key: "publish",
+      label: "Publish",
+      tone: "primary",
+      run: async (ids) => {
+        const { error } = await supabase.from("case_studies").update({ is_published: true }).in("id", ids);
+        if (error) throw new Error(error.message);
+      },
+    },
+    {
+      key: "unpublish",
+      label: "Unpublish",
+      run: async (ids) => {
+        const { error } = await supabase.from("case_studies").update({ is_published: false }).in("id", ids);
+        if (error) throw new Error(error.message);
+      },
+    },
+    {
+      key: "delete",
+      label: "Delete",
+      tone: "danger",
+      confirm: "Delete {n} selected case study/studies? This cannot be undone.",
+      run: async (ids) => {
+        const { error } = await supabase.from("case_studies").delete().in("id", ids);
+        if (error) throw new Error(error.message);
+      },
+    },
+  ];
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -130,6 +164,17 @@ function CaseStudiesAdmin() {
             {v}
           </Link>
         ))}
+        {visible.length > 0 && (
+          <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs text-silver-dim hover:text-silver-bright">
+            <SelectCheckbox
+              checked={selection.allSelected}
+              indeterminate={selection.someSelected}
+              onChange={selection.toggleAll}
+              label="Select all case studies in this view"
+            />
+            Select all {visible.length}
+          </label>
+        )}
       </div>
 
       {visible.length === 0 ? (
@@ -144,12 +189,22 @@ function CaseStudiesAdmin() {
         <div className="grid gap-4">
           {visible.map((c) => (
 
-            <div key={c.id} className="rounded-2xl surface-card p-6">
+            <div
+              key={c.id}
+              className={`rounded-2xl surface-card p-6 transition-colors ${selection.isSelected(c.id) ? "border-primary/40 bg-primary/[0.05]" : ""}`}
+            >
               <div className="flex items-start justify-between gap-3">
-                <div>
+                <div className="flex items-start gap-3">
+                  <SelectCheckbox
+                    checked={selection.isSelected(c.id)}
+                    onChange={() => selection.toggle(c.id)}
+                    label={`Select ${c.title}`}
+                  />
+                  <div>
                   <div className="font-display text-lg font-semibold text-silver-bright">{c.title}</div>
                   <div className="text-xs text-silver-dim">
                     /{c.slug}{c.client_name ? ` · ${c.client_name}` : ""}{c.industry ? ` · ${c.industry}` : ""}
+                  </div>
                   </div>
                 </div>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] uppercase tracking-wider ${c.is_published ? "bg-emerald-400/15 text-emerald-300" : "bg-white/10 text-silver-dim"}`}>
@@ -171,6 +226,15 @@ function CaseStudiesAdmin() {
           ))}
         </div>
       )}
+
+      <BulkActionBar
+        noun="case study"
+        count={selection.count}
+        ids={selection.ids}
+        actions={bulkActions}
+        onClear={selection.clear}
+        onDone={load}
+      />
 
       {editing && (
         <Modal onClose={() => setEditing(null)} title={editing.id ? "Edit case study" : "New case study"}>

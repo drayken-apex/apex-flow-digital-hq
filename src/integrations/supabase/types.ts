@@ -3623,6 +3623,42 @@ export type Database = {
           },
         ]
       }
+      role_permissions: {
+        Row: {
+          allowed: boolean
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          label: string
+          permission_key: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at: string
+        }
+        Insert: {
+          allowed?: boolean
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          label: string
+          permission_key: string
+          role: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Update: {
+          allowed?: boolean
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          label?: string
+          permission_key?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           agreement_id: string | null
@@ -4029,6 +4065,7 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: undefined
       }
+      am_i_platform_owner: { Args: never; Returns: boolean }
       automation_eval_condition: {
         Args: {
           _cond: Database["public"]["Tables"]["automation_conditions"]["Row"]
@@ -4083,6 +4120,10 @@ export type Database = {
         Returns: number
       }
       grant_admin_role: { Args: { _email: string }; Returns: string }
+      has_permission: {
+        Args: { _permission_key: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -4130,6 +4171,7 @@ export type Database = {
         }
         Returns: number
       }
+      my_permissions: { Args: never; Returns: string[] }
       notify_admins: {
         Args: {
           _body: string

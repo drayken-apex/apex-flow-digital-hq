@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Inbox, UserPlus, Quote, FileText, ArrowUpRight, Building2, FolderKanban, FileSignature, Receipt, Zap, Bell, MessageSquare, Users, Shield, Rocket } from "lucide-react";
+import { usePermissions } from "@/hooks/use-permissions";
+import { Inbox, UserPlus, Quote, FileText, ArrowUpRight, Building2, FolderKanban, FileSignature, Receipt, Zap, Bell, MessageSquare, Users, Shield, Rocket, KeyRound } from "lucide-react";
 
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -35,7 +36,9 @@ type Stats = {
 };
 
 function Dashboard() {
+  const { isPlatformOwner } = usePermissions();
   const [stats, setStats] = useState<Stats | null>(null);
+
   const [leads, setLeads] = useState<Lead[]>([]);
   const [signups, setSignups] = useState<Profile[]>([]);
 
@@ -107,6 +110,10 @@ function Dashboard() {
     { to: "/admin/case-studies", search: { view: "draft" }, icon: FileText, label: "Case study drafts" },
     { to: "/admin/security-checklist", icon: Shield, label: "Security" },
     { to: "/admin/launch-readiness", icon: Rocket, label: "Launch readiness" },
+  ] as const;
+
+  const ownerActions = [
+    { to: "/admin/permissions", icon: KeyRound, label: "Permissions" },
   ] as const;
 
   return (
@@ -196,7 +203,7 @@ function Dashboard() {
       <div>
         <div className="mb-3 text-xs uppercase tracking-[0.14em] text-silver-dim">Owner controls</div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {quickActions.map((q) => (
+          {(isPlatformOwner ? [...quickActions, ...ownerActions] : quickActions).map((q) => (
             <QuickLink
               key={q.label}
               to={q.to}

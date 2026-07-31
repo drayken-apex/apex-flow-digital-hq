@@ -84,6 +84,7 @@ import { Route as AuthenticatedAdminSystemHealthRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminSecurityChecklistRouteImport } from './routes/_authenticated/admin/security-checklist'
 import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
 import { Route as AuthenticatedAdminPlatformSettingsRouteImport } from './routes/_authenticated/admin/platform-settings'
+import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin/permissions'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin/notifications'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin/messages'
 import { Route as AuthenticatedAdminLaunchReadinessRouteImport } from './routes/_authenticated/admin/launch-readiness'
@@ -520,6 +521,12 @@ const AuthenticatedAdminPlatformSettingsRoute =
     path: '/platform-settings',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminPermissionsRoute =
+  AuthenticatedAdminPermissionsRouteImport.update({
+    id: '/permissions',
+    path: '/permissions',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminNotificationsRoute =
   AuthenticatedAdminNotificationsRouteImport.update({
     id: '/notifications',
@@ -800,6 +807,7 @@ export interface FileRoutesByFullPath {
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
@@ -908,6 +916,7 @@ export interface FileRoutesByTo {
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
@@ -1022,6 +1031,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
+  '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/_authenticated/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
@@ -1136,6 +1146,7 @@ export interface FileRouteTypes {
     | '/admin/launch-readiness'
     | '/admin/messages'
     | '/admin/notifications'
+    | '/admin/permissions'
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
     | '/admin/security-checklist'
@@ -1244,6 +1255,7 @@ export interface FileRouteTypes {
     | '/admin/launch-readiness'
     | '/admin/messages'
     | '/admin/notifications'
+    | '/admin/permissions'
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
     | '/admin/security-checklist'
@@ -1357,6 +1369,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/launch-readiness'
     | '/_authenticated/admin/messages'
     | '/_authenticated/admin/notifications'
+    | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/platform-settings'
     | '/_authenticated/admin/pricing-requests'
     | '/_authenticated/admin/security-checklist'
@@ -1991,6 +2004,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPlatformSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/permissions': {
+      id: '/_authenticated/admin/permissions'
+      path: '/permissions'
+      fullPath: '/admin/permissions'
+      preLoaderRoute: typeof AuthenticatedAdminPermissionsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/notifications': {
       id: '/_authenticated/admin/notifications'
       path: '/notifications'
@@ -2256,6 +2276,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminLaunchReadinessRoute: typeof AuthenticatedAdminLaunchReadinessRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
+  AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminPlatformSettingsRoute: typeof AuthenticatedAdminPlatformSettingsRoute
   AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
   AuthenticatedAdminSecurityChecklistRoute: typeof AuthenticatedAdminSecurityChecklistRoute
@@ -2299,6 +2320,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminLaunchReadinessRoute,
     AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
     AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
+    AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
     AuthenticatedAdminPlatformSettingsRoute:
       AuthenticatedAdminPlatformSettingsRoute,
     AuthenticatedAdminPricingRequestsRoute:

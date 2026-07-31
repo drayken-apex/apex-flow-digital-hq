@@ -1,8 +1,10 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users } from "lucide-react";
+import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users, KeyRound } from "lucide-react";
 import { rememberWorkspacePath } from "@/hooks/use-role";
+import { usePermissions } from "@/hooks/use-permissions";
+import { NAV_PERMISSION } from "@/lib/permissions";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   ssr: false,
@@ -11,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
     if (!u.user) throw redirect({ to: "/auth" });
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       supabase.rpc("has_role", { _user_id: u.user.id, _role: "admin" }),
-      supabase.rpc("is_platform_owner", { _user_id: u.user.id }),
+      supabase.rpc("am_i_platform_owner"),
     ]);
     if (!isAdmin && !isOwner) throw redirect({ to: "/portal" });
     return { user: u.user, isOwner: !!isOwner };
@@ -51,6 +53,7 @@ const ADMIN_NAV = [
 ] as const;
 
 const OWNER_NAV = [
+  { to: "/admin/permissions", label: "Permissions", icon: KeyRound, exact: false },
   { to: "/admin/feature-flags", label: "Feature Flags", icon: Flag, exact: false },
   { to: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText, exact: false },
   { to: "/admin/system-health", label: "System Health", icon: Activity, exact: false },
@@ -60,6 +63,7 @@ const OWNER_NAV = [
 function AdminLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [isOwner, setIsOwner] = useState(false);
+  const { can, loading: permsLoading } = usePermissions();
 
   useEffect(() => {
     rememberWorkspacePath(path);
@@ -69,14 +73,25 @@ function AdminLayout() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const { data } = await supabase.rpc("is_platform_owner", { _user_id: u.user.id });
+      const { data } = await supabase.rpc("am_i_platform_owner");
       setIsOwner(!!data);
     })();
   }, []);
 
-  const nav = isOwner ? [...ADMIN_NAV, ...OWNER_NAV] : ADMIN_NAV;
+  // Non-owners only see sections their role has been granted in the
+  // owner-managed permissions panel.
+  const visibleAdminNav = ADMIN_NAV.filter((n) => {
+    const key = NAV_PERMISSION[n.to];
+    return !key || can(key);
+  });
+  const nav = isOwner ? [...ADMIN_NAV, ...OWNER_NAV] : visibleAdminNav;
   const eyebrow = isOwner ? "Apex Platform" : "Apex Admin";
   const title = isOwner ? "Owner Console" : "Operations Console";
+
+  // Direct URL entry is gated too, not just the nav chips.
+  const currentSectionKey = Object.entries(NAV_PERMISSION).find(([to]) => path.startsWith(to))?.[1];
+  const blocked = !isOwner && !permsLoading && !!currentSectionKey && !can(currentSectionKey);
+
 
   return (
     <div className="min-h-screen border-b border-white/[0.06]">
@@ -122,7 +137,27 @@ function AdminLayout() {
         </div>
       </div>
       <div className="container-page py-10">
-        <Outlet />
+        {blocked ? (
+          <div className="rounded-2xl surface-card p-8 text-center">
+            <Shield className="mx-auto h-6 w-6 text-primary" />
+            <h2 className="mt-3 font-display text-xl font-semibold text-silver-bright">
+              This section isn't available to your role
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-silver-dim">
+              The Platform Owner controls which sections each role can open. Ask them to grant access in
+              Permissions if you need it.
+            </p>
+            <Link
+              to="/admin"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-[#08111c] hover:bg-primary/90"
+            >
+              Back to dashboard
+            </Link>
+          </div>
+        ) : (
+          <Outlet />
+        )}
+
       </div>
     </div>
   );

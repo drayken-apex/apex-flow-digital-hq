@@ -127,17 +127,35 @@ export function SiteHeader() {
                       </div>
                     </div>
                     <a href={workspaceTarget} className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
-                      <LayoutDashboard className="h-4 w-4" /> Workspace
+                      {isPlatformOwner ? <Crown className="h-4 w-4 text-primary" /> : <LayoutDashboard className="h-4 w-4" />} {workspaceLabel}
                     </a>
-                    <Link to="/portal/notifications" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                    <Link to={notificationsTo} className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
                       <Bell className="h-4 w-4" /> Notifications
                     </Link>
-                    <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
-                      <UserIcon className="h-4 w-4" /> Profile
-                    </Link>
-                    <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
-                      <Settings className="h-4 w-4" /> Settings
-                    </Link>
+                    {isPlatformOwner ? (
+                      <>
+                        <Link to="/admin/permissions" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                          <KeyRound className="h-4 w-4" /> Permissions
+                        </Link>
+                        <Link to="/admin/platform-settings" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                          <Settings className="h-4 w-4" /> Platform Settings
+                        </Link>
+                      </>
+                    ) : isConsole ? (
+                      <Link to="/admin/workforce" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                        <UserIcon className="h-4 w-4" /> Workforce
+                      </Link>
+                    ) : (
+                      <>
+                        <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                          <UserIcon className="h-4 w-4" /> Profile
+                        </Link>
+                        <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                          <Settings className="h-4 w-4" /> Settings
+                        </Link>
+                      </>
+                    )}
+
                     <button
                       onClick={signOut}
                       className="flex w-full items-center gap-2 border-t border-white/[0.06] px-4 py-2.5 text-left text-sm text-silver-dim hover:bg-white/[0.04] hover:text-silver-bright"

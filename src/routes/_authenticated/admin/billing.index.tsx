@@ -41,7 +41,7 @@ function BillingList() {
   const setFilter = (patch: Partial<SearchState>) => {
     navigate({
       to: "/admin/billing",
-      search: (prev: SearchState) => ({ ...prev, ...patch }),
+      search: { status, q, ...patch },
       replace: true,
     });
   };

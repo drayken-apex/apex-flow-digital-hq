@@ -104,7 +104,22 @@ export function BulkActionBar({
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
 
-  if (count === 0) return null;
+  // Keep the outcome visible even after a bulk change empties the filtered view.
+  if (count === 0) {
+    if (!result) return null;
+    return (
+      <div className="sticky bottom-4 z-30 flex items-center gap-3 rounded-2xl border border-white/10 bg-[color:var(--surface-1)]/95 px-4 py-3 shadow-2xl backdrop-blur-xl">
+        <p className={`text-xs ${result.ok ? "text-emerald-300" : "text-rose-300"}`}>{result.message}</p>
+        <button
+          type="button"
+          onClick={() => setResult(null)}
+          className="ml-auto inline-flex items-center gap-1 text-xs text-silver-dim hover:text-silver-bright"
+        >
+          <X className="h-3 w-3" /> Dismiss
+        </button>
+      </div>
+    );
+  }
 
   const handle = async (action: BulkAction) => {
     if (action.confirm && !confirm(action.confirm.replace("{n}", String(count)))) return;

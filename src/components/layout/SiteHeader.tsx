@@ -241,14 +241,26 @@ export function SiteHeader() {
                   Portal Login
                 </Link>
               )}
-              <Link
-                to="/contact"
-                onClick={() => setOpen(false)}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
-              >
-                Build Your Platform
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
+              {isConsole ? (
+                <Link
+                  to={isPlatformOwner ? "/admin/permissions" : "/admin/leads"}
+                  onClick={() => setOpen(false)}
+                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
+                >
+                  {isPlatformOwner ? "Owner Controls" : "Work the Pipeline"}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <Link
+                  to="/contact"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
+                >
+                  Build Your Platform
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              )}
+
             </nav>
           </div>
         </div>

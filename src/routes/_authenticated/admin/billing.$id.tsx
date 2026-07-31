@@ -100,7 +100,7 @@ function InvoiceDetail() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <Link to="/admin/billing" className="inline-flex items-center gap-2 text-xs text-silver-dim hover:text-silver-bright">
+          <Link to="/admin/billing" search={{ status: "all", q: "" }} className="inline-flex items-center gap-2 text-xs text-silver-dim hover:text-silver-bright">
             <ArrowLeft className="h-3 w-3" /> Back to billing
           </Link>
           <h1 className="mt-2 font-display text-2xl font-semibold text-silver-bright">Invoice #{inv.invoice_number ?? inv.id.slice(0,8)}</h1>

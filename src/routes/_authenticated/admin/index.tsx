@@ -109,6 +109,10 @@ function Dashboard() {
     { to: "/admin/launch-readiness", icon: Rocket, label: "Launch readiness" },
   ] as const;
 
+  const ownerActions = [
+    { to: "/admin/permissions", icon: KeyRound, label: "Permissions" },
+  ] as const;
+
   return (
     <div className="space-y-10">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -196,7 +200,7 @@ function Dashboard() {
       <div>
         <div className="mb-3 text-xs uppercase tracking-[0.14em] text-silver-dim">Owner controls</div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {quickActions.map((q) => (
+          {(isPlatformOwner ? [...quickActions, ...ownerActions] : quickActions).map((q) => (
             <QuickLink
               key={q.label}
               to={q.to}

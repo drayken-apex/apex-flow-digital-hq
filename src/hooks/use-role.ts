@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
-export type AppRole = "platform_owner" | "admin" | "employee" | "customer" | "partner";
+export type AppRole = "platform_owner" | "admin" | "manager" | "employee" | "customer" | "partner";
 
 const RANK: Record<AppRole, number> = {
   platform_owner: 60,
   admin: 50,
+  manager: 45,
   employee: 40,
   partner: 30,
   customer: 20,
@@ -15,6 +16,7 @@ const RANK: Record<AppRole, number> = {
 export const ROLE_LABEL: Record<AppRole, string> = {
   platform_owner: "Founder & Platform Owner",
   admin: "Administrator",
+  manager: "Manager",
   employee: "Team Member",
   partner: "Partner",
   customer: "Organization Owner",
@@ -46,6 +48,7 @@ export function workspaceHomeFor(role: AppRole | null): string {
   switch (role) {
     case "platform_owner":
     case "admin":
+    case "manager":
       return "/admin";
     case "employee":
       return "/employee";
@@ -90,6 +93,7 @@ export function useRoles() {
     label: primary ? ROLE_LABEL[primary] : null,
     isPlatformOwner: roles.includes("platform_owner"),
     isAdmin: roles.includes("admin") || roles.includes("platform_owner"),
+    isManager: roles.includes("manager"),
     isEmployee: roles.includes("employee"),
     isPartner: roles.includes("partner"),
     workspaceHome: workspaceHomeFor(primary),

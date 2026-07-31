@@ -51,11 +51,12 @@ export const PERMISSION_BY_KEY: Record<string, PermissionDef> = Object.fromEntri
 
 // Roles the owner can configure. platform_owner is intentionally absent: the
 // owner always has every permission and cannot lock themselves out.
-export const CONFIGURABLE_ROLES = ["admin", "employee", "partner", "customer"] as const;
+export const CONFIGURABLE_ROLES = ["admin", "manager", "employee", "partner", "customer"] as const;
 export type ConfigurableRole = (typeof CONFIGURABLE_ROLES)[number];
 
 export const ROLE_COLUMN_LABEL: Record<ConfigurableRole, string> = {
   admin: "Administrator",
+  manager: "Manager",
   employee: "Team Member",
   partner: "Partner",
   customer: "Organization Owner",

@@ -52,7 +52,7 @@ function AuthPage() {
       const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
       const list = (roles ?? []).map((r) => r.role as string);
       home = workspaceHomeFor(
-        (["platform_owner", "admin", "employee", "partner", "customer"] as AppRole[]).find((r) =>
+        (["platform_owner", "admin", "manager", "employee", "partner", "customer"] as AppRole[]).find((r) =>
           list.includes(r),
         ) ?? null,
       );

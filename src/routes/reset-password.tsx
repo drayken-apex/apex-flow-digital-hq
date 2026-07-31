@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Lock, Loader2 } from "lucide-react";
+import { Lock, Loader2, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHero, Section } from "@/components/site/Section";
 
@@ -92,17 +92,28 @@ function ResetPassword() {
 }
 
 function Field({ name, placeholder }: { name: string; placeholder: string }) {
+  const [reveal, setReveal] = useState(false);
   return (
     <div className="relative">
       <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-silver-dim" />
       <input
         name={name}
-        type="password"
+        type={reveal ? "text" : "password"}
         required
         autoComplete="new-password"
         placeholder={placeholder}
-        className="w-full rounded-lg border border-white/10 bg-white/[0.02] py-3 pl-10 pr-4 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+        className="w-full rounded-lg border border-white/10 bg-white/[0.02] py-3 pl-10 pr-11 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
       />
+      <button
+        type="button"
+        onClick={() => setReveal((v) => !v)}
+        aria-label={reveal ? "Hide password" : "Show password"}
+        aria-pressed={reveal}
+        className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-silver-dim transition-colors hover:text-silver-bright focus:outline-none focus:ring-2 focus:ring-primary/30"
+      >
+        {reveal ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+      </button>
     </div>
   );
 }
+

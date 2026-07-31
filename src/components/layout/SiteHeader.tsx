@@ -101,8 +101,9 @@ export function SiteHeader() {
                 href={workspaceTarget}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-silver-bright transition-colors hover:bg-white/[0.04]"
               >
-                <LayoutDashboard className="h-4 w-4" /> Open Workspace
+                {isPlatformOwner ? <Crown className="h-4 w-4 text-primary" /> : <LayoutDashboard className="h-4 w-4" />} {workspaceLabel}
               </a>
+
               <div ref={menuRef} className="relative">
                 <button
                   type="button"

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Users, Mail, Phone, ExternalLink, Save, UserPlus } from "lucide-react";
 import { InviteUserForm } from "@/components/admin/InviteUserForm";
+import { AccountEmailControls } from "@/components/admin/AccountEmailControls";
 
 export const Route = createFileRoute("/_authenticated/admin/workforce")({
   head: () => ({

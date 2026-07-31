@@ -33,6 +33,9 @@ type Stats = {
   converted: number;
   testimonials: number;
   caseStudies: number;
+  invoicesOutstanding: number;
+  invoicesOverdue: number;
+  invoiceDrafts: number;
 };
 
 function Dashboard() {
@@ -52,6 +55,9 @@ function Dashboard() {
         supabase.from("leads").select("*", { count: "exact", head: true }).eq("status", "converted"),
         supabase.from("testimonials").select("*", { count: "exact", head: true }).eq("is_published", true),
         supabase.from("case_studies").select("*", { count: "exact", head: true }).eq("is_published", true),
+        supabase.from("invoices").select("*", { count: "exact", head: true }).in("status", ["sent", "overdue", "partially_paid"] as never),
+        supabase.from("invoices").select("*", { count: "exact", head: true }).eq("status", "overdue" as never),
+        supabase.from("invoices").select("*", { count: "exact", head: true }).eq("status", "draft" as never),
       ]);
       setStats({
         total: counts[0].count ?? 0,
@@ -61,6 +67,9 @@ function Dashboard() {
         converted: counts[4].count ?? 0,
         testimonials: counts[5].count ?? 0,
         caseStudies: counts[6].count ?? 0,
+        invoicesOutstanding: counts[7].count ?? 0,
+        invoicesOverdue: counts[8].count ?? 0,
+        invoiceDrafts: counts[9].count ?? 0,
       });
 
       const { data: lds } = await supabase
@@ -94,6 +103,9 @@ function Dashboard() {
     { label: "Converted", value: stats?.converted, tone: "primary", to: "/admin/leads", search: { status: "converted", source: "all", q: "" } },
     { label: "Published testimonials", value: stats?.testimonials, to: "/admin/testimonials", search: { view: "published" } },
     { label: "Published case studies", value: stats?.caseStudies, to: "/admin/case-studies", search: { view: "published" } },
+    { label: "Outstanding invoices", value: stats?.invoicesOutstanding, tone: "primary", to: "/admin/billing", search: { status: "outstanding", q: "" } },
+    { label: "Overdue invoices", value: stats?.invoicesOverdue, to: "/admin/billing", search: { status: "overdue", q: "" } },
+    { label: "Draft invoices", value: stats?.invoiceDrafts, to: "/admin/billing", search: { status: "draft", q: "" } },
   ] as const;
 
   const quickActions = [
@@ -101,7 +113,7 @@ function Dashboard() {
     { to: "/admin/organizations", icon: Building2, label: "Organizations" },
     { to: "/admin/projects", icon: FolderKanban, label: "Projects" },
     { to: "/admin/agreements", icon: FileSignature, label: "Agreements" },
-    { to: "/admin/billing", icon: Receipt, label: "Billing" },
+    { to: "/admin/billing", search: { status: "outstanding", q: "" }, icon: Receipt, label: "Collect outstanding invoices" },
     { to: "/admin/automations", icon: Zap, label: "Automations" },
     { to: "/admin/messages", icon: MessageSquare, label: "Messages" },
     { to: "/admin/notifications", icon: Bell, label: "Notifications" },

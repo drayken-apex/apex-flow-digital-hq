@@ -181,20 +181,36 @@ function AuthPage() {
 
 function Field({
   icon: Icon,
+  type,
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement> & {
   icon: React.ComponentType<{ className?: string }>;
 }) {
+  const [reveal, setReveal] = useState(false);
+  const isPassword = type === "password";
   return (
     <div className="relative">
       <Icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-silver-dim" />
       <input
         {...props}
-        className="w-full rounded-lg border border-white/10 bg-white/[0.02] py-3 pl-10 pr-4 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30"
+        type={isPassword && reveal ? "text" : type}
+        className={`w-full rounded-lg border border-white/10 bg-white/[0.02] py-3 pl-10 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30 ${isPassword ? "pr-11" : "pr-4"}`}
       />
+      {isPassword && (
+        <button
+          type="button"
+          onClick={() => setReveal((v) => !v)}
+          aria-label={reveal ? "Hide password" : "Show password"}
+          aria-pressed={reveal}
+          className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-silver-dim transition-colors hover:text-silver-bright focus:outline-none focus:ring-2 focus:ring-primary/30"
+        >
+          {reveal ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+        </button>
+      )}
     </div>
   );
 }
+
 
 function GoogleGlyph() {
   return (

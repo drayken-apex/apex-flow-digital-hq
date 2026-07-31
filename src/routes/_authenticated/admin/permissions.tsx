@@ -107,6 +107,13 @@ function PermissionsPage() {
           next time that person loads their workspace. As Platform Owner you always keep full access — your own
           permissions can't be removed here.
         </p>
+        <p className="mt-3 max-w-2xl rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 text-xs text-silver-dim">
+          <span className="font-medium text-silver-bright">Manager</span> sits between Administrator and Team
+          Member: managers can open the operations console, review leads, organizations, projects, discovery,
+          roadmaps, workforce and content, and update those records — but they can't reach billing, agreements,
+          automations, integrations or security, and they can't delete platform records. Adjust any of it below.
+        </p>
+
       </div>
 
       {error && (

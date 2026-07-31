@@ -63,7 +63,7 @@ const OWNER_NAV = [
 function AdminLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [isOwner, setIsOwner] = useState(false);
-  const { can } = usePermissions();
+  const { can, loading: permsLoading } = usePermissions();
 
   useEffect(() => {
     rememberWorkspacePath(path);

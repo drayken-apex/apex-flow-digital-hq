@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
     if (!u.user) throw redirect({ to: "/auth" });
     const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
       supabase.rpc("has_role", { _user_id: u.user.id, _role: "admin" }),
-      supabase.rpc("is_platform_owner", { _user_id: u.user.id }),
+      supabase.rpc("am_i_platform_owner"),
     ]);
     if (!isAdmin && !isOwner) throw redirect({ to: "/portal" });
     return { user: u.user, isOwner: !!isOwner };
@@ -73,7 +73,7 @@ function AdminLayout() {
     (async () => {
       const { data: u } = await supabase.auth.getUser();
       if (!u.user) return;
-      const { data } = await supabase.rpc("is_platform_owner", { _user_id: u.user.id });
+      const { data } = await supabase.rpc("am_i_platform_owner");
       setIsOwner(!!data);
     })();
   }, []);

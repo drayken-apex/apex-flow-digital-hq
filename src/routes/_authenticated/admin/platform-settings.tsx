@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_authenticated/admin/platform-settings")(
   beforeLoad: async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) throw redirect({ to: "/auth" });
-    const { data: isOwner } = await supabase.rpc("is_platform_owner", { _user_id: u.user.id });
+    const { data: isOwner } = await supabase.rpc("am_i_platform_owner");
     if (!isOwner) throw redirect({ to: "/admin" });
   },
   head: () => ({ meta: [{ title: "Platform Settings — Owner Console" }, { name: "robots", content: "noindex" }] }),

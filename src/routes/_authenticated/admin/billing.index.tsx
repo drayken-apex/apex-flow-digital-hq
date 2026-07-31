@@ -65,12 +65,13 @@ function BillingList() {
   const selection = useBulkSelection(filtered.map((r) => r.id));
 
   const setStatusFor = async (ids: string[], next: InvoiceStatus) => {
-    const patch: Partial<Row> = { status: next };
-    if (next === "sent") patch.sent_at = new Date().toISOString();
+    const patch: Database["public"]["Tables"]["invoices"]["Update"] = { status: next };
+    if (next === "sent") patch.issued_at = new Date().toISOString();
     if (next === "paid") patch.paid_at = new Date().toISOString();
     const { error } = await supabase.from("invoices").update(patch).in("id", ids);
     if (error) throw new Error(error.message);
   };
+
 
   const bulkActions: BulkAction[] = [
     { key: "sent", label: "Mark sent", tone: "primary", run: (ids) => setStatusFor(ids, "sent") },

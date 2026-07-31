@@ -58,11 +58,17 @@ export function SiteHeader() {
     return () => document.removeEventListener("mousedown", onClick);
   }, [menuOpen]);
 
-  const workspaceTarget = getLastWorkspacePath(workspaceHome);
+  const remembered = getLastWorkspacePath(workspaceHome);
+  // Never point an owner/admin at a remembered customer-portal path.
+  const workspaceTarget = remembered.startsWith(workspaceHome) ? remembered : workspaceHome;
+  const isConsole = workspaceHome === "/admin";
+  const workspaceLabel = isPlatformOwner ? "Owner Console" : isConsole ? "Operations Console" : "Open Workspace";
+  const notificationsTo = isConsole ? "/admin/notifications" : "/portal/notifications";
   const firstName = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0]
     || user?.email?.split("@")[0]
     || "there";
   const initial = firstName.charAt(0).toUpperCase();
+
 
   return (
     <header

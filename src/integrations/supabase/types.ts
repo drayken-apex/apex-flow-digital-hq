@@ -4065,6 +4065,7 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: undefined
       }
+      am_i_platform_owner: { Args: never; Returns: boolean }
       automation_eval_condition: {
         Args: {
           _cond: Database["public"]["Tables"]["automation_conditions"]["Row"]
@@ -4170,6 +4171,7 @@ export type Database = {
         }
         Returns: number
       }
+      my_permissions: { Args: never; Returns: string[] }
       notify_admins: {
         Args: {
           _body: string

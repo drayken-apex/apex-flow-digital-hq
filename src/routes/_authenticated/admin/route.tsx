@@ -137,7 +137,27 @@ function AdminLayout() {
         </div>
       </div>
       <div className="container-page py-10">
-        <Outlet />
+        {blocked ? (
+          <div className="rounded-2xl surface-card p-8 text-center">
+            <Shield className="mx-auto h-6 w-6 text-primary" />
+            <h2 className="mt-3 font-display text-xl font-semibold text-silver-bright">
+              This section isn't available to your role
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-silver-dim">
+              The Platform Owner controls which sections each role can open. Ask them to grant access in
+              Permissions if you need it.
+            </p>
+            <Link
+              to="/admin"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-[#08111c] hover:bg-primary/90"
+            >
+              Back to dashboard
+            </Link>
+          </div>
+        ) : (
+          <Outlet />
+        )}
+
       </div>
     </div>
   );

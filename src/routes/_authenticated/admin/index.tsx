@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Inbox, UserPlus, Quote, FileText, ArrowUpRight, Building2, FolderKanban, FileSignature, Receipt, Zap, Bell, MessageSquare, Users, Shield, Rocket } from "lucide-react";
+import { usePermissions } from "@/hooks/use-permissions";
+import { Inbox, UserPlus, Quote, FileText, ArrowUpRight, Building2, FolderKanban, FileSignature, Receipt, Zap, Bell, MessageSquare, Users, Shield, Rocket, KeyRound } from "lucide-react";
 
 
 export const Route = createFileRoute("/_authenticated/admin/")({

@@ -5,6 +5,8 @@ import { Lock, Mail, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { PageHero, Section } from "@/components/site/Section";
+import { workspaceHomeFor, type AppRole } from "@/hooks/use-role";
+
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>) => ({

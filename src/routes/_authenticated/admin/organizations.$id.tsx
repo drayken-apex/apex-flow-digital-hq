@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft, Save, Plus, Trash2, FileText, MessageSquare,
   Calendar, Briefcase, Users, UserPlus, Clock, Mail,
@@ -8,7 +7,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { HealthScore } from "@/components/admin/HealthScore";
 import type { Database } from "@/integrations/supabase/types";
-import { inviteOrganizationUser } from "@/lib/admin-invite.functions";
+import { InviteUserForm } from "@/components/admin/InviteUserForm";
 import {
   FLOW_PILLARS, ORGANIZATION_TYPES, PILLAR_LABEL, RELATIONSHIP_STATUSES,
   STATUS_LABEL, STATUS_TONE, TYPE_LABEL,
@@ -508,70 +507,14 @@ function SelectField({ label, value, onChange, children }: {
 }
 
 function InvitePortalCard({ orgId }: { orgId: string }) {
-  const invite = useServerFn(inviteOrganizationUser);
-  const [email, setEmail] = useState("");
-  const [fullName, setFullName] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
-
-  const submit = async () => {
-    if (!email.trim()) return;
-    setLoading(true);
-    setMsg(null);
-    try {
-      const result = await invite({
-        data: {
-          organizationId: orgId,
-          email: email.trim(),
-          fullName: fullName.trim() || undefined,
-          redirectTo: `${window.location.origin}/reset-password`,
-        },
-      });
-      setMsg({
-        tone: "ok",
-        text: result.existing
-          ? "Existing user — password reset link sent."
-          : "Invite sent. The user will receive an email to set their password.",
-      });
-      setEmail("");
-      setFullName("");
-    } catch (err) {
-      setMsg({ tone: "err", text: err instanceof Error ? err.message : "Invite failed" });
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <Card title="Portal access" icon={Mail}>
+    <Card title="Portal & team access" icon={Mail}>
       <p className="text-sm text-silver-dim">
-        Invite a contact to this organization's portal. They'll receive a secure link to set their password and access their workspace.
+        Sign someone up for this organization. Choose their position and the access level it should carry — they'll
+        receive a secure link to set their password.
       </p>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Input label="Email" value={email} onChange={setEmail} />
-        <Input label="Full name (optional)" value={fullName} onChange={setFullName} />
-      </div>
-      {msg && (
-        <p
-          className={`rounded-md border px-3 py-2 text-xs ${
-            msg.tone === "ok"
-              ? "border-primary/30 bg-primary/10 text-primary"
-              : "border-destructive/30 bg-destructive/10 text-destructive"
-          }`}
-        >
-          {msg.text}
-        </p>
-      )}
-      <div className="flex justify-end">
-        <button
-          onClick={submit}
-          disabled={loading || !email.trim()}
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-[#08111c] disabled:opacity-60"
-        >
-          <UserPlus className="h-4 w-4" />
-          {loading ? "Sending…" : "Send portal invite"}
-        </button>
-      </div>
+      <InviteUserForm organizationId={orgId} />
     </Card>
   );
 }
+

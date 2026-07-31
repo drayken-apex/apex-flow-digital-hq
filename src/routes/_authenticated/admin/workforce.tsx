@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Users, Mail, Phone, ExternalLink, Save } from "lucide-react";
+import { Users, Mail, Phone, ExternalLink, Save, UserPlus } from "lucide-react";
+import { InviteUserForm } from "@/components/admin/InviteUserForm";
 
 export const Route = createFileRoute("/_authenticated/admin/workforce")({
   head: () => ({
@@ -111,6 +112,20 @@ function WorkforcePage() {
           Everyone who applies through /careers lands here. Move candidates through stages and keep private notes.
         </p>
       </div>
+
+      <section className="rounded-2xl surface-card p-6 space-y-4">
+        <div>
+          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-silver-dim">
+            <UserPlus className="h-4 w-4 text-primary" /> Sign someone up
+          </div>
+          <h2 className="mt-2 font-display text-xl font-semibold text-silver-bright">Add a team member</h2>
+          <p className="mt-1 max-w-2xl text-sm text-silver-dim">
+            Pick the position you're hiring them into — CFO, operations manager, team member, or a custom title — and the
+            access level that position should carry. They get an email to set their password.
+          </p>
+        </div>
+        <InviteUserForm allowedRoles={["employee", "manager", "admin"]} defaultRole="employee" />
+      </section>
 
       <div className="flex flex-wrap gap-2">
         {(["all", ...STATUSES] as const).map((s) => (

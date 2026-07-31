@@ -5,6 +5,8 @@ import { Lock, Mail, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { PageHero, Section } from "@/components/site/Section";
+import { workspaceHomeFor, type AppRole } from "@/hooks/use-role";
+
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -35,17 +37,34 @@ function AuthPage() {
   const [oauthLoading, setOauthLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const goNext = () => {
-    if (next) window.location.href = next;
-    else navigate({ to: "/portal" });
+  const goNext = async () => {
+    if (next) {
+      window.location.href = next;
+      return;
+    }
+    // Route each account to its own workspace home: owners/admins land in the
+    // operations console, everyone else in the customer workspace.
+    const { data: u } = await supabase.auth.getUser();
+    let home = "/portal";
+    if (u.user) {
+      const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
+      const list = (roles ?? []).map((r) => r.role as string);
+      home = workspaceHomeFor(
+        (["platform_owner", "admin", "employee", "partner", "customer"] as AppRole[]).find((r) =>
+          list.includes(r),
+        ) ?? null,
+      );
+    }
+    navigate({ to: home });
   };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
-      if (data.session) goNext();
+      if (data.session) void goNext();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
 
   const handleEmailSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();

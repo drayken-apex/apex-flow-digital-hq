@@ -11,11 +11,12 @@ export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) throw redirect({ to: "/auth" });
-    const [{ data: isAdmin }, { data: isOwner }] = await Promise.all([
+    const [{ data: isAdmin }, { data: isOwner }, { data: isManager }] = await Promise.all([
       supabase.rpc("has_role", { _user_id: u.user.id, _role: "admin" }),
       supabase.rpc("am_i_platform_owner"),
+      supabase.rpc("am_i_manager"),
     ]);
-    if (!isAdmin && !isOwner) throw redirect({ to: "/portal" });
+    if (!isAdmin && !isOwner && !isManager) throw redirect({ to: "/portal" });
     return { user: u.user, isOwner: !!isOwner };
   },
   head: () => ({

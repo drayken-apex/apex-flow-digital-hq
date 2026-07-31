@@ -4065,6 +4065,7 @@ export type Database = {
         Args: { _organization_id: string }
         Returns: undefined
       }
+      am_i_manager: { Args: never; Returns: boolean }
       am_i_platform_owner: { Args: never; Returns: boolean }
       automation_eval_condition: {
         Args: {
@@ -4140,6 +4141,7 @@ export type Database = {
         Returns: boolean
       }
       is_employee: { Args: { _user_id: string }; Returns: boolean }
+      is_manager: { Args: { _user_id: string }; Returns: boolean }
       is_org_member: {
         Args: { _organization_id: string; _user_id: string }
         Returns: boolean
@@ -4274,6 +4276,7 @@ export type Database = {
         | "referrer"
         | "employee"
         | "platform_owner"
+        | "manager"
       automation_action_type:
         | "create_notification"
         | "create_timeline_event"
@@ -4765,6 +4768,7 @@ export const Constants = {
         "referrer",
         "employee",
         "platform_owner",
+        "manager",
       ],
       automation_action_type: [
         "create_notification",

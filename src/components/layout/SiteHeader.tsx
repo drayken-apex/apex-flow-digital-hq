@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X, ArrowUpRight, LogOut, LayoutDashboard, ChevronDown, Bell, Settings, User as UserIcon, Crown } from "lucide-react";
+import { Menu, X, ArrowUpRight, LogOut, LayoutDashboard, ChevronDown, Bell, Settings, User as UserIcon, Crown, KeyRound } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoles, getLastWorkspacePath } from "@/hooks/use-role";

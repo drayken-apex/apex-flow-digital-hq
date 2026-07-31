@@ -1,10 +1,17 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Empty, StatusBadge, formatDate } from "./index";
 
 export const Route = createFileRoute("/_authenticated/admin/leads/")({
+  // Filters live in the URL so dashboard tiles can deep-link into a
+  // pre-filtered view (e.g. /admin/leads?status=new).
+  validateSearch: (s: Record<string, unknown>) => ({
+    status: typeof s.status === "string" ? s.status : "all",
+    source: typeof s.source === "string" ? s.source : "all",
+    q: typeof s.q === "string" ? s.q : "",
+  }),
   component: LeadsList,
 });
 
@@ -23,11 +30,20 @@ const STATUSES = ["all", "new", "contacted", "qualified", "consultation_schedule
 const SOURCES = ["all", "contact", "demo", "consultation", "roi_calculator", "build_wizard", "newsletter", "other"] as const;
 
 function LeadsList() {
+  const navigate = useNavigate();
+  const { status, source, q } = Route.useSearch();
   const [leads, setLeads] = useState<Lead[]>([]);
   const [loading, setLoading] = useState(true);
-  const [q, setQ] = useState("");
-  const [status, setStatus] = useState<string>("all");
-  const [source, setSource] = useState<string>("all");
+
+  const setFilter = (patch: { status?: string; source?: string; q?: string }) => {
+    navigate({
+      to: "/admin/leads",
+      search: (prev: { status: string; source: string; q: string }) => ({ ...prev, ...patch }),
+      replace: true,
+    });
+  };
+
+
 
   useEffect(() => {
     (async () => {
@@ -70,13 +86,14 @@ function LeadsList() {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-silver-dim" />
           <input
             value={q}
-            onChange={(e) => setQ(e.target.value)}
+            onChange={(e) => setFilter({ q: e.target.value })}
             placeholder="Search by name, email, business, phone…"
             className="w-full rounded-xl border border-white/10 bg-white/[0.02] py-2.5 pl-9 pr-4 text-sm text-silver-bright outline-none transition-colors focus:border-primary/50"
           />
         </div>
-        <Select value={status} onChange={setStatus} options={STATUSES} label="Status" />
-        <Select value={source} onChange={setSource} options={SOURCES} label="Source" />
+        <Select value={status} onChange={(v) => setFilter({ status: v })} options={STATUSES} label="Status" />
+        <Select value={source} onChange={(v) => setFilter({ source: v })} options={SOURCES} label="Source" />
+
       </div>
 
       <div className="rounded-2xl surface-card overflow-hidden">

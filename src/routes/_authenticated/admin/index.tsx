@@ -76,18 +76,25 @@ function Dashboard() {
     })();
   }, []);
 
-  const tiles: Array<{ label: string; value: number | undefined; tone?: string; to: string; search?: Record<string, string> }> = [
-    { label: "Total leads", value: stats?.total, tone: "primary", to: "/admin/leads" },
-    { label: "New", value: stats?.new, to: "/admin/leads" },
-    { label: "Contacted", value: stats?.contacted, to: "/admin/leads" },
-    { label: "Consultation scheduled", value: stats?.consultation, to: "/admin/leads" },
-    { label: "Converted", value: stats?.converted, tone: "primary", to: "/admin/leads" },
-    { label: "Published testimonials", value: stats?.testimonials, to: "/admin/testimonials" },
-    { label: "Published case studies", value: stats?.caseStudies, to: "/admin/case-studies" },
-  ];
+  // Every tile deep-links to the surface that owns that number, with the
+  // filter that produced the count already applied.
+  const tiles = [
+    { label: "Total leads", value: stats?.total, tone: "primary", to: "/admin/leads", search: { status: "all", source: "all", q: "" } },
+    { label: "New", value: stats?.new, to: "/admin/leads", search: { status: "new", source: "all", q: "" } },
+    { label: "Contacted", value: stats?.contacted, to: "/admin/leads", search: { status: "contacted", source: "all", q: "" } },
+    {
+      label: "Consultation scheduled",
+      value: stats?.consultation,
+      to: "/admin/leads",
+      search: { status: "consultation_scheduled", source: "all", q: "" },
+    },
+    { label: "Converted", value: stats?.converted, tone: "primary", to: "/admin/leads", search: { status: "converted", source: "all", q: "" } },
+    { label: "Published testimonials", value: stats?.testimonials, to: "/admin/testimonials", search: { view: "published" } },
+    { label: "Published case studies", value: stats?.caseStudies, to: "/admin/case-studies", search: { view: "published" } },
+  ] as const;
 
   const quickActions = [
-    { to: "/admin/leads", icon: Inbox, label: "Manage leads" },
+    { to: "/admin/leads", search: { status: "new", source: "all", q: "" }, icon: Inbox, label: "Review new leads" },
     { to: "/admin/organizations", icon: Building2, label: "Organizations" },
     { to: "/admin/projects", icon: FolderKanban, label: "Projects" },
     { to: "/admin/agreements", icon: FileSignature, label: "Agreements" },
@@ -96,8 +103,8 @@ function Dashboard() {
     { to: "/admin/messages", icon: MessageSquare, label: "Messages" },
     { to: "/admin/notifications", icon: Bell, label: "Notifications" },
     { to: "/admin/workforce", icon: Users, label: "Workforce" },
-    { to: "/admin/testimonials", icon: Quote, label: "Testimonials" },
-    { to: "/admin/case-studies", icon: FileText, label: "Case studies" },
+    { to: "/admin/testimonials", search: { view: "draft" }, icon: Quote, label: "Testimonial drafts" },
+    { to: "/admin/case-studies", search: { view: "draft" }, icon: FileText, label: "Case study drafts" },
     { to: "/admin/security-checklist", icon: Shield, label: "Security" },
     { to: "/admin/launch-readiness", icon: Rocket, label: "Launch readiness" },
   ] as const;
@@ -109,6 +116,7 @@ function Dashboard() {
           <Link
             key={t.label}
             to={t.to}
+            search={t.search as never}
             className="group rounded-2xl surface-card p-6 transition-colors hover:bg-white/[0.03]"
           >
             <div className="flex items-center justify-between">
@@ -117,7 +125,7 @@ function Dashboard() {
             </div>
             <div
               className={`mt-2 font-display text-4xl font-semibold ${
-                t.tone === "primary" ? "text-primary" : "text-silver-bright"
+                "tone" in t && t.tone === "primary" ? "text-primary" : "text-silver-bright"
               }`}
             >
               {t.value ?? "—"}
@@ -126,12 +134,14 @@ function Dashboard() {
         ))}
       </div>
 
+
       <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Panel
           title="Recent submissions"
           icon={Inbox}
-          action={{ to: "/admin/leads", label: "View all leads" }}
+          action={{ to: "/admin/leads", search: { status: "all", source: "all", q: "" }, label: "View all leads" }}
         >
+
           {leads.length === 0 ? (
             <Empty message="No leads yet. Submissions from /demo, /contact and ROI calculator will appear here." />
           ) : (
@@ -158,7 +168,12 @@ function Dashboard() {
           )}
         </Panel>
 
-        <Panel title="Recent signups" icon={UserPlus}>
+        <Panel
+          title="Recent signups"
+          icon={UserPlus}
+          action={{ to: "/admin/organizations", label: "View organizations" }}
+        >
+
           {signups.length === 0 ? (
             <Empty message="No signups yet." />
           ) : (
@@ -182,7 +197,13 @@ function Dashboard() {
         <div className="mb-3 text-xs uppercase tracking-[0.14em] text-silver-dim">Owner controls</div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {quickActions.map((q) => (
-            <QuickLink key={q.to} to={q.to} icon={q.icon} label={q.label} />
+            <QuickLink
+              key={q.label}
+              to={q.to}
+              search={"search" in q ? q.search : undefined}
+              icon={q.icon}
+              label={q.label}
+            />
           ))}
         </div>
       </div>
@@ -199,7 +220,7 @@ function Panel({
 }: {
   title: string;
   icon: React.ComponentType<{ className?: string }>;
-  action?: { to: string; label: string };
+  action?: { to: string; label: string; search?: Record<string, string> };
   children: React.ReactNode;
 }) {
   return (
@@ -212,6 +233,7 @@ function Panel({
         {action && (
           <Link
             to={action.to}
+            search={action.search as never}
             className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:text-primary/80"
           >
             {action.label} <ArrowUpRight className="h-3 w-3" />
@@ -225,16 +247,19 @@ function Panel({
 
 function QuickLink({
   to,
+  search,
   icon: Icon,
   label,
 }: {
   to: string;
+  search?: Record<string, string>;
   icon: React.ComponentType<{ className?: string }>;
   label: string;
 }) {
   return (
     <Link
       to={to}
+      search={search as never}
       className="group flex items-center justify-between rounded-2xl surface-card p-6 transition-colors hover:bg-white/[0.03]"
     >
       <div className="flex items-center gap-3">
@@ -245,6 +270,7 @@ function QuickLink({
     </Link>
   );
 }
+
 
 export function Empty({ message }: { message: string }) {
   return (

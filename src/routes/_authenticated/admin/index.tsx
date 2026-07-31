@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { usePermissions } from "@/hooks/use-permissions";
-import { Inbox, UserPlus, Quote, FileText, ArrowUpRight, Building2, FolderKanban, FileSignature, Receipt, Zap, Bell, MessageSquare, Users, Shield, Rocket, KeyRound } from "lucide-react";
+import { Inbox, UserPlus, Quote, FileText, ArrowUpRight, Building2, FolderKanban, FileSignature, Receipt, Zap, Bell, MessageSquare, Users, Shield, Rocket, KeyRound, Mail } from "lucide-react";
 
 
 export const Route = createFileRoute("/_authenticated/admin/")({
@@ -118,6 +118,7 @@ function Dashboard() {
     { to: "/admin/messages", icon: MessageSquare, label: "Messages" },
     { to: "/admin/notifications", icon: Bell, label: "Notifications" },
     { to: "/admin/workforce", icon: Users, label: "Workforce" },
+    { to: "/admin/workforce", hash: "account-emails", icon: Mail, label: "Send account email" },
     { to: "/admin/testimonials", search: { view: "draft" }, icon: Quote, label: "Testimonial drafts" },
     { to: "/admin/case-studies", search: { view: "draft" }, icon: FileText, label: "Case study drafts" },
     { to: "/admin/security-checklist", icon: Shield, label: "Security" },

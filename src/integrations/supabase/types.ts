@@ -4274,6 +4274,7 @@ export type Database = {
         | "referrer"
         | "employee"
         | "platform_owner"
+        | "manager"
       automation_action_type:
         | "create_notification"
         | "create_timeline_event"
@@ -4765,6 +4766,7 @@ export const Constants = {
         "referrer",
         "employee",
         "platform_owner",
+        "manager",
       ],
       automation_action_type: [
         "create_notification",

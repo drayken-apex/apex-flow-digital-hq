@@ -107,9 +107,20 @@ function AdminLayout() {
             <Link to="/" className="inline-flex items-center gap-2 text-sm text-silver-dim transition-colors hover:text-silver-bright">
               <ArrowLeft className="h-4 w-4" /> Return to Website
             </Link>
-            <Link to="/portal" className="inline-flex items-center gap-2 text-sm text-silver-dim transition-colors hover:text-silver-bright">
-              Workspace
-            </Link>
+            {isOwner ? (
+              <>
+                <Link to="/admin/permissions" className="inline-flex items-center gap-2 text-sm text-silver-dim transition-colors hover:text-primary">
+                  <KeyRound className="h-4 w-4" /> Permissions
+                </Link>
+                <Link to="/admin/platform-settings" className="inline-flex items-center gap-2 text-sm text-silver-dim transition-colors hover:text-primary">
+                  <Settings className="h-4 w-4" /> Platform Settings
+                </Link>
+              </>
+            ) : (
+              <Link to="/admin/notifications" className="inline-flex items-center gap-2 text-sm text-silver-dim transition-colors hover:text-silver-bright">
+                <Bell className="h-4 w-4" /> Notifications
+              </Link>
+            )}
           </div>
         </div>
         <div className="container-page flex flex-wrap gap-1 pb-3">

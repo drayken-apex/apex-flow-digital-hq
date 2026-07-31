@@ -1,6 +1,6 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Menu, X, ArrowUpRight, LogOut, LayoutDashboard, ChevronDown, Bell, Settings, User as UserIcon, Crown } from "lucide-react";
+import { Menu, X, ArrowUpRight, LogOut, LayoutDashboard, ChevronDown, Bell, Settings, User as UserIcon, Crown, KeyRound } from "lucide-react";
 import { Logo } from "@/components/site/Logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useRoles, getLastWorkspacePath } from "@/hooks/use-role";
@@ -58,11 +58,17 @@ export function SiteHeader() {
     return () => document.removeEventListener("mousedown", onClick);
   }, [menuOpen]);
 
-  const workspaceTarget = getLastWorkspacePath(workspaceHome);
+  const remembered = getLastWorkspacePath(workspaceHome);
+  // Never point an owner/admin at a remembered customer-portal path.
+  const workspaceTarget = remembered.startsWith(workspaceHome) ? remembered : workspaceHome;
+  const isConsole = workspaceHome === "/admin";
+  const workspaceLabel = isPlatformOwner ? "Owner Console" : isConsole ? "Operations Console" : "Open Workspace";
+  const notificationsTo = isConsole ? "/admin/notifications" : "/portal/notifications";
   const firstName = (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0]
     || user?.email?.split("@")[0]
     || "there";
   const initial = firstName.charAt(0).toUpperCase();
+
 
   return (
     <header
@@ -95,8 +101,9 @@ export function SiteHeader() {
                 href={workspaceTarget}
                 className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-4 py-2 text-sm font-medium text-silver-bright transition-colors hover:bg-white/[0.04]"
               >
-                <LayoutDashboard className="h-4 w-4" /> Open Workspace
+                {isPlatformOwner ? <Crown className="h-4 w-4 text-primary" /> : <LayoutDashboard className="h-4 w-4" />} {workspaceLabel}
               </a>
+
               <div ref={menuRef} className="relative">
                 <button
                   type="button"
@@ -111,7 +118,7 @@ export function SiteHeader() {
                   <ChevronDown className="h-3.5 w-3.5 text-silver-dim" />
                 </button>
                 {menuOpen && (
-                  <div role="menu" className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-white/10 bg-[color:var(--surface-1)] shadow-2xl">
+                  <div role="menu" className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-white/10 bg-[color:var(--surface-1)] shadow-2xl backdrop-blur-xl">
                     <div className="border-b border-white/[0.06] px-4 py-3">
                       <div className="text-sm font-semibold text-silver-bright">Welcome back, {firstName}</div>
                       <div className="mt-0.5 flex items-center gap-1 text-xs text-silver-dim">
@@ -120,17 +127,35 @@ export function SiteHeader() {
                       </div>
                     </div>
                     <a href={workspaceTarget} className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
-                      <LayoutDashboard className="h-4 w-4" /> Workspace
+                      {isPlatformOwner ? <Crown className="h-4 w-4 text-primary" /> : <LayoutDashboard className="h-4 w-4" />} {workspaceLabel}
                     </a>
-                    <Link to="/portal/notifications" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                    <Link to={notificationsTo} className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
                       <Bell className="h-4 w-4" /> Notifications
                     </Link>
-                    <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
-                      <UserIcon className="h-4 w-4" /> Profile
-                    </Link>
-                    <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
-                      <Settings className="h-4 w-4" /> Settings
-                    </Link>
+                    {isPlatformOwner ? (
+                      <>
+                        <Link to="/admin/permissions" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                          <KeyRound className="h-4 w-4" /> Permissions
+                        </Link>
+                        <Link to="/admin/platform-settings" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                          <Settings className="h-4 w-4" /> Platform Settings
+                        </Link>
+                      </>
+                    ) : isConsole ? (
+                      <Link to="/admin/workforce" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                        <UserIcon className="h-4 w-4" /> Workforce
+                      </Link>
+                    ) : (
+                      <>
+                        <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                          <UserIcon className="h-4 w-4" /> Profile
+                        </Link>
+                        <Link to="/portal" className="flex items-center gap-2 px-4 py-2.5 text-sm text-silver-bright hover:bg-white/[0.04]">
+                          <Settings className="h-4 w-4" /> Settings
+                        </Link>
+                      </>
+                    )}
+
                     <button
                       onClick={signOut}
                       className="flex w-full items-center gap-2 border-t border-white/[0.06] px-4 py-2.5 text-left text-sm text-silver-dim hover:bg-white/[0.04] hover:text-silver-bright"
@@ -150,12 +175,13 @@ export function SiteHeader() {
             </Link>
           )}
           <Link
-            to="/contact"
+            to={isConsole ? (isPlatformOwner ? "/admin/permissions" : "/admin/leads") : "/contact"}
             className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all duration-300 hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
           >
-            Build Your Platform
+            {isConsole ? (isPlatformOwner ? "Owner Controls" : "Work the Pipeline") : "Build Your Platform"}
             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </Link>
+
         </div>
 
         <button
@@ -194,8 +220,18 @@ export function SiteHeader() {
                     onClick={() => setOpen(false)}
                     className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
                   >
-                    Open Workspace
+                    {workspaceLabel}
                   </a>
+                  {isPlatformOwner && (
+                    <Link
+                      to="/admin/platform-settings"
+                      onClick={() => setOpen(false)}
+                      className="rounded-md px-3 py-3 text-base font-medium text-silver hover:bg-white/[0.04]"
+                    >
+                      Platform Settings
+                    </Link>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => {
@@ -216,14 +252,26 @@ export function SiteHeader() {
                   Portal Login
                 </Link>
               )}
-              <Link
-                to="/contact"
-                onClick={() => setOpen(false)}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
-              >
-                Build Your Platform
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
+              {isConsole ? (
+                <Link
+                  to={isPlatformOwner ? "/admin/permissions" : "/admin/leads"}
+                  onClick={() => setOpen(false)}
+                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
+                >
+                  {isPlatformOwner ? "Owner Controls" : "Work the Pipeline"}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <Link
+                  to="/contact"
+                  onClick={() => setOpen(false)}
+                  className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
+                >
+                  Build Your Platform
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              )}
+
             </nav>
           </div>
         </div>

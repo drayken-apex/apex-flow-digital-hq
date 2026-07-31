@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users, KeyRound } from "lucide-react";
+import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users, KeyRound, Mail } from "lucide-react";
 import { rememberWorkspacePath } from "@/hooks/use-role";
 import { usePermissions } from "@/hooks/use-permissions";
 import { NAV_PERMISSION } from "@/lib/permissions";
@@ -61,6 +61,8 @@ const OWNER_NAV = [
   { to: "/admin/platform-settings", label: "Platform Settings", icon: Settings, exact: false },
 ] as const;
 
+const OWNER_EMAIL_NAV = { to: "/admin/emails", label: "Emails", icon: Mail, exact: false } as const;
+
 function AdminLayout() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [isOwner, setIsOwner] = useState(false);
@@ -85,7 +87,9 @@ function AdminLayout() {
     const key = NAV_PERMISSION[n.to];
     return !key || can(key);
   });
-  const nav = isOwner ? [...ADMIN_NAV, ...OWNER_NAV] : visibleAdminNav;
+  const nav = isOwner
+    ? [ADMIN_NAV[0], OWNER_EMAIL_NAV, ...ADMIN_NAV.slice(1), ...OWNER_NAV]
+    : visibleAdminNav;
   const eyebrow = isOwner ? "Apex Platform" : "Apex Admin";
   const title = isOwner ? "Owner Console" : "Operations Console";
 
@@ -127,7 +131,7 @@ function AdminLayout() {
         <div className="container-page flex flex-wrap gap-1 pb-3">
           {nav.map((n) => {
             const active = n.exact ? path === n.to : path.startsWith(n.to);
-            const isOwnerItem = (OWNER_NAV as readonly { to: string }[]).some((o) => o.to === n.to);
+            const isOwnerItem = n.to === OWNER_EMAIL_NAV.to || (OWNER_NAV as readonly { to: string }[]).some((o) => o.to === n.to);
             return (
               <Link
                 key={n.to}

@@ -118,7 +118,7 @@ export function SiteHeader() {
                   <ChevronDown className="h-3.5 w-3.5 text-silver-dim" />
                 </button>
                 {menuOpen && (
-                  <div role="menu" className="absolute right-0 mt-2 w-64 overflow-hidden rounded-xl border border-white/10 bg-[color:var(--surface-1)] shadow-2xl">
+                  <div role="menu" className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-white/10 bg-[color:var(--surface-1)] shadow-2xl backdrop-blur-xl">
                     <div className="border-b border-white/[0.06] px-4 py-3">
                       <div className="text-sm font-semibold text-silver-bright">Welcome back, {firstName}</div>
                       <div className="mt-0.5 flex items-center gap-1 text-xs text-silver-dim">

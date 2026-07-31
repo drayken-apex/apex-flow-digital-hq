@@ -88,6 +88,11 @@ function AdminLayout() {
   const eyebrow = isOwner ? "Apex Platform" : "Apex Admin";
   const title = isOwner ? "Owner Console" : "Operations Console";
 
+  // Direct URL entry is gated too, not just the nav chips.
+  const currentSectionKey = Object.entries(NAV_PERMISSION).find(([to]) => path.startsWith(to))?.[1];
+  const blocked = !isOwner && !permsLoading && !!currentSectionKey && !can(currentSectionKey);
+
+
   return (
     <div className="min-h-screen border-b border-white/[0.06]">
       <div className="border-b border-white/[0.06] bg-[color:var(--surface-1)]/60 backdrop-blur">

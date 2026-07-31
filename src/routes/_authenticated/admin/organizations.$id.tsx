@@ -1,6 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft, Save, Plus, Trash2, FileText, MessageSquare,
   Calendar, Briefcase, Users, UserPlus, Clock, Mail,
@@ -8,7 +7,7 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { HealthScore } from "@/components/admin/HealthScore";
 import type { Database } from "@/integrations/supabase/types";
-import { inviteOrganizationUser } from "@/lib/admin-invite.functions";
+import { InviteUserForm } from "@/components/admin/InviteUserForm";
 import {
   FLOW_PILLARS, ORGANIZATION_TYPES, PILLAR_LABEL, RELATIONSHIP_STATUSES,
   STATUS_LABEL, STATUS_TONE, TYPE_LABEL,

@@ -222,9 +222,9 @@ function ProspectDetailPage() {
               onChange={(e) => set("status", e.target.value)}
               className="mt-1 w-full rounded-lg border border-white/10 bg-white/[0.02] px-3 py-2 text-sm text-silver-bright focus:border-primary/60 focus:outline-none"
             >
-              {PROSPECT_STATUSES.map((s: string) => (
-                <option key={s} value={s} className="bg-[#0b1420]">
-                  {PROSPECT_STATUS_LABEL[s] ?? s}
+              {PROSPECT_STATUSES.map((s) => (
+                <option key={s.value} value={s.value} className="bg-[#0b1420]">
+                  {s.label}
                 </option>
               ))}
             </select>

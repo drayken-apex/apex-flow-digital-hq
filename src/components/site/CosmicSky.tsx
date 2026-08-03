@@ -1144,7 +1144,7 @@ export function CosmicSky() {
                   <button
                     key={s.n}
                     type="button"
-                    onClick={() => setActiveStar(s.n)}
+                    onClick={() => setActiveStar(activeStar === s.n ? null : s.n)}
                     className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition-colors ${
                       activeStar === s.n
                         ? "border-primary/60 bg-primary/15 text-silver-bright"
@@ -1155,6 +1155,12 @@ export function CosmicSky() {
                   </button>
                 ))}
               </div>
+
+              {/* Per-star record: rendered portrait + description */}
+              {activeStar && starInfo(activeStar) && (
+                <StarRecord name={activeStar} info={starInfo(activeStar)!} />
+              )}
+
             </div>
           </div>
         </div>

@@ -591,9 +591,12 @@ function ProspectsPage() {
                 <th className="px-4 py-3"> </th>
                 <th className="px-4 py-3">Company</th>
                 <th className="px-4 py-3">Email</th>
+                <th className="px-4 py-3">Phone</th>
                 <th className="px-4 py-3">Distance</th>
                 <th className="px-4 py-3">Call</th>
+                <th className="px-4 py-3">Likely yes</th>
                 <th className="px-4 py-3">Fit</th>
+
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Last contacted</th>
                 <th className="px-4 py-3"> </th>

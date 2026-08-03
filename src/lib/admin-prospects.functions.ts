@@ -204,10 +204,13 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
       '{"companies":[{"name":"","website":"","industry":"","location":"","address":"","company_size":"","phone":"","contact_email":"","contact_name":"","owner_name":"","owner_title":"","owner_email":"","owner_phone":"","managers":[{"name":"","title":"","email":"","phone":""}],"fit_score":0,"fit_reason":"","latitude":0,"longitude":0}]}',
       "latitude/longitude are decimal degrees for the organization's main address (city-level is fine); use null if unknown.",
       "address is the full street address including city, state and ZIP when you know it.",
-      "phone is the organization's main public phone number.",
+      "phone is the organization's main published business line — include it whenever you know the listed number, formatted (555) 555-5555. Prefer organizations whose main line and website you actually know.",
+      "contact_email is the organization's published general inbox (for example info@ or office@ on their own domain) when you know it is published; otherwise null.",
       "owner_name / owner_title / owner_email / owner_phone describe the owner, founder, or top executive if publicly listed.",
       "managers lists publicly known managers or department leads with their title.",
       "fit_score is 0-100 for how well they match the kind of organization we serve.",
+      "fit_reason is one short sentence on why they'd benefit — mention the manual work an AI operations platform would take over.",
+
     ]
       .filter(Boolean)
       .join("\n");

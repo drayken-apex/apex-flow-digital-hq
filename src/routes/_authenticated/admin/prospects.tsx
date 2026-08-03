@@ -5,6 +5,8 @@ import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshai
 import { supabase } from "@/integrations/supabase/client";
 import { findProspectCompanies, sendOutreachCampaign } from "@/lib/admin-prospects.functions";
 import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, shortDate } from "@/lib/owner-console";
+import { closeLikelihood, likelihoodTone } from "@/lib/prospect-likelihood";
+
 
 export const Route = createFileRoute("/_authenticated/admin/prospects")({
   ssr: false,
@@ -133,13 +135,13 @@ function ProspectsPage() {
 
   const withDistance = useMemo(
     () =>
-      rows.map((r) => ({
-        ...r,
-        distance:
+      rows.map((r) => {
+        const distance =
           origin && r.latitude != null && r.longitude != null
             ? milesBetween(origin.lat, origin.lng, r.latitude, r.longitude)
-            : r.distance_miles,
-      })),
+            : r.distance_miles;
+        return { ...r, distance, odds: closeLikelihood({ ...r, distance }) };
+      }),
     [rows, origin],
   );
 
@@ -152,15 +154,24 @@ function ProspectsPage() {
         if (r.distance == null || r.distance > radiusMiles) return false;
       }
       if (!term) return true;
-      return `${r.name} ${r.industry ?? ""} ${r.niche ?? ""} ${r.location ?? ""} ${r.contact_email ?? ""}`
+      return `${r.name} ${r.industry ?? ""} ${r.niche ?? ""} ${r.location ?? ""} ${r.contact_email ?? ""} ${r.phone ?? ""}`
         .toLowerCase()
         .includes(term);
     });
     if (origin && nearOnly) {
       list.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+    } else {
+      // Best odds first, so the calls most likely to land sit at the top.
+      list.sort((a, b) => b.odds.percent - a.odds.percent);
     }
     return list;
   }, [withDistance, q, statusFilter, callFilter, nearOnly, origin, radiusMiles]);
+
+  const missingContact = useMemo(
+    () => rows.filter((r) => !r.phone && !r.contact_email).length,
+    [rows],
+  );
+
 
   const missingCoords = useMemo(
     () => rows.filter((r) => r.latitude == null || r.longitude == null).length,
@@ -492,6 +503,14 @@ function ProspectsPage() {
               ? ` ${missingCoords} older ${missingCoords === 1 ? "company has" : "companies have"} no coordinates yet — rerun a search to place them on the map.`
               : ""}
           </p>
+          {missingContact > 0 && (
+            <p className="mt-1 text-xs text-amber-200/80">
+              {missingContact} {missingContact === 1 ? "organization has" : "organizations have"} no phone or email yet.
+              Research only fills in publicly published contact details — add the rest by hand in the Phone and Email
+              columns, and the "Likely yes" estimate climbs as you do.
+            </p>
+          )}
+
         </div>
       </section>
 
@@ -580,9 +599,12 @@ function ProspectsPage() {
                 <th className="px-4 py-3"> </th>
                 <th className="px-4 py-3">Company</th>
                 <th className="px-4 py-3">Email</th>
+                <th className="px-4 py-3">Phone</th>
                 <th className="px-4 py-3">Distance</th>
                 <th className="px-4 py-3">Call</th>
+                <th className="px-4 py-3">Likely yes</th>
                 <th className="px-4 py-3">Fit</th>
+
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Last contacted</th>
                 <th className="px-4 py-3"> </th>
@@ -629,9 +651,27 @@ function ProspectsPage() {
                       aria-label={`Email for ${r.name}`}
                     />
                   </td>
+                  <td className="px-4 py-3">
+                    <input
+                      value={r.phone ?? ""}
+                      onChange={(e) => void patch(r.id, { phone: e.target.value || null })}
+                      placeholder="Add phone"
+                      className="w-36 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-xs text-silver-bright placeholder:text-silver-dim focus:border-primary/40 focus:outline-none"
+                      aria-label={`Phone for ${r.name}`}
+                    />
+                    {r.phone && (
+                      <a
+                        href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}
+                        className="mt-1 inline-flex items-center gap-1 text-[11px] text-primary"
+                      >
+                        <Phone className="h-3 w-3" /> Call
+                      </a>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-silver-dim">
                     {r.distance != null ? `${Math.round(r.distance)} mi` : origin ? "—" : "Set location"}
                   </td>
+
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {CALL_OPTIONS.map((c) => {
@@ -656,9 +696,18 @@ function ProspectsPage() {
                     </div>
                     {r.called_at && <div className="mt-1 text-[11px] text-silver-dim">{shortDate(r.called_at)}</div>}
                   </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${likelihoodTone(r.odds.percent)}`}
+                      title={`Estimated chance they say yes.\n${r.odds.reasons.join("\n")}`}
+                    >
+                      {r.odds.percent}% <span className="text-[11px] opacity-70">{r.odds.label}</span>
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-silver-dim" title={r.fit_reason ?? undefined}>
                     {r.fit_score != null ? `${r.fit_score}%` : "—"}
                   </td>
+
                   <td className="px-4 py-3">
                     <select
                       value={r.status}
@@ -686,7 +735,7 @@ function ProspectsPage() {
                 </tr>
                 {expanded.has(r.id) && (
                   <tr className="border-b border-white/[0.04] bg-white/[0.015]">
-                    <td colSpan={9} className="px-6 py-4">
+                    <td colSpan={11} className="px-6 py-4">
                       <div className="grid gap-4 md:grid-cols-3">
                         <div className="space-y-2">
                           <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Where they are</div>

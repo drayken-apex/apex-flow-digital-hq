@@ -3637,11 +3637,14 @@ export type Database = {
           id: string
           industry: string | null
           last_contacted_at: string | null
+          latitude: number | null
           location: string | null
+          longitude: number | null
           name: string
           niche: string | null
           notes: string | null
           phone: string | null
+          search_origin_miles: number | null
           source: string
           status: string
           updated_at: string
@@ -3657,11 +3660,14 @@ export type Database = {
           id?: string
           industry?: string | null
           last_contacted_at?: string | null
+          latitude?: number | null
           location?: string | null
+          longitude?: number | null
           name: string
           niche?: string | null
           notes?: string | null
           phone?: string | null
+          search_origin_miles?: number | null
           source?: string
           status?: string
           updated_at?: string
@@ -3677,11 +3683,14 @@ export type Database = {
           id?: string
           industry?: string | null
           last_contacted_at?: string | null
+          latitude?: number | null
           location?: string | null
+          longitude?: number | null
           name?: string
           niche?: string | null
           notes?: string | null
           phone?: string | null
+          search_origin_miles?: number | null
           source?: string
           status?: string
           updated_at?: string

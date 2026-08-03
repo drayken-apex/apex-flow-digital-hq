@@ -1,0 +1,444 @@
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Loader2, Search, Crown, Send, Plus, Trash2, Building2 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { findProspectCompanies, sendOutreachCampaign } from "@/lib/admin-prospects.functions";
+import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, shortDate } from "@/lib/owner-console";
+
+export const Route = createFileRoute("/_authenticated/admin/prospects")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data: isOwner } = await supabase.rpc("am_i_platform_owner");
+    if (!isOwner) throw redirect({ to: "/admin" });
+  },
+  head: () => ({
+    meta: [
+      { title: "Prospect Finder — Apex Owner Console" },
+      { name: "description", content: "Find companies that fit your niche and send outreach from your verified domain." },
+      { property: "og:title", content: "Prospect Finder — Apex Owner Console" },
+      { property: "og:description", content: "Find companies that fit your niche and send outreach from your verified domain." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex,nofollow" },
+    ],
+  }),
+  component: ProspectsPage,
+});
+
+type Prospect = {
+  id: string;
+  name: string;
+  website: string | null;
+  industry: string | null;
+  niche: string | null;
+  location: string | null;
+  company_size: string | null;
+  contact_name: string | null;
+  contact_email: string | null;
+  fit_score: number | null;
+  fit_reason: string | null;
+  status: string;
+  source: string;
+  last_contacted_at: string | null;
+};
+
+function ProspectsPage() {
+  const research = useServerFn(findProspectCompanies);
+  const sendCampaign = useServerFn(sendOutreachCampaign);
+
+  const [rows, setRows] = useState<Prospect[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+  const [q, setQ] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+
+  const [searchForm, setSearchForm] = useState({ description: "", niche: "", location: "", count: 10 });
+  const [searching, setSearching] = useState(false);
+
+  const [manual, setManual] = useState({ name: "", website: "", contact_email: "", location: "", niche: "" });
+
+  const [campaign, setCampaign] = useState({ name: "", subject: "", body: "" });
+  const [sending, setSending] = useState(false);
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    const { data, error } = await (supabase.from("prospect_companies") as any)
+      .select(
+        "id, name, website, industry, niche, location, company_size, contact_name, contact_email, fit_score, fit_reason, status, source, last_contacted_at",
+      )
+      .order("fit_score", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+    if (error) setMsg({ tone: "err", text: error.message });
+    setRows((data ?? []) as Prospect[]);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    return rows.filter((r) => {
+      if (statusFilter !== "all" && r.status !== statusFilter) return false;
+      if (!term) return true;
+      return `${r.name} ${r.industry ?? ""} ${r.niche ?? ""} ${r.location ?? ""} ${r.contact_email ?? ""}`
+        .toLowerCase()
+        .includes(term);
+    });
+  }, [rows, q, statusFilter]);
+
+  const runResearch = async () => {
+    setSearching(true);
+    setMsg(null);
+    try {
+      const result = await research({ data: searchForm });
+      setMsg({
+        tone: "ok",
+        text: `Added ${result.saved} companies to your list. Verify contact details before sending.`,
+      });
+      void refresh();
+    } catch (e) {
+      setMsg({ tone: "err", text: e instanceof Error ? e.message : "Research failed" });
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const addManual = async () => {
+    if (!manual.name.trim()) {
+      setMsg({ tone: "err", text: "Add the company name" });
+      return;
+    }
+    const { error } = await (supabase.from("prospect_companies") as any).insert({
+      name: manual.name.trim(),
+      website: manual.website.trim() || null,
+      contact_email: manual.contact_email.trim().toLowerCase() || null,
+      location: manual.location.trim() || null,
+      niche: manual.niche.trim() || null,
+      source: "manual",
+    });
+    if (error) {
+      setMsg({ tone: "err", text: error.message });
+      return;
+    }
+    setManual({ name: "", website: "", contact_email: "", location: "", niche: "" });
+    void refresh();
+  };
+
+  const patch = async (id: string, changes: Partial<Prospect>) => {
+    setRows((prev) => prev.map((r) => (r.id === id ? { ...r, ...changes } : r)));
+    const { error } = await (supabase.from("prospect_companies") as any).update(changes).eq("id", id);
+    if (error) setMsg({ tone: "err", text: error.message });
+  };
+
+  const remove = async (id: string) => {
+    const { error } = await (supabase.from("prospect_companies") as any).delete().eq("id", id);
+    if (error) {
+      setMsg({ tone: "err", text: error.message });
+      return;
+    }
+    setRows((prev) => prev.filter((r) => r.id !== id));
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.delete(id);
+      return next;
+    });
+  };
+
+  const toggle = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+
+  const selectableIds = filtered.filter((r) => r.contact_email).map((r) => r.id);
+
+  const send = async () => {
+    setSending(true);
+    setMsg(null);
+    try {
+      const result = await sendCampaign({
+        data: {
+          name: campaign.name,
+          subject: campaign.subject,
+          body: campaign.body,
+          prospectIds: [...selected],
+        },
+      });
+      setMsg({
+        tone: "ok",
+        text: `Campaign queued — ${result.sent} sent, ${result.failed} skipped. Sending from notify.apexflowsolutions.org.`,
+      });
+      setSelected(new Set());
+      void refresh();
+    } catch (e) {
+      setMsg({ tone: "err", text: e instanceof Error ? e.message : "Could not send that campaign" });
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const inputClass =
+    "rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-silver-bright placeholder:text-silver-dim focus:border-primary/40 focus:outline-none";
+
+  return (
+    <div className="space-y-6">
+      <header className="space-y-2">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-silver-dim">
+          <Crown className="h-3.5 w-3.5 text-primary" /> Owner only
+        </div>
+        <h1 className="font-display text-2xl font-semibold text-silver-bright">Prospect Finder &amp; Outreach</h1>
+        <p className="max-w-2xl text-sm text-silver-dim">
+          Describe the kind of organization you want, build a list, then send one campaign from your verified
+          sending domain so it lands in inboxes instead of spam.
+        </p>
+      </header>
+
+      {msg && (
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm ${
+            msg.tone === "ok"
+              ? "border-primary/30 bg-primary/10 text-primary"
+              : "border-red-500/30 bg-red-500/10 text-red-300"
+          }`}
+        >
+          {msg.text}
+        </div>
+      )}
+
+      <section className="rounded-2xl surface-card p-5">
+        <h2 className="font-display text-lg font-semibold text-silver-bright">Find companies</h2>
+        <p className="mt-1 text-sm text-silver-dim">
+          Say who you're after in plain language. Results are research leads — confirm the contact address before
+          you send.
+        </p>
+        <textarea
+          value={searchForm.description}
+          onChange={(e) => setSearchForm({ ...searchForm, description: e.target.value })}
+          rows={3}
+          placeholder="e.g. Family-owned HVAC and plumbing companies with 10-60 employees that still answer their own phones and have no online booking"
+          className={`mt-3 w-full ${inputClass}`}
+        />
+        <div className="mt-3 grid gap-3 md:grid-cols-4">
+          <input
+            value={searchForm.niche}
+            onChange={(e) => setSearchForm({ ...searchForm, niche: e.target.value })}
+            placeholder="Niche label"
+            className={inputClass}
+          />
+          <input
+            value={searchForm.location}
+            onChange={(e) => setSearchForm({ ...searchForm, location: e.target.value })}
+            placeholder="Geography"
+            className={inputClass}
+          />
+          <input
+            type="number"
+            min={1}
+            max={25}
+            value={searchForm.count}
+            onChange={(e) => setSearchForm({ ...searchForm, count: Number(e.target.value) })}
+            className={inputClass}
+            aria-label="How many companies"
+          />
+          <button
+            type="button"
+            onClick={() => void runResearch()}
+            disabled={searching}
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-black disabled:opacity-60"
+          >
+            {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Build list
+          </button>
+        </div>
+      </section>
+
+      <section className="rounded-2xl surface-card p-5">
+        <h2 className="font-display text-lg font-semibold text-silver-bright">Add one manually</h2>
+        <div className="mt-3 grid gap-3 md:grid-cols-6">
+          <input value={manual.name} onChange={(e) => setManual({ ...manual, name: e.target.value })} placeholder="Company" className={`${inputClass} md:col-span-2`} />
+          <input value={manual.website} onChange={(e) => setManual({ ...manual, website: e.target.value })} placeholder="Website" className={inputClass} />
+          <input value={manual.contact_email} onChange={(e) => setManual({ ...manual, contact_email: e.target.value })} placeholder="Email" className={inputClass} />
+          <input value={manual.location} onChange={(e) => setManual({ ...manual, location: e.target.value })} placeholder="Location" className={inputClass} />
+          <button
+            type="button"
+            onClick={() => void addManual()}
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 px-4 py-2 text-sm text-silver-bright hover:border-primary/40 hover:text-primary"
+          >
+            <Plus className="h-4 w-4" /> Add
+          </button>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-silver-bright focus:border-primary/40 focus:outline-none"
+        >
+          <option value="all" className="bg-[#0d1016]">All statuses</option>
+          {PROSPECT_STATUSES.map((s) => (
+            <option key={s.value} value={s.value} className="bg-[#0d1016]">
+              {s.label}
+            </option>
+          ))}
+        </select>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-silver-dim" />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Search companies"
+            className="w-72 rounded-full border border-white/10 bg-white/[0.03] py-2 pl-9 pr-4 text-sm text-silver-bright placeholder:text-silver-dim focus:border-primary/40 focus:outline-none"
+          />
+        </div>
+        <button
+          type="button"
+          onClick={() => setSelected(new Set(selectableIds))}
+          className="rounded-full border border-white/10 px-4 py-2 text-sm text-silver-dim hover:border-primary/40 hover:text-primary"
+        >
+          Select all with email ({selectableIds.length})
+        </button>
+        {selected.size > 0 && (
+          <button
+            type="button"
+            onClick={() => setSelected(new Set())}
+            className="rounded-full px-4 py-2 text-sm text-silver-dim hover:text-silver-bright"
+          >
+            Clear ({selected.size})
+          </button>
+        )}
+      </div>
+
+      <div className="overflow-hidden rounded-2xl surface-card">
+        {loading ? (
+          <div className="flex items-center gap-2 p-8 text-sm text-silver-dim">
+            <Loader2 className="h-4 w-4 animate-spin" /> Loading companies…
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="p-8 text-center text-sm text-silver-dim">
+            <Building2 className="mx-auto mb-2 h-5 w-5 text-primary" /> No companies on your list yet.
+          </div>
+        ) : (
+          <table className="w-full text-left text-sm">
+            <thead className="border-b border-white/[0.06] text-xs uppercase tracking-wide text-silver-dim">
+              <tr>
+                <th className="px-4 py-3"> </th>
+                <th className="px-4 py-3">Company</th>
+                <th className="px-4 py-3">Email</th>
+                <th className="px-4 py-3">Fit</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Last contacted</th>
+                <th className="px-4 py-3"> </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((r) => (
+                <tr key={r.id} className="border-b border-white/[0.04] last:border-0">
+                  <td className="px-4 py-3">
+                    <input
+                      type="checkbox"
+                      checked={selected.has(r.id)}
+                      disabled={!r.contact_email}
+                      onChange={() => toggle(r.id)}
+                      aria-label={`Select ${r.name}`}
+                    />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="text-silver-bright">{r.name}</div>
+                    <div className="text-xs text-silver-dim">
+                      {[r.industry, r.location, r.company_size].filter(Boolean).join(" · ") || "—"}
+                    </div>
+                    {r.website && <div className="text-xs text-silver-dim/70">{r.website}</div>}
+                  </td>
+                  <td className="px-4 py-3">
+                    <input
+                      value={r.contact_email ?? ""}
+                      onChange={(e) => void patch(r.id, { contact_email: e.target.value.trim().toLowerCase() || null })}
+                      placeholder="Add email"
+                      className="w-52 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-xs text-silver-bright placeholder:text-silver-dim focus:border-primary/40 focus:outline-none"
+                      aria-label={`Email for ${r.name}`}
+                    />
+                  </td>
+                  <td className="px-4 py-3 text-silver-dim" title={r.fit_reason ?? undefined}>
+                    {r.fit_score != null ? `${r.fit_score}%` : "—"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <select
+                      value={r.status}
+                      onChange={(e) => void patch(r.id, { status: e.target.value })}
+                      className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-silver-bright focus:border-primary/40 focus:outline-none"
+                    >
+                      {PROSPECT_STATUSES.map((s) => (
+                        <option key={s.value} value={s.value} className="bg-[#0d1016]">
+                          {s.label}
+                        </option>
+                      ))}
+                    </select>
+                  </td>
+                  <td className="px-4 py-3 text-silver-dim">{shortDate(r.last_contacted_at)}</td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => void remove(r.id)}
+                      className="rounded-full p-2 text-silver-dim transition-colors hover:text-red-300"
+                      aria-label={`Remove ${r.name}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <section className="rounded-2xl surface-card p-5">
+        <h2 className="font-display text-lg font-semibold text-silver-bright">Send a campaign</h2>
+        <p className="mt-1 text-sm text-silver-dim">
+          {selected.size} company{selected.size === 1 ? "" : "ies"} selected. Each one gets its own email, greeted
+          by name, from Dalton at your verified domain — no bulk “to everyone” header.
+        </p>
+        <div className="mt-3 grid gap-3 md:grid-cols-2">
+          <input
+            value={campaign.name}
+            onChange={(e) => setCampaign({ ...campaign, name: e.target.value })}
+            placeholder="Campaign name (internal)"
+            className={inputClass}
+          />
+          <input
+            value={campaign.subject}
+            onChange={(e) => setCampaign({ ...campaign, subject: e.target.value })}
+            placeholder="Subject line"
+            className={inputClass}
+          />
+        </div>
+        <textarea
+          value={campaign.body}
+          onChange={(e) => setCampaign({ ...campaign, body: e.target.value })}
+          rows={8}
+          placeholder={"Write it like you'd say it. A greeting is added automatically for each company.\n\nBlank lines become paragraphs."}
+          className={`mt-3 w-full ${inputClass}`}
+        />
+        <button
+          type="button"
+          onClick={() => void send()}
+          disabled={sending || selected.size === 0}
+          className="mt-3 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-black disabled:opacity-50"
+        >
+          {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          Send to {selected.size} selected
+        </button>
+        <p className="mt-2 text-xs text-silver-dim">
+          Anyone who has bounced or asked to stop is skipped automatically. Status flips to
+          “{PROSPECT_STATUS_LABEL["contacted"]}” once queued.
+        </p>
+      </section>
+    </div>
+  );
+}

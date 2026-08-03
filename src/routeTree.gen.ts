@@ -83,19 +83,25 @@ import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminTeamRouteImport } from './routes/_authenticated/admin/team'
 import { Route as AuthenticatedAdminSystemHealthRouteImport } from './routes/_authenticated/admin/system-health'
 import { Route as AuthenticatedAdminSecurityChecklistRouteImport } from './routes/_authenticated/admin/security-checklist'
+import { Route as AuthenticatedAdminRevenueRouteImport } from './routes/_authenticated/admin/revenue'
+import { Route as AuthenticatedAdminProspectsRouteImport } from './routes/_authenticated/admin/prospects'
 import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
 import { Route as AuthenticatedAdminPlatformSettingsRouteImport } from './routes/_authenticated/admin/platform-settings'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin/permissions'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin/notifications'
+import { Route as AuthenticatedAdminNichesRouteImport } from './routes/_authenticated/admin/niches'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin/messages'
 import { Route as AuthenticatedAdminLaunchReadinessRouteImport } from './routes/_authenticated/admin/launch-readiness'
 import { Route as AuthenticatedAdminIntegrationLogsRouteImport } from './routes/_authenticated/admin/integration-logs'
 import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_authenticated/admin/feature-flags'
 import { Route as AuthenticatedAdminExecutiveRouteImport } from './routes/_authenticated/admin/executive'
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin/emails'
+import { Route as AuthenticatedAdminDesignationsRouteImport } from './routes/_authenticated/admin/designations'
+import { Route as AuthenticatedAdminComingSoonRouteImport } from './routes/_authenticated/admin/coming-soon'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedAdminAutomationRunsRouteImport } from './routes/_authenticated/admin/automation-runs'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin/audit-logs'
+import { Route as AuthenticatedAdminAccountsRouteImport } from './routes/_authenticated/admin/accounts'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_authenticated/portal/projects.index'
@@ -518,6 +524,18 @@ const AuthenticatedAdminSecurityChecklistRoute =
     path: '/security-checklist',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminRevenueRoute =
+  AuthenticatedAdminRevenueRouteImport.update({
+    id: '/revenue',
+    path: '/revenue',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminProspectsRoute =
+  AuthenticatedAdminProspectsRouteImport.update({
+    id: '/prospects',
+    path: '/prospects',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminPricingRequestsRoute =
   AuthenticatedAdminPricingRequestsRouteImport.update({
     id: '/pricing-requests',
@@ -540,6 +558,12 @@ const AuthenticatedAdminNotificationsRoute =
   AuthenticatedAdminNotificationsRouteImport.update({
     id: '/notifications',
     path: '/notifications',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminNichesRoute =
+  AuthenticatedAdminNichesRouteImport.update({
+    id: '/niches',
+    path: '/niches',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminMessagesRoute =
@@ -578,6 +602,18 @@ const AuthenticatedAdminEmailsRoute =
     path: '/emails',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminDesignationsRoute =
+  AuthenticatedAdminDesignationsRouteImport.update({
+    id: '/designations',
+    path: '/designations',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminComingSoonRoute =
+  AuthenticatedAdminComingSoonRouteImport.update({
+    id: '/coming-soon',
+    path: '/coming-soon',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminCaseStudiesRoute =
   AuthenticatedAdminCaseStudiesRouteImport.update({
     id: '/case-studies',
@@ -594,6 +630,12 @@ const AuthenticatedAdminAuditLogsRoute =
   AuthenticatedAdminAuditLogsRouteImport.update({
     id: '/audit-logs',
     path: '/audit-logs',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAccountsRoute =
+  AuthenticatedAdminAccountsRouteImport.update({
+    id: '/accounts',
+    path: '/accounts',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const Char91DotmcpChar93InvokeToolToolRoute =
@@ -825,19 +867,25 @@ export interface FileRoutesByFullPath {
   '/services/': typeof ServicesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/accounts': typeof AuthenticatedAdminAccountsRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/coming-soon': typeof AuthenticatedAdminComingSoonRoute
+  '/admin/designations': typeof AuthenticatedAdminDesignationsRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/niches': typeof AuthenticatedAdminNichesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
+  '/admin/prospects': typeof AuthenticatedAdminProspectsRoute
+  '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
@@ -938,19 +986,25 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/admin/accounts': typeof AuthenticatedAdminAccountsRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/coming-soon': typeof AuthenticatedAdminComingSoonRoute
+  '/admin/designations': typeof AuthenticatedAdminDesignationsRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/niches': typeof AuthenticatedAdminNichesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
+  '/admin/prospects': typeof AuthenticatedAdminProspectsRoute
+  '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
@@ -1057,19 +1111,25 @@ export interface FileRoutesById {
   '/services/': typeof ServicesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
+  '/_authenticated/admin/accounts': typeof AuthenticatedAdminAccountsRoute
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/_authenticated/admin/coming-soon': typeof AuthenticatedAdminComingSoonRoute
+  '/_authenticated/admin/designations': typeof AuthenticatedAdminDesignationsRoute
   '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin/executive': typeof AuthenticatedAdminExecutiveRoute
   '/_authenticated/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
   '/_authenticated/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/_authenticated/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/_authenticated/admin/niches': typeof AuthenticatedAdminNichesRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
+  '/_authenticated/admin/prospects': typeof AuthenticatedAdminProspectsRoute
+  '/_authenticated/admin/revenue': typeof AuthenticatedAdminRevenueRoute
   '/_authenticated/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/_authenticated/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/_authenticated/admin/team': typeof AuthenticatedAdminTeamRoute
@@ -1176,19 +1236,25 @@ export interface FileRouteTypes {
     | '/services/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/accounts'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
+    | '/admin/coming-soon'
+    | '/admin/designations'
     | '/admin/emails'
     | '/admin/executive'
     | '/admin/feature-flags'
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
+    | '/admin/niches'
     | '/admin/notifications'
     | '/admin/permissions'
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
+    | '/admin/prospects'
+    | '/admin/revenue'
     | '/admin/security-checklist'
     | '/admin/system-health'
     | '/admin/team'
@@ -1289,19 +1355,25 @@ export interface FileRouteTypes {
     | '/services'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/admin/accounts'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
+    | '/admin/coming-soon'
+    | '/admin/designations'
     | '/admin/emails'
     | '/admin/executive'
     | '/admin/feature-flags'
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
+    | '/admin/niches'
     | '/admin/notifications'
     | '/admin/permissions'
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
+    | '/admin/prospects'
+    | '/admin/revenue'
     | '/admin/security-checklist'
     | '/admin/system-health'
     | '/admin/team'
@@ -1407,19 +1479,25 @@ export interface FileRouteTypes {
     | '/services/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
+    | '/_authenticated/admin/accounts'
     | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/automation-runs'
     | '/_authenticated/admin/case-studies'
+    | '/_authenticated/admin/coming-soon'
+    | '/_authenticated/admin/designations'
     | '/_authenticated/admin/emails'
     | '/_authenticated/admin/executive'
     | '/_authenticated/admin/feature-flags'
     | '/_authenticated/admin/integration-logs'
     | '/_authenticated/admin/launch-readiness'
     | '/_authenticated/admin/messages'
+    | '/_authenticated/admin/niches'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/platform-settings'
     | '/_authenticated/admin/pricing-requests'
+    | '/_authenticated/admin/prospects'
+    | '/_authenticated/admin/revenue'
     | '/_authenticated/admin/security-checklist'
     | '/_authenticated/admin/system-health'
     | '/_authenticated/admin/team'
@@ -2048,6 +2126,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSecurityChecklistRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/revenue': {
+      id: '/_authenticated/admin/revenue'
+      path: '/revenue'
+      fullPath: '/admin/revenue'
+      preLoaderRoute: typeof AuthenticatedAdminRevenueRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/prospects': {
+      id: '/_authenticated/admin/prospects'
+      path: '/prospects'
+      fullPath: '/admin/prospects'
+      preLoaderRoute: typeof AuthenticatedAdminProspectsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/pricing-requests': {
       id: '/_authenticated/admin/pricing-requests'
       path: '/pricing-requests'
@@ -2074,6 +2166,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/admin/notifications'
       preLoaderRoute: typeof AuthenticatedAdminNotificationsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/niches': {
+      id: '/_authenticated/admin/niches'
+      path: '/niches'
+      fullPath: '/admin/niches'
+      preLoaderRoute: typeof AuthenticatedAdminNichesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/messages': {
@@ -2118,6 +2217,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminEmailsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/designations': {
+      id: '/_authenticated/admin/designations'
+      path: '/designations'
+      fullPath: '/admin/designations'
+      preLoaderRoute: typeof AuthenticatedAdminDesignationsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/coming-soon': {
+      id: '/_authenticated/admin/coming-soon'
+      path: '/coming-soon'
+      fullPath: '/admin/coming-soon'
+      preLoaderRoute: typeof AuthenticatedAdminComingSoonRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/case-studies': {
       id: '/_authenticated/admin/case-studies'
       path: '/case-studies'
@@ -2137,6 +2250,13 @@ declare module '@tanstack/react-router' {
       path: '/audit-logs'
       fullPath: '/admin/audit-logs'
       preLoaderRoute: typeof AuthenticatedAdminAuditLogsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/accounts': {
+      id: '/_authenticated/admin/accounts'
+      path: '/accounts'
+      fullPath: '/admin/accounts'
+      preLoaderRoute: typeof AuthenticatedAdminAccountsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/.mcp/invoke-tool/$tool': {
@@ -2346,19 +2466,25 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAccountsRoute: typeof AuthenticatedAdminAccountsRoute
   AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
   AuthenticatedAdminAutomationRunsRoute: typeof AuthenticatedAdminAutomationRunsRoute
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
+  AuthenticatedAdminComingSoonRoute: typeof AuthenticatedAdminComingSoonRoute
+  AuthenticatedAdminDesignationsRoute: typeof AuthenticatedAdminDesignationsRoute
   AuthenticatedAdminEmailsRoute: typeof AuthenticatedAdminEmailsRoute
   AuthenticatedAdminExecutiveRoute: typeof AuthenticatedAdminExecutiveRoute
   AuthenticatedAdminFeatureFlagsRoute: typeof AuthenticatedAdminFeatureFlagsRoute
   AuthenticatedAdminIntegrationLogsRoute: typeof AuthenticatedAdminIntegrationLogsRoute
   AuthenticatedAdminLaunchReadinessRoute: typeof AuthenticatedAdminLaunchReadinessRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
+  AuthenticatedAdminNichesRoute: typeof AuthenticatedAdminNichesRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminPlatformSettingsRoute: typeof AuthenticatedAdminPlatformSettingsRoute
   AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
+  AuthenticatedAdminProspectsRoute: typeof AuthenticatedAdminProspectsRoute
+  AuthenticatedAdminRevenueRoute: typeof AuthenticatedAdminRevenueRoute
   AuthenticatedAdminSecurityChecklistRoute: typeof AuthenticatedAdminSecurityChecklistRoute
   AuthenticatedAdminSystemHealthRoute: typeof AuthenticatedAdminSystemHealthRoute
   AuthenticatedAdminTeamRoute: typeof AuthenticatedAdminTeamRoute
@@ -2391,10 +2517,13 @@ interface AuthenticatedAdminRouteRouteChildren {
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminAccountsRoute: AuthenticatedAdminAccountsRoute,
     AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,
     AuthenticatedAdminAutomationRunsRoute:
       AuthenticatedAdminAutomationRunsRoute,
     AuthenticatedAdminCaseStudiesRoute: AuthenticatedAdminCaseStudiesRoute,
+    AuthenticatedAdminComingSoonRoute: AuthenticatedAdminComingSoonRoute,
+    AuthenticatedAdminDesignationsRoute: AuthenticatedAdminDesignationsRoute,
     AuthenticatedAdminEmailsRoute: AuthenticatedAdminEmailsRoute,
     AuthenticatedAdminExecutiveRoute: AuthenticatedAdminExecutiveRoute,
     AuthenticatedAdminFeatureFlagsRoute: AuthenticatedAdminFeatureFlagsRoute,
@@ -2403,12 +2532,15 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminLaunchReadinessRoute:
       AuthenticatedAdminLaunchReadinessRoute,
     AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
+    AuthenticatedAdminNichesRoute: AuthenticatedAdminNichesRoute,
     AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
     AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
     AuthenticatedAdminPlatformSettingsRoute:
       AuthenticatedAdminPlatformSettingsRoute,
     AuthenticatedAdminPricingRequestsRoute:
       AuthenticatedAdminPricingRequestsRoute,
+    AuthenticatedAdminProspectsRoute: AuthenticatedAdminProspectsRoute,
+    AuthenticatedAdminRevenueRoute: AuthenticatedAdminRevenueRoute,
     AuthenticatedAdminSecurityChecklistRoute:
       AuthenticatedAdminSecurityChecklistRoute,
     AuthenticatedAdminSystemHealthRoute: AuthenticatedAdminSystemHealthRoute,

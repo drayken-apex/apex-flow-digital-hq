@@ -2226,6 +2226,53 @@ export type Database = {
           },
         ]
       }
+      org_designations: {
+        Row: {
+          active: boolean
+          created_at: string
+          department: string | null
+          description: string | null
+          id: string
+          level: string
+          reports_to_id: string | null
+          sort_order: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          department?: string | null
+          description?: string | null
+          id?: string
+          level?: string
+          reports_to_id?: string | null
+          sort_order?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          department?: string | null
+          description?: string | null
+          id?: string
+          level?: string
+          reports_to_id?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "org_designations_reports_to_id_fkey"
+            columns: ["reports_to_id"]
+            isOneToOne: false
+            referencedRelation: "org_designations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       organization_consultations: {
         Row: {
           completed_at: string | null
@@ -2813,6 +2860,165 @@ export type Database = {
           },
         ]
       }
+      outreach_campaigns: {
+        Row: {
+          body: string
+          created_at: string
+          failed_count: number
+          id: string
+          name: string
+          niche: string | null
+          recipient_count: number
+          sent_at: string | null
+          sent_count: number
+          status: string
+          subject: string
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          failed_count?: number
+          id?: string
+          name: string
+          niche?: string | null
+          recipient_count?: number
+          sent_at?: string | null
+          sent_count?: number
+          status?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          failed_count?: number
+          id?: string
+          name?: string
+          niche?: string | null
+          recipient_count?: number
+          sent_at?: string | null
+          sent_count?: number
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      outreach_sends: {
+        Row: {
+          campaign_id: string
+          created_at: string
+          error_message: string | null
+          id: string
+          prospect_id: string | null
+          recipient_email: string
+          status: string
+        }
+        Insert: {
+          campaign_id: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          prospect_id?: string | null
+          recipient_email: string
+          status?: string
+        }
+        Update: {
+          campaign_id?: string
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          prospect_id?: string | null
+          recipient_email?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "outreach_sends_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "outreach_campaigns"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "outreach_sends_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      owner_initiatives: {
+        Row: {
+          category: string | null
+          created_at: string
+          description: string | null
+          id: string
+          sort_order: number
+          status: string
+          target_date: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          sort_order?: number
+          status?: string
+          target_date?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          description?: string | null
+          id?: string
+          sort_order?: number
+          status?: string
+          target_date?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      owner_niches: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          name: string
+          notes: string | null
+          priority: number
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          priority?: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          priority?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       payment_methods: {
         Row: {
           brand: string | null
@@ -3381,6 +3587,69 @@ export type Database = {
           },
         ]
       }
+      prospect_companies: {
+        Row: {
+          company_size: string | null
+          contact_email: string | null
+          contact_name: string | null
+          created_at: string
+          fit_reason: string | null
+          fit_score: number | null
+          id: string
+          industry: string | null
+          last_contacted_at: string | null
+          location: string | null
+          name: string
+          niche: string | null
+          notes: string | null
+          phone: string | null
+          source: string
+          status: string
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          company_size?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          fit_reason?: string | null
+          fit_score?: number | null
+          id?: string
+          industry?: string | null
+          last_contacted_at?: string | null
+          location?: string | null
+          name: string
+          niche?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          company_size?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          created_at?: string
+          fit_reason?: string | null
+          fit_score?: number | null
+          id?: string
+          industry?: string | null
+          last_contacted_at?: string | null
+          location?: string | null
+          name?: string
+          niche?: string | null
+          notes?: string | null
+          phone?: string | null
+          source?: string
+          status?: string
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
       recommendations: {
         Row: {
           area_of_improvement: string | null
@@ -3484,6 +3753,51 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      revenue_entries: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          currency: string
+          customer_name: string | null
+          description: string | null
+          external_id: string | null
+          id: string
+          metadata: Json
+          occurred_at: string
+          source: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          customer_name?: string | null
+          description?: string | null
+          external_id?: string | null
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          currency?: string
+          customer_name?: string | null
+          description?: string | null
+          external_id?: string | null
+          id?: string
+          metadata?: Json
+          occurred_at?: string
+          source?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       roadmap_items: {
         Row: {

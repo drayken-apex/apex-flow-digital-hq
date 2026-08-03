@@ -1065,6 +1065,42 @@ export type Database = {
           },
         ]
       }
+      email_engagement_events: {
+        Row: {
+          client_hint: string | null
+          created_at: string
+          event_type: string
+          id: string
+          message_id: string
+          recipient_email: string | null
+          target_url: string | null
+          template_name: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          client_hint?: string | null
+          created_at?: string
+          event_type: string
+          id?: string
+          message_id: string
+          recipient_email?: string | null
+          target_url?: string | null
+          template_name?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          client_hint?: string | null
+          created_at?: string
+          event_type?: string
+          id?: string
+          message_id?: string
+          recipient_email?: string | null
+          target_url?: string | null
+          template_name?: string | null
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       email_send_log: {
         Row: {
           created_at: string

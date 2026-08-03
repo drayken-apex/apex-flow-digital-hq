@@ -87,6 +87,7 @@ import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/
 import { Route as AuthenticatedAdminPlatformSettingsRouteImport } from './routes/_authenticated/admin/platform-settings'
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin/permissions'
 import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_authenticated/admin/notifications'
+import { Route as AuthenticatedAdminNichesRouteImport } from './routes/_authenticated/admin/niches'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin/messages'
 import { Route as AuthenticatedAdminLaunchReadinessRouteImport } from './routes/_authenticated/admin/launch-readiness'
 import { Route as AuthenticatedAdminIntegrationLogsRouteImport } from './routes/_authenticated/admin/integration-logs'
@@ -543,6 +544,12 @@ const AuthenticatedAdminNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminNichesRoute =
+  AuthenticatedAdminNichesRouteImport.update({
+    id: '/niches',
+    path: '/niches',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminMessagesRoute =
   AuthenticatedAdminMessagesRouteImport.update({
     id: '/messages',
@@ -842,6 +849,7 @@ export interface FileRoutesByFullPath {
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/niches': typeof AuthenticatedAdminNichesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
@@ -956,6 +964,7 @@ export interface FileRoutesByTo {
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/admin/niches': typeof AuthenticatedAdminNichesRoute
   '/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
@@ -1076,6 +1085,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/_authenticated/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
+  '/_authenticated/admin/niches': typeof AuthenticatedAdminNichesRoute
   '/_authenticated/admin/notifications': typeof AuthenticatedAdminNotificationsRoute
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
@@ -1196,6 +1206,7 @@ export interface FileRouteTypes {
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
+    | '/admin/niches'
     | '/admin/notifications'
     | '/admin/permissions'
     | '/admin/platform-settings'
@@ -1310,6 +1321,7 @@ export interface FileRouteTypes {
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
+    | '/admin/niches'
     | '/admin/notifications'
     | '/admin/permissions'
     | '/admin/platform-settings'
@@ -1429,6 +1441,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/integration-logs'
     | '/_authenticated/admin/launch-readiness'
     | '/_authenticated/admin/messages'
+    | '/_authenticated/admin/niches'
     | '/_authenticated/admin/notifications'
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/platform-settings'
@@ -2089,6 +2102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminNotificationsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/niches': {
+      id: '/_authenticated/admin/niches'
+      path: '/niches'
+      fullPath: '/admin/niches'
+      preLoaderRoute: typeof AuthenticatedAdminNichesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/messages': {
       id: '/_authenticated/admin/messages'
       path: '/messages'
@@ -2376,6 +2396,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminIntegrationLogsRoute: typeof AuthenticatedAdminIntegrationLogsRoute
   AuthenticatedAdminLaunchReadinessRoute: typeof AuthenticatedAdminLaunchReadinessRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
+  AuthenticatedAdminNichesRoute: typeof AuthenticatedAdminNichesRoute
   AuthenticatedAdminNotificationsRoute: typeof AuthenticatedAdminNotificationsRoute
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminPlatformSettingsRoute: typeof AuthenticatedAdminPlatformSettingsRoute
@@ -2425,6 +2446,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminLaunchReadinessRoute:
       AuthenticatedAdminLaunchReadinessRoute,
     AuthenticatedAdminMessagesRoute: AuthenticatedAdminMessagesRoute,
+    AuthenticatedAdminNichesRoute: AuthenticatedAdminNichesRoute,
     AuthenticatedAdminNotificationsRoute: AuthenticatedAdminNotificationsRoute,
     AuthenticatedAdminPermissionsRoute: AuthenticatedAdminPermissionsRoute,
     AuthenticatedAdminPlatformSettingsRoute:

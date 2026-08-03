@@ -116,6 +116,32 @@ function InvoiceDetail() {
   };
 
   /**
+   * Sets the whole invoice to a single amount you type in: replaces the line
+   * items with one entry so the total matches exactly what you entered.
+   */
+  const setInvoiceAmount = async () => {
+    const amount = Number(quickAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      alert("Enter the invoice amount first.");
+      return;
+    }
+    setSaving(true);
+    await supabase.from("invoice_items").delete().eq("invoice_id", id);
+    await supabase.from("invoice_items").insert({
+      invoice_id: id,
+      name: quickLabel.trim() || "Services",
+      quantity: 1,
+      unit_amount: amount,
+      position: 0,
+    });
+    const tax = Number(inv.tax ?? 0);
+    await supabase.from("invoices").update({ subtotal: amount, total: amount + tax }).eq("id", id);
+    setSaving(false);
+    setQuickAmount("");
+    await load();
+  };
+
+  /**
    * Marks the invoice as a finished bill: stamps the issue date, defaults a
    * due date if none is set, saves everything, then opens the printable bill.
    */

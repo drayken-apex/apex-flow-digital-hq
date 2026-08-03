@@ -643,9 +643,27 @@ function ProspectsPage() {
                       aria-label={`Email for ${r.name}`}
                     />
                   </td>
+                  <td className="px-4 py-3">
+                    <input
+                      value={r.phone ?? ""}
+                      onChange={(e) => void patch(r.id, { phone: e.target.value || null })}
+                      placeholder="Add phone"
+                      className="w-36 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-xs text-silver-bright placeholder:text-silver-dim focus:border-primary/40 focus:outline-none"
+                      aria-label={`Phone for ${r.name}`}
+                    />
+                    {r.phone && (
+                      <a
+                        href={`tel:${r.phone.replace(/[^\d+]/g, "")}`}
+                        className="mt-1 inline-flex items-center gap-1 text-[11px] text-primary"
+                      >
+                        <Phone className="h-3 w-3" /> Call
+                      </a>
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-silver-dim">
                     {r.distance != null ? `${Math.round(r.distance)} mi` : origin ? "—" : "Set location"}
                   </td>
+
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {CALL_OPTIONS.map((c) => {

@@ -65,7 +65,10 @@ export const Route = createFileRoute("/api/public/hooks/lead-followup")({
           try {
             const res = await fetch(`${origin}/lovable/email/transactional/send`, {
               method: "POST",
-              headers: { "Content-Type": "application/json" },
+              headers: {
+                "Content-Type": "application/json",
+                "x-internal-service-key": process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "",
+              },
               body: JSON.stringify({
                 templateName: "lead-followup",
                 recipientEmail: lead.email,

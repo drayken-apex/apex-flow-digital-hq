@@ -14,6 +14,42 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_email_templates: {
+        Row: {
+          button_label: string
+          closing: string
+          heading: string
+          intro: string
+          name: string
+          signoff: string
+          subject: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          button_label: string
+          closing: string
+          heading: string
+          intro: string
+          name: string
+          signoff: string
+          subject: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          button_label?: string
+          closing?: string
+          heading?: string
+          intro?: string
+          name?: string
+          signoff?: string
+          subject?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       agreement_events: {
         Row: {
           actor_id: string | null

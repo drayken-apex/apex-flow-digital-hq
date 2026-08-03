@@ -134,6 +134,7 @@ import { Route as AuthenticatedAdminCapabilitiesIdRouteImport } from './routes/_
 import { Route as AuthenticatedAdminBillingIdRouteImport } from './routes/_authenticated/admin/billing.$id'
 import { Route as AuthenticatedAdminAutomationsIdRouteImport } from './routes/_authenticated/admin/automations.$id'
 import { Route as AuthenticatedAdminAgreementsIdRouteImport } from './routes/_authenticated/admin/agreements.$id'
+import { Route as AuthenticatedAdminBillingIdBillRouteImport } from './routes/_authenticated/admin/billing.$id.bill'
 
 const WhyApexRoute = WhyApexRouteImport.update({
   id: '/why-apex',
@@ -830,6 +831,12 @@ const AuthenticatedAdminAgreementsIdRoute =
     path: '/agreements/$id',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminBillingIdBillRoute =
+  AuthenticatedAdminBillingIdBillRouteImport.update({
+    id: '/bill',
+    path: '/bill',
+    getParentRoute: () => AuthenticatedAdminBillingIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -929,7 +936,7 @@ export interface FileRoutesByFullPath {
   '/portal/': typeof AuthenticatedPortalIndexRoute
   '/admin/agreements/$id': typeof AuthenticatedAdminAgreementsIdRoute
   '/admin/automations/$id': typeof AuthenticatedAdminAutomationsIdRoute
-  '/admin/billing/$id': typeof AuthenticatedAdminBillingIdRoute
+  '/admin/billing/$id': typeof AuthenticatedAdminBillingIdRouteWithChildren
   '/admin/capabilities/$id': typeof AuthenticatedAdminCapabilitiesIdRoute
   '/admin/discovery/$id': typeof AuthenticatedAdminDiscoveryIdRoute
   '/admin/integrations/$id': typeof AuthenticatedAdminIntegrationsIdRoute
@@ -956,6 +963,7 @@ export interface FileRoutesByFullPath {
   '/admin/roadmaps/': typeof AuthenticatedAdminRoadmapsIndexRoute
   '/admin/users/': typeof AuthenticatedAdminUsersIndexRoute
   '/portal/projects/': typeof AuthenticatedPortalProjectsIndexRoute
+  '/admin/billing/$id/bill': typeof AuthenticatedAdminBillingIdBillRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1051,7 +1059,7 @@ export interface FileRoutesByTo {
   '/portal': typeof AuthenticatedPortalIndexRoute
   '/admin/agreements/$id': typeof AuthenticatedAdminAgreementsIdRoute
   '/admin/automations/$id': typeof AuthenticatedAdminAutomationsIdRoute
-  '/admin/billing/$id': typeof AuthenticatedAdminBillingIdRoute
+  '/admin/billing/$id': typeof AuthenticatedAdminBillingIdRouteWithChildren
   '/admin/capabilities/$id': typeof AuthenticatedAdminCapabilitiesIdRoute
   '/admin/discovery/$id': typeof AuthenticatedAdminDiscoveryIdRoute
   '/admin/integrations/$id': typeof AuthenticatedAdminIntegrationsIdRoute
@@ -1078,6 +1086,7 @@ export interface FileRoutesByTo {
   '/admin/roadmaps': typeof AuthenticatedAdminRoadmapsIndexRoute
   '/admin/users': typeof AuthenticatedAdminUsersIndexRoute
   '/portal/projects': typeof AuthenticatedPortalProjectsIndexRoute
+  '/admin/billing/$id/bill': typeof AuthenticatedAdminBillingIdBillRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1179,7 +1188,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/': typeof AuthenticatedPortalIndexRoute
   '/_authenticated/admin/agreements/$id': typeof AuthenticatedAdminAgreementsIdRoute
   '/_authenticated/admin/automations/$id': typeof AuthenticatedAdminAutomationsIdRoute
-  '/_authenticated/admin/billing/$id': typeof AuthenticatedAdminBillingIdRoute
+  '/_authenticated/admin/billing/$id': typeof AuthenticatedAdminBillingIdRouteWithChildren
   '/_authenticated/admin/capabilities/$id': typeof AuthenticatedAdminCapabilitiesIdRoute
   '/_authenticated/admin/discovery/$id': typeof AuthenticatedAdminDiscoveryIdRoute
   '/_authenticated/admin/integrations/$id': typeof AuthenticatedAdminIntegrationsIdRoute
@@ -1206,6 +1215,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/roadmaps/': typeof AuthenticatedAdminRoadmapsIndexRoute
   '/_authenticated/admin/users/': typeof AuthenticatedAdminUsersIndexRoute
   '/_authenticated/portal/projects/': typeof AuthenticatedPortalProjectsIndexRoute
+  '/_authenticated/admin/billing/$id/bill': typeof AuthenticatedAdminBillingIdBillRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1334,6 +1344,7 @@ export interface FileRouteTypes {
     | '/admin/roadmaps/'
     | '/admin/users/'
     | '/portal/projects/'
+    | '/admin/billing/$id/bill'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1456,6 +1467,7 @@ export interface FileRouteTypes {
     | '/admin/roadmaps'
     | '/admin/users'
     | '/portal/projects'
+    | '/admin/billing/$id/bill'
   id:
     | '__root__'
     | '/'
@@ -1583,6 +1595,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/roadmaps/'
     | '/_authenticated/admin/users/'
     | '/_authenticated/portal/projects/'
+    | '/_authenticated/admin/billing/$id/bill'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2522,8 +2535,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAgreementsIdRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/billing/$id/bill': {
+      id: '/_authenticated/admin/billing/$id/bill'
+      path: '/bill'
+      fullPath: '/admin/billing/$id/bill'
+      preLoaderRoute: typeof AuthenticatedAdminBillingIdBillRouteImport
+      parentRoute: typeof AuthenticatedAdminBillingIdRoute
+    }
   }
 }
+
+interface AuthenticatedAdminBillingIdRouteChildren {
+  AuthenticatedAdminBillingIdBillRoute: typeof AuthenticatedAdminBillingIdBillRoute
+}
+
+const AuthenticatedAdminBillingIdRouteChildren: AuthenticatedAdminBillingIdRouteChildren =
+  {
+    AuthenticatedAdminBillingIdBillRoute: AuthenticatedAdminBillingIdBillRoute,
+  }
+
+const AuthenticatedAdminBillingIdRouteWithChildren =
+  AuthenticatedAdminBillingIdRoute._addFileChildren(
+    AuthenticatedAdminBillingIdRouteChildren,
+  )
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAccountsRoute: typeof AuthenticatedAdminAccountsRoute
@@ -2554,7 +2588,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminAgreementsIdRoute: typeof AuthenticatedAdminAgreementsIdRoute
   AuthenticatedAdminAutomationsIdRoute: typeof AuthenticatedAdminAutomationsIdRoute
-  AuthenticatedAdminBillingIdRoute: typeof AuthenticatedAdminBillingIdRoute
+  AuthenticatedAdminBillingIdRoute: typeof AuthenticatedAdminBillingIdRouteWithChildren
   AuthenticatedAdminCapabilitiesIdRoute: typeof AuthenticatedAdminCapabilitiesIdRoute
   AuthenticatedAdminDiscoveryIdRoute: typeof AuthenticatedAdminDiscoveryIdRoute
   AuthenticatedAdminIntegrationsIdRoute: typeof AuthenticatedAdminIntegrationsIdRoute
@@ -2612,7 +2646,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
     AuthenticatedAdminAgreementsIdRoute: AuthenticatedAdminAgreementsIdRoute,
     AuthenticatedAdminAutomationsIdRoute: AuthenticatedAdminAutomationsIdRoute,
-    AuthenticatedAdminBillingIdRoute: AuthenticatedAdminBillingIdRoute,
+    AuthenticatedAdminBillingIdRoute:
+      AuthenticatedAdminBillingIdRouteWithChildren,
     AuthenticatedAdminCapabilitiesIdRoute:
       AuthenticatedAdminCapabilitiesIdRoute,
     AuthenticatedAdminDiscoveryIdRoute: AuthenticatedAdminDiscoveryIdRoute,

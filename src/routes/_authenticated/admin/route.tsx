@@ -54,6 +54,7 @@ const ADMIN_NAV = [
 ] as const;
 
 const OWNER_NAV = [
+  { to: "/admin/team", label: "Team Roster", icon: Users, exact: false },
   { to: "/admin/users", label: "Users & Access", icon: Users, exact: false },
   { to: "/admin/permissions", label: "Permissions", icon: KeyRound, exact: false },
 

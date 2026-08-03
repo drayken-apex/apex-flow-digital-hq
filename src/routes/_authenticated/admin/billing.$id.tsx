@@ -1,6 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Save, Plus, Trash2, Send, CheckCircle2, Ban, Zap } from "lucide-react";
+import { ArrowLeft, Save, Plus, Trash2, Send, CheckCircle2, Ban, Zap, Wand2, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import {
@@ -18,6 +18,7 @@ type Payment = Database["public"]["Tables"]["payments"]["Row"];
 
 function InvoiceDetail() {
   const { id } = Route.useParams();
+  const navigate = useNavigate();
   const [inv, setInv] = useState<Invoice | null>(null);
   const [orgName, setOrgName] = useState("");
   const [orgId, setOrgId] = useState("");
@@ -26,6 +27,7 @@ function InvoiceDetail() {
   const [newItem, setNewItem] = useState({ name: "", description: "", quantity: 1, unit_amount: 0 });
   const [newPay, setNewPay] = useState({ amount: 0, method: "", reference: "" });
   const [saving, setSaving] = useState(false);
+  const [numberPrefix, setNumberPrefix] = useState("APEX-");
 
   const load = async () => {
     const { data } = await supabase.from("invoices").select("*, organization:organizations(id,name)").eq("id", id).single();
@@ -88,6 +90,58 @@ function InvoiceDetail() {
     load();
   };
 
+  /**
+   * Suggests the next number in your own sequence: keeps whatever prefix you
+   * type and bumps the highest trailing number already used.
+   */
+  const generateNumber = async () => {
+    const { data } = await supabase.from("invoices").select("invoice_number").not("invoice_number", "is", null);
+    const prefix = numberPrefix.trim();
+    let highest = 0;
+    for (const row of (data ?? []) as Array<{ invoice_number: string | null }>) {
+      const value = row.invoice_number ?? "";
+      if (prefix && !value.startsWith(prefix)) continue;
+      const match = value.match(/(\d+)\s*$/);
+      if (match) highest = Math.max(highest, Number(match[1]));
+    }
+    update({ invoice_number: `${prefix}${String(highest + 1).padStart(4, "0")}` });
+  };
+
+  /**
+   * Marks the invoice as a finished bill: stamps the issue date, defaults a
+   * due date if none is set, saves everything, then opens the printable bill.
+   */
+  const billReady = async () => {
+    if (items.length === 0) {
+      alert("Add at least one line item before the bill goes out.");
+      return;
+    }
+    setSaving(true);
+    const { subtotal, total } = recompute();
+    const dueDate =
+      inv.due_date ?? new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    const number =
+      inv.invoice_number && inv.invoice_number.trim() ? inv.invoice_number.trim() : `${numberPrefix.trim()}${inv.id.slice(0, 4).toUpperCase()}`;
+    const { id: _i, created_at: _c, updated_at: _u, ...payload } = inv;
+    void _i; void _c; void _u;
+    const { error } = await supabase
+      .from("invoices")
+      .update({
+        ...payload,
+        invoice_number: number,
+        subtotal,
+        total,
+        due_date: dueDate,
+        issued_at: inv.issued_at ?? new Date().toISOString(),
+        status: inv.status === "draft" ? "sent" : inv.status,
+      })
+      .eq("id", id);
+    setSaving(false);
+    if (error) { alert(error.message); return; }
+    await load();
+    navigate({ to: "/admin/billing/$id/bill", params: { id } });
+  };
+
   const activateOrg = async () => {
     if (!orgId) return;
     const { error } = await supabase.rpc("activate_organization", { _organization_id: orgId });
@@ -111,12 +165,20 @@ function InvoiceDetail() {
           {inv.status === "draft" && <button onClick={() => setStatus("sent")} className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-[#08111c]"><Send className="h-3 w-3" /> Send</button>}
           {inv.status !== "paid" && inv.status !== "cancelled" && <button onClick={() => setStatus("paid")} className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1.5 text-xs text-emerald-300"><CheckCircle2 className="h-3 w-3" /> Mark paid</button>}
           {inv.status !== "cancelled" && <button onClick={() => setStatus("cancelled")} className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-xs text-silver-dim"><Ban className="h-3 w-3" /> Cancel</button>}
+          <button onClick={() => void billReady()} className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-[#08111c]"><FileText className="h-3 w-3" /> Bill ready</button>
+          <Link to="/admin/billing/$id/bill" params={{ id }} className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-xs text-silver-dim hover:text-silver-bright">View bill</Link>
           <button onClick={activateOrg} className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-3 py-1.5 text-xs text-primary"><Zap className="h-3 w-3" /> Activate org</button>
         </div>
       </div>
 
       <section className="rounded-2xl surface-card p-6 grid gap-4 md:grid-cols-3">
-        <Field label="Invoice number"><input value={inv.invoice_number ?? ""} onChange={(e) => update({ invoice_number: e.target.value })} className={inputCls} /></Field>
+        <Field label="Invoice number">
+          <div className="flex gap-2">
+            <input value={inv.invoice_number ?? ""} onChange={(e) => update({ invoice_number: e.target.value })} placeholder="Any format you want" className={inputCls} />
+            <button type="button" onClick={() => void generateNumber()} title="Use the next number in this sequence" className="shrink-0 rounded-lg border border-white/10 px-3 text-xs text-silver-dim hover:border-primary/40 hover:text-primary"><Wand2 className="h-3.5 w-3.5" /></button>
+          </div>
+          <input value={numberPrefix} onChange={(e) => setNumberPrefix(e.target.value)} placeholder="Prefix, e.g. APEX-" className={`${inputCls} mt-2 text-xs`} aria-label="Invoice number prefix" />
+        </Field>
         <Field label="Currency"><input value={inv.currency} onChange={(e) => update({ currency: e.target.value.toUpperCase() })} className={inputCls} /></Field>
         <Field label="Due date"><input type="date" value={inv.due_date ?? ""} onChange={(e) => update({ due_date: e.target.value || null })} className={inputCls} /></Field>
         <Field label="Tax"><input type="number" step="0.01" value={Number(inv.tax ?? 0)} onChange={(e) => update({ tax: Number(e.target.value) })} className={inputCls} /></Field>

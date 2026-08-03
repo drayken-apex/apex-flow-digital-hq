@@ -3628,10 +3628,15 @@ export type Database = {
       }
       prospect_companies: {
         Row: {
+          address: string | null
+          call_notes: string | null
+          call_status: string
+          called_at: string | null
           company_size: string | null
           contact_email: string | null
           contact_name: string | null
           created_at: string
+          distance_miles: number | null
           fit_reason: string | null
           fit_score: number | null
           id: string
@@ -3640,9 +3645,14 @@ export type Database = {
           latitude: number | null
           location: string | null
           longitude: number | null
+          managers: Json
           name: string
           niche: string | null
           notes: string | null
+          owner_email: string | null
+          owner_name: string | null
+          owner_phone: string | null
+          owner_title: string | null
           phone: string | null
           search_origin_miles: number | null
           source: string
@@ -3651,10 +3661,15 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          address?: string | null
+          call_notes?: string | null
+          call_status?: string
+          called_at?: string | null
           company_size?: string | null
           contact_email?: string | null
           contact_name?: string | null
           created_at?: string
+          distance_miles?: number | null
           fit_reason?: string | null
           fit_score?: number | null
           id?: string
@@ -3663,9 +3678,14 @@ export type Database = {
           latitude?: number | null
           location?: string | null
           longitude?: number | null
+          managers?: Json
           name: string
           niche?: string | null
           notes?: string | null
+          owner_email?: string | null
+          owner_name?: string | null
+          owner_phone?: string | null
+          owner_title?: string | null
           phone?: string | null
           search_origin_miles?: number | null
           source?: string
@@ -3674,10 +3694,15 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          address?: string | null
+          call_notes?: string | null
+          call_status?: string
+          called_at?: string | null
           company_size?: string | null
           contact_email?: string | null
           contact_name?: string | null
           created_at?: string
+          distance_miles?: number | null
           fit_reason?: string | null
           fit_score?: number | null
           id?: string
@@ -3686,9 +3711,14 @@ export type Database = {
           latitude?: number | null
           location?: string | null
           longitude?: number | null
+          managers?: Json
           name?: string
           niche?: string | null
           notes?: string | null
+          owner_email?: string | null
+          owner_name?: string | null
+          owner_phone?: string | null
+          owner_title?: string | null
           phone?: string | null
           search_origin_miles?: number | null
           source?: string

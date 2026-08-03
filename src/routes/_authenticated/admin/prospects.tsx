@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair } from "lucide-react";
+import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { findProspectCompanies, sendOutreachCampaign } from "@/lib/admin-prospects.functions";
 import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, shortDate } from "@/lib/owner-console";
@@ -43,7 +43,36 @@ type Prospect = {
   last_contacted_at: string | null;
   latitude: number | null;
   longitude: number | null;
+  distance_miles: number | null;
+  phone: string | null;
+  address: string | null;
+  owner_name: string | null;
+  owner_title: string | null;
+  owner_email: string | null;
+  owner_phone: string | null;
+  managers: Array<{ name?: string | null; title?: string | null; email?: string | null; phone?: string | null }> | null;
+  call_status: string;
+  called_at: string | null;
+  call_notes: string | null;
 };
+
+const CALL_OPTIONS = [
+  { value: "called", label: "Called", icon: PhoneCall, tone: "border-sky-400/40 bg-sky-400/10 text-sky-200" },
+  { value: "accepted", label: "Accepted", icon: Check, tone: "border-emerald-400/40 bg-emerald-400/10 text-emerald-200" },
+  { value: "declined", label: "Declined", icon: X, tone: "border-rose-400/40 bg-rose-400/10 text-rose-200" },
+  { value: "no_answer", label: "No answer", icon: Phone, tone: "border-amber-400/40 bg-amber-400/10 text-amber-200" },
+  { value: "follow_up", label: "Follow up", icon: Clock, tone: "border-primary/40 bg-primary/10 text-primary" },
+] as const;
+
+const CALL_FILTERS = [
+  { value: "all", label: "Any call state" },
+  { value: "not_called", label: "Not called yet" },
+  { value: "called", label: "Called" },
+  { value: "accepted", label: "Accepted" },
+  { value: "declined", label: "Declined" },
+  { value: "no_answer", label: "No answer" },
+  { value: "follow_up", label: "Follow up" },
+];
 
 /** Straight-line distance in miles between two coordinates. */
 function milesBetween(aLat: number, aLng: number, bLat: number, bLng: number) {
@@ -66,6 +95,8 @@ function ProspectsPage() {
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [callFilter, setCallFilter] = useState("all");
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const [searchForm, setSearchForm] = useState({ description: "", niche: "", location: "", count: 10 });
@@ -75,6 +106,8 @@ function ProspectsPage() {
   const [radiusMiles, setRadiusMiles] = useState(50);
   const [nearOnly, setNearOnly] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [sweeping, setSweeping] = useState(false);
+  const [sweepNote, setSweepNote] = useState("");
 
   const [manual, setManual] = useState({ name: "", website: "", contact_email: "", location: "", niche: "" });
 
@@ -85,7 +118,7 @@ function ProspectsPage() {
     setLoading(true);
     const { data, error } = await (supabase.from("prospect_companies") as any)
       .select(
-        "id, name, website, industry, niche, location, company_size, contact_name, contact_email, fit_score, fit_reason, status, source, last_contacted_at, latitude, longitude",
+        "id, name, website, industry, niche, location, company_size, contact_name, contact_email, fit_score, fit_reason, status, source, last_contacted_at, latitude, longitude, distance_miles, phone, address, owner_name, owner_title, owner_email, owner_phone, managers, call_status, called_at, call_notes",
       )
       .order("fit_score", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
@@ -105,7 +138,7 @@ function ProspectsPage() {
         distance:
           origin && r.latitude != null && r.longitude != null
             ? milesBetween(origin.lat, origin.lng, r.latitude, r.longitude)
-            : null,
+            : r.distance_miles,
       })),
     [rows, origin],
   );
@@ -114,6 +147,7 @@ function ProspectsPage() {
     const term = q.trim().toLowerCase();
     const list = withDistance.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
+      if (callFilter !== "all" && (r.call_status || "not_called") !== callFilter) return false;
       if (nearOnly && origin) {
         if (r.distance == null || r.distance > radiusMiles) return false;
       }
@@ -126,7 +160,7 @@ function ProspectsPage() {
       list.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
     }
     return list;
-  }, [withDistance, q, statusFilter, nearOnly, origin, radiusMiles]);
+  }, [withDistance, q, statusFilter, callFilter, nearOnly, origin, radiusMiles]);
 
   const missingCoords = useMemo(
     () => rows.filter((r) => r.latitude == null || r.longitude == null).length,
@@ -160,6 +194,72 @@ function ProspectsPage() {
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
     );
   };
+
+  /**
+   * Keeps asking for more organizations around your location until a pass stops
+   * finding anyone new. Duplicates are dropped, so the list just keeps growing.
+   */
+  const autoSweep = async () => {
+    if (!origin) {
+      setMsg({ tone: "err", text: "Share your location first — tap “Use my location.”" });
+      return;
+    }
+    const description =
+      searchForm.description.trim().length >= 10
+        ? searchForm.description
+        : "Owner-operated organizations with staff, phones ringing all day, and manual back-office work that an AI operations platform would take over.";
+    setSweeping(true);
+    setMsg(null);
+    let total = 0;
+    try {
+      for (let pass = 1; pass <= 5; pass++) {
+        setSweepNote(`Pass ${pass} of 5 — searching within ${radiusMiles} miles…`);
+        const result = await research({
+          data: {
+            description,
+            niche: searchForm.niche,
+            location: searchForm.location,
+            count: 25,
+            originLat: origin.lat,
+            originLng: origin.lng,
+            radiusMiles,
+          },
+        });
+        total += result.saved;
+        await refresh();
+        if (result.saved === 0) break;
+      }
+      setMsg({
+        tone: total > 0 ? "ok" : "err",
+        text:
+          total > 0
+            ? `Added ${total} new organizations within ${radiusMiles} miles. Confirm phone numbers and emails before you call or send.`
+            : "No new organizations came back for that area — widen the range or change the description.",
+      });
+    } catch (e) {
+      setMsg({ tone: "err", text: e instanceof Error ? e.message : "Auto search failed" });
+    } finally {
+      setSweepNote("");
+      setSweeping(false);
+    }
+  };
+
+  const setCall = (id: string, value: string) => {
+    const current = rows.find((r) => r.id === id)?.call_status ?? "not_called";
+    const next = current === value ? "not_called" : value;
+    void patch(id, {
+      call_status: next,
+      called_at: next === "not_called" ? null : new Date().toISOString(),
+    });
+  };
+
+  const toggleExpanded = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
 
   const runResearch = async () => {
     setSearching(true);
@@ -348,7 +448,17 @@ function ProspectsPage() {
               {locating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crosshair className="h-3.5 w-3.5" />}
               {origin ? "Update my location" : "Use my location"}
             </button>
+            <button
+              type="button"
+              onClick={() => void autoSweep()}
+              disabled={sweeping || !origin}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-xs font-medium text-black disabled:opacity-50"
+            >
+              {sweeping ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
+              Auto-build list near me
+            </button>
           </div>
+          {sweepNote && <p className="mt-2 text-xs text-primary">{sweepNote}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-4">
             <label className="flex min-w-[240px] flex-1 items-center gap-3">
               <span className="text-xs uppercase tracking-[0.14em] text-silver-dim">Range</span>
@@ -415,6 +525,18 @@ function ProspectsPage() {
             </option>
           ))}
         </select>
+        <select
+          value={callFilter}
+          onChange={(e) => setCallFilter(e.target.value)}
+          className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-silver-bright focus:border-primary/40 focus:outline-none"
+          aria-label="Filter by call outcome"
+        >
+          {CALL_FILTERS.map((c) => (
+            <option key={c.value} value={c.value} className="bg-[#0d1016]">
+              {c.label}
+            </option>
+          ))}
+        </select>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-silver-dim" />
           <input
@@ -459,6 +581,7 @@ function ProspectsPage() {
                 <th className="px-4 py-3">Company</th>
                 <th className="px-4 py-3">Email</th>
                 <th className="px-4 py-3">Distance</th>
+                <th className="px-4 py-3">Call</th>
                 <th className="px-4 py-3">Fit</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Last contacted</th>
@@ -467,7 +590,8 @@ function ProspectsPage() {
             </thead>
             <tbody>
               {filtered.map((r) => (
-                <tr key={r.id} className="border-b border-white/[0.04] last:border-0">
+                <Fragment key={r.id}>
+                <tr className="border-b border-white/[0.04] last:border-0">
                   <td className="px-4 py-3">
                     <input
                       type="checkbox"
@@ -478,7 +602,19 @@ function ProspectsPage() {
                     />
                   </td>
                   <td className="px-4 py-3">
-                    <div className="text-silver-bright">{r.name}</div>
+                    <button
+                      type="button"
+                      onClick={() => toggleExpanded(r.id)}
+                      className="flex items-center gap-1.5 text-left text-silver-bright hover:text-primary"
+                      aria-expanded={expanded.has(r.id)}
+                    >
+                      {expanded.has(r.id) ? (
+                        <ChevronDown className="h-3.5 w-3.5 text-primary" />
+                      ) : (
+                        <ChevronRight className="h-3.5 w-3.5 text-silver-dim" />
+                      )}
+                      {r.name}
+                    </button>
                     <div className="text-xs text-silver-dim">
                       {[r.industry, r.location, r.company_size].filter(Boolean).join(" · ") || "—"}
                     </div>
@@ -495,6 +631,30 @@ function ProspectsPage() {
                   </td>
                   <td className="px-4 py-3 text-silver-dim">
                     {r.distance != null ? `${Math.round(r.distance)} mi` : origin ? "—" : "Set location"}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap gap-1">
+                      {CALL_OPTIONS.map((c) => {
+                        const active = (r.call_status || "not_called") === c.value;
+                        const Icon = c.icon;
+                        return (
+                          <button
+                            key={c.value}
+                            type="button"
+                            onClick={() => setCall(r.id, c.value)}
+                            title={`${c.label}${active ? " — tap to clear" : ""}`}
+                            aria-label={`${c.label} for ${r.name}`}
+                            aria-pressed={active}
+                            className={`rounded-full border p-1.5 transition-colors ${
+                              active ? c.tone : "border-white/10 text-silver-dim hover:border-primary/30 hover:text-primary"
+                            }`}
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {r.called_at && <div className="mt-1 text-[11px] text-silver-dim">{shortDate(r.called_at)}</div>}
                   </td>
                   <td className="px-4 py-3 text-silver-dim" title={r.fit_reason ?? undefined}>
                     {r.fit_score != null ? `${r.fit_score}%` : "—"}
@@ -524,6 +684,100 @@ function ProspectsPage() {
                     </button>
                   </td>
                 </tr>
+                {expanded.has(r.id) && (
+                  <tr className="border-b border-white/[0.04] bg-white/[0.015]">
+                    <td colSpan={9} className="px-6 py-4">
+                      <div className="grid gap-4 md:grid-cols-3">
+                        <div className="space-y-2">
+                          <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Where they are</div>
+                          <input
+                            value={r.address ?? ""}
+                            onChange={(e) => void patch(r.id, { address: e.target.value || null })}
+                            placeholder="Street address"
+                            className={`w-full ${inputClass}`}
+                            aria-label={`Address for ${r.name}`}
+                          />
+                          <input
+                            value={r.phone ?? ""}
+                            onChange={(e) => void patch(r.id, { phone: e.target.value || null })}
+                            placeholder="Main phone number"
+                            className={`w-full ${inputClass}`}
+                            aria-label={`Phone for ${r.name}`}
+                          />
+                          {r.phone && (
+                            <a href={`tel:${r.phone.replace(/[^\d+]/g, "")}`} className="inline-flex items-center gap-1.5 text-xs text-primary">
+                              <Phone className="h-3.5 w-3.5" /> Call {r.phone}
+                            </a>
+                          )}
+                        </div>
+                        <div className="space-y-2">
+                          <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Owner</div>
+                          <input
+                            value={r.owner_name ?? ""}
+                            onChange={(e) => void patch(r.id, { owner_name: e.target.value || null })}
+                            placeholder="Owner name"
+                            className={`w-full ${inputClass}`}
+                            aria-label={`Owner name for ${r.name}`}
+                          />
+                          <input
+                            value={r.owner_title ?? ""}
+                            onChange={(e) => void patch(r.id, { owner_title: e.target.value || null })}
+                            placeholder="Title (owner, CEO, founder)"
+                            className={`w-full ${inputClass}`}
+                            aria-label={`Owner title for ${r.name}`}
+                          />
+                          <input
+                            value={r.owner_email ?? ""}
+                            onChange={(e) => void patch(r.id, { owner_email: e.target.value.trim().toLowerCase() || null })}
+                            placeholder="Owner email"
+                            className={`w-full ${inputClass}`}
+                            aria-label={`Owner email for ${r.name}`}
+                          />
+                          <input
+                            value={r.owner_phone ?? ""}
+                            onChange={(e) => void patch(r.id, { owner_phone: e.target.value || null })}
+                            placeholder="Owner direct line"
+                            className={`w-full ${inputClass}`}
+                            aria-label={`Owner phone for ${r.name}`}
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Managers known</div>
+                          {(r.managers ?? []).length === 0 ? (
+                            <p className="text-xs text-silver-dim">
+                              None found publicly yet — add them as you learn who runs each area.
+                            </p>
+                          ) : (
+                            <ul className="space-y-1.5 text-sm">
+                              {(r.managers ?? []).map((m, idx) => (
+                                <li key={`${r.id}-mgr-${idx}`} className="rounded-lg border border-white/[0.06] bg-white/[0.02] px-3 py-2">
+                                  <div className="text-silver-bright">
+                                    {m?.name}
+                                    {m?.title ? <span className="text-silver-dim"> · {m.title}</span> : null}
+                                  </div>
+                                  {(m?.email || m?.phone) && (
+                                    <div className="text-xs text-silver-dim">
+                                      {[m?.email, m?.phone].filter(Boolean).join(" · ")}
+                                    </div>
+                                  )}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                          <textarea
+                            value={r.call_notes ?? ""}
+                            onChange={(e) => void patch(r.id, { call_notes: e.target.value || null })}
+                            rows={2}
+                            placeholder="What happened on the call?"
+                            className={`w-full ${inputClass}`}
+                            aria-label={`Call notes for ${r.name}`}
+                          />
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               ))}
             </tbody>
           </table>

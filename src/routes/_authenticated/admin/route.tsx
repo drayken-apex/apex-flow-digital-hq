@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users, KeyRound, Mail } from "lucide-react";
+import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users, KeyRound, Mail, Network, Target, Search } from "lucide-react";
 import { rememberWorkspacePath } from "@/hooks/use-role";
 import { usePermissions } from "@/hooks/use-permissions";
 import { NAV_PERMISSION } from "@/lib/permissions";

@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Eye, Save, RotateCcw, Loader2 } from "lucide-react";
+import { Eye, Save, RotateCcw, Loader2, Send } from "lucide-react";
 import {
   getAccountEmailCopy,
   saveAccountEmailCopy,
   previewAccountEmail,
+  sendTestAccountEmail,
   type AccountEmailCopy,
 } from "@/lib/admin-email-template.functions";
 import { PASSWORD_SETUP_DEFAULTS } from "@/lib/email-templates/password-setup";

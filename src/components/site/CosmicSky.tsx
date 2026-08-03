@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Expand, Minimize2, Sparkles, Telescope, X } from "lucide-react";
+import { CLASS_LABEL, starInfo, type StarInfo } from "@/lib/star-atlas";
+import { StarPortrait } from "@/components/site/StarPortrait";
 
 /**
  * CosmicSky — a cinematic, fully interactive sky that lives behind the entire

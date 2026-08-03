@@ -38,6 +38,35 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
+/** Coordinates the model isn't sure about come back as 0 — treat those as unknown. */
+const coord = (v: unknown): number | null => {
+  const n = num(v);
+  if (n === null || n === 0) return null;
+  return n;
+};
+
+/** Turns coordinates into a human place name so the research prompt reads naturally. */
+async function placeNameFor(lat: number, lng: number): Promise<string> {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=10`,
+      { headers: { "User-Agent": "ApexFlowSolutions/1.0 (prospect research)" } },
+    );
+    if (!res.ok) return "";
+    const j = (await res.json()) as any;
+    const a = j?.address ?? {};
+    const parts = [
+      a.city || a.town || a.village || a.county,
+      a.state,
+      a.country,
+    ].filter(Boolean);
+    return parts.join(", ");
+  } catch {
+    return "";
+  }
+}
+
+
 const text = (v: unknown, max: number): string | null => {
   if (typeof v !== "string") return null;
   const t = v.trim();

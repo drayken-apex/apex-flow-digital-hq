@@ -247,7 +247,41 @@ function InvoiceDetail() {
           <button onClick={recordPayment} className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-[#08111c]">Record payment</button>
         </div>
       </section>
+
+      <section className="rounded-2xl surface-card p-6">
+        <h2 className="font-display text-lg text-silver-bright">Card payment (Square)</h2>
+        <p className="mt-1 text-xs text-silver-dim">
+          Create a secure Square checkout page for the balance due, send it to the customer, then confirm the payment here.
+        </p>
+        {inv.payment_link_url ? (
+          <div className="mt-4 space-y-3">
+            <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
+              <div className="text-xs uppercase tracking-wider text-silver-dim">Checkout link</div>
+              <a href={inv.payment_link_url} target="_blank" rel="noreferrer" className="break-all text-sm text-primary hover:underline">
+                {inv.payment_link_url}
+              </a>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <button onClick={() => void copyLink()} className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-xs text-silver-dim hover:text-silver-bright">
+                <Copy className="h-3 w-3" /> {copied ? "Copied" : "Copy link"}
+              </button>
+              <button onClick={() => void checkPayment()} disabled={squareBusy} className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-[#08111c] disabled:opacity-60">
+                <RefreshCw className="h-3 w-3" /> Check payment
+              </button>
+              <button onClick={() => void createLink(true)} disabled={squareBusy} className="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-xs text-silver-dim hover:text-silver-bright disabled:opacity-60">
+                New link for current balance
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button onClick={() => void createLink(false)} disabled={squareBusy} className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-[#08111c] disabled:opacity-60">
+            <CreditCard className="h-4 w-4" /> {squareBusy ? "Creating…" : "Create Square checkout link"}
+          </button>
+        )}
+        {squareMsg && <p className="mt-3 text-xs text-silver-dim">{squareMsg}</p>}
+      </section>
     </div>
+
   );
 }
 

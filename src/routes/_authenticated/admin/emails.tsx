@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Mail } from "lucide-react";
 import { AccountEmailControls } from "@/components/admin/AccountEmailControls";
+import { PasswordEmailTemplate } from "@/components/admin/PasswordEmailTemplate";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin/emails")({
@@ -37,6 +38,10 @@ function EmailsPage() {
 
       <section className="rounded-2xl surface-card p-6">
         <AccountEmailControls />
+      </section>
+
+      <section className="rounded-2xl surface-card p-6">
+        <PasswordEmailTemplate />
       </section>
     </div>
   );

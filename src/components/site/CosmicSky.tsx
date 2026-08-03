@@ -429,86 +429,228 @@ export function CosmicSky() {
       ctx.restore();
     };
 
+    /**
+     * Andromeda (M31) — rendered once into an offscreen sprite at high detail
+     * (resolved star populations, tightly wound arms, dust lanes, HII knots),
+     * then composited each frame with its true ~77° inclination and slow spin.
+     */
+    const makeAndromeda = () => {
+      const S = Math.floor(Math.min(1500, Math.max(820, Math.max(w, h) * 0.95)));
+      const gc = document.createElement("canvas");
+      gc.width = S;
+      gc.height = S;
+      const g = gc.getContext("2d");
+      if (!g) return null;
+      const c = S / 2;
+      const R = S / 2;
+      const ARMS = 2;
+      const TURNS = 2.55;
+
+      const armPoint = (arm: number, f: number, jitter: number) => {
+        const ang = (arm / ARMS) * Math.PI * 2 + f * Math.PI * 2 * TURNS + jitter;
+        const rr = (0.15 + f * 0.83) * R * 0.95;
+        return { x: c + Math.cos(ang) * rr, y: c + Math.sin(ang) * rr, ang, rr };
+      };
+
+      // faint extended halo / outer disc light
+      g.globalCompositeOperation = "lighter";
+      const halo = g.createRadialGradient(c, c, 0, c, c, R);
+      halo.addColorStop(0, "rgba(255, 236, 206, 0.30)");
+      halo.addColorStop(0.16, "rgba(214, 208, 218, 0.16)");
+      halo.addColorStop(0.5, "rgba(126, 158, 220, 0.085)");
+      halo.addColorStop(0.82, "rgba(70, 104, 180, 0.03)");
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = halo;
+      g.beginPath();
+      g.arc(c, c, R, 0, Math.PI * 2);
+      g.fill();
+
+      // diffuse arm light — broad, blurred sweeps
+      for (let a = 0; a < ARMS; a++) {
+        for (const pass of [
+          { w: R * 0.13, col: "rgba(96, 138, 220, 0.055)", blur: 30 },
+          { w: R * 0.05, col: "rgba(178, 206, 250, 0.07)", blur: 12 },
+        ]) {
+          g.beginPath();
+          for (let i = 0; i <= 300; i++) {
+            const p = armPoint(a, i / 300, 0);
+            if (i === 0) g.moveTo(p.x, p.y);
+            else g.lineTo(p.x, p.y);
+          }
+          g.filter = `blur(${pass.blur}px)`;
+          g.strokeStyle = pass.col;
+          g.lineWidth = pass.w;
+          g.lineCap = "round";
+          g.stroke();
+          g.filter = "none";
+        }
+      }
+
+      // resolved stellar population along the arms
+      const POP = 22000;
+      for (let i = 0; i < POP; i++) {
+        const arm = Math.floor(Math.random() * ARMS);
+        const f = Math.pow(Math.random(), 0.52);
+        const spread = (Math.random() - 0.5) * (0.14 + f * 0.3);
+        const p = armPoint(arm, f, spread);
+        const warm = 1 - Math.min(1, f * 1.35);
+        const col =
+          Math.random() < 0.05
+            ? "255, 244, 226"
+            : warm > 0.55
+              ? "255, 226, 192"
+              : warm > 0.3
+                ? "226, 224, 232"
+                : "158, 196, 255";
+        const r = 0.28 + Math.random() * 0.85;
+        g.fillStyle = `rgba(${col}, ${0.05 + Math.random() * 0.28})`;
+        g.beginPath();
+        g.arc(p.x, p.y, r, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      // sparse halo field so the disc dissolves instead of ending
+      for (let i = 0; i < 2600; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const rr = R * (0.2 + Math.pow(Math.random(), 0.7) * 0.8);
+        g.fillStyle = `rgba(214, 220, 236, ${0.02 + Math.random() * 0.09})`;
+        g.beginPath();
+        g.arc(c + Math.cos(ang) * rr, c + Math.sin(ang) * rr, 0.3 + Math.random() * 0.5, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      // HII star-forming knots — Andromeda's signature pink/rose beads
+      for (let i = 0; i < 90; i++) {
+        const arm = Math.floor(Math.random() * ARMS);
+        const f = 0.3 + Math.random() * 0.68;
+        const p = armPoint(arm, f, (Math.random() - 0.5) * 0.12);
+        const rad = R * (0.012 + Math.random() * 0.022);
+        const k = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+        k.addColorStop(0, "rgba(255, 196, 214, 0.34)");
+        k.addColorStop(0.4, "rgba(226, 140, 190, 0.16)");
+        k.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = k;
+        g.beginPath();
+        g.arc(p.x, p.y, rad, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      // dust lanes — dark, tightly wound, offset just inside each arm
+      g.globalCompositeOperation = "source-over";
+      for (let a = 0; a < ARMS; a++) {
+        for (const lane of [
+          { off: -0.055, w: R * 0.035, alpha: 0.5 },
+          { off: 0.075, w: R * 0.022, alpha: 0.32 },
+        ]) {
+          g.beginPath();
+          for (let i = 0; i <= 260; i++) {
+            const p = armPoint(a, i / 260, lane.off);
+            if (i === 0) g.moveTo(p.x, p.y);
+            else g.lineTo(p.x, p.y);
+          }
+          g.strokeStyle = `rgba(5, 7, 12, ${lane.alpha})`;
+          g.lineWidth = lane.w;
+          g.filter = "blur(7px)";
+          g.lineCap = "round";
+          g.stroke();
+          g.filter = "none";
+        }
+      }
+
+      // bulge — dense, warm, slightly boxy nucleus
+      g.globalCompositeOperation = "lighter";
+      for (const [rad, alpha] of [
+        [R * 0.42, 0.1],
+        [R * 0.2, 0.2],
+        [R * 0.085, 0.42],
+        [R * 0.03, 0.75],
+      ] as const) {
+        const b = g.createRadialGradient(c, c, 0, c, c, rad);
+        b.addColorStop(0, `rgba(255, 248, 232, ${alpha})`);
+        b.addColorStop(0.4, `rgba(255, 224, 186, ${alpha * 0.5})`);
+        b.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = b;
+        g.beginPath();
+        g.arc(c, c, rad, 0, Math.PI * 2);
+        g.fill();
+      }
+      for (let i = 0; i < 5000; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const rr = R * 0.34 * Math.pow(Math.random(), 1.9);
+        g.fillStyle = `rgba(255, 240, 214, ${0.05 + Math.random() * 0.2})`;
+        g.beginPath();
+        g.arc(c + Math.cos(ang) * rr, c + Math.sin(ang) * rr, 0.3 + Math.random() * 0.6, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      return gc;
+    };
+
+    const drawSatellite = (
+      x: number,
+      y: number,
+      rad: number,
+      alpha: number,
+      squash: number,
+      rot: number,
+    ) => {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(1, squash);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
+      g.addColorStop(0, `rgba(255, 246, 226, ${0.5 * alpha})`);
+      g.addColorStop(0.3, `rgba(255, 226, 194, ${0.2 * alpha})`);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, rad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
     const drawGalaxy = (amount: number) => {
-      if (amount <= 0.002) return;
+      if (amount <= 0.002 || !galaxy) return;
       const cx = w * 0.5 + pointer.x * 34;
-      const cy = h * (0.54 - sp * 0.08) + pointer.y * 24;
-      const R = Math.max(w, h) * (0.34 + amount * 0.5);
-      const spin = reduced ? 0 : clock * 0.024;
+      const cy = h * (0.52 - sp * 0.07) + pointer.y * 24;
+      const spread = Math.max(w, h) * (0.72 + amount * 0.86);
+      const spin = reduced ? 0 : clock * 0.012;
+      const tilt = -0.42 + pointer.x * 0.03;
+      const inclination = 0.26 + amount * 0.06 + pointer.y * 0.02; // ~77° inclined disc
 
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-
-      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-      halo.addColorStop(0, `rgba(126, 176, 255, ${0.15 * amount})`);
-      halo.addColorStop(0.35, `rgba(70, 116, 205, ${0.09 * amount})`);
-      halo.addColorStop(0.7, `rgba(52, 70, 150, ${0.04 * amount})`);
-      halo.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, 0, Math.PI * 2);
-      ctx.fill();
-
-      // spiral arms with dust lanes
-      const arms = 2;
-      for (let a = 0; a < arms; a++) {
-        for (const pass of [
-          { width: 46, color: `rgba(96, 150, 245, ${0.055 * amount})`, blur: 26, off: 0 },
-          { width: 16, color: `rgba(178, 212, 255, ${0.07 * amount})`, blur: 10, off: 0.05 },
-          { width: 6, color: `rgba(240, 248, 255, ${0.06 * amount})`, blur: 0, off: 0.1 },
-        ]) {
-          ctx.beginPath();
-          for (let i = 0; i <= 180; i++) {
-            const f = i / 180;
-            const ang = spin + (a / arms) * Math.PI * 2 + f * 3.4 + pass.off;
-            const rr = Math.pow(f, 0.85) * R * 0.78;
-            const x = cx + Math.cos(ang) * rr;
-            const y = cy + Math.sin(ang) * rr * 0.4;
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.filter = pass.blur ? `blur(${pass.blur}px)` : "none";
-          ctx.strokeStyle = pass.color;
-          ctx.lineWidth = pass.width;
-          ctx.lineCap = "round";
-          ctx.stroke();
-          ctx.filter = "none";
-        }
-        // dust lane (subtractive feel via dark overlay outside lighter mode)
-        ctx.save();
-        ctx.globalCompositeOperation = "source-over";
-        ctx.beginPath();
-        for (let i = 0; i <= 160; i++) {
-          const f = i / 160;
-          const ang = spin + (a / arms) * Math.PI * 2 + f * 3.4 - 0.16;
-          const rr = Math.pow(f, 0.85) * R * 0.78;
-          ctx.lineTo(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr * 0.4);
-        }
-        ctx.strokeStyle = `rgba(6, 8, 14, ${0.35 * amount})`;
-        ctx.lineWidth = 14;
-        ctx.filter = "blur(10px)";
-        ctx.stroke();
-        ctx.filter = "none";
-        ctx.restore();
-      }
-
-      // core with bloom
-      for (const [rad, alpha] of [
-        [R * 0.3, 0.1],
-        [R * 0.15, 0.2],
-        [R * 0.06, 0.42],
-      ] as const) {
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-        g.addColorStop(0, `rgba(255, 252, 245, ${alpha * amount})`);
-        g.addColorStop(0.45, `rgba(168, 204, 255, ${alpha * 0.4 * amount})`);
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.globalAlpha = Math.min(1, 0.28 + amount * 0.82);
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+      ctx.scale(1, inclination);
+      ctx.rotate(spin);
+      ctx.drawImage(galaxy, -spread / 2, -spread / 2, spread, spread);
       ctx.restore();
+
+      // satellites M32 and M110 riding along the major axis
+      const axis = { x: Math.cos(tilt), y: Math.sin(tilt) };
+      const perp = { x: -Math.sin(tilt), y: Math.cos(tilt) };
+      const d = spread * 0.34;
+      drawSatellite(
+        cx + axis.x * d * 0.55 + perp.x * d * 0.42,
+        cy + axis.y * d * 0.55 + perp.y * d * 0.42,
+        spread * 0.035,
+        amount,
+        1,
+        0,
+      );
+      drawSatellite(
+        cx - axis.x * d * 0.62 - perp.x * d * 0.5,
+        cy - axis.y * d * 0.62 - perp.y * d * 0.5,
+        spread * 0.055,
+        amount * 0.8,
+        0.55,
+        tilt + 0.5,
+      );
     };
+
 
     const drawStar = (px: number, py: number, s: Star, alpha: number, boost: number) => {
       const tint = TINTS[s.tint];

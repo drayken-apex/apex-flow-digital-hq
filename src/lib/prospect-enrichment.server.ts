@@ -71,8 +71,7 @@ function decodeHtml(value: string) {
 
 function cleanEmail(value: string, host: string): string | null {
   const email = decodeURIComponent(value).split("?")[0]?.trim().toLowerCase() ?? "";
-  if (!EMAIL_PATTERN.test(email)) return null;
-  EMAIL_PATTERN.lastIndex = 0;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
   if (/\.(?:png|jpe?g|gif|svg|webp|css|js)$/i.test(email)) return null;
   if (/^(?:noreply|no-reply|donotreply)@/i.test(email)) return null;
   const domain = host.replace(/^www\./, "");
@@ -165,6 +164,7 @@ export async function enrichProspectContactsHandler({ data, context }: { data: {
   let query = (supabaseAdmin.from("prospect_companies") as any)
     .select("id, name, website, contact_email, phone, owner_email, owner_phone")
     .not("website", "is", null)
+    .order("created_at", { ascending: false })
     .limit(data.limit);
   if (data.prospectIds.length) query = query.in("id", data.prospectIds);
   const { data: records, error } = await query;

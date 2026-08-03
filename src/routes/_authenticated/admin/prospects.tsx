@@ -1,9 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock } from "lucide-react";
+import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock, Globe2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { findProspectCompanies, sendOutreachCampaign } from "@/lib/admin-prospects.functions";
+import { enrichProspectContacts } from "@/lib/admin-prospect-enrichment.functions";
 import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, shortDate } from "@/lib/owner-console";
 import { closeLikelihood, likelihoodTone } from "@/lib/prospect-likelihood";
 
@@ -91,6 +92,7 @@ function milesBetween(aLat: number, aLng: number, bLat: number, bLng: number) {
 function ProspectsPage() {
   const research = useServerFn(findProspectCompanies);
   const sendCampaign = useServerFn(sendOutreachCampaign);
+  const enrichContacts = useServerFn(enrichProspectContacts);
 
   const [rows, setRows] = useState<Prospect[]>([]);
   const [loading, setLoading] = useState(true);
@@ -110,6 +112,7 @@ function ProspectsPage() {
   const [locating, setLocating] = useState(false);
   const [sweeping, setSweeping] = useState(false);
   const [sweepNote, setSweepNote] = useState("");
+  const [enriching, setEnriching] = useState(false);
 
   const [manual, setManual] = useState({ name: "", website: "", contact_email: "", location: "", niche: "" });
 
@@ -178,6 +181,30 @@ function ProspectsPage() {
     [rows],
   );
 
+  const runContactEnrichment = async (prospectIds: string[] = []) => {
+    setEnriching(true);
+    setMsg(null);
+    try {
+      const result = await enrichContacts({ data: { prospectIds, limit: prospectIds.length || 100 } });
+      await refresh();
+      setMsg({
+        tone: result.updated > 0 ? "ok" : "err",
+        text:
+          result.updated > 0
+            ? `Checked ${result.checked} company websites and added ${result.emailsFound} email${result.emailsFound === 1 ? "" : "s"} and ${result.phonesFound} phone number${result.phonesFound === 1 ? "" : "s"}.`
+            : result.checked > 0
+              ? `Checked ${result.checked} company websites, but none published a new phone number or email address.`
+              : "No companies with a website and missing contact details are ready to check.",
+      });
+      return result;
+    } catch (error) {
+      setMsg({ tone: "err", text: error instanceof Error ? error.message : "Website contact lookup failed" });
+      return null;
+    } finally {
+      setEnriching(false);
+    }
+  };
+
   const useMyLocation = () => {
     if (!("geolocation" in navigator)) {
       setMsg({ tone: "err", text: "This browser can't share a location — type a geography instead." });
@@ -240,6 +267,10 @@ function ProspectsPage() {
         await refresh();
         if (result.saved === 0) break;
       }
+      if (total > 0) {
+        setSweepNote("Checking each company website for published phone numbers and email addresses…");
+        await runContactEnrichment();
+      }
       setMsg({
         tone: total > 0 ? "ok" : "err",
         text:
@@ -284,11 +315,12 @@ function ProspectsPage() {
           radiusMiles: origin ? radiusMiles : undefined,
         },
       });
-      setMsg({
-        tone: "ok",
-        text: `Added ${result.saved} companies to your list. Verify contact details before sending.`,
-      });
-      void refresh();
+      await refresh();
+      if (result.saved > 0) {
+        await runContactEnrichment();
+      } else {
+        setMsg({ tone: "err", text: "No new companies matched that search." });
+      }
     } catch (e) {
       setMsg({ tone: "err", text: e instanceof Error ? e.message : "Research failed" });
     } finally {
@@ -468,6 +500,15 @@ function ProspectsPage() {
               {sweeping ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Search className="h-3.5 w-3.5" />}
               Auto-build list near me
             </button>
+            <button
+              type="button"
+              onClick={() => void runContactEnrichment()}
+              disabled={enriching || rows.length === 0}
+              className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs text-primary disabled:opacity-50"
+            >
+              {enriching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Globe2 className="h-3.5 w-3.5" />}
+              Check company websites
+            </button>
           </div>
           {sweepNote && <p className="mt-2 text-xs text-primary">{sweepNote}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -506,8 +547,8 @@ function ProspectsPage() {
           {missingContact > 0 && (
             <p className="mt-1 text-xs text-amber-200/80">
               {missingContact} {missingContact === 1 ? "organization has" : "organizations have"} no phone or email yet.
-              Research only fills in publicly published contact details — add the rest by hand in the Phone and Email
-              columns, and the "Likely yes" estimate climbs as you do.
+              Use “Check company websites” to scan their public home, contact, about, and team pages. Details that a
+              company does not publish can still be added in the Phone and Email columns.
             </p>
           )}
 

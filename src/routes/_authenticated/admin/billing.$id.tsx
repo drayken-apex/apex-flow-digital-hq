@@ -30,6 +30,10 @@ function InvoiceDetail() {
   const [newPay, setNewPay] = useState({ amount: 0, method: "", reference: "" });
   const [saving, setSaving] = useState(false);
   const [numberPrefix, setNumberPrefix] = useState("APEX-");
+  const [squareBusy, setSquareBusy] = useState(false);
+  const [squareMsg, setSquareMsg] = useState("");
+  const [copied, setCopied] = useState(false);
+
 
   const load = async () => {
     const { data } = await supabase.from("invoices").select("*, organization:organizations(id,name)").eq("id", id).single();

@@ -3,6 +3,7 @@ import { type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useCTARoute, type CTAIntent } from "@/lib/cta-routes";
 import { usePersonalLens } from "@/lib/personal-lens";
+import { useReveal, useTilt } from "@/hooks/use-reveal";
 
 export function PageHero({
   eyebrow,
@@ -48,17 +49,50 @@ export function PageHero({
         className="pointer-events-none absolute inset-0 [background:var(--gradient-hero)]"
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 grid-bg" />
+      {/* Horizon glow + prismatic hairline: the seam where the sky meets content */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-1/2 left-1/2 h-[120%] w-[140%] -translate-x-1/2 opacity-70"
+        style={{
+          background:
+            "radial-gradient(50% 40% at 50% 100%, oklch(0.62 0.215 252 / 0.28), transparent 70%)",
+          filter: "blur(30px)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, oklch(0.62 0.215 252 / 0.55) 25%, oklch(0.96 0.004 250 / 0.65) 50%, oklch(0.55 0.19 292 / 0.55) 75%, transparent)",
+        }}
+      />
       <div className="container-page relative py-24 md:py-32">
-        {heroEyebrow && <div className="chip-blue mb-6 animate-float-up">{heroEyebrow}</div>}
-        <h1 className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-silver-bright md:text-6xl lg:text-7xl animate-float-up">
+        {heroEyebrow && (
+          <div className="chip-blue mb-6 animate-float-up ring-conic">
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_10px_2px_oklch(0.62_0.215_252_/_0.8)]" />
+            {heroEyebrow}
+          </div>
+        )}
+        <h1
+          className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-chrome md:text-6xl lg:text-7xl animate-float-up"
+          style={{ animationDelay: "60ms" }}
+        >
           {heroTitle}
         </h1>
         {heroDescription && (
-          <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-silver-dim md:text-xl animate-float-up">
+          <p
+            className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-silver-dim md:text-xl animate-float-up"
+            style={{ animationDelay: "140ms" }}
+          >
             {heroDescription}
           </p>
         )}
-        {heroChildren && <div className="mt-10 animate-float-up">{heroChildren}</div>}
+        {heroChildren && (
+          <div className="mt-10 animate-float-up" style={{ animationDelay: "220ms" }}>
+            {heroChildren}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -74,12 +108,19 @@ export function Section({
   className?: string;
   id?: string;
 }) {
+  const { ref, shown } = useReveal<HTMLDivElement>(0.08);
   return (
     <section id={id} className={`py-20 md:py-28 ${className}`}>
-      <div className="container-page">{children}</div>
+      <div
+        ref={ref}
+        className={`container-page reveal-base ${shown ? "reveal-in" : ""}`}
+      >
+        {children}
+      </div>
     </section>
   );
 }
+
 
 export function SectionHeader({
   eyebrow,
@@ -99,12 +140,21 @@ export function SectionHeader({
         <div
           className={`chip-blue mb-5 ${align === "center" ? "mx-auto" : ""}`}
         >
+          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_10px_2px_oklch(0.62_0.215_252_/_0.8)]" />
           {eyebrow}
         </div>
       )}
-      <h2 className="text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
+      <h2 className="text-balance text-3xl font-semibold tracking-tight text-chrome md:text-5xl">
         {title}
       </h2>
+      <div
+        aria-hidden
+        className={`mt-5 h-px w-24 ${align === "center" ? "mx-auto" : ""}`}
+        style={{
+          background:
+            "linear-gradient(90deg, oklch(0.62 0.215 252 / 0.9), oklch(0.96 0.004 250 / 0.5), transparent)",
+        }}
+      />
       {description && (
         <p className="mt-5 text-pretty text-lg leading-relaxed text-silver-dim">
           {description}
@@ -129,15 +179,26 @@ export function CTAButton({
 }) {
   const intentRoute = useCTARoute(intent ?? "buildPlatform");
   const base =
-    "group inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300";
+    "group relative isolate inline-flex items-center gap-2 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300";
   const styles =
     variant === "primary"
-      ? "bg-primary text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
-      : "border border-white/10 bg-white/[0.02] text-silver-bright hover:bg-white/[0.06]";
+      ? "text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] hover:shadow-[0_0_52px_-6px_oklch(0.62_0.215_252_/_0.95)] hover:-translate-y-0.5 [background:linear-gradient(135deg,oklch(0.70_0.20_244),oklch(0.58_0.215_256))]"
+      : "border border-white/10 bg-white/[0.03] text-silver-bright backdrop-blur-md hover:bg-white/[0.07] hover:border-primary/40";
   const inner = (
     <>
-      {children}
-      <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      {/* liquid-glass highlight sweep */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-700 ease-out group-hover:translate-x-full"
+        style={{
+          background:
+            "linear-gradient(100deg, transparent, oklch(1 0 0 / 0.35) 50%, transparent)",
+        }}
+      />
+      <span className="relative z-10 inline-flex items-center gap-2">
+        {children}
+        <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      </span>
     </>
   );
   if (href) {
@@ -166,9 +227,10 @@ export function FeatureCard({
   description: string;
   href?: string;
 }) {
+  const tiltRef = useTilt<HTMLDivElement>(6);
   const body = (
     <>
-      <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
+      <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_28px_-10px_oklch(0.62_0.215_252_/_0.9),inset_0_1px_0_0_oklch(1_0_0_/_0.12)] transition-transform duration-300 group-hover:scale-105">
         <Icon className="h-5 w-5" />
       </div>
       <h3 className="text-xl font-semibold text-silver-bright">{title}</h3>
@@ -182,16 +244,20 @@ export function FeatureCard({
     </>
   );
   const cls =
-    "group relative block rounded-2xl surface-card surface-card-hover p-7 h-full";
-  if (href) {
-    return (
-      <Link to={href} className={cls}>
-        {body}
-      </Link>
-    );
-  }
-  return <div className={cls}>{body}</div>;
+    "group relative block h-full rounded-2xl glass-panel spec-sheen surface-card-hover p-7";
+  return (
+    <div ref={tiltRef} className="tilt-3d h-full">
+      {href ? (
+        <Link to={href} className={cls}>
+          {body}
+        </Link>
+      ) : (
+        <div className={cls}>{body}</div>
+      )}
+    </div>
+  );
 }
+
 
 export function ComingSoonBlock({
   title,

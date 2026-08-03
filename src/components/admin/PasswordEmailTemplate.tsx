@@ -49,7 +49,10 @@ export function PasswordEmailTemplate() {
   const [loading, setLoading] = useState(true);
   const [rendering, setRendering] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [testEmail, setTestEmail] = useState("");
+  const [testing, setTesting] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+
 
   useEffect(() => {
     load()

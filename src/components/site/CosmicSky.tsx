@@ -320,6 +320,7 @@ export function CosmicSky() {
     let meteors: Meteor[] = [];
     let nebula: HTMLCanvasElement | null = null;
     let galaxy: HTMLCanvasElement | null = null;
+    let galaxyKey = "";
     let raf = 0;
     let running = true;
     let lastPublish = 0;

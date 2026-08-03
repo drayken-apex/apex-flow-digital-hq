@@ -41,18 +41,18 @@ const CUSTOMER_STEPS: Step[] = [
     cta: "Open messages",
   },
   {
-    id: "documents",
-    title: "Upload your key documents",
-    body: "Contracts, process docs, and account details we need to build around your operations.",
-    to: "/portal/documents",
-    cta: "Add documents",
+    id: "agreements",
+    title: "Review and sign your agreement",
+    body: "Your scope, terms, and signature all live in one place — no email attachments.",
+    to: "/portal/agreements",
+    cta: "Open agreements",
   },
   {
-    id: "profile",
-    title: "Confirm your contact details",
-    body: "Make sure the right people get invoices, updates, and approval requests.",
-    to: "/portal/settings",
-    cta: "Review details",
+    id: "billing",
+    title: "Check your billing details",
+    body: "Confirm invoices and payment options so nothing stalls once work starts.",
+    to: "/portal/billing",
+    cta: "Open billing",
   },
 ];
 

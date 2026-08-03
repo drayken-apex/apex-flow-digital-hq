@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -590,8 +590,8 @@ function ProspectsPage() {
             </thead>
             <tbody>
               {filtered.map((r) => (
-                <>
-                <tr key={r.id} className="border-b border-white/[0.04] last:border-0">
+                <Fragment key={r.id}>
+                <tr className="border-b border-white/[0.04] last:border-0">
                   <td className="px-4 py-3">
                     <input
                       type="checkbox"
@@ -777,7 +777,7 @@ function ProspectsPage() {
                     </td>
                   </tr>
                 )}
-                </>
+                </Fragment>
               ))}
             </tbody>
           </table>

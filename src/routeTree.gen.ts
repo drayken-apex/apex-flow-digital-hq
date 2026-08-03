@@ -75,6 +75,7 @@ import { Route as AuthenticatedAdminEmailTrackingRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin/emails'
 import { Route as AuthenticatedAdminExecutiveRouteImport } from './routes/_authenticated/admin/executive'
 import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_authenticated/admin/feature-flags'
+import { Route as AuthenticatedAdminFunnelRouteImport } from './routes/_authenticated/admin/funnel'
 import { Route as AuthenticatedAdminIntegrationLogsRouteImport } from './routes/_authenticated/admin/integration-logs'
 import { Route as AuthenticatedAdminLaunchReadinessRouteImport } from './routes/_authenticated/admin/launch-readiness'
 import { Route as AuthenticatedAdminMessagesRouteImport } from './routes/_authenticated/admin/messages'
@@ -131,6 +132,7 @@ import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_
 import { Route as AuthenticatedPortalProjectsIdRouteImport } from './routes/_authenticated/portal/projects.$id'
 import { Route as ApiPublicEmailClickRouteImport } from './routes/api/public/email.click'
 import { Route as ApiPublicEmailOpenRouteImport } from './routes/api/public/email.open'
+import { Route as ApiPublicHooksLeadFollowupRouteImport } from './routes/api/public/hooks/lead-followup'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
@@ -482,6 +484,12 @@ const AuthenticatedAdminFeatureFlagsRoute =
     path: '/feature-flags',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminFunnelRoute =
+  AuthenticatedAdminFunnelRouteImport.update({
+    id: '/funnel',
+    path: '/funnel',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminIntegrationLogsRoute =
   AuthenticatedAdminIntegrationLogsRouteImport.update({
     id: '/integration-logs',
@@ -813,6 +821,12 @@ const ApiPublicEmailOpenRoute = ApiPublicEmailOpenRouteImport.update({
   path: '/api/public/email/open',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksLeadFollowupRoute =
+  ApiPublicHooksLeadFollowupRouteImport.update({
+    id: '/api/public/hooks/lead-followup',
+    path: '/api/public/hooks/lead-followup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const LovableEmailQueueProcessRoute =
   LovableEmailQueueProcessRouteImport.update({
     id: '/lovable/email/queue/process',
@@ -903,6 +917,7 @@ export interface FileRoutesByFullPath {
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
+  '/admin/funnel': typeof AuthenticatedAdminFunnelRoute
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
@@ -948,6 +963,7 @@ export interface FileRoutesByFullPath {
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/api/public/email/click': typeof ApiPublicEmailClickRoute
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
+  '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -1026,6 +1042,7 @@ export interface FileRoutesByTo {
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
+  '/admin/funnel': typeof AuthenticatedAdminFunnelRoute
   '/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/admin/messages': typeof AuthenticatedAdminMessagesRoute
@@ -1071,6 +1088,7 @@ export interface FileRoutesByTo {
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/api/public/email/click': typeof ApiPublicEmailClickRoute
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
+  '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -1155,6 +1173,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin/executive': typeof AuthenticatedAdminExecutiveRoute
   '/_authenticated/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
+  '/_authenticated/admin/funnel': typeof AuthenticatedAdminFunnelRoute
   '/_authenticated/admin/integration-logs': typeof AuthenticatedAdminIntegrationLogsRoute
   '/_authenticated/admin/launch-readiness': typeof AuthenticatedAdminLaunchReadinessRoute
   '/_authenticated/admin/messages': typeof AuthenticatedAdminMessagesRoute
@@ -1200,6 +1219,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/api/public/email/click': typeof ApiPublicEmailClickRoute
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
+  '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -1284,6 +1304,7 @@ export interface FileRouteTypes {
     | '/admin/emails'
     | '/admin/executive'
     | '/admin/feature-flags'
+    | '/admin/funnel'
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
@@ -1329,6 +1350,7 @@ export interface FileRouteTypes {
     | '/portal/projects/$id'
     | '/api/public/email/click'
     | '/api/public/email/open'
+    | '/api/public/hooks/lead-followup'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -1407,6 +1429,7 @@ export interface FileRouteTypes {
     | '/admin/emails'
     | '/admin/executive'
     | '/admin/feature-flags'
+    | '/admin/funnel'
     | '/admin/integration-logs'
     | '/admin/launch-readiness'
     | '/admin/messages'
@@ -1452,6 +1475,7 @@ export interface FileRouteTypes {
     | '/portal/projects/$id'
     | '/api/public/email/click'
     | '/api/public/email/open'
+    | '/api/public/hooks/lead-followup'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -1535,6 +1559,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/emails'
     | '/_authenticated/admin/executive'
     | '/_authenticated/admin/feature-flags'
+    | '/_authenticated/admin/funnel'
     | '/_authenticated/admin/integration-logs'
     | '/_authenticated/admin/launch-readiness'
     | '/_authenticated/admin/messages'
@@ -1580,6 +1605,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/projects/$id'
     | '/api/public/email/click'
     | '/api/public/email/open'
+    | '/api/public/hooks/lead-followup'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -1653,6 +1679,7 @@ export interface RootRouteChildren {
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicEmailClickRoute: typeof ApiPublicEmailClickRoute
   ApiPublicEmailOpenRoute: typeof ApiPublicEmailOpenRoute
+  ApiPublicHooksLeadFollowupRoute: typeof ApiPublicHooksLeadFollowupRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
@@ -2122,6 +2149,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminFeatureFlagsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/funnel': {
+      id: '/_authenticated/admin/funnel'
+      path: '/funnel'
+      fullPath: '/admin/funnel'
+      preLoaderRoute: typeof AuthenticatedAdminFunnelRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/integration-logs': {
       id: '/_authenticated/admin/integration-logs'
       path: '/integration-logs'
@@ -2514,6 +2548,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEmailOpenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/lead-followup': {
+      id: '/api/public/hooks/lead-followup'
+      path: '/api/public/hooks/lead-followup'
+      fullPath: '/api/public/hooks/lead-followup'
+      preLoaderRoute: typeof ApiPublicHooksLeadFollowupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/queue/process': {
       id: '/lovable/email/queue/process'
       path: '/lovable/email/queue/process'
@@ -2570,6 +2611,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminEmailsRoute: typeof AuthenticatedAdminEmailsRoute
   AuthenticatedAdminExecutiveRoute: typeof AuthenticatedAdminExecutiveRoute
   AuthenticatedAdminFeatureFlagsRoute: typeof AuthenticatedAdminFeatureFlagsRoute
+  AuthenticatedAdminFunnelRoute: typeof AuthenticatedAdminFunnelRoute
   AuthenticatedAdminIntegrationLogsRoute: typeof AuthenticatedAdminIntegrationLogsRoute
   AuthenticatedAdminLaunchReadinessRoute: typeof AuthenticatedAdminLaunchReadinessRoute
   AuthenticatedAdminMessagesRoute: typeof AuthenticatedAdminMessagesRoute
@@ -2623,6 +2665,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminEmailsRoute: AuthenticatedAdminEmailsRoute,
     AuthenticatedAdminExecutiveRoute: AuthenticatedAdminExecutiveRoute,
     AuthenticatedAdminFeatureFlagsRoute: AuthenticatedAdminFeatureFlagsRoute,
+    AuthenticatedAdminFunnelRoute: AuthenticatedAdminFunnelRoute,
     AuthenticatedAdminIntegrationLogsRoute:
       AuthenticatedAdminIntegrationLogsRoute,
     AuthenticatedAdminLaunchReadinessRoute:
@@ -2837,6 +2880,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicEmailClickRoute: ApiPublicEmailClickRoute,
   ApiPublicEmailOpenRoute: ApiPublicEmailOpenRoute,
+  ApiPublicHooksLeadFollowupRoute: ApiPublicHooksLeadFollowupRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,

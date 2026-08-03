@@ -5,6 +5,7 @@ import { z } from "zod";
 import { CTAButton, PageHero, Section } from "@/components/site/Section";
 import { ConfirmationCard } from "@/components/site/ConfirmationCard";
 import { submitLead } from "@/lib/leads";
+import { useFormStartTracking } from "@/lib/funnel";
 
 export const Route = createFileRoute("/consultation")({
   head: () => ({
@@ -31,6 +32,7 @@ const schema = z.object({
 });
 
 function Page() {
+  const onFormFocus = useFormStartTracking("consultation");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<z.infer<typeof schema> | null>(null);
@@ -140,7 +142,7 @@ function Page() {
             />
           </div>
         ) : (
-          <form onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
+          <form onSubmit={submit} onFocusCapture={onFormFocus} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
             <h2 className="font-display text-2xl font-semibold text-silver-bright">Request a slot</h2>
             <p className="mt-2 text-sm text-silver-dim">
               Tell me a bit about you and when works. I reply personally with a couple of times that fit — no auto-scheduler, no sales sequence, no obligation. Whatever you share stays with us; we don't sell or share your information. Curious what happens after this? <Link to="/how-it-works" className="text-primary hover:underline">See the six stages, step by step</Link>.

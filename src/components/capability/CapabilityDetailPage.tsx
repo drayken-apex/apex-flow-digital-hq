@@ -15,6 +15,7 @@ import {
   type CapabilityArea,
 } from "@/lib/capabilities-catalog";
 import { CapabilityInteractive } from "@/components/capability/CapabilityInteractive";
+import { ProofStrip } from "@/components/site/ProofStrip";
 
 type Props = {
   item: CapabilityDetail;
@@ -385,6 +386,8 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
           </div>
         </div>
       </Section>
+
+      <ProofStrip title="Proof from organizations running Apex" className="border-t border-white/[0.06]" />
 
       <Section className="border-t border-white/[0.06] pb-32">
         <div className="flex items-end justify-between gap-4 flex-wrap">

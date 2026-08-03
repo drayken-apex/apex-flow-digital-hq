@@ -5,6 +5,7 @@ import { z } from "zod";
 import { PageHero, Section } from "@/components/site/Section";
 import { ConfirmationCard } from "@/components/site/ConfirmationCard";
 import { submitLead } from "@/lib/leads";
+import { useFormStartTracking } from "@/lib/funnel";
 
 
 export const Route = createFileRoute("/referrals")({
@@ -36,6 +37,7 @@ const schema = z.object({
 });
 
 function ReferralsPage() {
+  const onFormFocus = useFormStartTracking("referrals");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<z.infer<typeof schema> | null>(null);
@@ -146,7 +148,7 @@ function ReferralsPage() {
             />
           </div>
         ) : (
-          <form onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
+          <form onSubmit={submit} onFocusCapture={onFormFocus} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
             <h2 className="font-display text-2xl font-semibold text-silver-bright">Send us a referral</h2>
             <p className="mt-2 text-sm text-silver-dim">Takes about a minute. We'll follow up with you before we reach out to them.</p>
 

@@ -30,6 +30,12 @@ type Tier = {
   modules: string[];
   outcomes: string[];
   cta: { label: string; to: string };
+  /**
+   * Optional public price signal, e.g. "Starting at $1,200/mo".
+   * Left undefined until Apex publishes a number — the card simply omits the
+   * line rather than showing an invented figure.
+   */
+  startingAt?: string;
   featured?: boolean;
 };
 
@@ -114,6 +120,9 @@ function PricingPage() {
               )}
               <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary/70">{t.stage}</div>
               <h3 className="mt-2 font-display text-2xl font-semibold text-silver-bright">{t.name}</h3>
+              {t.startingAt ? (
+                <div className="mt-3 font-display text-lg font-semibold text-primary">{t.startingAt}</div>
+              ) : null}
               <p className="mt-2 text-sm text-silver-dim">{t.description}</p>
 
               <div className="mt-5 border-t border-white/[0.06] pt-4">

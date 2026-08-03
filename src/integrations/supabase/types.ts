@@ -1224,6 +1224,36 @@ export type Database = {
         }
         Relationships: []
       }
+      funnel_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          form_key: string
+          id: string
+          metadata: Json
+          path: string | null
+          session_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          form_key: string
+          id?: string
+          metadata?: Json
+          path?: string | null
+          session_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          form_key?: string
+          id?: string
+          metadata?: Json
+          path?: string | null
+          session_id?: string | null
+        }
+        Relationships: []
+      }
       integration_connections: {
         Row: {
           admin_notes: string | null
@@ -1861,6 +1891,7 @@ export type Database = {
           business_name: string | null
           created_at: string
           email: string
+          followed_up_at: string | null
           full_name: string
           id: string
           is_demo: boolean
@@ -1882,6 +1913,7 @@ export type Database = {
           business_name?: string | null
           created_at?: string
           email: string
+          followed_up_at?: string | null
           full_name: string
           id?: string
           is_demo?: boolean
@@ -1903,6 +1935,7 @@ export type Database = {
           business_name?: string | null
           created_at?: string
           email?: string
+          followed_up_at?: string | null
           full_name?: string
           id?: string
           is_demo?: boolean

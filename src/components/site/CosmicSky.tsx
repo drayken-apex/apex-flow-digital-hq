@@ -516,7 +516,7 @@ export function CosmicSky() {
       />
 
       {/* Interactive constellation markers */}
-      <div aria-hidden={hotspots.length === 0} className="pointer-events-none fixed inset-0 z-[5]">
+      <div aria-hidden={hotspots.length === 0} className="pointer-events-none fixed inset-0 z-30">
         {hotspots
           .filter((hsp) => hsp.alpha > 0.22)
           .map((hsp) => (

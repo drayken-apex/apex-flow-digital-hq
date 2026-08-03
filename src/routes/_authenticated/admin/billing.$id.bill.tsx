@@ -134,6 +134,14 @@ function BillView() {
           </div>
         </div>
 
+        {inv.payment_link_url && balance > 0 && (
+          <div className="mt-6 rounded-lg border border-[#e6e8ee] bg-[#f8fafc] p-4 text-sm">
+            <div className="text-xs uppercase tracking-[0.16em] text-[#6b7280]">Pay online</div>
+            <a href={inv.payment_link_url} className="break-all text-[#0f4c81] underline">{inv.payment_link_url}</a>
+            <p className="mt-1 text-xs text-[#6b7280]">Secure card checkout hosted by Square.</p>
+          </div>
+        )}
+
         {inv.notes && (
           <div className="mt-8 border-t border-[#e6e8ee] pt-4 text-sm text-[#4b5563]">
             <div className="text-xs uppercase tracking-[0.16em] text-[#6b7280]">Notes</div>

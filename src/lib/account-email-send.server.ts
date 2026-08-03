@@ -1,4 +1,4 @@
-import { loadAccountEmailCopy, renderAccountEmail } from "./account-email-copy.server";
+import { loadAccountEmailCopyForRole, renderAccountEmail } from "./account-email-copy.server";
 import { instrumentTrackedEmail } from "./email-tracking.server";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -33,7 +33,7 @@ export async function sendAccountSetupEmail(args: {
     .maybeSingle();
   if (suppressed) return { queued: false, reason: "email_suppressed" };
 
-  const copy = await loadAccountEmailCopy();
+  const copy = await loadAccountEmailCopyForRole(args.role);
   const { subject, html, text } = await renderAccountEmail({
     copy,
     mode: "set_password",

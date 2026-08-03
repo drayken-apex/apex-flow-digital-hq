@@ -265,13 +265,16 @@ export const setUserOrganization = createServerFn({ method: "POST" })
         .upsert(row as any, { onConflict: "organization_id,user_id" });
       if (error) throw new Error(error.message);
     } else {
-      for (const t of ["organization_employees", "organization_members"]) {
-        await supabaseAdmin
-          .from(t)
-          .delete()
-          .eq("user_id", data.userId)
-          .eq("organization_id", data.organizationId);
-      }
+      await supabaseAdmin
+        .from("organization_employees")
+        .delete()
+        .eq("user_id", data.userId)
+        .eq("organization_id", data.organizationId);
+      await supabaseAdmin
+        .from("organization_members")
+        .delete()
+        .eq("user_id", data.userId)
+        .eq("organization_id", data.organizationId);
     }
 
     await supabaseAdmin.rpc("log_platform_action", {

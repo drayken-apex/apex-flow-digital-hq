@@ -119,7 +119,8 @@ function Dashboard() {
     { to: "/admin/notifications", icon: Bell, label: "Notifications" },
     { to: "/admin/workforce", icon: Users, label: "Workforce" },
     { to: "/admin/users", icon: Users, label: "Users & access" },
-    { to: "/admin/workforce", hash: "account-emails", icon: Mail, label: "Send account email" },
+    { to: "/admin/team", icon: Users, label: "Team roster" },
+    { to: "/admin/emails", icon: Mail, label: "Send account email" },
 
     { to: "/admin/testimonials", search: { view: "draft" }, icon: Quote, label: "Testimonial drafts" },
     { to: "/admin/case-studies", search: { view: "draft" }, icon: FileText, label: "Case study drafts" },

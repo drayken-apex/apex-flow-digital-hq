@@ -73,6 +73,7 @@ function AdminProjectDetail() {
     setEmps((e.data as Emp[]) ?? []);
     setAreas((a.data as Area[]) ?? []);
     setTimeline((t.data as Tline[]) ?? []);
+    setInternalNotesState(await getInternalNotes("organization_projects", id));
   }, [id]);
 
   useEffect(() => { load(); }, [load]);

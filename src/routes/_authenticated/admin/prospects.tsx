@@ -187,15 +187,20 @@ function ProspectsPage() {
     try {
       const result = await enrichContacts({ data: { prospectIds, limit: prospectIds.length || 100 } });
       await refresh();
+      const siteNote =
+        result.websitesFound > 0
+          ? ` Found ${result.websitesFound} missing website${result.websitesFound === 1 ? "" : "s"} first.`
+          : "";
       setMsg({
-        tone: result.updated > 0 ? "ok" : "err",
+        tone: result.updated > 0 || result.websitesFound > 0 ? "ok" : "err",
         text:
           result.updated > 0
-            ? `Checked ${result.checked} company websites and added ${result.emailsFound} email${result.emailsFound === 1 ? "" : "s"} and ${result.phonesFound} phone number${result.phonesFound === 1 ? "" : "s"}.`
+            ? `${siteNote.trim()} Checked ${result.checked} company websites and added ${result.emailsFound} email${result.emailsFound === 1 ? "" : "s"} and ${result.phonesFound} phone number${result.phonesFound === 1 ? "" : "s"}.`.trim()
             : result.checked > 0
-              ? `Checked ${result.checked} company websites, but none published a new phone number or email address.`
-              : "No companies with a website and missing contact details are ready to check.",
+              ? `Checked ${result.checked} company websites, but none published a new phone number or email address.${siteNote}`
+              : `No companies with missing contact details are ready to check.${siteNote}`,
       });
+
       return result;
     } catch (error) {
       setMsg({ tone: "err", text: error instanceof Error ? error.message : "Website contact lookup failed" });

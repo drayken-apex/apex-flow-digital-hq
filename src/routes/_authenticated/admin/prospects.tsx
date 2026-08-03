@@ -688,9 +688,18 @@ function ProspectsPage() {
                     </div>
                     {r.called_at && <div className="mt-1 text-[11px] text-silver-dim">{shortDate(r.called_at)}</div>}
                   </td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${likelihoodTone(r.odds.percent)}`}
+                      title={`Estimated chance they say yes.\n${r.odds.reasons.join("\n")}`}
+                    >
+                      {r.odds.percent}% <span className="text-[11px] opacity-70">{r.odds.label}</span>
+                    </span>
+                  </td>
                   <td className="px-4 py-3 text-silver-dim" title={r.fit_reason ?? undefined}>
                     {r.fit_score != null ? `${r.fit_score}%` : "—"}
                   </td>
+
                   <td className="px-4 py-3">
                     <select
                       value={r.status}

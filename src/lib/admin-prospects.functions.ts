@@ -245,17 +245,6 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
       );
     }
 
-
-
-    // The list itself has no cap — but we never add the same organization twice.
-    const { data: existing } = await (supabaseAdmin.from("prospect_companies") as any)
-      .select("name, website");
-    const seen = new Set(
-      ((existing ?? []) as Array<{ name: string; website: string | null }>).map((e) =>
-        normalizeKey(e.name, e.website),
-      ),
-    );
-
     const rows = suggestions
       .filter((s) => s && typeof s.name === "string" && s.name.trim())
       .filter((s) => {
@@ -264,40 +253,51 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
         seen.add(key);
         return true;
       })
-      .map((s) => ({
-        name: String(s.name).slice(0, 200),
-        website: s.website ? String(s.website).slice(0, 300) : null,
-        industry: s.industry ? String(s.industry).slice(0, 120) : null,
-        niche: data.niche || null,
-        location: s.location ? String(s.location).slice(0, 160) : null,
-        company_size: s.company_size ? String(s.company_size).slice(0, 80) : null,
-        contact_name: s.contact_name ? String(s.contact_name).slice(0, 120) : null,
-        contact_email: s.contact_email && /.+@.+\..+/.test(String(s.contact_email)) ? String(s.contact_email).toLowerCase() : null,
-        fit_score: typeof s.fit_score === "number" ? Math.max(0, Math.min(100, Math.round(s.fit_score))) : null,
-        fit_reason: s.fit_reason ? String(s.fit_reason).slice(0, 500) : null,
-        phone: phoneOf(s.phone),
-        address: text(s.address, 300),
-        owner_name: text(s.owner_name, 120),
-        owner_title: text(s.owner_title, 120),
-        owner_email: email(s.owner_email),
-        owner_phone: phoneOf(s.owner_phone),
-        managers: cleanManagers(s.managers),
-        latitude: num(s.latitude),
-        longitude: num(s.longitude),
-        distance_miles:
-          data.originLat !== null && data.originLng !== null && num(s.latitude) !== null && num(s.longitude) !== null
-            ? Math.round(milesBetween(data.originLat, data.originLng, num(s.latitude)!, num(s.longitude)!) * 10) / 10
-            : null,
-        search_origin_miles: data.radiusMiles,
-        call_status: "not_called",
-        source: "ai_research",
-        status: "new",
-      }));
+      .map((s) => {
+        const lat = coord(s.latitude);
+        const lng = coord(s.longitude);
+        return {
+          name: String(s.name).slice(0, 200),
+          website: s.website ? String(s.website).slice(0, 300) : null,
+          industry: s.industry ? String(s.industry).slice(0, 120) : null,
+          niche: data.niche || null,
+          location: s.location ? String(s.location).slice(0, 160) : null,
+          company_size: s.company_size ? String(s.company_size).slice(0, 80) : null,
+          contact_name: s.contact_name ? String(s.contact_name).slice(0, 120) : null,
+          contact_email:
+            s.contact_email && /.+@.+\..+/.test(String(s.contact_email))
+              ? String(s.contact_email).toLowerCase()
+              : null,
+          fit_score:
+            typeof s.fit_score === "number" ? Math.max(0, Math.min(100, Math.round(s.fit_score))) : null,
+          fit_reason: s.fit_reason ? String(s.fit_reason).slice(0, 500) : null,
+          phone: phoneOf(s.phone),
+          address: text(s.address, 300),
+          owner_name: text(s.owner_name, 120),
+          owner_title: text(s.owner_title, 120),
+          owner_email: email(s.owner_email),
+          owner_phone: phoneOf(s.owner_phone),
+          managers: cleanManagers(s.managers),
+          latitude: lat,
+          longitude: lng,
+          distance_miles:
+            data.originLat !== null && data.originLng !== null && lat !== null && lng !== null
+              ? Math.round(milesBetween(data.originLat, data.originLng, lat, lng) * 10) / 10
+              : null,
+          search_origin_miles: data.radiusMiles,
+          call_status: "not_called",
+          source: "ai_research",
+          status: "new",
+        };
+      });
 
+    // Coordinates are often unknown or city-level, so we keep anything without a
+    // usable distance and allow a little slack on the radius.
     const inRange =
       data.originLat !== null && data.originLng !== null && data.radiusMiles
-        ? rows.filter((r) => r.distance_miles === null || r.distance_miles <= data.radiusMiles!)
+        ? rows.filter((r) => r.distance_miles === null || r.distance_miles <= data.radiusMiles! * 1.5)
         : rows;
+
 
     if (inRange.length) {
       const { error } = await (supabaseAdmin.from("prospect_companies") as any).insert(inRange);

@@ -122,12 +122,12 @@ export const createInvoicePaymentLink = createServerFn({ method: "POST" })
       })
       .eq("id", inv.id);
 
-    await context.supabase.rpc("log_platform_action", {
+    await supabaseAdmin.rpc("log_platform_action", {
       _action: "create_square_payment_link",
-      _target_table: "invoices",
+      _target_type: "invoice",
       _target_id: String(inv.id),
-      _details: { amount: balance, currency },
-    }).then(() => undefined, () => undefined);
+      _metadata: { amount: balance, currency },
+    });
 
     return { url: link.url as string, reused: false };
   });

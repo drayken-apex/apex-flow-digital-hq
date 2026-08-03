@@ -25,6 +25,8 @@ export function PasswordEmailTemplate() {
   const load = useServerFn(getAccountEmailCopy);
   const save = useServerFn(saveAccountEmailCopy);
   const preview = useServerFn(previewAccountEmail);
+  const sendTest = useServerFn(sendTestAccountEmail);
+
 
   const [draft, setDraft] = useState<Draft>({
     subject: PASSWORD_SETUP_DEFAULTS.subject,

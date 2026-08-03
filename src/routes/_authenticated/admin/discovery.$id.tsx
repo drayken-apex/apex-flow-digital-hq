@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Save, Trash2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getInternalNotes, safeColumns, setInternalNotes } from "@/lib/internal-notes";
 import type { Database } from "@/integrations/supabase/types";
 import {
   DISCOVERY_STATUSES, DISCOVERY_STATUS_LABEL, DISCOVERY_STATUS_TONE,
@@ -32,12 +33,13 @@ function DiscoveryDetail() {
   const [roadmaps, setRoadmaps] = useState<Roadmap[]>([]);
   const [recs, setRecs] = useState<Rec[]>([]);
   const [saving, setSaving] = useState(false);
+  const [internalNotes, setInternalNotesState] = useState("");
   const [newRec, setNewRec] = useState({ title: "", summary: "", reason: "", area_of_improvement: "", priority: "medium" as ProjectPriority });
 
   const load = async () => {
     const { data } = await supabase
       .from("discoveries")
-      .select("*, organization:organizations(name)")
+      .select(`${safeColumns("discoveries")}, organization:organizations(name)`)
       .eq("id", id)
       .single();
     if (data) {
@@ -47,8 +49,9 @@ function DiscoveryDetail() {
     }
     const { data: rm } = await supabase.from("roadmaps").select("*").eq("discovery_id", id).order("created_at", { ascending: false });
     setRoadmaps((rm ?? []) as Roadmap[]);
-    const { data: rc } = await supabase.from("recommendations").select("*").eq("discovery_id", id).order("created_at", { ascending: false });
-    setRecs((rc ?? []) as Rec[]);
+    const { data: rc } = await supabase.from("recommendations").select(safeColumns("recommendations")).eq("discovery_id", id).order("created_at", { ascending: false });
+    setRecs((rc ?? []) as unknown as Rec[]);
+    setInternalNotesState(await getInternalNotes("discoveries", id));
   };
 
   useEffect(() => { load(); /* eslint-disable-next-line */ }, [id]);
@@ -59,8 +62,8 @@ function DiscoveryDetail() {
 
   const save = async () => {
     setSaving(true);
-    const { organization: _o, ...payload } = d as Discovery & { organization?: unknown };
-    void _o;
+    const { organization: _o, internal_notes: _n, ...payload } = d as Discovery & { organization?: unknown };
+    void _o; void _n;
     const { error } = await supabase.from("discoveries").update(payload).eq("id", id);
     setSaving(false);
     if (!error) load();
@@ -158,7 +161,7 @@ function DiscoveryDetail() {
           <Field label="Current technology"><Textarea value={d.current_technology ?? ""} onChange={(v) => update({ current_technology: v })} /></Field>
           <Field label="Areas of improvement"><Textarea value={d.areas_of_improvement ?? ""} onChange={(v) => update({ areas_of_improvement: v })} /></Field>
           <Field label="Summary (visible to client)"><Textarea value={d.summary ?? ""} onChange={(v) => update({ summary: v })} /></Field>
-          <Field label="Internal notes (admin only)"><Textarea value={d.internal_notes ?? ""} onChange={(v) => update({ internal_notes: v })} /></Field>
+          <Field label="Internal notes (staff only)"><Textarea value={internalNotes} onChange={(v) => { setInternalNotesState(v); void setInternalNotes("discoveries", id, v); }} /></Field>
         </div>
 
         <div className="mt-4 flex flex-wrap gap-3">

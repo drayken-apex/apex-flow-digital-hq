@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Inbox, ShieldCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getInternalNotes, setInternalNotes } from "@/lib/internal-notes";
 import {
   PRICING_REQUEST_STATUSES,
   REQUEST_STATUS_LABEL,
@@ -19,7 +20,6 @@ type Row = {
   capability_id: string;
   status: PricingRequestStatus;
   message: string | null;
-  internal_notes: string | null;
   converted_project_id: string | null;
   created_at: string;
   capabilities?: { name: string } | null;
@@ -28,15 +28,21 @@ type Row = {
 
 function PricingRequestsAdmin() {
   const [rows, setRows] = useState<Row[]>([]);
+  const [notes, setNotes] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [orgs, setOrgs] = useState<Array<{ id: string; name: string; relationship_status: string; access_enabled: boolean }>>([]);
 
   const load = async () => {
     const { data } = await supabase
       .from("pricing_requests")
-      .select("id, organization_id, capability_id, status, message, internal_notes, converted_project_id, created_at, capabilities(name), organizations(name)")
+      .select("id, organization_id, capability_id, status, message, converted_project_id, created_at, capabilities(name), organizations(name)")
       .order("created_at", { ascending: false });
-    setRows((data ?? []) as unknown as Row[]);
+    const loaded = (data ?? []) as unknown as Row[];
+    setRows(loaded);
+    const entries = await Promise.all(
+      loaded.map(async (r) => [r.id, await getInternalNotes("pricing_requests", r.id)] as const),
+    );
+    setNotes(Object.fromEntries(entries));
 
     const { data: oData } = await supabase
       .from("organizations")
@@ -61,7 +67,7 @@ function PricingRequestsAdmin() {
   };
 
   const saveNotes = async (id: string, internal_notes: string) => {
-    await supabase.from("pricing_requests").update({ internal_notes }).eq("id", id);
+    await setInternalNotes("pricing_requests", id, internal_notes);
   };
 
   const toggleAccess = async (orgId: string, enabled: boolean) => {
@@ -132,7 +138,7 @@ function PricingRequestsAdmin() {
                 </div>
                 {r.message && <p className="text-sm text-silver-bright/90 whitespace-pre-wrap">{r.message}</p>}
                 <textarea
-                  defaultValue={r.internal_notes ?? ""}
+                  defaultValue={notes[r.id] ?? ""}
                   onBlur={(e) => saveNotes(r.id, e.target.value)}
                   placeholder="Internal notes (saved on blur)…"
                   rows={2}

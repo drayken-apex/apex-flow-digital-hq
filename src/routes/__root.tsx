@@ -190,6 +190,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <CosmicSky />
+      <PremiumFX />
       <div className="relative z-10 flex min-h-dvh flex-col text-foreground">
         <SiteHeader />
         <AuthAwareBanner />

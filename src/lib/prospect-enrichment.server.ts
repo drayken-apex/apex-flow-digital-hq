@@ -157,26 +157,107 @@ export function validateProspectEnrichmentInput(input: unknown) {
   return { prospectIds, limit };
 }
 
+type LookupRow = ProspectRow & { location: string | null; address: string | null };
+
+/**
+ * Organizations added without a website can't be scanned, so we first ask the AI
+ * for their official domain (plus any published main line / general inbox it
+ * knows) and save that before the website scan runs.
+ */
+async function lookupMissingWebsites(rows: LookupRow[], supabaseAdmin: any) {
+  const apiKey = process.env["LOVABLE_API_KEY"];
+  const needing = rows.filter((row) => !row.website);
+  if (!apiKey || !needing.length) return { rows, resolved: 0 };
+
+  let resolved = 0;
+  for (let index = 0; index < needing.length; index += 12) {
+    const batch = needing.slice(index, index + 12);
+    const prompt = [
+      "For each organization below, return its official website domain and, only when you are confident it is publicly published, its main business phone line and general contact email address.",
+      'Reply with JSON exactly like {"organizations":[{"name":"","website":"","phone":"","contact_email":""}]}.',
+      "Use null for anything you are not confident about. Never invent a domain, phone number, or email address.",
+      "Organizations:",
+      ...batch.map((row) => `- ${row.name}${row.address || row.location ? ` (${row.address ?? row.location})` : ""}`),
+    ].join("\n");
+
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash",
+        response_format: { type: "json_object" },
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a business directory assistant. You answer with valid JSON only — no commentary, no markdown fences, no refusals. Unknown details are returned as null.",
+          },
+          { role: "user", content: prompt },
+        ],
+      }),
+    }).catch(() => null);
+    if (!response?.ok) continue;
+
+    let found: Array<Record<string, unknown>> = [];
+    try {
+      const payload = (await response.json()) as any;
+      const parsed = JSON.parse(String(payload?.choices?.[0]?.message?.content ?? "").replace(/```json|```/g, "").trim());
+      found = Array.isArray(parsed?.organizations) ? parsed.organizations : [];
+    } catch {
+      continue;
+    }
+
+    for (const entry of found) {
+      const name = typeof entry["name"] === "string" ? entry["name"].trim().toLowerCase() : "";
+      const target = batch.find((row) => row.name.trim().toLowerCase() === name);
+      if (!target) continue;
+      const site = typeof entry["website"] === "string" ? publicUrl(entry["website"].trim()) : null;
+      const phone = typeof entry["phone"] === "string" ? cleanPhone(entry["phone"]) : null;
+      const emailValue = typeof entry["contact_email"] === "string" ? entry["contact_email"].trim().toLowerCase() : "";
+      const contactEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue) ? emailValue : null;
+
+      const changes: Record<string, string> = {};
+      if (site) changes["website"] = site.origin;
+      if (!target.phone && phone) changes["phone"] = phone;
+      if (!target.contact_email && contactEmail) changes["contact_email"] = contactEmail;
+      if (!Object.keys(changes).length) continue;
+
+      const { error } = await (supabaseAdmin.from("prospect_companies") as any).update(changes).eq("id", target.id);
+      if (error) continue;
+      if (site) {
+        target.website = site.origin;
+        resolved += 1;
+      }
+      if (changes["phone"]) target.phone = changes["phone"];
+      if (changes["contact_email"]) target.contact_email = changes["contact_email"];
+    }
+  }
+  return { rows, resolved };
+}
+
 export async function enrichProspectContactsHandler({ data, context }: { data: { prospectIds: string[]; limit: number }; context: OwnerContext }) {
   const { data: isOwner } = await context.supabase.rpc("is_platform_owner", { _user_id: context.userId });
   if (!isOwner) throw new Error("Forbidden");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   let query = (supabaseAdmin.from("prospect_companies") as any)
-    .select("id, name, website, contact_email, phone, owner_email, owner_phone")
-    .not("website", "is", null)
+    .select("id, name, website, contact_email, phone, owner_email, owner_phone, location, address")
+    .or("contact_email.is.null,phone.is.null")
     .order("created_at", { ascending: false })
     .limit(data.limit);
   if (data.prospectIds.length) query = query.in("id", data.prospectIds);
   const { data: records, error } = await query;
   if (error) throw new Error(error.message);
-  const rows = ((records ?? []) as ProspectRow[]).filter((row) => !row.contact_email || !row.phone);
+  const rows = ((records ?? []) as LookupRow[]).filter((row) => !row.contact_email || !row.phone);
+
+  const { resolved: websitesFound } = await lookupMissingWebsites(rows, supabaseAdmin);
 
   let checked = 0;
   let updated = 0;
   let emailsFound = 0;
   let phonesFound = 0;
-  for (let index = 0; index < rows.length; index += 4) {
-    const results = await Promise.all(rows.slice(index, index + 4).map(enrichOne));
+  const scannable = rows.filter((row) => row.website && (!row.contact_email || !row.phone));
+  for (let index = 0; index < scannable.length; index += 4) {
+    const results = await Promise.all(scannable.slice(index, index + 4).map(enrichOne));
     checked += results.length;
     for (const result of results) {
       if (!result) continue;
@@ -190,5 +271,5 @@ export async function enrichProspectContactsHandler({ data, context }: { data: {
       }
     }
   }
-  return { checked, updated, emailsFound, phonesFound };
+  return { checked, updated, emailsFound, phonesFound, websitesFound };
 }

@@ -30,6 +30,8 @@ function InvoiceDetail() {
   const [newPay, setNewPay] = useState({ amount: 0, method: "", reference: "" });
   const [saving, setSaving] = useState(false);
   const [numberPrefix, setNumberPrefix] = useState("APEX-");
+  const [quickAmount, setQuickAmount] = useState("");
+  const [quickLabel, setQuickLabel] = useState("");
   const [squareBusy, setSquareBusy] = useState(false);
   const [squareMsg, setSquareMsg] = useState("");
   const [copied, setCopied] = useState(false);

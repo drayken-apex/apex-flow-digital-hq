@@ -320,11 +320,17 @@ function ProspectsPage() {
         },
       });
       await refresh();
+      const dupeNote =
+        result.removedDuplicates > 0
+          ? ` Removed ${result.removedDuplicates} duplicate ${result.removedDuplicates === 1 ? "entry" : "entries"}.`
+          : "";
       if (result.saved > 0) {
+        setMsg({ tone: "ok", text: `Saved ${result.saved} organizations from this scan.${dupeNote}` });
         await runContactEnrichment();
       } else {
-        setMsg({ tone: "err", text: "No new companies matched that search." });
+        setMsg({ tone: "err", text: `No new companies matched that search.${dupeNote}` });
       }
+
     } catch (e) {
       setMsg({ tone: "err", text: e instanceof Error ? e.message : "Research failed" });
     } finally {

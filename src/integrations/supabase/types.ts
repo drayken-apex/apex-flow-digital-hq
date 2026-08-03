@@ -1668,6 +1668,9 @@ export type Database = {
           notes: string | null
           organization_id: string
           paid_at: string | null
+          payment_link_id: string | null
+          payment_link_order_id: string | null
+          payment_link_url: string | null
           project_id: string | null
           provider: Database["public"]["Enums"]["billing_provider"]
           provider_customer_id: string | null
@@ -1692,6 +1695,9 @@ export type Database = {
           notes?: string | null
           organization_id: string
           paid_at?: string | null
+          payment_link_id?: string | null
+          payment_link_order_id?: string | null
+          payment_link_url?: string | null
           project_id?: string | null
           provider?: Database["public"]["Enums"]["billing_provider"]
           provider_customer_id?: string | null
@@ -1716,6 +1722,9 @@ export type Database = {
           notes?: string | null
           organization_id?: string
           paid_at?: string | null
+          payment_link_id?: string | null
+          payment_link_order_id?: string | null
+          payment_link_url?: string | null
           project_id?: string | null
           provider?: Database["public"]["Enums"]["billing_provider"]
           provider_customer_id?: string | null

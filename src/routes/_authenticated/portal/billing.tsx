@@ -26,7 +26,7 @@ function PortalBilling() {
     (async () => {
       const { data } = await supabase
         .from("invoices")
-        .select("id, invoice_number, status, currency, subtotal, tax, total, amount_paid, due_date, issued_at, paid_at, notes, created_at")
+        .select("id, invoice_number, status, currency, subtotal, tax, total, amount_paid, due_date, issued_at, paid_at, notes, payment_link_url, created_at")
         .order("created_at", { ascending: false });
       setInvs((data ?? []) as Invoice[]);
     })();
@@ -101,6 +101,17 @@ function PortalBilling() {
                 <Row label="Total" value={formatMoney(active.total, active.currency)} bold />
                 <Row label="Paid" value={formatMoney(active.amount_paid, active.currency)} />
               </div>
+
+              {active.payment_link_url && Number(active.total ?? 0) - Number(active.amount_paid ?? 0) > 0 && (
+                <a
+                  href={active.payment_link_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-[#08111c]"
+                >
+                  Pay this invoice
+                </a>
+              )}
 
               {active.notes && (
                 <div className="mt-4 rounded-lg border border-white/[0.06] bg-white/[0.02] p-3 text-sm text-silver-dim">{active.notes}</div>

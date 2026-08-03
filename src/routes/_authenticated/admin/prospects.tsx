@@ -727,7 +727,7 @@ function ProspectsPage() {
                 </tr>
                 {expanded.has(r.id) && (
                   <tr className="border-b border-white/[0.04] bg-white/[0.015]">
-                    <td colSpan={9} className="px-6 py-4">
+                    <td colSpan={11} className="px-6 py-4">
                       <div className="grid gap-4 md:grid-cols-3">
                         <div className="space-y-2">
                           <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Where they are</div>

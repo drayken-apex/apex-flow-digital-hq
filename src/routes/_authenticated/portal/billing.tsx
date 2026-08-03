@@ -26,7 +26,7 @@ function PortalBilling() {
     (async () => {
       const { data } = await supabase
         .from("invoices")
-        .select("id, invoice_number, status, currency, subtotal, tax, total, amount_paid, due_date, issued_at, paid_at, notes, created_at")
+        .select("id, invoice_number, status, currency, subtotal, tax, total, amount_paid, due_date, issued_at, paid_at, notes, payment_link_url, created_at")
         .order("created_at", { ascending: false });
       setInvs((data ?? []) as Invoice[]);
     })();

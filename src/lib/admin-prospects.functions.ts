@@ -294,21 +294,58 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
         };
       });
 
-    // Coordinates are often unknown or city-level, so we keep anything without a
-    // usable distance and allow a little slack on the radius.
-    const inRange =
-      data.originLat !== null && data.originLng !== null && data.radiusMiles
-        ? rows.filter((r) => r.distance_miles === null || r.distance_miles <= data.radiusMiles! * 1.5)
-        : rows;
-
-
-    if (inRange.length) {
-      const { error } = await (supabaseAdmin.from("prospect_companies") as any).insert(inRange);
+    // Every organization we scan is saved, even when its coordinates are unknown
+    // or fall outside the radius — the distance is recorded so the list can filter.
+    if (rows.length) {
+      const { error } = await (supabaseAdmin.from("prospect_companies") as any).insert(rows);
       if (error) throw new Error(error.message);
     }
 
-    return { saved: inRange.length, suggestions };
+    const removedDuplicates = await purgeDuplicateProspects(supabaseAdmin);
+
+    return { saved: rows.length, removedDuplicates, suggestions };
   });
+
+/**
+ * Removes duplicate organizations from the list, keeping the most complete row
+ * for each website/name. Runs after every research sweep so rescans self-clean.
+ */
+async function purgeDuplicateProspects(supabaseAdmin: any): Promise<number> {
+  const { data } = await supabaseAdmin
+    .from("prospect_companies")
+    .select("*")
+    .order("created_at", { ascending: true });
+  const all = (data ?? []) as Array<Record<string, any>>;
+  const richness = (r: Record<string, any>) =>
+    ["website", "phone", "contact_email", "owner_name", "owner_email", "owner_phone", "address", "location", "fit_score"]
+      .filter((k) => r[k] !== null && r[k] !== undefined && r[k] !== "").length +
+    (Array.isArray(r["managers"]) && r["managers"].length ? 1 : 0) +
+    (r["call_status"] && r["call_status"] !== "not_called" ? 5 : 0);
+
+  const best = new Map<string, Record<string, any>>();
+  const remove: string[] = [];
+  for (const row of all) {
+    const key = normalizeKey(String(row["name"] ?? ""), row["website"] ?? null);
+    if (!key) continue;
+    const current = best.get(key);
+    if (!current) {
+      best.set(key, row);
+      continue;
+    }
+    if (richness(row) > richness(current)) {
+      best.set(key, row);
+      remove.push(String(current["id"]));
+    } else {
+      remove.push(String(row["id"]));
+    }
+  }
+
+  for (let i = 0; i < remove.length; i += 100) {
+    await supabaseAdmin.from("prospect_companies").delete().in("id", remove.slice(i, i + 100));
+  }
+  return remove.length;
+}
+
 
 function renderOutreachHtml(args: { subject: string; body: string; companyName: string; unsubNote: string }) {
   const paragraphs = args.body

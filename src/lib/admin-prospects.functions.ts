@@ -158,7 +158,7 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
       })(),
     };
   })
-  .handler(async ({ data, context }): Promise<{ saved: number; suggestions: ProspectSuggestion[] }> => {
+  .handler(async ({ data, context }): Promise<{ saved: number; removedDuplicates: number; suggestions: ProspectSuggestion[] }> => {
     await assertOwner(context as any);
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) throw new Error("AI research is not configured on this project yet");
@@ -294,21 +294,20 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
         };
       });
 
-    // Coordinates are often unknown or city-level, so we keep anything without a
-    // usable distance and allow a little slack on the radius.
-    const inRange =
-      data.originLat !== null && data.originLng !== null && data.radiusMiles
-        ? rows.filter((r) => r.distance_miles === null || r.distance_miles <= data.radiusMiles! * 1.5)
-        : rows;
-
-
-    if (inRange.length) {
-      const { error } = await (supabaseAdmin.from("prospect_companies") as any).insert(inRange);
+    // Every organization we scan is saved, even when its coordinates are unknown
+    // or fall outside the radius — the distance is recorded so the list can filter.
+    if (rows.length) {
+      const { error } = await (supabaseAdmin.from("prospect_companies") as any).insert(rows);
       if (error) throw new Error(error.message);
     }
 
-    return { saved: inRange.length, suggestions };
+    const { purgeDuplicateProspects } = await import("./prospect-dedupe.server");
+    const removedDuplicates = await purgeDuplicateProspects(supabaseAdmin);
+
+    return { saved: rows.length, removedDuplicates, suggestions };
   });
+
+
 
 function renderOutreachHtml(args: { subject: string; body: string; companyName: string; unsubNote: string }) {
   const paragraphs = args.body

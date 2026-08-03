@@ -270,6 +270,7 @@ export function CosmicSky() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeStar, setActiveStar] = useState<string | null>(null);
   const [immersive, setImmersive] = useState(false);
+  const [hudOpen, setHudOpen] = useState(false);
   const [reduced, setReduced] = useState(false);
 
   const activeRef = useRef<string | null>(null);

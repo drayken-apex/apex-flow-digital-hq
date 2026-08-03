@@ -47,7 +47,7 @@ function OrganizationDetail() {
     const [c, e, p, co, d, n, t] = await Promise.all([
       supabase.from("organization_contacts").select("*").eq("organization_id", id).order("is_primary", { ascending: false }),
       supabase.from("organization_employees").select("*").eq("organization_id", id),
-      supabase.from("organization_projects").select("*").eq("organization_id", id).order("created_at", { ascending: false }),
+      supabase.from("organization_projects").select("id, organization_id, name, description, status, start_date, target_date, completed_at, created_at, updated_at, priority, project_type, flow_pillar, created_by").eq("organization_id", id).order("created_at", { ascending: false }),
       supabase.from("organization_consultations").select("*").eq("organization_id", id).order("scheduled_at", { ascending: false, nullsFirst: false }),
       supabase.from("organization_documents").select("*").eq("organization_id", id).order("created_at", { ascending: false }),
       supabase.from("organization_notes").select("*").eq("organization_id", id).order("created_at", { ascending: false }),

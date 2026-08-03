@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, useCallback } from "react";
 import { ArrowLeft, Plus, Trash2, CheckCircle2, Circle, FileText, UserPlus, Tag } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getInternalNotes, setInternalNotes } from "@/lib/internal-notes";
 import { HealthScore } from "@/components/admin/HealthScore";
 import {
   PROJECT_STATUSES,
@@ -35,7 +36,6 @@ type Project = {
   start_date: string | null;
   target_date: string | null;
   completed_at: string | null;
-  internal_notes: string | null;
   organization_id: string;
   organizations?: { name: string } | null;
 };
@@ -56,10 +56,11 @@ function AdminProjectDetail() {
   const [emps, setEmps] = useState<Emp[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [timeline, setTimeline] = useState<Tline[]>([]);
+  const [internalNotes, setInternalNotesState] = useState("");
 
   const load = useCallback(async () => {
     const [p, m, d, e, a, t] = await Promise.all([
-      supabase.from("organization_projects").select("id, name, description, status, priority, project_type, flow_pillar, start_date, target_date, completed_at, internal_notes, organization_id, organizations(name)").eq("id", id).maybeSingle(),
+      supabase.from("organization_projects").select("id, name, description, status, priority, project_type, flow_pillar, start_date, target_date, completed_at, organization_id, organizations(name)").eq("id", id).maybeSingle(),
       supabase.from("project_milestones").select("id, title, description, due_date, status, assigned_employee_id, completed_at").eq("project_id", id).order("due_date", { ascending: true, nullsFirst: false }),
       supabase.from("project_documents").select("id, name, description, document_kind, file_url, created_at").eq("project_id", id).order("created_at", { ascending: false }),
       supabase.from("project_employees").select("id, user_id, role_label").eq("project_id", id),
@@ -72,6 +73,7 @@ function AdminProjectDetail() {
     setEmps((e.data as Emp[]) ?? []);
     setAreas((a.data as Area[]) ?? []);
     setTimeline((t.data as Tline[]) ?? []);
+    setInternalNotesState(await getInternalNotes("organization_projects", id));
   }, [id]);
 
   useEffect(() => { load(); }, [load]);
@@ -145,8 +147,8 @@ function AdminProjectDetail() {
             <Field label="Description">
               <textarea value={project.description ?? ""} onChange={(e) => setProject({ ...project, description: e.target.value })} onBlur={(e) => patch({ description: e.target.value || null })} className={INPUT} rows={3} />
             </Field>
-            <Field label="Internal notes (admin only)">
-              <textarea value={project.internal_notes ?? ""} onChange={(e) => setProject({ ...project, internal_notes: e.target.value })} onBlur={(e) => patch({ internal_notes: e.target.value || null })} className={INPUT} rows={3} />
+            <Field label="Internal notes (staff only)">
+              <textarea value={internalNotes} onChange={(e) => setInternalNotesState(e.target.value)} onBlur={(e) => void setInternalNotes("organization_projects", id, e.target.value)} className={INPUT} rows={3} />
             </Field>
           </Card>
 

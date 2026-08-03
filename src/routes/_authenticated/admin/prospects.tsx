@@ -503,6 +503,14 @@ function ProspectsPage() {
               ? ` ${missingCoords} older ${missingCoords === 1 ? "company has" : "companies have"} no coordinates yet — rerun a search to place them on the map.`
               : ""}
           </p>
+          {missingContact > 0 && (
+            <p className="mt-1 text-xs text-amber-200/80">
+              {missingContact} {missingContact === 1 ? "organization has" : "organizations have"} no phone or email yet.
+              Research only fills in publicly published contact details — add the rest by hand in the Phone and Email
+              columns, and the "Likely yes" estimate climbs as you do.
+            </p>
+          )}
+
         </div>
       </section>
 

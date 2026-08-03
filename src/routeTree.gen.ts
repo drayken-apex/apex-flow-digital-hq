@@ -80,6 +80,7 @@ import { Route as AuthenticatedEmployeeNotificationsRouteImport } from './routes
 import { Route as AuthenticatedEmployeeMessagesRouteImport } from './routes/_authenticated/employee/messages'
 import { Route as AuthenticatedAdminWorkforceRouteImport } from './routes/_authenticated/admin/workforce'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
+import { Route as AuthenticatedAdminTeamRouteImport } from './routes/_authenticated/admin/team'
 import { Route as AuthenticatedAdminSystemHealthRouteImport } from './routes/_authenticated/admin/system-health'
 import { Route as AuthenticatedAdminSecurityChecklistRouteImport } from './routes/_authenticated/admin/security-checklist'
 import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
@@ -500,6 +501,11 @@ const AuthenticatedAdminTestimonialsRoute =
     path: '/testimonials',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminTeamRoute = AuthenticatedAdminTeamRouteImport.update({
+  id: '/team',
+  path: '/team',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const AuthenticatedAdminSystemHealthRoute =
   AuthenticatedAdminSystemHealthRouteImport.update({
     id: '/system-health',
@@ -834,6 +840,7 @@ export interface FileRoutesByFullPath {
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
+  '/admin/team': typeof AuthenticatedAdminTeamRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
@@ -946,6 +953,7 @@ export interface FileRoutesByTo {
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
+  '/admin/team': typeof AuthenticatedAdminTeamRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
@@ -1064,6 +1072,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/_authenticated/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/_authenticated/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
+  '/_authenticated/admin/team': typeof AuthenticatedAdminTeamRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/_authenticated/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
   '/_authenticated/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
@@ -1182,6 +1191,7 @@ export interface FileRouteTypes {
     | '/admin/pricing-requests'
     | '/admin/security-checklist'
     | '/admin/system-health'
+    | '/admin/team'
     | '/admin/testimonials'
     | '/admin/workforce'
     | '/employee/messages'
@@ -1294,6 +1304,7 @@ export interface FileRouteTypes {
     | '/admin/pricing-requests'
     | '/admin/security-checklist'
     | '/admin/system-health'
+    | '/admin/team'
     | '/admin/testimonials'
     | '/admin/workforce'
     | '/employee/messages'
@@ -1411,6 +1422,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/pricing-requests'
     | '/_authenticated/admin/security-checklist'
     | '/_authenticated/admin/system-health'
+    | '/_authenticated/admin/team'
     | '/_authenticated/admin/testimonials'
     | '/_authenticated/admin/workforce'
     | '/_authenticated/employee/messages'
@@ -2015,6 +2027,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminTestimonialsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/team': {
+      id: '/_authenticated/admin/team'
+      path: '/team'
+      fullPath: '/admin/team'
+      preLoaderRoute: typeof AuthenticatedAdminTeamRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/system-health': {
       id: '/_authenticated/admin/system-health'
       path: '/system-health'
@@ -2342,6 +2361,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
   AuthenticatedAdminSecurityChecklistRoute: typeof AuthenticatedAdminSecurityChecklistRoute
   AuthenticatedAdminSystemHealthRoute: typeof AuthenticatedAdminSystemHealthRoute
+  AuthenticatedAdminTeamRoute: typeof AuthenticatedAdminTeamRoute
   AuthenticatedAdminTestimonialsRoute: typeof AuthenticatedAdminTestimonialsRoute
   AuthenticatedAdminWorkforceRoute: typeof AuthenticatedAdminWorkforceRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -2392,6 +2412,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminSecurityChecklistRoute:
       AuthenticatedAdminSecurityChecklistRoute,
     AuthenticatedAdminSystemHealthRoute: AuthenticatedAdminSystemHealthRoute,
+    AuthenticatedAdminTeamRoute: AuthenticatedAdminTeamRoute,
     AuthenticatedAdminTestimonialsRoute: AuthenticatedAdminTestimonialsRoute,
     AuthenticatedAdminWorkforceRoute: AuthenticatedAdminWorkforceRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,

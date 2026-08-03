@@ -49,17 +49,50 @@ export function PageHero({
         className="pointer-events-none absolute inset-0 [background:var(--gradient-hero)]"
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 grid-bg" />
+      {/* Horizon glow + prismatic hairline: the seam where the sky meets content */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-1/2 left-1/2 h-[120%] w-[140%] -translate-x-1/2 opacity-70"
+        style={{
+          background:
+            "radial-gradient(50% 40% at 50% 100%, oklch(0.62 0.215 252 / 0.28), transparent 70%)",
+          filter: "blur(30px)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, oklch(0.62 0.215 252 / 0.55) 25%, oklch(0.96 0.004 250 / 0.65) 50%, oklch(0.55 0.19 292 / 0.55) 75%, transparent)",
+        }}
+      />
       <div className="container-page relative py-24 md:py-32">
-        {heroEyebrow && <div className="chip-blue mb-6 animate-float-up">{heroEyebrow}</div>}
-        <h1 className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-silver-bright md:text-6xl lg:text-7xl animate-float-up">
+        {heroEyebrow && (
+          <div className="chip-blue mb-6 animate-float-up ring-conic">
+            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_10px_2px_oklch(0.62_0.215_252_/_0.8)]" />
+            {heroEyebrow}
+          </div>
+        )}
+        <h1
+          className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-chrome md:text-6xl lg:text-7xl animate-float-up"
+          style={{ animationDelay: "60ms" }}
+        >
           {heroTitle}
         </h1>
         {heroDescription && (
-          <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-silver-dim md:text-xl animate-float-up">
+          <p
+            className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-silver-dim md:text-xl animate-float-up"
+            style={{ animationDelay: "140ms" }}
+          >
             {heroDescription}
           </p>
         )}
-        {heroChildren && <div className="mt-10 animate-float-up">{heroChildren}</div>}
+        {heroChildren && (
+          <div className="mt-10 animate-float-up" style={{ animationDelay: "220ms" }}>
+            {heroChildren}
+          </div>
+        )}
       </div>
     </section>
   );
@@ -75,12 +108,19 @@ export function Section({
   className?: string;
   id?: string;
 }) {
+  const { ref, shown } = useReveal<HTMLDivElement>(0.08);
   return (
     <section id={id} className={`py-20 md:py-28 ${className}`}>
-      <div className="container-page">{children}</div>
+      <div
+        ref={ref}
+        className={`container-page reveal-base ${shown ? "reveal-in" : ""}`}
+      >
+        {children}
+      </div>
     </section>
   );
 }
+
 
 export function SectionHeader({
   eyebrow,

@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Save, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { getInternalNotes, safeColumns, setInternalNotes } from "@/lib/internal-notes";
 import {
   CAPABILITY_CATEGORIES,
   CATEGORY_LABEL,
@@ -50,6 +51,7 @@ function CapabilityDetail() {
   const navigate = useNavigate();
   const [cap, setCap] = useState<Capability | null>(null);
   const [pricing, setPricing] = useState<Pricing | null>(null);
+  const [internalNotes, setInternalNotesState] = useState("");
   const [saving, setSaving] = useState(false);
 
   const load = async () => {
@@ -57,12 +59,14 @@ function CapabilityDetail() {
     setCap(data as Capability);
     const { data: p } = await supabase
       .from("capability_pricing")
-      .select("*")
+      .select(safeColumns("capability_pricing"))
       .eq("capability_id", id)
       .order("created_at", { ascending: true })
       .limit(1)
       .maybeSingle();
     setPricing(p as Pricing | null);
+    const pricingId = (p as Pricing | null)?.id;
+    setInternalNotesState(pricingId ? await getInternalNotes("capability_pricing", pricingId) : "");
   };
 
   useEffect(() => { void load(); }, [id]);
@@ -82,10 +86,10 @@ function CapabilityDetail() {
 
   const upsertPricing = async (patch: Partial<Pricing>) => {
     if (pricing) {
-      const { data } = await supabase.from("capability_pricing").update(patch).eq("id", pricing.id).select("*").single();
+      const { data } = await supabase.from("capability_pricing").update(patch).eq("id", pricing.id).select(safeColumns("capability_pricing")).single();
       if (data) setPricing(data as Pricing);
     } else {
-      const { data } = await supabase.from("capability_pricing").insert({ capability_id: id, pricing_type: "custom", ...patch }).select("*").single();
+      const { data } = await supabase.from("capability_pricing").insert({ capability_id: id, pricing_type: "custom", ...patch }).select(safeColumns("capability_pricing")).single();
       if (data) setPricing(data as Pricing);
     }
   };
@@ -161,7 +165,7 @@ function CapabilityDetail() {
           </div>
         </div>
         <Field label="Notes (visible to org)"><Textarea value={pricing?.notes ?? ""} onChange={(v) => upsertPricing({ notes: v })} rows={3} /></Field>
-        <Field label="Internal notes (admin only)"><Textarea value={pricing?.internal_notes ?? ""} onChange={(v) => upsertPricing({ internal_notes: v })} rows={3} /></Field>
+        <Field label="Internal notes (staff only)"><Textarea value={internalNotes} onChange={(v) => { setInternalNotesState(v); if (pricing) void setInternalNotes("capability_pricing", pricing.id, v); }} rows={3} /></Field>
       </div>
     </div>
   );

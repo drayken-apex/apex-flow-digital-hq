@@ -40,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/admin/users/$id")({
   head: () => ({
     meta: [{ title: "User access — Owner Console" }, { name: "robots", content: "noindex" }],
   }),
-  component: UserDetailPage;
+  component: UserDetailPage,
 });
 
 const ASSIGNABLE_ROLES: ManagedRole[] = ["admin", "manager", "employee", "partner", "customer"];

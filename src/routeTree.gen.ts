@@ -113,6 +113,7 @@ import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lova
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as AuthenticatedPortalProjectsIdRouteImport } from './routes/_authenticated/portal/projects.$id'
+import { Route as AuthenticatedAdminUsersIdRouteImport } from './routes/_authenticated/admin/users.$id'
 import { Route as AuthenticatedAdminRoadmapsIdRouteImport } from './routes/_authenticated/admin/roadmaps.$id'
 import { Route as AuthenticatedAdminProjectsIdRouteImport } from './routes/_authenticated/admin/projects.$id'
 import { Route as AuthenticatedAdminOrganizationsIdRouteImport } from './routes/_authenticated/admin/organizations.$id'
@@ -696,6 +697,12 @@ const AuthenticatedPortalProjectsIdRoute =
     path: '/projects/$id',
     getParentRoute: () => AuthenticatedPortalRouteRoute,
   } as any)
+const AuthenticatedAdminUsersIdRoute =
+  AuthenticatedAdminUsersIdRouteImport.update({
+    id: '/users/$id',
+    path: '/users/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminRoadmapsIdRoute =
   AuthenticatedAdminRoadmapsIdRouteImport.update({
     id: '/roadmaps/$id',
@@ -855,6 +862,7 @@ export interface FileRoutesByFullPath {
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
   '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
+  '/admin/users/$id': typeof AuthenticatedAdminUsersIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -966,6 +974,7 @@ export interface FileRoutesByTo {
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
   '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
+  '/admin/users/$id': typeof AuthenticatedAdminUsersIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1083,6 +1092,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/_authenticated/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
   '/_authenticated/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
+  '/_authenticated/admin/users/$id': typeof AuthenticatedAdminUsersIdRoute
   '/_authenticated/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1200,6 +1210,7 @@ export interface FileRouteTypes {
     | '/admin/organizations/$id'
     | '/admin/projects/$id'
     | '/admin/roadmaps/$id'
+    | '/admin/users/$id'
     | '/portal/projects/$id'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
@@ -1311,6 +1322,7 @@ export interface FileRouteTypes {
     | '/admin/organizations/$id'
     | '/admin/projects/$id'
     | '/admin/roadmaps/$id'
+    | '/admin/users/$id'
     | '/portal/projects/$id'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
@@ -1427,6 +1439,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/organizations/$id'
     | '/_authenticated/admin/projects/$id'
     | '/_authenticated/admin/roadmaps/$id'
+    | '/_authenticated/admin/users/$id'
     | '/_authenticated/portal/projects/$id'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
@@ -2233,6 +2246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalProjectsIdRouteImport
       parentRoute: typeof AuthenticatedPortalRouteRoute
     }
+    '/_authenticated/admin/users/$id': {
+      id: '/_authenticated/admin/users/$id'
+      path: '/users/$id'
+      fullPath: '/admin/users/$id'
+      preLoaderRoute: typeof AuthenticatedAdminUsersIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/roadmaps/$id': {
       id: '/_authenticated/admin/roadmaps/$id'
       path: '/roadmaps/$id'
@@ -2335,6 +2355,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminOrganizationsIdRoute: typeof AuthenticatedAdminOrganizationsIdRoute
   AuthenticatedAdminProjectsIdRoute: typeof AuthenticatedAdminProjectsIdRoute
   AuthenticatedAdminRoadmapsIdRoute: typeof AuthenticatedAdminRoadmapsIdRoute
+  AuthenticatedAdminUsersIdRoute: typeof AuthenticatedAdminUsersIdRoute
   AuthenticatedAdminAgreementsIndexRoute: typeof AuthenticatedAdminAgreementsIndexRoute
   AuthenticatedAdminAutomationsIndexRoute: typeof AuthenticatedAdminAutomationsIndexRoute
   AuthenticatedAdminBillingIndexRoute: typeof AuthenticatedAdminBillingIndexRoute
@@ -2387,6 +2408,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminOrganizationsIdRoute,
     AuthenticatedAdminProjectsIdRoute: AuthenticatedAdminProjectsIdRoute,
     AuthenticatedAdminRoadmapsIdRoute: AuthenticatedAdminRoadmapsIdRoute,
+    AuthenticatedAdminUsersIdRoute: AuthenticatedAdminUsersIdRoute,
     AuthenticatedAdminAgreementsIndexRoute:
       AuthenticatedAdminAgreementsIndexRoute,
     AuthenticatedAdminAutomationsIndexRoute:
@@ -2570,3 +2592,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

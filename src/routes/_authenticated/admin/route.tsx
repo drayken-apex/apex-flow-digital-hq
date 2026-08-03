@@ -56,7 +56,15 @@ const ADMIN_NAV = [
 const OWNER_NAV = [
   { to: "/admin/team", label: "Team Roster", icon: Users, exact: false },
   { to: "/admin/users", label: "Users & Access", icon: Users, exact: false },
+  { to: "/admin/accounts", label: "Email Accounts", icon: Mail, exact: false },
   { to: "/admin/permissions", label: "Permissions", icon: KeyRound, exact: false },
+  { to: "/admin/designations", label: "Org Designations", icon: Network, exact: false },
+  { to: "/admin/niches", label: "Niches", icon: Target, exact: false },
+  { to: "/admin/prospects", label: "Prospect Finder", icon: Search, exact: false },
+  { to: "/admin/revenue", label: "Revenue", icon: DollarSign, exact: false },
+  { to: "/admin/coming-soon", label: "Coming Soon", icon: Sparkles, exact: false },
+
+
 
   { to: "/admin/feature-flags", label: "Feature Flags", icon: Flag, exact: false },
   { to: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText, exact: false },

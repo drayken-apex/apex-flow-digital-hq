@@ -116,6 +116,43 @@ export function PasswordEmailTemplate() {
     }
   };
 
+  const onSendTest = async () => {
+    const to = testEmail.trim();
+    if (!/.+@.+\..+/.test(to)) {
+      setMsg({ tone: "err", text: "Enter the address you want the test copy sent to." });
+      return;
+    }
+    setTesting(true);
+    setMsg(null);
+    try {
+      const roleLabel = PLATFORM_ROLES.find((r) => r.value === sample.role)?.label ?? "";
+      const res = await sendTest({
+        data: {
+          ...draft,
+          email: to,
+          mode: sample.mode,
+          fullName: sample.fullName,
+          roleLabel,
+          position: sample.mode === "set_password" ? sample.position : "",
+        },
+      });
+      setMsg(
+        res.sent
+          ? {
+              tone: "ok",
+              text: `Test copy sent to ${to}. It's marked [TEST] and the button inside grants no access — no accounts or passwords were touched.`,
+            }
+          : { tone: "err", text: res.reason ?? "The test email could not be sent." },
+      );
+    } catch (err) {
+      setMsg({ tone: "err", text: err instanceof Error ? err.message : "Could not send the test email" });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+
+
   const resetDefaults = () =>
     setDraft({
       subject: PASSWORD_SETUP_DEFAULTS.subject,

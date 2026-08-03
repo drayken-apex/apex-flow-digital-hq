@@ -249,6 +249,7 @@ function ProspectsPage() {
     setSweeping(true);
     setMsg(null);
     let total = 0;
+    let cleaned = 0;
     try {
       for (let pass = 1; pass <= 5; pass++) {
         setSweepNote(`Pass ${pass} of 5 — searching within ${radiusMiles} miles…`);
@@ -264,6 +265,7 @@ function ProspectsPage() {
           },
         });
         total += result.saved;
+        cleaned += result.removedDuplicates;
         await refresh();
         if (result.saved === 0) break;
       }
@@ -271,13 +273,15 @@ function ProspectsPage() {
         setSweepNote("Checking each company website for published phone numbers and email addresses…");
         await runContactEnrichment();
       }
+      const dupeNote = cleaned > 0 ? ` Removed ${cleaned} duplicate ${cleaned === 1 ? "entry" : "entries"}.` : "";
       setMsg({
         tone: total > 0 ? "ok" : "err",
         text:
           total > 0
-            ? `Added ${total} new organizations within ${radiusMiles} miles. Confirm phone numbers and emails before you call or send.`
-            : "No new organizations came back for that area — widen the range or change the description.",
+            ? `Saved ${total} organizations from this scan.${dupeNote} Confirm phone numbers and emails before you call or send.`
+            : `No new organizations came back for that area — widen the range or change the description.${dupeNote}`,
       });
+
     } catch (e) {
       setMsg({ tone: "err", text: e instanceof Error ? e.message : "Auto search failed" });
     } finally {

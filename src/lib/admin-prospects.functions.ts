@@ -24,12 +24,71 @@ export type ProspectSuggestion = {
   fit_reason: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  phone?: string | null;
+  address?: string | null;
+  owner_name?: string | null;
+  owner_title?: string | null;
+  owner_email?: string | null;
+  owner_phone?: string | null;
+  managers?: Array<{ name?: string; title?: string; email?: string; phone?: string }> | null;
 };
 
 const num = (v: unknown): number | null => {
   const n = Number(v);
   return Number.isFinite(n) ? n : null;
 };
+
+const text = (v: unknown, max: number): string | null => {
+  if (typeof v !== "string") return null;
+  const t = v.trim();
+  return t ? t.slice(0, max) : null;
+};
+
+const email = (v: unknown): string | null => {
+  const t = text(v, 200);
+  return t && /.+@.+\..+/.test(t) ? t.toLowerCase() : null;
+};
+
+const phoneOf = (v: unknown): string | null => {
+  const t = text(v, 40);
+  return t && /\d{7}/.test(t.replace(/\D/g, "")) ? t : null;
+};
+
+/** Straight-line distance in miles between two coordinates. */
+function milesBetween(aLat: number, aLng: number, bLat: number, bLng: number) {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const R = 3958.8;
+  const dLat = toRad(bLat - aLat);
+  const dLng = toRad(bLng - aLng);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+const normalizeKey = (name: string, website: string | null) => {
+  const host = (website ?? "")
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .replace(/^www\./, "")
+    .split("/")[0];
+  return host || name.trim().toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+};
+
+const cleanManagers = (v: unknown) =>
+  (Array.isArray(v) ? v : [])
+    .map((m) => {
+      const o = (m ?? {}) as Record<string, unknown>;
+      const entry = {
+        name: text(o["name"], 120),
+        title: text(o["title"] ?? o["role"], 120),
+        email: email(o["email"]),
+        phone: phoneOf(o["phone"]),
+      };
+      return entry.name ? entry : null;
+    })
+    .filter(Boolean)
+    .slice(0, 12);
 
 /**
  * Builds a shortlist of companies that match a described profile, using the
@@ -55,7 +114,7 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
       description: i.description.trim().slice(0, 2000),
       niche: typeof i.niche === "string" ? i.niche.trim().slice(0, 120) : "",
       location: typeof i.location === "string" ? i.location.trim().slice(0, 120) : "",
-      count: Math.min(Math.max(Number(i.count) || 10, 1), 25),
+      count: Math.min(Math.max(Number(i.count) || 10, 1), 60),
       originLat: (() => {
         const n = num(i.originLat);
         return n !== null && n >= -90 && n <= 90 ? n : null;
@@ -85,10 +144,14 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
       `Profile: ${data.description}`,
       "",
       "Return strict JSON only, shaped as:",
-      '{"companies":[{"name":"","website":"","industry":"","location":"","company_size":"","contact_email":"","contact_name":"","fit_score":0,"fit_reason":"","latitude":0,"longitude":0}]}',
+      '{"companies":[{"name":"","website":"","industry":"","location":"","address":"","company_size":"","phone":"","contact_email":"","contact_name":"","owner_name":"","owner_title":"","owner_email":"","owner_phone":"","managers":[{"name":"","title":"","email":"","phone":""}],"fit_score":0,"fit_reason":"","latitude":0,"longitude":0}]}',
       "latitude/longitude are decimal degrees for the organization's main address (city-level is acceptable); use null if genuinely unknown.",
+      "address is the full street address including city, state and ZIP when you know it.",
+      "phone is the organization's main public phone number in the format (555) 555-5555.",
+      "owner_name / owner_title / owner_email / owner_phone describe the owner, founder, or top executive if publicly listed.",
+      "managers is a list of publicly listed managers or department leads with their title and, when public, email and phone.",
       "Rules: only include organizations you are confident exist. Use the public website domain.",
-      "Use a general public inbox (like info@domain) for contact_email, or null if unknown. Never invent a personal email.",
+      "Only use contact details that are published publicly. Use null for anything you do not know — never guess or invent a phone number, email, or person.",
       "fit_score is 0-100 for how well they match the profile.",
     ]
       .filter(Boolean)
@@ -125,8 +188,24 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // The list itself has no cap — but we never add the same organization twice.
+    const { data: existing } = await (supabaseAdmin.from("prospect_companies") as any)
+      .select("name, website");
+    const seen = new Set(
+      ((existing ?? []) as Array<{ name: string; website: string | null }>).map((e) =>
+        normalizeKey(e.name, e.website),
+      ),
+    );
+
     const rows = suggestions
       .filter((s) => s && typeof s.name === "string" && s.name.trim())
+      .filter((s) => {
+        const key = normalizeKey(String(s.name), s.website ? String(s.website) : null);
+        if (!key || seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
       .map((s) => ({
         name: String(s.name).slice(0, 200),
         website: s.website ? String(s.website).slice(0, 300) : null,
@@ -138,19 +217,36 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
         contact_email: s.contact_email && /.+@.+\..+/.test(String(s.contact_email)) ? String(s.contact_email).toLowerCase() : null,
         fit_score: typeof s.fit_score === "number" ? Math.max(0, Math.min(100, Math.round(s.fit_score))) : null,
         fit_reason: s.fit_reason ? String(s.fit_reason).slice(0, 500) : null,
+        phone: phoneOf(s.phone),
+        address: text(s.address, 300),
+        owner_name: text(s.owner_name, 120),
+        owner_title: text(s.owner_title, 120),
+        owner_email: email(s.owner_email),
+        owner_phone: phoneOf(s.owner_phone),
+        managers: cleanManagers(s.managers),
         latitude: num(s.latitude),
         longitude: num(s.longitude),
+        distance_miles:
+          data.originLat !== null && data.originLng !== null && num(s.latitude) !== null && num(s.longitude) !== null
+            ? Math.round(milesBetween(data.originLat, data.originLng, num(s.latitude)!, num(s.longitude)!) * 10) / 10
+            : null,
         search_origin_miles: data.radiusMiles,
+        call_status: "not_called",
         source: "ai_research",
         status: "new",
       }));
 
-    if (rows.length) {
-      const { error } = await (supabaseAdmin.from("prospect_companies") as any).insert(rows);
+    const inRange =
+      data.originLat !== null && data.originLng !== null && data.radiusMiles
+        ? rows.filter((r) => r.distance_miles === null || r.distance_miles <= data.radiusMiles!)
+        : rows;
+
+    if (inRange.length) {
+      const { error } = await (supabaseAdmin.from("prospect_companies") as any).insert(inRange);
       if (error) throw new Error(error.message);
     }
 
-    return { saved: rows.length, suggestions };
+    return { saved: inRange.length, suggestions };
   });
 
 function renderOutreachHtml(args: { subject: string; body: string; companyName: string; unsubNote: string }) {

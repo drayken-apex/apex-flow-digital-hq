@@ -48,6 +48,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TransformationRouteImport } from './routes/transformation'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WhyApexRouteImport } from './routes/why-apex'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
@@ -124,6 +125,7 @@ import { Route as AuthenticatedAdminOrganizationsIndexRouteImport } from './rout
 import { Route as AuthenticatedAdminOrganizationsIdRouteImport } from './routes/_authenticated/admin/organizations.$id'
 import { Route as AuthenticatedAdminProjectsIndexRouteImport } from './routes/_authenticated/admin/projects.index'
 import { Route as AuthenticatedAdminProjectsIdRouteImport } from './routes/_authenticated/admin/projects.$id'
+import { Route as AuthenticatedAdminProspectsIdRouteImport } from './routes/_authenticated/admin/prospects_.$id'
 import { Route as AuthenticatedAdminRoadmapsIndexRouteImport } from './routes/_authenticated/admin/roadmaps.index'
 import { Route as AuthenticatedAdminRoadmapsIdRouteImport } from './routes/_authenticated/admin/roadmaps.$id'
 import { Route as AuthenticatedAdminUsersIndexRouteImport } from './routes/_authenticated/admin/users.index'
@@ -330,6 +332,11 @@ const ToolsRoute = ToolsRouteImport.update({
 const TransformationRoute = TransformationRouteImport.update({
   id: '/transformation',
   path: '/transformation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WhyApexRoute = WhyApexRouteImport.update({
@@ -775,6 +782,12 @@ const AuthenticatedAdminProjectsIdRoute =
     path: '/projects/$id',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminProspectsIdRoute =
+  AuthenticatedAdminProspectsIdRouteImport.update({
+    id: '/prospects_/$id',
+    path: '/prospects/$id',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminRoadmapsIndexRoute =
   AuthenticatedAdminRoadmapsIndexRouteImport.update({
     id: '/roadmaps/',
@@ -891,6 +904,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
@@ -958,6 +972,7 @@ export interface FileRoutesByFullPath {
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
+  '/admin/prospects/$id': typeof AuthenticatedAdminProspectsIdRoute
   '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/admin/users/$id': typeof AuthenticatedAdminUsersIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
@@ -1020,6 +1035,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1083,6 +1099,7 @@ export interface FileRoutesByTo {
   '/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
+  '/admin/prospects/$id': typeof AuthenticatedAdminProspectsIdRoute
   '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/admin/users/$id': typeof AuthenticatedAdminUsersIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
@@ -1147,6 +1164,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
@@ -1214,6 +1232,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/leads/$id': typeof AuthenticatedAdminLeadsIdRoute
   '/_authenticated/admin/organizations/$id': typeof AuthenticatedAdminOrganizationsIdRoute
   '/_authenticated/admin/projects/$id': typeof AuthenticatedAdminProjectsIdRoute
+  '/_authenticated/admin/prospects_/$id': typeof AuthenticatedAdminProspectsIdRoute
   '/_authenticated/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/_authenticated/admin/users/$id': typeof AuthenticatedAdminUsersIdRoute
   '/_authenticated/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
@@ -1278,6 +1297,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/welcome'
     | '/why-apex'
     | '/admin'
     | '/employee'
@@ -1345,6 +1365,7 @@ export interface FileRouteTypes {
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
     | '/admin/projects/$id'
+    | '/admin/prospects/$id'
     | '/admin/roadmaps/$id'
     | '/admin/users/$id'
     | '/portal/projects/$id'
@@ -1407,6 +1428,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/welcome'
     | '/why-apex'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -1470,6 +1492,7 @@ export interface FileRouteTypes {
     | '/admin/leads/$id'
     | '/admin/organizations/$id'
     | '/admin/projects/$id'
+    | '/admin/prospects/$id'
     | '/admin/roadmaps/$id'
     | '/admin/users/$id'
     | '/portal/projects/$id'
@@ -1533,6 +1556,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/welcome'
     | '/why-apex'
     | '/_authenticated/admin'
     | '/_authenticated/employee'
@@ -1600,6 +1624,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/leads/$id'
     | '/_authenticated/admin/organizations/$id'
     | '/_authenticated/admin/projects/$id'
+    | '/_authenticated/admin/prospects_/$id'
     | '/_authenticated/admin/roadmaps/$id'
     | '/_authenticated/admin/users/$id'
     | '/_authenticated/portal/projects/$id'
@@ -1664,6 +1689,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
   TransformationRoute: typeof TransformationRoute
+  WelcomeRoute: typeof WelcomeRoute
   WhyApexRoute: typeof WhyApexRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1958,6 +1984,13 @@ declare module '@tanstack/react-router' {
       path: '/transformation'
       fullPath: '/transformation'
       preLoaderRoute: typeof TransformationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/why-apex': {
@@ -2492,6 +2525,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProjectsIdRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/prospects_/$id': {
+      id: '/_authenticated/admin/prospects_/$id'
+      path: '/prospects/$id'
+      fullPath: '/admin/prospects/$id'
+      preLoaderRoute: typeof AuthenticatedAdminProspectsIdRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/roadmaps/': {
       id: '/_authenticated/admin/roadmaps/'
       path: '/roadmaps'
@@ -2637,6 +2677,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminLeadsIdRoute: typeof AuthenticatedAdminLeadsIdRoute
   AuthenticatedAdminOrganizationsIdRoute: typeof AuthenticatedAdminOrganizationsIdRoute
   AuthenticatedAdminProjectsIdRoute: typeof AuthenticatedAdminProjectsIdRoute
+  AuthenticatedAdminProspectsIdRoute: typeof AuthenticatedAdminProspectsIdRoute
   AuthenticatedAdminRoadmapsIdRoute: typeof AuthenticatedAdminRoadmapsIdRoute
   AuthenticatedAdminUsersIdRoute: typeof AuthenticatedAdminUsersIdRoute
   AuthenticatedAdminAgreementsIndexRoute: typeof AuthenticatedAdminAgreementsIndexRoute
@@ -2700,6 +2741,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminOrganizationsIdRoute:
       AuthenticatedAdminOrganizationsIdRoute,
     AuthenticatedAdminProjectsIdRoute: AuthenticatedAdminProjectsIdRoute,
+    AuthenticatedAdminProspectsIdRoute: AuthenticatedAdminProspectsIdRoute,
     AuthenticatedAdminRoadmapsIdRoute: AuthenticatedAdminRoadmapsIdRoute,
     AuthenticatedAdminUsersIdRoute: AuthenticatedAdminUsersIdRoute,
     AuthenticatedAdminAgreementsIndexRoute:
@@ -2864,6 +2906,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
   TransformationRoute: TransformationRoute,
+  WelcomeRoute: WelcomeRoute,
   WhyApexRoute: WhyApexRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:

@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock, Globe2 } from "lucide-react";
@@ -697,6 +697,13 @@ function ProspectsPage() {
                       {[r.industry, r.location, r.company_size].filter(Boolean).join(" · ") || "—"}
                     </div>
                     {r.website && <div className="text-xs text-silver-dim/70">{r.website}</div>}
+                    <Link
+                      to="/admin/prospects/$id"
+                      params={{ id: r.id }}
+                      className="mt-1 inline-flex text-xs font-semibold text-primary hover:underline"
+                    >
+                      Open full record
+                    </Link>
                   </td>
                   <td className="px-4 py-3">
                     <input

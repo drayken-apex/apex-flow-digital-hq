@@ -45,8 +45,8 @@ function ResetPassword() {
     try {
       const { error: err } = await supabase.auth.updateUser({ password });
       if (err) throw err;
-      setNotice("Password updated. Redirecting to your workspace…");
-      setTimeout(() => navigate({ to: "/portal" }), 900);
+      setNotice("Password updated. Setting up your workspace…");
+      setTimeout(() => navigate({ to: "/welcome" }), 900);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not update password");
     } finally {

@@ -4678,6 +4678,14 @@ export type Database = {
         Args: { _agreement_id: string; _typed_name: string }
         Returns: string
       }
+      staff_get_internal_notes: {
+        Args: { _id: string; _table: string }
+        Returns: string
+      }
+      staff_set_internal_notes: {
+        Args: { _id: string; _notes: string; _table: string }
+        Returns: undefined
+      }
       start_project: { Args: { _project_id: string }; Returns: undefined }
       user_has_pricing_access: { Args: { _user_id: string }; Returns: boolean }
     }

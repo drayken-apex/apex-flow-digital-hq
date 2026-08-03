@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Expand, Minimize2, Sparkles, X } from "lucide-react";
+import { ChevronDown, Expand, Minimize2, Sparkles, Telescope, X } from "lucide-react";
 
 /**
  * CosmicSky — a cinematic, fully interactive sky that lives behind the entire

@@ -209,7 +209,7 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
       "owner_name / owner_title / owner_email / owner_phone describe the owner, founder, or top executive if publicly listed.",
       "managers lists publicly known managers or department leads with their title.",
       "fit_score is 0-100 for how well they match the kind of organization we serve.",
-      "close_probability is 0-100 for how likely this organization is to say yes to an AI operations platform, based on how much manual back-office work they carry and how quickly an owner-led team can decide.",
+      "fit_reason is one short sentence on why they'd benefit — mention the manual work an AI operations platform would take over.",
 
     ]
       .filter(Boolean)

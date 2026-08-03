@@ -148,7 +148,37 @@ function InvoiceDetail() {
     navigate({ to: "/admin/billing/$id/bill", params: { id } });
   };
 
+  /** Creates a hosted Square checkout page for whatever balance is left. */
+  const createLink = async (recreate: boolean) => {
+    setSquareBusy(true); setSquareMsg("");
+    try {
+      const res = await createInvoicePaymentLink({ data: { invoiceId: id, recreate } });
+      setSquareMsg(res.reused ? "Existing checkout link reused." : "Checkout link ready — send it to the customer.");
+      await load();
+    } catch (e) {
+      setSquareMsg(e instanceof Error ? e.message : "Could not create the checkout link.");
+    } finally { setSquareBusy(false); }
+  };
+
+  const copyLink = async () => {
+    if (!inv?.payment_link_url) return;
+    try { await navigator.clipboard.writeText(inv.payment_link_url); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { /* clipboard unavailable */ }
+  };
+
+  /** Asks Square whether the checkout was paid and records it on the invoice. */
+  const checkPayment = async () => {
+    setSquareBusy(true); setSquareMsg("");
+    try {
+      const res = await checkInvoicePayment({ data: { invoiceId: id } });
+      setSquareMsg(res.message);
+      await load();
+    } catch (e) {
+      setSquareMsg(e instanceof Error ? e.message : "Could not check the payment.");
+    } finally { setSquareBusy(false); }
+  };
+
   const activateOrg = async () => {
+
     if (!orgId) return;
     const { error } = await supabase.rpc("activate_organization", { _organization_id: orgId });
     if (error) alert(error.message); else alert("Organization activated.");

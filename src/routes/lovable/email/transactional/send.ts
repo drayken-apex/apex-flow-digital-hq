@@ -73,7 +73,12 @@ export const Route = createFileRoute("/lovable/email/transactional/send")({
         // (the underlying form endpoints are already public).
         const PUBLIC_TEMPLATES = new Set(['admin-notification'])
 
-        if (!PUBLIC_TEMPLATES.has(templateName)) {
+        // Trusted server-to-server callers (e.g. the scheduled lead follow-up
+        // route) present the service role key, which never reaches the browser.
+        const internalKey = request.headers.get('x-internal-service-key')
+        const isInternalCaller = !!internalKey && internalKey === supabaseServiceKey
+
+        if (!PUBLIC_TEMPLATES.has(templateName) && !isInternalCaller) {
           // Verify the caller has a valid Supabase auth token.
           const authHeader = request.headers.get('Authorization')
           if (!authHeader?.startsWith('Bearer ')) {

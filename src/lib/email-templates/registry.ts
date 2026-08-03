@@ -18,7 +18,9 @@ export interface TemplateEntry {
  *   // then add to TEMPLATES: 'welcome': welcomeTemplate
  */
 import { template as adminNotificationTemplate } from './admin-notification'
+import { template as passwordSetupTemplate } from './password-setup'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
   'admin-notification': adminNotificationTemplate,
+  'password-setup': passwordSetupTemplate,
 }

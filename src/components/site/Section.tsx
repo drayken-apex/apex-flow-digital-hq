@@ -3,6 +3,7 @@ import { type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useCTARoute, type CTAIntent } from "@/lib/cta-routes";
 import { usePersonalLens } from "@/lib/personal-lens";
+import { useReveal, useTilt } from "@/hooks/use-reveal";
 
 export function PageHero({
   eyebrow,

@@ -1008,17 +1008,101 @@ export function CosmicSky() {
         )}
       </div>
 
-      {/* Sky controls */}
-      <div className={`fixed right-4 bottom-4 flex flex-col gap-2 ${immersive ? "z-50" : "z-30"}`}>
+      {/* Observatory HUD */}
+      <div className={`fixed right-4 bottom-4 flex flex-col items-end gap-2 ${immersive ? "z-50" : "z-30"}`}>
+        {hudOpen && (
+          <div className="pointer-events-auto w-[19rem] overflow-hidden rounded-2xl border border-white/10 bg-[oklch(0.11_0.012_252/0.72)] shadow-[0_30px_90px_-40px_rgba(0,0,0,0.95)] backdrop-blur-2xl animate-scale-in">
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/70 to-transparent" />
+            <div className="flex items-start justify-between gap-3 px-5 pt-4">
+              <div>
+                <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.3em] text-primary">
+                  <Telescope className="h-3 w-3" />
+                  Observatory
+                </div>
+                <h4 className="mt-1 text-base font-semibold tracking-tight text-silver-bright">
+                  Andromeda <span className="text-silver-dim">· M31</span>
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHudOpen(false)}
+                aria-label="Collapse observatory panel"
+                className="rounded-full border border-white/10 p-1.5 text-silver-dim transition-colors hover:border-primary/40 hover:text-silver-bright"
+              >
+                <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+            </div>
+
+            <dl className="mt-4 grid grid-cols-3 gap-px bg-white/[0.06] px-px">
+              {[
+                ["Distance", "2.54 Mly"],
+                ["Diameter", "152k ly"],
+                ["Inclination", "77°"],
+              ].map(([k, v]) => (
+                <div key={k} className="bg-[oklch(0.11_0.012_252/0.9)] px-3 py-3 text-center">
+                  <dt className="text-[8px] uppercase tracking-[0.18em] text-silver-dim">{k}</dt>
+                  <dd className="mt-1 text-[11px] font-medium text-silver-bright">{v}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="px-5 py-4">
+              <div className="text-[9px] uppercase tracking-[0.24em] text-silver-dim">
+                Constellation index
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {CONSTELLATIONS.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => openConstellation(c.id)}
+                    className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition-all duration-300 ${
+                      activeId === c.id
+                        ? "border-primary/60 bg-primary/15 text-silver-bright shadow-[0_0_22px_-8px_oklch(0.62_0.215_252/0.9)]"
+                        : "border-white/10 bg-white/[0.02] text-silver-dim hover:border-primary/40 hover:text-silver-bright"
+                    }`}
+                  >
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 border-t border-white/[0.07] px-5 py-3">
+              <button
+                type="button"
+                onClick={() => setImmersive((v) => !v)}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-2 text-[11px] font-medium tracking-wide text-silver-bright transition-all duration-300 hover:border-primary/70 hover:bg-primary/20"
+              >
+                {immersive ? <Minimize2 className="h-3.5 w-3.5" /> : <Expand className="h-3.5 w-3.5" />}
+                {immersive ? "Exit planetarium" : "Enter planetarium"}
+              </button>
+              {activeId && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveId(null);
+                    setActiveStar(null);
+                  }}
+                  className="rounded-full border border-white/10 px-3 py-2 text-[11px] text-silver-dim transition-colors hover:border-primary/40 hover:text-silver-bright"
+                >
+                  Clear
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+
         <button
           type="button"
-          onClick={() => setImmersive((v) => !v)}
-          className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-background/70 px-4 py-2 text-xs font-medium text-silver-dim backdrop-blur-md transition-all duration-300 hover:border-primary/50 hover:text-silver-bright"
+          onClick={() => setHudOpen((v) => !v)}
+          className="group pointer-events-auto inline-flex items-center gap-2 rounded-full border border-white/10 bg-[oklch(0.11_0.012_252/0.72)] px-4 py-2 text-xs font-medium text-silver-dim shadow-[0_18px_50px_-24px_rgba(0,0,0,0.9)] backdrop-blur-2xl transition-all duration-300 hover:border-primary/50 hover:text-silver-bright"
         >
-          {immersive ? <Minimize2 className="h-3.5 w-3.5" /> : <Expand className="h-3.5 w-3.5" />}
-          {immersive ? "Exit sky" : "Full sky"}
+          <Telescope className="h-3.5 w-3.5 text-primary" />
+          {hudOpen ? "Hide sky controls" : "Sky controls"}
         </button>
       </div>
+
 
       {/* Detail panel */}
       {active && (

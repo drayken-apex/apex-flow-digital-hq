@@ -1,41 +1,54 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Expand, Minimize2, Sparkles, X } from "lucide-react";
 
 /**
- * CosmicSky — a living starfield that sits behind the entire site.
+ * CosmicSky — a cinematic, fully interactive sky that lives behind the entire
+ * product and can be expanded to take over the whole screen.
  *
- * Scroll tiers:
- *  - 0.00 → 0.15  drifting stars over the deep-black brand background
- *  - 0.12 → 0.60  known constellations fade in, drift, and become interactive
- *  - 0.45 → 1.00  the sky slowly opens into a galaxy / universe
- *
- * Everything is drawn in brand colors (deep black, brushed silver,
- * electric blue) so it reads as the same surface as the site background.
+ * Layers (back to front):
+ *   1. deep-space vignette + drifting nebula fields (pre-rendered, blurred)
+ *   2. three parallax star layers with per-star twinkle + diffraction spikes
+ *   3. a slowly rotating galaxy that blooms open as you scroll
+ *   4. constellations that draw themselves in, drift, and expose individually
+ *      clickable star nodes and name chips
+ *   5. meteors
  */
 
 type Star = {
   x: number;
   y: number;
-  z: number; // depth 0..1 (parallax + size)
+  z: number;
   r: number;
-  tw: number; // twinkle phase
-  tws: number; // twinkle speed
-  hue: 0 | 1 | 2; // 0 silver, 1 ice blue, 2 electric blue
+  tw: number;
+  tws: number;
+  tint: 0 | 1 | 2 | 3;
   vx: number;
   vy: number;
+  spike: boolean;
 };
+
+type Meteor = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  len: number;
+};
+
+type StarNode = { n: string; x: number; y: number; mag: number };
 
 type Constellation = {
   id: string;
   name: string;
+  latin: string;
   story: string;
   meaning: string;
-  /** anchor in viewport fractions */
   ax: number;
   ay: number;
   scale: number;
-  /** normalized points inside a 0..1 box */
-  pts: [number, number][];
+  stars: StarNode[];
   edges: [number, number][];
 };
 
@@ -43,21 +56,22 @@ const CONSTELLATIONS: Constellation[] = [
   {
     id: "orion",
     name: "Orion",
+    latin: "The Hunter",
     story:
-      "The hunter — the most recognizable pattern in the winter sky, used for navigation for thousands of years.",
-    meaning: "Direction. Every operation needs a fixed point to steer by.",
-    ax: 0.18,
-    ay: 0.3,
-    scale: 0.2,
-    pts: [
-      [0.1, 0.02],
-      [0.78, 0.06],
-      [0.36, 0.42],
-      [0.5, 0.48],
-      [0.64, 0.54],
-      [0.14, 0.95],
-      [0.86, 0.9],
-      [0.44, 0.68],
+      "Three belt stars in a perfect line — the most navigated pattern in the winter sky for over four thousand years.",
+    meaning: "Direction. An operation without a fixed reference point drifts.",
+    ax: 0.17,
+    ay: 0.32,
+    scale: 0.21,
+    stars: [
+      { n: "Betelgeuse", x: 0.1, y: 0.03, mag: 1 },
+      { n: "Bellatrix", x: 0.78, y: 0.07, mag: 0.75 },
+      { n: "Alnitak", x: 0.34, y: 0.43, mag: 0.9 },
+      { n: "Alnilam", x: 0.5, y: 0.48, mag: 1 },
+      { n: "Mintaka", x: 0.66, y: 0.53, mag: 0.85 },
+      { n: "Saiph", x: 0.14, y: 0.95, mag: 0.7 },
+      { n: "Rigel", x: 0.88, y: 0.92, mag: 1 },
+      { n: "Nair al Saif", x: 0.44, y: 0.7, mag: 0.55 },
     ],
     edges: [
       [0, 2],
@@ -72,20 +86,21 @@ const CONSTELLATIONS: Constellation[] = [
   {
     id: "ursa-major",
     name: "Ursa Major",
+    latin: "The Great Bear",
     story:
-      "The Big Dipper. Its two outer stars point straight at Polaris — the original 'find north' tool.",
+      "The Big Dipper. Its two outer stars point straight at Polaris — the original find-north instrument.",
     meaning: "Orientation. Data only matters when it points somewhere.",
-    ax: 0.74,
-    ay: 0.22,
-    scale: 0.22,
-    pts: [
-      [0.02, 0.5],
-      [0.2, 0.62],
-      [0.4, 0.66],
-      [0.58, 0.55],
-      [0.66, 0.3],
-      [0.86, 0.16],
-      [0.98, 0.36],
+    ax: 0.76,
+    ay: 0.2,
+    scale: 0.23,
+    stars: [
+      { n: "Alkaid", x: 0.02, y: 0.5, mag: 0.9 },
+      { n: "Mizar", x: 0.2, y: 0.63, mag: 0.85 },
+      { n: "Alioth", x: 0.4, y: 0.67, mag: 1 },
+      { n: "Megrez", x: 0.58, y: 0.55, mag: 0.55 },
+      { n: "Phecda", x: 0.66, y: 0.3, mag: 0.8 },
+      { n: "Merak", x: 0.86, y: 0.15, mag: 0.85 },
+      { n: "Dubhe", x: 0.98, y: 0.37, mag: 1 },
     ],
     edges: [
       [0, 1],
@@ -100,17 +115,18 @@ const CONSTELLATIONS: Constellation[] = [
   {
     id: "cassiopeia",
     name: "Cassiopeia",
-    story: "The queen — a bright W that never sets from northern latitudes.",
+    latin: "The Queen",
+    story: "A bright W that never sets from northern latitudes — visible every night of the year.",
     meaning: "Consistency. Systems that run whether or not anyone is watching.",
-    ax: 0.5,
-    ay: 0.62,
-    scale: 0.18,
-    pts: [
-      [0.02, 0.2],
-      [0.26, 0.82],
-      [0.5, 0.24],
-      [0.74, 0.8],
-      [0.98, 0.1],
+    ax: 0.49,
+    ay: 0.63,
+    scale: 0.19,
+    stars: [
+      { n: "Segin", x: 0.02, y: 0.2, mag: 0.7 },
+      { n: "Ruchbah", x: 0.26, y: 0.84, mag: 0.8 },
+      { n: "Gamma Cas", x: 0.5, y: 0.24, mag: 1 },
+      { n: "Schedar", x: 0.74, y: 0.82, mag: 0.95 },
+      { n: "Caph", x: 0.98, y: 0.1, mag: 0.85 },
     ],
     edges: [
       [0, 1],
@@ -122,17 +138,18 @@ const CONSTELLATIONS: Constellation[] = [
   {
     id: "lyra",
     name: "Lyra",
-    story: "The harp, anchored by Vega — one of the brightest stars in the sky.",
+    latin: "The Harp",
+    story: "Anchored by Vega — the first star ever photographed, and a former pole star.",
     meaning: "Signal. One clear source cutting through the noise.",
-    ax: 0.28,
-    ay: 0.78,
-    scale: 0.13,
-    pts: [
-      [0.5, 0.02],
-      [0.2, 0.34],
-      [0.78, 0.36],
-      [0.28, 0.78],
-      [0.72, 0.8],
+    ax: 0.29,
+    ay: 0.8,
+    scale: 0.14,
+    stars: [
+      { n: "Vega", x: 0.5, y: 0.02, mag: 1 },
+      { n: "Epsilon Lyrae", x: 0.2, y: 0.34, mag: 0.5 },
+      { n: "Zeta Lyrae", x: 0.78, y: 0.36, mag: 0.55 },
+      { n: "Sheliak", x: 0.28, y: 0.8, mag: 0.7 },
+      { n: "Sulafat", x: 0.72, y: 0.82, mag: 0.75 },
     ],
     edges: [
       [0, 1],
@@ -145,19 +162,19 @@ const CONSTELLATIONS: Constellation[] = [
   {
     id: "cygnus",
     name: "Cygnus",
-    story:
-      "The swan, flying down the Milky Way — also called the Northern Cross.",
+    latin: "The Swan",
+    story: "Flying straight down the Milky Way — also known as the Northern Cross.",
     meaning: "Flow. Work moving in one direction instead of in circles.",
-    ax: 0.84,
-    ay: 0.68,
-    scale: 0.17,
-    pts: [
-      [0.5, 0.02],
-      [0.5, 0.4],
-      [0.5, 0.78],
-      [0.5, 0.98],
-      [0.08, 0.5],
-      [0.92, 0.46],
+    ax: 0.85,
+    ay: 0.7,
+    scale: 0.18,
+    stars: [
+      { n: "Deneb", x: 0.5, y: 0.02, mag: 1 },
+      { n: "Sadr", x: 0.5, y: 0.42, mag: 0.85 },
+      { n: "Eta Cygni", x: 0.5, y: 0.78, mag: 0.5 },
+      { n: "Albireo", x: 0.5, y: 0.98, mag: 0.8 },
+      { n: "Fawaris", x: 0.08, y: 0.5, mag: 0.7 },
+      { n: "Gienah", x: 0.92, y: 0.46, mag: 0.75 },
     ],
     edges: [
       [0, 1],
@@ -170,19 +187,20 @@ const CONSTELLATIONS: Constellation[] = [
   {
     id: "scorpius",
     name: "Scorpius",
-    story: "The scorpion, with red Antares at its heart — a summer landmark.",
-    meaning: "Precision. A small tail movement decides the outcome.",
-    ax: 0.14,
-    ay: 0.56,
-    scale: 0.19,
-    pts: [
-      [0.06, 0.08],
-      [0.24, 0.2],
-      [0.42, 0.34],
-      [0.58, 0.5],
-      [0.7, 0.68],
-      [0.82, 0.86],
-      [0.98, 0.76],
+    latin: "The Scorpion",
+    story: "Red supergiant Antares burns at its heart — a rival to Mars in color and brightness.",
+    meaning: "Precision. A small movement at the tail decides the outcome.",
+    ax: 0.13,
+    ay: 0.58,
+    scale: 0.2,
+    stars: [
+      { n: "Dschubba", x: 0.06, y: 0.08, mag: 0.7 },
+      { n: "Acrab", x: 0.24, y: 0.2, mag: 0.75 },
+      { n: "Antares", x: 0.42, y: 0.34, mag: 1 },
+      { n: "Tau Scorpii", x: 0.58, y: 0.5, mag: 0.6 },
+      { n: "Sargas", x: 0.7, y: 0.68, mag: 0.8 },
+      { n: "Shaula", x: 0.82, y: 0.88, mag: 0.9 },
+      { n: "Lesath", x: 0.98, y: 0.76, mag: 0.65 },
     ],
     edges: [
       [0, 1],
@@ -196,19 +214,20 @@ const CONSTELLATIONS: Constellation[] = [
   {
     id: "draco",
     name: "Draco",
-    story: "The dragon, coiling between the bears around the north celestial pole.",
+    latin: "The Dragon",
+    story: "Coiling around the north celestial pole — Thuban was humanity's pole star when the pyramids rose.",
     meaning: "Scale. Long processes still have to hold their shape.",
     ax: 0.62,
-    ay: 0.4,
-    scale: 0.24,
-    pts: [
-      [0.02, 0.86],
-      [0.18, 0.64],
-      [0.36, 0.72],
-      [0.52, 0.5],
-      [0.66, 0.3],
-      [0.84, 0.22],
-      [0.96, 0.06],
+    ay: 0.41,
+    scale: 0.25,
+    stars: [
+      { n: "Giausar", x: 0.02, y: 0.86, mag: 0.55 },
+      { n: "Thuban", x: 0.18, y: 0.64, mag: 0.8 },
+      { n: "Edasich", x: 0.36, y: 0.72, mag: 0.65 },
+      { n: "Aldhibah", x: 0.52, y: 0.5, mag: 0.6 },
+      { n: "Grumium", x: 0.66, y: 0.3, mag: 0.7 },
+      { n: "Eltanin", x: 0.84, y: 0.22, mag: 1 },
+      { n: "Rastaban", x: 0.96, y: 0.06, mag: 0.85 },
     ],
     edges: [
       [0, 1],
@@ -221,25 +240,52 @@ const CONSTELLATIONS: Constellation[] = [
   },
 ];
 
-const STAR_TINTS = ["232, 238, 248", "168, 200, 244", "96, 156, 255"] as const;
+const TINTS = [
+  "236, 243, 255", // silver-white
+  "186, 212, 250", // ice
+  "120, 168, 255", // electric blue
+  "255, 226, 198", // warm gold (rare)
+] as const;
 
-function smoothstep(a: number, b: number, x: number) {
+const smoothstep = (a: number, b: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a || 1)));
   return t * t * (3 - 2 * t);
-}
+};
 
-type Hotspot = { id: string; name: string; x: number; y: number; alpha: number };
+type NodeHit = {
+  key: string;
+  cid: string;
+  name: string;
+  starName: string;
+  x: number;
+  y: number;
+  alpha: number;
+  mag: number;
+  isLabel?: boolean;
+};
 
 export function CosmicSky() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const [hotspots, setHotspots] = useState<Hotspot[]>([]);
+  const [nodes, setNodes] = useState<NodeHit[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [activeStar, setActiveStar] = useState<string | null>(null);
+  const [immersive, setImmersive] = useState(false);
   const [reduced, setReduced] = useState(false);
+
+  const activeRef = useRef<string | null>(null);
+  const immersiveRef = useRef(false);
+  activeRef.current = activeId;
+  immersiveRef.current = immersive;
 
   const active = useMemo(
     () => CONSTELLATIONS.find((c) => c.id === activeId) ?? null,
     [activeId],
   );
+
+  const openConstellation = useCallback((cid: string, starName?: string) => {
+    setActiveId((cur) => (cur === cid && !starName ? null : cid));
+    setActiveStar(starName ?? null);
+  }, []);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -250,24 +296,82 @@ export function CosmicSky() {
   }, []);
 
   useEffect(() => {
+    if (!immersive) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setImmersive(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [immersive]);
+
+  useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     let w = 0;
     let h = 0;
-    let dpr = 1;
     let stars: Star[] = [];
+    let meteors: Meteor[] = [];
+    let nebula: HTMLCanvasElement | null = null;
     let raf = 0;
     let running = true;
+    let lastPublish = 0;
+    let nextMeteor = 2 + Math.random() * 6;
+    let clock = 0;
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
     let progress = 0;
-    let smoothProgress = 0;
-    let lastPublish = 0;
+    let sp = 0; // smoothed progress
+    const reveal = new Map<string, number>();
+
+    const makeNebula = () => {
+      const nc = document.createElement("canvas");
+      nc.width = Math.max(360, Math.floor(w / 3));
+      nc.height = Math.max(240, Math.floor(h / 3));
+      const nx = nc.getContext("2d");
+      if (!nx) return null;
+      const clouds = [
+        { c: "70, 110, 210", n: 8, a: 0.16 },
+        { c: "36, 74, 150", n: 7, a: 0.14 },
+        { c: "150, 120, 220", n: 4, a: 0.07 },
+        { c: "20, 140, 170", n: 4, a: 0.07 },
+      ];
+      nx.globalCompositeOperation = "lighter";
+      for (const cl of clouds) {
+        for (let i = 0; i < cl.n; i++) {
+          const cx = Math.random() * nc.width;
+          const cy = Math.random() * nc.height;
+          const r = (0.14 + Math.random() * 0.34) * Math.max(nc.width, nc.height);
+          const g = nx.createRadialGradient(cx, cy, 0, cx, cy, r);
+          g.addColorStop(0, `rgba(${cl.c}, ${cl.a})`);
+          g.addColorStop(0.45, `rgba(${cl.c}, ${cl.a * 0.35})`);
+          g.addColorStop(1, "rgba(0,0,0,0)");
+          nx.fillStyle = g;
+          nx.beginPath();
+          nx.ellipse(cx, cy, r, r * (0.5 + Math.random() * 0.5), Math.random() * Math.PI, 0, Math.PI * 2);
+          nx.fill();
+        }
+      }
+      // subtle grain so the clouds don't read as flat gradients
+      const img = nx.getImageData(0, 0, nc.width, nc.height);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const n = (Math.random() - 0.5) * 12;
+        d[i] = Math.max(0, Math.min(255, (d[i] ?? 0) + n));
+        d[i + 1] = Math.max(0, Math.min(255, (d[i + 1] ?? 0) + n));
+        d[i + 2] = Math.max(0, Math.min(255, (d[i + 2] ?? 0) + n));
+      }
+      nx.putImageData(img, 0, 0);
+      return nc;
+    };
 
     const build = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.floor(w * dpr);
@@ -276,25 +380,31 @@ export function CosmicSky() {
       canvas.style.height = `${h}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const density = Math.round((w * h) / 5200);
-      const count = Math.max(320, Math.min(1300, density));
+      const count = Math.max(420, Math.min(1600, Math.round((w * h) / 3400)));
       stars = Array.from({ length: count }, () => {
-        const z = Math.random();
+        const z = Math.pow(Math.random(), 1.6);
+        const roll = Math.random();
         return {
           x: Math.random() * w,
           y: Math.random() * h,
           z,
-          r: 0.35 + z * 1.5,
+          r: 0.3 + z * 1.7,
           tw: Math.random() * Math.PI * 2,
-          tws: 0.4 + Math.random() * 1.4,
-          hue: (Math.random() < 0.12 ? 2 : Math.random() < 0.4 ? 1 : 0) as 0 | 1 | 2,
-          vx: (Math.random() - 0.5) * 0.05 * (0.3 + z),
-          vy: (Math.random() - 0.5) * 0.05 * (0.3 + z),
+          tws: 0.3 + Math.random() * 1.6,
+          tint: (roll < 0.04 ? 3 : roll < 0.16 ? 2 : roll < 0.46 ? 1 : 0) as 0 | 1 | 2 | 3,
+          vx: (Math.random() - 0.5) * 0.045 * (0.3 + z),
+          vy: (Math.random() - 0.5) * 0.045 * (0.3 + z),
+          spike: z > 0.9 && Math.random() < 0.5,
         };
       });
+      nebula = makeNebula();
     };
 
     const readProgress = () => {
+      if (immersiveRef.current) {
+        progress = 0.72;
+        return;
+      }
       const doc = document.documentElement;
       const max = doc.scrollHeight - window.innerHeight;
       progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
@@ -305,195 +415,365 @@ export function CosmicSky() {
       pointer.ty = (e.clientY / h - 0.5) * 2;
     };
 
-    const drawGalaxy = (t: number, amount: number) => {
-      if (amount <= 0.001) return;
-      const cx = w * 0.5 + pointer.x * 30;
-      const cy = h * (0.52 - smoothProgress * 0.08) + pointer.y * 20;
-      const radius = Math.max(w, h) * (0.35 + amount * 0.45);
-
-      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
-      halo.addColorStop(0, `rgba(120, 170, 255, ${0.16 * amount})`);
-      halo.addColorStop(0.4, `rgba(70, 110, 200, ${0.09 * amount})`);
-      halo.addColorStop(1, "rgba(8, 10, 18, 0)");
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.fill();
-
-      // spiral arms
-      const arms = 3;
-      const spin = reduced ? 0 : t * 0.02;
+    const drawNebula = (amount: number) => {
+      if (!nebula) return;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      for (let a = 0; a < arms; a++) {
-        ctx.beginPath();
-        for (let i = 0; i <= 140; i++) {
-          const f = i / 140;
-          const ang = spin + (a / arms) * Math.PI * 2 + f * 3.1;
-          const rr = f * radius * 0.72;
-          const x = cx + Math.cos(ang) * rr;
-          const y = cy + Math.sin(ang) * rr * 0.42;
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.strokeStyle = `rgba(150, 190, 255, ${0.1 * amount})`;
-        ctx.lineWidth = 26;
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(220, 235, 255, ${0.07 * amount})`;
-        ctx.lineWidth = 6;
-        ctx.stroke();
-      }
+      ctx.globalAlpha = 0.35 + amount * 0.45;
+      ctx.filter = "blur(26px)";
+      const drift = clock * 2.2;
+      const ox = Math.sin(clock * 0.05) * 40 + pointer.x * 26 - drift * 0.02;
+      const oy = Math.cos(clock * 0.04) * 30 + pointer.y * 20 - sp * 60;
+      const scale = 1.18 + amount * 0.14;
+      ctx.drawImage(nebula, ox - (w * (scale - 1)) / 2, oy - (h * (scale - 1)) / 2, w * scale, h * scale);
       ctx.restore();
-
-      // core
-      const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 0.16);
-      core.addColorStop(0, `rgba(255, 255, 255, ${0.32 * amount})`);
-      core.addColorStop(0.5, `rgba(160, 200, 255, ${0.16 * amount})`);
-      core.addColorStop(1, "rgba(8, 10, 18, 0)");
-      ctx.fillStyle = core;
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius * 0.16, 0, Math.PI * 2);
-      ctx.fill();
     };
 
-    const constellationTransform = (c: Constellation, t: number) => {
-      const drift = reduced ? 0 : t;
-      const seed = c.id.length;
+    const drawGalaxy = (amount: number) => {
+      if (amount <= 0.002) return;
+      const cx = w * 0.5 + pointer.x * 34;
+      const cy = h * (0.54 - sp * 0.08) + pointer.y * 24;
+      const R = Math.max(w, h) * (0.34 + amount * 0.5);
+      const spin = reduced ? 0 : clock * 0.024;
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+
+      const halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+      halo.addColorStop(0, `rgba(126, 176, 255, ${0.15 * amount})`);
+      halo.addColorStop(0.35, `rgba(70, 116, 205, ${0.09 * amount})`);
+      halo.addColorStop(0.7, `rgba(52, 70, 150, ${0.04 * amount})`);
+      halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+
+      // spiral arms with dust lanes
+      const arms = 2;
+      for (let a = 0; a < arms; a++) {
+        for (const pass of [
+          { width: 46, color: `rgba(96, 150, 245, ${0.055 * amount})`, blur: 26, off: 0 },
+          { width: 16, color: `rgba(178, 212, 255, ${0.07 * amount})`, blur: 10, off: 0.05 },
+          { width: 6, color: `rgba(240, 248, 255, ${0.06 * amount})`, blur: 0, off: 0.1 },
+        ]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 180; i++) {
+            const f = i / 180;
+            const ang = spin + (a / arms) * Math.PI * 2 + f * 3.4 + pass.off;
+            const rr = Math.pow(f, 0.85) * R * 0.78;
+            const x = cx + Math.cos(ang) * rr;
+            const y = cy + Math.sin(ang) * rr * 0.4;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.filter = pass.blur ? `blur(${pass.blur}px)` : "none";
+          ctx.strokeStyle = pass.color;
+          ctx.lineWidth = pass.width;
+          ctx.lineCap = "round";
+          ctx.stroke();
+          ctx.filter = "none";
+        }
+        // dust lane (subtractive feel via dark overlay outside lighter mode)
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const f = i / 160;
+          const ang = spin + (a / arms) * Math.PI * 2 + f * 3.4 - 0.16;
+          const rr = Math.pow(f, 0.85) * R * 0.78;
+          ctx.lineTo(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr * 0.4);
+        }
+        ctx.strokeStyle = `rgba(6, 8, 14, ${0.35 * amount})`;
+        ctx.lineWidth = 14;
+        ctx.filter = "blur(10px)";
+        ctx.stroke();
+        ctx.filter = "none";
+        ctx.restore();
+      }
+
+      // core with bloom
+      for (const [rad, alpha] of [
+        [R * 0.3, 0.1],
+        [R * 0.15, 0.2],
+        [R * 0.06, 0.42],
+      ] as const) {
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        g.addColorStop(0, `rgba(255, 252, 245, ${alpha * amount})`);
+        g.addColorStop(0.45, `rgba(168, 204, 255, ${alpha * 0.4 * amount})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    const drawStar = (px: number, py: number, s: Star, alpha: number, boost: number) => {
+      const tint = TINTS[s.tint];
+      ctx.fillStyle = `rgba(${tint}, ${Math.min(1, alpha)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, s.r * boost, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (s.z > 0.78) {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        const g = ctx.createRadialGradient(px, py, 0, px, py, s.r * 11);
+        g.addColorStop(0, `rgba(${tint}, ${0.3 * alpha})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(px, py, s.r * 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (s.spike) {
+          const len = s.r * (9 + Math.sin(s.tw) * 3);
+          const grad = ctx.createLinearGradient(px - len, py, px + len, py);
+          grad.addColorStop(0, "rgba(0,0,0,0)");
+          grad.addColorStop(0.5, `rgba(${tint}, ${0.32 * alpha})`);
+          grad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(px - len, py);
+          ctx.lineTo(px + len, py);
+          ctx.stroke();
+          const grad2 = ctx.createLinearGradient(px, py - len, px, py + len);
+          grad2.addColorStop(0, "rgba(0,0,0,0)");
+          grad2.addColorStop(0.5, `rgba(${tint}, ${0.28 * alpha})`);
+          grad2.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.strokeStyle = grad2;
+          ctx.beginPath();
+          ctx.moveTo(px, py - len);
+          ctx.lineTo(px, py + len);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    };
+
+    const transformOf = (c: Constellation) => {
+      const drift = reduced ? 0 : clock;
+      const seed = c.id.length + c.name.charCodeAt(0) * 0.01;
       const box = Math.min(w, h);
-      const size = box * c.scale * (1 + smoothProgress * 0.25);
+      const size = box * c.scale * (1 + sp * 0.22) * (immersiveRef.current ? 1.25 : 1);
       const ox =
-        c.ax * w +
-        Math.sin(drift * 0.09 + seed) * box * 0.035 +
-        pointer.x * (18 + seed);
+        c.ax * w + Math.sin(drift * 0.085 + seed) * box * 0.038 + pointer.x * (20 + seed * 2);
       const oy =
         c.ay * h +
-        Math.cos(drift * 0.07 + seed * 1.7) * box * 0.03 +
-        pointer.y * (14 + seed) -
-        smoothProgress * h * 0.06;
-      const rot = Math.sin(drift * 0.05 + seed) * 0.06;
+        Math.cos(drift * 0.065 + seed * 1.6) * box * 0.032 +
+        pointer.y * (16 + seed * 2) -
+        (immersiveRef.current ? 0 : sp * h * 0.05);
+      const rot = Math.sin(drift * 0.045 + seed) * 0.07;
       return { ox, oy, size, rot };
     };
 
-    const drawConstellations = (t: number, amount: number, publish: boolean) => {
-      const next: Hotspot[] = [];
+    const drawConstellations = (amount: number, publish: boolean) => {
+      const next: NodeHit[] = [];
       for (const c of CONSTELLATIONS) {
-        const { ox, oy, size, rot } = constellationTransform(c, t);
+        const isActive = c.id === activeRef.current;
+        const target = isActive ? 1 : Math.min(1, amount);
+        const cur = reveal.get(c.id) ?? 0;
+        const eased = cur + (target - cur) * 0.05;
+        reveal.set(c.id, eased);
+        const a = eased;
+
+        const { ox, oy, size, rot } = transformOf(c);
         const cos = Math.cos(rot);
         const sin = Math.sin(rot);
-        const pts = c.pts.map(([px, py]) => {
-          const nx = (px - 0.5) * size;
-          const ny = (py - 0.5) * size;
+        const pts = c.stars.map((s) => {
+          const nx = (s.x - 0.5) * size;
+          const ny = (s.y - 0.5) * size;
           return [ox + nx * cos - ny * sin, oy + nx * sin + ny * cos] as [number, number];
         });
 
-        const isActive = c.id === activeId;
-        const a = Math.min(1, amount * (isActive ? 1.5 : 1));
-
-        if (a > 0.01) {
+        if (a > 0.008) {
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
-          ctx.lineWidth = isActive ? 1.4 : 0.9;
-          ctx.strokeStyle = isActive
-            ? `rgba(120, 175, 255, ${0.75 * a})`
-            : `rgba(150, 180, 220, ${0.3 * a})`;
-          ctx.beginPath();
+
+          // line draw-in: each edge animates from its first point
           for (const [i, j] of c.edges) {
             const p = pts[i];
             const q = pts[j];
             if (!p || !q) continue;
+            const t = Math.min(1, a * 1.25);
+            const mx = p[0] + (q[0] - p[0]) * t;
+            const my = p[1] + (q[1] - p[1]) * t;
+            const grad = ctx.createLinearGradient(p[0], p[1], q[0], q[1]);
+            const strong = isActive ? 0.85 : 0.34;
+            grad.addColorStop(0, `rgba(150, 195, 255, ${strong * a * 0.25})`);
+            grad.addColorStop(0.5, `rgba(190, 220, 255, ${strong * a})`);
+            grad.addColorStop(1, `rgba(150, 195, 255, ${strong * a * 0.25})`);
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = isActive ? 1.5 : 0.85;
+            if (isActive) ctx.filter = "blur(0.2px)";
+            ctx.beginPath();
             ctx.moveTo(p[0], p[1]);
-            ctx.lineTo(q[0], q[1]);
+            ctx.lineTo(mx, my);
+            ctx.stroke();
+            ctx.filter = "none";
           }
-          ctx.stroke();
 
-          for (const [px, py] of pts) {
-            const twinkle = 0.7 + Math.sin(t * 1.6 + px * 0.05) * 0.3;
-            const rr = (isActive ? 2.6 : 1.9) * twinkle;
-            const glow = ctx.createRadialGradient(px, py, 0, px, py, rr * 6);
-            glow.addColorStop(0, `rgba(235, 245, 255, ${0.9 * a})`);
-            glow.addColorStop(0.35, `rgba(120, 175, 255, ${0.35 * a})`);
-            glow.addColorStop(1, "rgba(10, 13, 20, 0)");
+          pts.forEach((p, idx) => {
+            const meta = c.stars[idx];
+            if (!meta) return;
+            const twinkle = 0.75 + Math.sin(clock * 1.7 + idx * 1.3) * 0.25;
+            const base = (1.6 + meta.mag * 2.4) * twinkle * (isActive ? 1.25 : 1);
+            const glow = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], base * 8);
+            glow.addColorStop(0, `rgba(255, 255, 255, ${0.85 * a})`);
+            glow.addColorStop(0.25, `rgba(150, 200, 255, ${0.4 * a})`);
+            glow.addColorStop(1, "rgba(0,0,0,0)");
             ctx.fillStyle = glow;
             ctx.beginPath();
-            ctx.arc(px, py, rr * 6, 0, Math.PI * 2);
+            ctx.arc(p[0], p[1], base * 8, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = `rgba(255, 255, 255, ${0.95 * a})`;
+            ctx.fillStyle = `rgba(255,255,255,${0.95 * a})`;
             ctx.beginPath();
-            ctx.arc(px, py, rr, 0, Math.PI * 2);
+            ctx.arc(p[0], p[1], base * 0.55, 0, Math.PI * 2);
             ctx.fill();
-          }
+          });
           ctx.restore();
         }
 
         if (publish) {
           const cxs = pts.reduce((s, p) => s + p[0], 0) / pts.length;
           const cys = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-          next.push({ id: c.id, name: c.name, x: cxs, y: cys, alpha: a });
+          const labelY = Math.min(...pts.map((p) => p[1])) - 26;
+          next.push({
+            key: `${c.id}-label`,
+            cid: c.id,
+            name: c.name,
+            starName: c.latin,
+            x: cxs,
+            y: labelY,
+            alpha: a,
+            mag: 1,
+            isLabel: true,
+          });
+          pts.forEach((p, idx) => {
+            const meta = c.stars[idx];
+            if (!meta) return;
+            next.push({
+              key: `${c.id}-${idx}`,
+              cid: c.id,
+              name: c.name,
+              starName: meta.n,
+              x: p[0],
+              y: p[1],
+              alpha: a,
+              mag: meta.mag,
+            });
+          });
         }
       }
-      if (publish) setHotspots(next);
+      if (publish) setNodes(next);
     };
+
+    const drawMeteors = (dt: number) => {
+      if (reduced) return;
+      nextMeteor -= dt;
+      if (nextMeteor <= 0) {
+        nextMeteor = 3 + Math.random() * 9;
+        const fromLeft = Math.random() < 0.5;
+        const speed = 420 + Math.random() * 420;
+        const ang = (Math.PI / 180) * (fromLeft ? 24 + Math.random() * 14 : 150 - Math.random() * 14);
+        meteors.push({
+          x: fromLeft ? -60 : w + 60,
+          y: Math.random() * h * 0.6,
+          vx: Math.cos(ang) * speed,
+          vy: Math.sin(ang) * speed,
+          life: 0,
+          max: 1.1 + Math.random() * 0.7,
+          len: 90 + Math.random() * 160,
+        });
+      }
+      meteors = meteors.filter((m) => m.life < m.max);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      for (const m of meteors) {
+        m.life += dt;
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        const fade = Math.sin((m.life / m.max) * Math.PI);
+        const nrm = Math.hypot(m.vx, m.vy) || 1;
+        const tx = m.x - (m.vx / nrm) * m.len;
+        const ty = m.y - (m.vy / nrm) * m.len;
+        const g = ctx.createLinearGradient(m.x, m.y, tx, ty);
+        g.addColorStop(0, `rgba(255,255,255,${0.75 * fade})`);
+        g.addColorStop(0.25, `rgba(160, 205, 255, ${0.35 * fade})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 1.7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(m.x, m.y);
+        ctx.lineTo(tx, ty);
+        ctx.stroke();
+        const head = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, 9);
+        head.addColorStop(0, `rgba(255,255,255,${0.7 * fade})`);
+        head.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = head;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+
+    let prevTime = performance.now();
 
     const frame = (time: number) => {
       if (!running) return;
-      const t = time / 1000;
+      const dt = Math.min(0.05, (time - prevTime) / 1000);
+      prevTime = time;
+      clock += dt;
+
       readProgress();
-      smoothProgress += (progress - smoothProgress) * 0.06;
-      pointer.x += (pointer.tx - pointer.x) * 0.04;
-      pointer.y += (pointer.ty - pointer.y) * 0.04;
+      sp += (progress - sp) * 0.055;
+      pointer.x += (pointer.tx - pointer.x) * 0.045;
+      pointer.y += (pointer.ty - pointer.y) * 0.045;
 
       ctx.clearRect(0, 0, w, h);
 
-      const universe = smoothstep(0.42, 0.98, smoothProgress);
-      const constellate =
-        smoothstep(0.1, 0.34, smoothProgress) *
-        (1 - 0.55 * smoothstep(0.6, 0.92, smoothProgress));
+      const universe = smoothstep(0.38, 0.96, sp);
+      const constellate = immersiveRef.current
+        ? 1
+        : smoothstep(0.08, 0.32, sp) * (1 - 0.5 * smoothstep(0.62, 0.95, sp));
 
-      drawGalaxy(t, universe);
+      drawNebula(universe);
+      drawGalaxy(universe);
 
-      // stars
       for (const s of stars) {
         if (!reduced) {
           s.x += s.vx;
           s.y += s.vy;
-          if (s.x < -4) s.x = w + 4;
-          if (s.x > w + 4) s.x = -4;
-          if (s.y < -4) s.y = h + 4;
-          if (s.y > h + 4) s.y = -4;
-          s.tw += 0.016 * s.tws;
+          if (s.x < -6) s.x = w + 6;
+          if (s.x > w + 6) s.x = -6;
+          if (s.y < -6) s.y = h + 6;
+          if (s.y > h + 6) s.y = -6;
+          s.tw += dt * s.tws * 2.2;
         }
-        const px = s.x + pointer.x * (6 + s.z * 26);
-        const py = s.y + pointer.y * (5 + s.z * 20) - smoothProgress * (10 + s.z * 90);
-        const twinkle = 0.55 + Math.sin(s.tw) * 0.45;
-        const alpha = (0.18 + s.z * 0.55) * (0.5 + twinkle * 0.5) * (0.55 + universe * 0.6);
-        ctx.fillStyle = `rgba(${STAR_TINTS[s.hue]}, ${Math.min(1, alpha)})`;
-        ctx.beginPath();
-        ctx.arc(px, py, s.r * (1 + universe * 0.35), 0, Math.PI * 2);
-        ctx.fill();
-        if (s.z > 0.82) {
-          ctx.save();
-          ctx.globalCompositeOperation = "lighter";
-          const g = ctx.createRadialGradient(px, py, 0, px, py, s.r * 9);
-          g.addColorStop(0, `rgba(${STAR_TINTS[s.hue]}, ${0.28 * twinkle})`);
-          g.addColorStop(1, "rgba(10, 13, 20, 0)");
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(px, py, s.r * 9, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
+        const px = s.x + pointer.x * (7 + s.z * 34);
+        const py = s.y + pointer.y * (6 + s.z * 26) - (immersiveRef.current ? 0 : sp * (12 + s.z * 110));
+        const twinkle = 0.5 + Math.sin(s.tw) * 0.5;
+        const alpha = (0.14 + s.z * 0.62) * (0.45 + twinkle * 0.55) * (0.6 + universe * 0.55);
+        drawStar(px, py, s, alpha, 1 + universe * 0.3);
       }
 
-      const publish = time - lastPublish > 120;
+      drawMeteors(dt);
+
+      const publish = time - lastPublish > 90;
       if (publish) lastPublish = time;
-      drawConstellations(t, constellate, publish);
+      drawConstellations(constellate, publish);
 
       raf = requestAnimationFrame(frame);
     };
 
     build();
     readProgress();
-    smoothProgress = progress;
+    sp = progress;
     raf = requestAnimationFrame(frame);
 
     window.addEventListener("resize", build);
@@ -505,54 +785,143 @@ export function CosmicSky() {
       window.removeEventListener("resize", build);
       window.removeEventListener("pointermove", onPointer);
     };
-  }, [reduced, activeId]);
+  }, [reduced]);
+
+  const visibleNodes = nodes.filter((n) => n.alpha > 0.18);
 
   return (
     <>
+      {/* Immersive backdrop — the sky takes the whole screen */}
+      <div
+        className={`fixed inset-0 z-40 bg-[#05070d] transition-opacity duration-700 ${
+          immersive ? "opacity-100" : "pointer-events-none opacity-0"
+        }`}
+        aria-hidden={!immersive}
+      />
+
       <canvas
         ref={canvasRef}
         aria-hidden
-        className="pointer-events-none fixed inset-0 z-0 h-full w-full"
+        className={`pointer-events-none fixed inset-0 h-full w-full transition-opacity duration-700 ${
+          immersive ? "z-40 opacity-100" : "z-0 opacity-100"
+        }`}
       />
 
-      {/* Interactive constellation markers */}
-      <div aria-hidden={hotspots.length === 0} className="pointer-events-none fixed inset-0 z-30">
-        {hotspots
-          .filter((hsp) => hsp.alpha > 0.22)
-          .map((hsp) => (
+      {/* Vignette + horizon glow for depth */}
+      <div
+        aria-hidden
+        className={`pointer-events-none fixed inset-0 ${immersive ? "z-40" : "z-0"}`}
+        style={{
+          background:
+            "radial-gradient(120% 80% at 50% 30%, rgba(0,0,0,0) 40%, rgba(3,5,10,0.55) 78%, rgba(3,5,10,0.9) 100%)",
+        }}
+      />
+
+      {/* Individually clickable constellation nodes */}
+      <div className={`pointer-events-none fixed inset-0 ${immersive ? "z-50" : "z-30"}`}>
+        {visibleNodes.map((n) =>
+          n.isLabel ? (
             <button
-              key={hsp.id}
+              key={n.key}
               type="button"
-              onClick={() => setActiveId((cur) => (cur === hsp.id ? null : hsp.id))}
-              style={{ left: hsp.x, top: hsp.y, opacity: Math.min(1, hsp.alpha) }}
-              className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-primary/30 bg-background/60 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-silver-dim backdrop-blur-sm transition-colors hover:border-primary/60 hover:text-silver-bright"
+              onClick={() => openConstellation(n.cid)}
+              style={{ left: n.x, top: n.y, opacity: Math.min(1, n.alpha) }}
+              className={`pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] backdrop-blur-md transition-all duration-300 ${
+                activeId === n.cid
+                  ? "border-primary/70 bg-primary/15 text-silver-bright shadow-[0_0_28px_-6px_oklch(0.62_0.215_252/0.8)]"
+                  : "border-white/10 bg-background/50 text-silver-dim hover:border-primary/50 hover:bg-primary/10 hover:text-silver-bright"
+              }`}
             >
-              {hsp.name}
+              {n.name}
             </button>
-          ))}
+          ) : (
+            <button
+              key={n.key}
+              type="button"
+              title={`${n.starName} · ${n.name}`}
+              aria-label={`${n.starName} in ${n.name}`}
+              onClick={() => openConstellation(n.cid, n.starName)}
+              style={{
+                left: n.x,
+                top: n.y,
+                opacity: Math.min(1, n.alpha),
+                width: 14 + n.mag * 12,
+                height: 14 + n.mag * 12,
+              }}
+              className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-200 hover:scale-125"
+            >
+              <span className="absolute inset-0 rounded-full ring-1 ring-white/0 transition-all duration-300 group-hover:bg-primary/15 group-hover:ring-primary/50 group-hover:shadow-[0_0_24px_-2px_oklch(0.62_0.215_252/0.9)]" />
+              <span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-background/85 px-2 py-0.5 text-[9px] uppercase tracking-[0.18em] text-silver opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100">
+                {n.starName}
+              </span>
+            </button>
+          ),
+        )}
       </div>
 
+      {/* Sky controls */}
+      <div className={`fixed right-4 bottom-4 flex flex-col gap-2 ${immersive ? "z-50" : "z-30"}`}>
+        <button
+          type="button"
+          onClick={() => setImmersive((v) => !v)}
+          className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-background/70 px-4 py-2 text-xs font-medium text-silver-dim backdrop-blur-md transition-all duration-300 hover:border-primary/50 hover:text-silver-bright"
+        >
+          {immersive ? <Minimize2 className="h-3.5 w-3.5" /> : <Expand className="h-3.5 w-3.5" />}
+          {immersive ? "Exit sky" : "Full sky"}
+        </button>
+      </div>
+
+      {/* Detail panel */}
       {active && (
-        <div className="fixed inset-x-0 bottom-6 z-30 flex justify-center px-4">
-          <div className="pointer-events-auto w-full max-w-md rounded-2xl border border-primary/25 bg-background/85 p-5 backdrop-blur-md">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.2em] text-primary">
-                  Constellation
+        <div
+          className={`fixed inset-x-0 bottom-0 flex justify-center px-4 pb-6 ${immersive ? "z-50" : "z-40"}`}
+        >
+          <div className="pointer-events-auto w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-[oklch(0.11_0.012_252/0.82)] backdrop-blur-xl shadow-[0_30px_80px_-30px_rgba(0,0,0,0.9)]">
+            <div className="h-px w-full bg-gradient-to-r from-transparent via-primary/60 to-transparent" />
+            <div className="p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.24em] text-primary">
+                    <Sparkles className="h-3 w-3" />
+                    {active.latin}
+                  </div>
+                  <h3 className="mt-1.5 text-2xl font-semibold tracking-tight text-silver-bright">
+                    {active.name}
+                  </h3>
                 </div>
-                <h3 className="mt-1 text-lg font-semibold text-silver-bright">{active.name}</h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setActiveId(null);
+                    setActiveStar(null);
+                  }}
+                  aria-label="Close constellation details"
+                  className="rounded-full border border-white/10 p-2 text-silver-dim transition-colors hover:border-primary/40 hover:text-silver-bright"
+                >
+                  <X className="h-4 w-4" />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveId(null)}
-                aria-label="Close constellation details"
-                className="rounded-full border border-white/10 p-1.5 text-silver-dim hover:text-silver-bright"
-              >
-                <X className="h-4 w-4" />
-              </button>
+
+              <p className="mt-4 text-sm leading-relaxed text-silver-dim">{active.story}</p>
+              <p className="mt-3 text-sm leading-relaxed text-silver">{active.meaning}</p>
+
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {active.stars.map((s) => (
+                  <button
+                    key={s.n}
+                    type="button"
+                    onClick={() => setActiveStar(s.n)}
+                    className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition-colors ${
+                      activeStar === s.n
+                        ? "border-primary/60 bg-primary/15 text-silver-bright"
+                        : "border-white/10 bg-white/[0.02] text-silver-dim hover:border-primary/40 hover:text-silver-bright"
+                    }`}
+                  >
+                    {s.n}
+                  </button>
+                ))}
+              </div>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-silver-dim">{active.story}</p>
-            <p className="mt-3 text-sm leading-relaxed text-silver">{active.meaning}</p>
           </div>
         </div>
       )}

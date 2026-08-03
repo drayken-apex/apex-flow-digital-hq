@@ -56,6 +56,7 @@ function AdminProjectDetail() {
   const [emps, setEmps] = useState<Emp[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [timeline, setTimeline] = useState<Tline[]>([]);
+  const [internalNotes, setInternalNotesState] = useState("");
 
   const load = useCallback(async () => {
     const [p, m, d, e, a, t] = await Promise.all([

@@ -243,6 +243,34 @@ export function PasswordEmailTemplate() {
           </div>
         </div>
 
+        <div className="rounded-xl border border-white/10 p-4">
+          <p className="text-xs uppercase tracking-[0.14em] text-silver-dim">Send a test to yourself</p>
+          <p className="mt-2 text-xs text-silver-dim">
+            Delivers this exact email to any address so you can check it in a real inbox. It arrives marked
+            <span className="text-silver-bright"> [TEST]</span>, the button inside is a preview link that grants no
+            access, and no account, password, or role is created or changed.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <input
+              type="email"
+              value={testEmail}
+              onChange={(e) => setTestEmail(e.target.value)}
+              placeholder="you@apexflowsolutions.org"
+              className={`${fieldClass} sm:flex-1`}
+            />
+            <button
+              onClick={onSendTest}
+              disabled={testing}
+              className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-2 text-sm text-primary disabled:opacity-60"
+            >
+              {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {testing ? "Sending…" : "Send test email"}
+            </button>
+          </div>
+        </div>
+
+
+
         {msg && (
           <p
             className={`rounded-md border px-3 py-2 text-xs ${

@@ -5,6 +5,8 @@ import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshai
 import { supabase } from "@/integrations/supabase/client";
 import { findProspectCompanies, sendOutreachCampaign } from "@/lib/admin-prospects.functions";
 import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, shortDate } from "@/lib/owner-console";
+import { closeLikelihood, likelihoodTone } from "@/lib/prospect-likelihood";
+
 
 export const Route = createFileRoute("/_authenticated/admin/prospects")({
   ssr: false,

@@ -235,6 +235,39 @@ function InvoiceDetail() {
         </div>
       </div>
 
+      <section className="rounded-2xl surface-card p-6">
+        <h2 className="font-display text-lg text-silver-bright">Invoice amount</h2>
+        <p className="mt-1 text-xs text-silver-dim">
+          Type the amount you want to bill and it becomes the invoice total — no line-item math needed.
+        </p>
+        <div className="mt-4 grid gap-2 md:grid-cols-3">
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={quickAmount}
+            onChange={(e) => setQuickAmount(e.target.value)}
+            placeholder={`Amount in ${inv.currency}`}
+            aria-label="Invoice amount"
+            className={inputCls}
+          />
+          <input
+            value={quickLabel}
+            onChange={(e) => setQuickLabel(e.target.value)}
+            placeholder="What it's for (e.g. Website build)"
+            aria-label="Invoice description"
+            className={inputCls}
+          />
+          <button
+            onClick={() => void setInvoiceAmount()}
+            disabled={saving}
+            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-[#08111c] disabled:opacity-60"
+          >
+            {saving ? "Saving…" : "Set invoice amount"}
+          </button>
+        </div>
+      </section>
+
       <section className="rounded-2xl surface-card p-6 grid gap-4 md:grid-cols-3">
         <Field label="Invoice number">
           <div className="flex gap-2">

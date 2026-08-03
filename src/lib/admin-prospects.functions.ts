@@ -158,7 +158,7 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
       })(),
     };
   })
-  .handler(async ({ data, context }): Promise<{ saved: number; suggestions: ProspectSuggestion[] }> => {
+  .handler(async ({ data, context }): Promise<{ saved: number; removedDuplicates: number; suggestions: ProspectSuggestion[] }> => {
     await assertOwner(context as any);
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) throw new Error("AI research is not configured on this project yet");

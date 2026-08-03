@@ -1,4 +1,5 @@
 import { loadAccountEmailCopy, renderAccountEmail } from "./account-email-copy.server";
+import { instrumentTrackedEmail } from "./email-tracking.server";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Administrator",
@@ -59,7 +60,7 @@ export async function sendAccountSetupEmail(args: {
       from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
       sender_domain: SENDER_DOMAIN,
       subject,
-      html,
+      html: instrumentTrackedEmail(html, messageId),
       text,
       purpose: "transactional",
       label: "password-setup",
@@ -118,7 +119,7 @@ export async function sendTestAccountEmail(args: {
       from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
       sender_domain: SENDER_DOMAIN,
       subject: args.subject,
-      html: args.html,
+      html: instrumentTrackedEmail(args.html, messageId),
       text: args.text,
       purpose: "transactional",
       label: "password-setup-test",

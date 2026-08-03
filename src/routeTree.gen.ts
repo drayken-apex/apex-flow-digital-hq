@@ -96,6 +96,7 @@ import { Route as AuthenticatedAdminIntegrationLogsRouteImport } from './routes/
 import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_authenticated/admin/feature-flags'
 import { Route as AuthenticatedAdminExecutiveRouteImport } from './routes/_authenticated/admin/executive'
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin/emails'
+import { Route as AuthenticatedAdminEmailTrackingRouteImport } from './routes/_authenticated/admin/email-tracking'
 import { Route as AuthenticatedAdminDesignationsRouteImport } from './routes/_authenticated/admin/designations'
 import { Route as AuthenticatedAdminComingSoonRouteImport } from './routes/_authenticated/admin/coming-soon'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
@@ -119,6 +120,8 @@ import { Route as AuthenticatedAdminAgreementsIndexRouteImport } from './routes/
 import { Route as LovableEmailTransactionalSendRouteImport } from './routes/lovable/email/transactional/send'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
+import { Route as ApiPublicEmailOpenRouteImport } from './routes/api/public/email.open'
+import { Route as ApiPublicEmailClickRouteImport } from './routes/api/public/email.click'
 import { Route as AuthenticatedPortalProjectsIdRouteImport } from './routes/_authenticated/portal/projects.$id'
 import { Route as AuthenticatedAdminUsersIdRouteImport } from './routes/_authenticated/admin/users.$id'
 import { Route as AuthenticatedAdminRoadmapsIdRouteImport } from './routes/_authenticated/admin/roadmaps.$id'
@@ -602,6 +605,12 @@ const AuthenticatedAdminEmailsRoute =
     path: '/emails',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminEmailTrackingRoute =
+  AuthenticatedAdminEmailTrackingRouteImport.update({
+    id: '/email-tracking',
+    path: '/email-tracking',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminDesignationsRoute =
   AuthenticatedAdminDesignationsRouteImport.update({
     id: '/designations',
@@ -739,6 +748,16 @@ const LovableEmailQueueProcessRoute =
     path: '/lovable/email/queue/process',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicEmailOpenRoute = ApiPublicEmailOpenRouteImport.update({
+  id: '/api/public/email/open',
+  path: '/api/public/email/open',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicEmailClickRoute = ApiPublicEmailClickRouteImport.update({
+  id: '/api/public/email/click',
+  path: '/api/public/email/click',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedPortalProjectsIdRoute =
   AuthenticatedPortalProjectsIdRouteImport.update({
     id: '/projects/$id',
@@ -873,6 +892,7 @@ export interface FileRoutesByFullPath {
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/coming-soon': typeof AuthenticatedAdminComingSoonRoute
   '/admin/designations': typeof AuthenticatedAdminDesignationsRoute
+  '/admin/email-tracking': typeof AuthenticatedAdminEmailTrackingRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
@@ -919,6 +939,8 @@ export interface FileRoutesByFullPath {
   '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/admin/users/$id': typeof AuthenticatedAdminUsersIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
+  '/api/public/email/click': typeof ApiPublicEmailClickRoute
+  '/api/public/email/open': typeof ApiPublicEmailOpenRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -992,6 +1014,7 @@ export interface FileRoutesByTo {
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/admin/coming-soon': typeof AuthenticatedAdminComingSoonRoute
   '/admin/designations': typeof AuthenticatedAdminDesignationsRoute
+  '/admin/email-tracking': typeof AuthenticatedAdminEmailTrackingRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
   '/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
@@ -1038,6 +1061,8 @@ export interface FileRoutesByTo {
   '/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/admin/users/$id': typeof AuthenticatedAdminUsersIdRoute
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
+  '/api/public/email/click': typeof ApiPublicEmailClickRoute
+  '/api/public/email/open': typeof ApiPublicEmailOpenRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -1117,6 +1142,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
   '/_authenticated/admin/coming-soon': typeof AuthenticatedAdminComingSoonRoute
   '/_authenticated/admin/designations': typeof AuthenticatedAdminDesignationsRoute
+  '/_authenticated/admin/email-tracking': typeof AuthenticatedAdminEmailTrackingRoute
   '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin/executive': typeof AuthenticatedAdminExecutiveRoute
   '/_authenticated/admin/feature-flags': typeof AuthenticatedAdminFeatureFlagsRoute
@@ -1163,6 +1189,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/roadmaps/$id': typeof AuthenticatedAdminRoadmapsIdRoute
   '/_authenticated/admin/users/$id': typeof AuthenticatedAdminUsersIdRoute
   '/_authenticated/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
+  '/api/public/email/click': typeof ApiPublicEmailClickRoute
+  '/api/public/email/open': typeof ApiPublicEmailOpenRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
   '/lovable/email/transactional/send': typeof LovableEmailTransactionalSendRoute
@@ -1242,6 +1270,7 @@ export interface FileRouteTypes {
     | '/admin/case-studies'
     | '/admin/coming-soon'
     | '/admin/designations'
+    | '/admin/email-tracking'
     | '/admin/emails'
     | '/admin/executive'
     | '/admin/feature-flags'
@@ -1288,6 +1317,8 @@ export interface FileRouteTypes {
     | '/admin/roadmaps/$id'
     | '/admin/users/$id'
     | '/portal/projects/$id'
+    | '/api/public/email/click'
+    | '/api/public/email/open'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -1361,6 +1392,7 @@ export interface FileRouteTypes {
     | '/admin/case-studies'
     | '/admin/coming-soon'
     | '/admin/designations'
+    | '/admin/email-tracking'
     | '/admin/emails'
     | '/admin/executive'
     | '/admin/feature-flags'
@@ -1407,6 +1439,8 @@ export interface FileRouteTypes {
     | '/admin/roadmaps/$id'
     | '/admin/users/$id'
     | '/portal/projects/$id'
+    | '/api/public/email/click'
+    | '/api/public/email/open'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -1485,6 +1519,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/case-studies'
     | '/_authenticated/admin/coming-soon'
     | '/_authenticated/admin/designations'
+    | '/_authenticated/admin/email-tracking'
     | '/_authenticated/admin/emails'
     | '/_authenticated/admin/executive'
     | '/_authenticated/admin/feature-flags'
@@ -1531,6 +1566,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/roadmaps/$id'
     | '/_authenticated/admin/users/$id'
     | '/_authenticated/portal/projects/$id'
+    | '/api/public/email/click'
+    | '/api/public/email/open'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
     | '/lovable/email/transactional/send'
@@ -1601,6 +1638,8 @@ export interface RootRouteChildren {
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
   ApiPublicVoicePreviewRoute: typeof ApiPublicVoicePreviewRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
+  ApiPublicEmailClickRoute: typeof ApiPublicEmailClickRoute
+  ApiPublicEmailOpenRoute: typeof ApiPublicEmailOpenRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
   LovableEmailTransactionalSendRoute: typeof LovableEmailTransactionalSendRoute
@@ -2217,6 +2256,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminEmailsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/email-tracking': {
+      id: '/_authenticated/admin/email-tracking'
+      path: '/email-tracking'
+      fullPath: '/admin/email-tracking'
+      preLoaderRoute: typeof AuthenticatedAdminEmailTrackingRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/designations': {
       id: '/_authenticated/admin/designations'
       path: '/designations'
@@ -2378,6 +2424,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LovableEmailQueueProcessRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/email/open': {
+      id: '/api/public/email/open'
+      path: '/api/public/email/open'
+      fullPath: '/api/public/email/open'
+      preLoaderRoute: typeof ApiPublicEmailOpenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/email/click': {
+      id: '/api/public/email/click'
+      path: '/api/public/email/click'
+      fullPath: '/api/public/email/click'
+      preLoaderRoute: typeof ApiPublicEmailClickRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/portal/projects/$id': {
       id: '/_authenticated/portal/projects/$id'
       path: '/projects/$id'
@@ -2472,6 +2532,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
   AuthenticatedAdminComingSoonRoute: typeof AuthenticatedAdminComingSoonRoute
   AuthenticatedAdminDesignationsRoute: typeof AuthenticatedAdminDesignationsRoute
+  AuthenticatedAdminEmailTrackingRoute: typeof AuthenticatedAdminEmailTrackingRoute
   AuthenticatedAdminEmailsRoute: typeof AuthenticatedAdminEmailsRoute
   AuthenticatedAdminExecutiveRoute: typeof AuthenticatedAdminExecutiveRoute
   AuthenticatedAdminFeatureFlagsRoute: typeof AuthenticatedAdminFeatureFlagsRoute
@@ -2524,6 +2585,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminCaseStudiesRoute: AuthenticatedAdminCaseStudiesRoute,
     AuthenticatedAdminComingSoonRoute: AuthenticatedAdminComingSoonRoute,
     AuthenticatedAdminDesignationsRoute: AuthenticatedAdminDesignationsRoute,
+    AuthenticatedAdminEmailTrackingRoute: AuthenticatedAdminEmailTrackingRoute,
     AuthenticatedAdminEmailsRoute: AuthenticatedAdminEmailsRoute,
     AuthenticatedAdminExecutiveRoute: AuthenticatedAdminExecutiveRoute,
     AuthenticatedAdminFeatureFlagsRoute: AuthenticatedAdminFeatureFlagsRoute,
@@ -2738,6 +2800,8 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
   ApiPublicVoicePreviewRoute: ApiPublicVoicePreviewRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
+  ApiPublicEmailClickRoute: ApiPublicEmailClickRoute,
+  ApiPublicEmailOpenRoute: ApiPublicEmailOpenRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
   LovableEmailTransactionalSendRoute: LovableEmailTransactionalSendRoute,

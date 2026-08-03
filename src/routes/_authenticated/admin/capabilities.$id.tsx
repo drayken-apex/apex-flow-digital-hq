@@ -42,8 +42,8 @@ type Pricing = {
   build_transfer_available: boolean;
   build_relationship_available: boolean;
   notes: string | null;
-  internal_notes: string | null;
 };
+
 
 function CapabilityDetail() {
   const { id } = Route.useParams();

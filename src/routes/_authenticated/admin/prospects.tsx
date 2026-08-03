@@ -133,13 +133,13 @@ function ProspectsPage() {
 
   const withDistance = useMemo(
     () =>
-      rows.map((r) => ({
-        ...r,
-        distance:
+      rows.map((r) => {
+        const distance =
           origin && r.latitude != null && r.longitude != null
             ? milesBetween(origin.lat, origin.lng, r.latitude, r.longitude)
-            : r.distance_miles,
-      })),
+            : r.distance_miles;
+        return { ...r, distance, odds: closeLikelihood({ ...r, distance }) };
+      }),
     [rows, origin],
   );
 
@@ -152,15 +152,24 @@ function ProspectsPage() {
         if (r.distance == null || r.distance > radiusMiles) return false;
       }
       if (!term) return true;
-      return `${r.name} ${r.industry ?? ""} ${r.niche ?? ""} ${r.location ?? ""} ${r.contact_email ?? ""}`
+      return `${r.name} ${r.industry ?? ""} ${r.niche ?? ""} ${r.location ?? ""} ${r.contact_email ?? ""} ${r.phone ?? ""}`
         .toLowerCase()
         .includes(term);
     });
     if (origin && nearOnly) {
       list.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+    } else {
+      // Best odds first, so the calls most likely to land sit at the top.
+      list.sort((a, b) => b.odds.percent - a.odds.percent);
     }
     return list;
   }, [withDistance, q, statusFilter, callFilter, nearOnly, origin, radiusMiles]);
+
+  const missingContact = useMemo(
+    () => rows.filter((r) => !r.phone && !r.contact_email).length,
+    [rows],
+  );
+
 
   const missingCoords = useMemo(
     () => rows.filter((r) => r.latitude == null || r.longitude == null).length,

@@ -87,26 +87,46 @@ export const sendAccountEmail = createServerFn({ method: "POST" })
 
     let targetId = match?.id ?? null;
 
+    // A single-use action link is generated here and delivered through our own
+    // branded template, so the owner preview matches what recipients receive.
+    let actionLink: string | null = null;
     if (match) {
-      const { error } = await supabaseAdmin.auth.admin.generateLink({
+      const { data: link, error } = await supabaseAdmin.auth.admin.generateLink({
         type: "recovery",
         email: data.email,
         options: { redirectTo: data.redirectTo },
       });
       if (error) throw new Error(error.message);
+      actionLink = link?.properties?.action_link ?? null;
     } else {
-      const { data: invited, error } = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, {
-        redirectTo: data.redirectTo,
-        data: {
-          ...(data.position ? { job_title: data.position } : {}),
-          ...(data.fullName ? { full_name: data.fullName } : {}),
+      const { data: link, error } = await supabaseAdmin.auth.admin.generateLink({
+        type: "invite",
+        email: data.email,
+        options: {
+          redirectTo: data.redirectTo,
+          data: {
+            ...(data.position ? { job_title: data.position } : {}),
+            ...(data.fullName ? { full_name: data.fullName } : {}),
+          },
         },
       });
       if (error) throw new Error(error.message);
-      targetId = invited?.user?.id ?? null;
+      actionLink = link?.properties?.action_link ?? null;
+      targetId = link?.user?.id ?? null;
     }
 
     if (targetId) await applyProfile(targetId);
+
+    if (actionLink) {
+      const { sendAccountSetupEmail } = await import("./account-email-send.server");
+      await sendAccountSetupEmail({
+        email: data.email,
+        fullName: data.fullName,
+        role: data.role,
+        position: data.position,
+        actionUrl: actionLink,
+      });
+    }
 
     await supabaseAdmin.rpc("log_platform_action", {
       _action: match ? "send_password_reset" : "send_account_invite",

@@ -30,6 +30,8 @@ function InvoiceDetail() {
   const [newPay, setNewPay] = useState({ amount: 0, method: "", reference: "" });
   const [saving, setSaving] = useState(false);
   const [numberPrefix, setNumberPrefix] = useState("APEX-");
+  const [quickAmount, setQuickAmount] = useState("");
+  const [quickLabel, setQuickLabel] = useState("");
   const [squareBusy, setSquareBusy] = useState(false);
   const [squareMsg, setSquareMsg] = useState("");
   const [copied, setCopied] = useState(false);
@@ -111,6 +113,32 @@ function InvoiceDetail() {
       if (match) highest = Math.max(highest, Number(match[1]));
     }
     update({ invoice_number: `${prefix}${String(highest + 1).padStart(4, "0")}` });
+  };
+
+  /**
+   * Sets the whole invoice to a single amount you type in: replaces the line
+   * items with one entry so the total matches exactly what you entered.
+   */
+  const setInvoiceAmount = async () => {
+    const amount = Number(quickAmount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      alert("Enter the invoice amount first.");
+      return;
+    }
+    setSaving(true);
+    await supabase.from("invoice_items").delete().eq("invoice_id", id);
+    await supabase.from("invoice_items").insert({
+      invoice_id: id,
+      name: quickLabel.trim() || "Services",
+      quantity: 1,
+      unit_amount: amount,
+      position: 0,
+    });
+    const tax = Number(inv.tax ?? 0);
+    await supabase.from("invoices").update({ subtotal: amount, total: amount + tax }).eq("id", id);
+    setSaving(false);
+    setQuickAmount("");
+    await load();
   };
 
   /**
@@ -206,6 +234,39 @@ function InvoiceDetail() {
           <button onClick={activateOrg} className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-3 py-1.5 text-xs text-primary"><Zap className="h-3 w-3" /> Activate org</button>
         </div>
       </div>
+
+      <section className="rounded-2xl surface-card p-6">
+        <h2 className="font-display text-lg text-silver-bright">Invoice amount</h2>
+        <p className="mt-1 text-xs text-silver-dim">
+          Type the amount you want to bill and it becomes the invoice total — no line-item math needed.
+        </p>
+        <div className="mt-4 grid gap-2 md:grid-cols-3">
+          <input
+            type="number"
+            step="0.01"
+            min="0"
+            value={quickAmount}
+            onChange={(e) => setQuickAmount(e.target.value)}
+            placeholder={`Amount in ${inv.currency}`}
+            aria-label="Invoice amount"
+            className={inputCls}
+          />
+          <input
+            value={quickLabel}
+            onChange={(e) => setQuickLabel(e.target.value)}
+            placeholder="What it's for (e.g. Website build)"
+            aria-label="Invoice description"
+            className={inputCls}
+          />
+          <button
+            onClick={() => void setInvoiceAmount()}
+            disabled={saving}
+            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-[#08111c] disabled:opacity-60"
+          >
+            {saving ? "Saving…" : "Set invoice amount"}
+          </button>
+        </div>
+      </section>
 
       <section className="rounded-2xl surface-card p-6 grid gap-4 md:grid-cols-3">
         <Field label="Invoice number">

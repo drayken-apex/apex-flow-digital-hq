@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { trackFunnel } from "@/lib/funnel";
 import type { Database } from "@/integrations/supabase/types";
 
 export type LeadSource = Database["public"]["Enums"]["lead_source"];
@@ -37,8 +38,12 @@ export async function submitLead(input: LeadInput) {
 
   if (error) {
     console.error("Lead submission failed", error);
+    trackFunnel("form_error", `lead:${input.source}`, { reason: error.code ?? "insert_failed" });
     throw new Error("We couldn't submit your request right now. Please try again in a moment.");
   }
+
+  trackFunnel("form_submit", `lead:${input.source}`);
+
 
   // Fire-and-forget admin notification email. Never block the user flow on this.
   try {

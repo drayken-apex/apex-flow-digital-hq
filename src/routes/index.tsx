@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { CTAButton, Section, SectionHeader } from "@/components/site/Section";
 import { EcosystemDiagram } from "@/components/site/EcosystemDiagram";
+import { ProofStrip } from "@/components/site/ProofStrip";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -332,6 +333,8 @@ function Home() {
       </Section>
 
       {/* FINAL CTA */}
+      <ProofStrip />
+
       <Section className="pb-32">
         <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-20">
           <div aria-hidden className="absolute inset-0 grid-bg opacity-50" />

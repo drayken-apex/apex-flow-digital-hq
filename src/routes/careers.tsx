@@ -5,6 +5,7 @@ import { Send } from "lucide-react";
 import { PageHero, Section } from "@/components/site/Section";
 import { ConfirmationCard } from "@/components/site/ConfirmationCard";
 import { supabase } from "@/integrations/supabase/client";
+import { trackFunnel, useFormStartTracking } from "@/lib/funnel";
 
 export const Route = createFileRoute("/careers")({
   head: () => ({
@@ -40,6 +41,7 @@ const schema = z.object({
 });
 
 function CareersPage() {
+  const onFormFocus = useFormStartTracking("careers");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [errorMsg, setErrorMsg] = useState<string>("");
@@ -84,8 +86,11 @@ function CareersPage() {
       console.error(error);
       setErrorMsg("We couldn't submit your application right now. Please try again in a moment, or email careers@apexflowsolutions.org.");
       setStatus("error");
+      trackFunnel("form_error", "careers", { reason: "insert_failed" });
       return;
     }
+
+    trackFunnel("form_submit", "careers");
 
     // Fire-and-forget admin notification email to drayken@apexflowsolutions.org
     try {
@@ -185,7 +190,7 @@ function CareersPage() {
             />
           </div>
         ) : (
-          <form onSubmit={submit} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
+          <form onSubmit={submit} onFocusCapture={onFormFocus} noValidate className="mx-auto max-w-3xl rounded-2xl surface-card p-8 md:p-10">
             <h2 className="font-display text-2xl font-semibold text-silver-bright">Apply to join Apex Flow</h2>
             <p className="mt-2 text-sm text-silver-dim">
               Takes about 5 minutes. Links (resume, portfolio, LinkedIn) are welcome — we'd rather see the work than read a template.

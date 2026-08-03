@@ -1,7 +1,7 @@
 import { createFileRoute, Link, Outlet, redirect, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users, KeyRound, Mail, Network, Target, Search, MailCheck } from "lucide-react";
+import { LayoutDashboard, Inbox, Quote, FileText, ArrowLeft, Building2, FolderKanban, Compass, Map, Sparkles, DollarSign, MessageSquare, Bell, FileSignature, Receipt, Zap, Activity, Plug, ScrollText, Gauge, Shield, Rocket, Flag, Settings, Crown, Users, KeyRound, Mail, Network, Target, Search, MailCheck, TrendingUp } from "lucide-react";
 import { rememberWorkspacePath } from "@/hooks/use-role";
 import { usePermissions } from "@/hooks/use-permissions";
 import { NAV_PERMISSION } from "@/lib/permissions";
@@ -63,6 +63,7 @@ const OWNER_NAV = [
   { to: "/admin/niches", label: "Niches", icon: Target, exact: false },
   { to: "/admin/prospects", label: "Prospect Finder", icon: Search, exact: false },
   { to: "/admin/revenue", label: "Revenue", icon: DollarSign, exact: false },
+  { to: "/admin/funnel", label: "Funnel Analytics", icon: TrendingUp, exact: false },
   { to: "/admin/coming-soon", label: "Coming Soon", icon: Sparkles, exact: false },
 
 

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { PageHero, Section } from "@/components/site/Section";
 import { ConfirmationCard } from "@/components/site/ConfirmationCard";
 import { submitLead } from "@/lib/leads";
+import { useFormStartTracking } from "@/lib/funnel";
 
 
 export const Route = createFileRoute("/contact")({
@@ -40,6 +41,7 @@ const schema = z.object({
 });
 
 function ContactPage() {
+  const onFormFocus = useFormStartTracking("contact");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState<z.infer<typeof schema> | null>(null);
@@ -119,7 +121,7 @@ function ContactPage() {
             />
           ) : (
             <form
-              onSubmit={submit}
+              onSubmit={submit} onFocusCapture={onFormFocus}
               noValidate
               className="rounded-2xl surface-card p-8 md:p-10"
             >

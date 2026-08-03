@@ -24,7 +24,7 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>(threshold = 0.
           }
         }
       },
-      { threshold, rootMargin: "0px 0px -8% 0px" },
+      { threshold, rootMargin: "0px 0px -2% 0px" },
     );
     io.observe(el);
     return () => io.disconnect();

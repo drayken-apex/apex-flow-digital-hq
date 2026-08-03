@@ -80,3 +80,62 @@ export async function sendAccountSetupEmail(args: {
   }
   return { queued: true };
 }
+
+/**
+ * Delivers an already-rendered copy of the account setup email to a test
+ * address. Nothing is created, reset, or role-assigned — this exists purely so
+ * the owner can see the real email in a real inbox before sending it to a
+ * worker or a client.
+ */
+export async function sendTestAccountEmail(args: {
+  email: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<{ queued: boolean; reason?: string }> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const recipient = args.email.toLowerCase();
+
+  const { data: suppressed } = await (supabaseAdmin.from("suppressed_emails") as any)
+    .select("id")
+    .eq("email", recipient)
+    .maybeSingle();
+  if (suppressed) return { queued: false, reason: "email_suppressed" };
+
+  const messageId = crypto.randomUUID();
+  await (supabaseAdmin.from("email_send_log") as any).insert({
+    message_id: messageId,
+    template_name: "password-setup-test",
+    recipient_email: recipient,
+    status: "pending",
+  });
+
+  const { error } = await supabaseAdmin.rpc("enqueue_email" as any, {
+    queue_name: "transactional_emails",
+    payload: {
+      message_id: messageId,
+      to: recipient,
+      from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
+      sender_domain: SENDER_DOMAIN,
+      subject: args.subject,
+      html: args.html,
+      text: args.text,
+      purpose: "transactional",
+      label: "password-setup-test",
+      idempotency_key: messageId,
+      queued_at: new Date().toISOString(),
+    },
+  } as any);
+
+  if (error) {
+    await (supabaseAdmin.from("email_send_log") as any).insert({
+      message_id: messageId,
+      template_name: "password-setup-test",
+      recipient_email: recipient,
+      status: "failed",
+      error_message: "Failed to enqueue test account setup email",
+    });
+    return { queued: false, reason: "enqueue_failed" };
+  }
+  return { queued: true };
+}

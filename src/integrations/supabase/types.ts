@@ -16,37 +16,40 @@ export type Database = {
     Tables: {
       account_email_templates: {
         Row: {
-          button_label: string
-          closing: string
-          heading: string
-          intro: string
+          button_label: string | null
+          closing: string | null
+          heading: string | null
+          intro: string | null
           name: string
-          signoff: string
-          subject: string
+          signoff: string | null
+          subject: string | null
           updated_at: string
           updated_by: string | null
+          variant: string
         }
         Insert: {
-          button_label: string
-          closing: string
-          heading: string
-          intro: string
+          button_label?: string | null
+          closing?: string | null
+          heading?: string | null
+          intro?: string | null
           name: string
-          signoff: string
-          subject: string
+          signoff?: string | null
+          subject?: string | null
           updated_at?: string
           updated_by?: string | null
+          variant?: string
         }
         Update: {
-          button_label?: string
-          closing?: string
-          heading?: string
-          intro?: string
+          button_label?: string | null
+          closing?: string | null
+          heading?: string | null
+          intro?: string | null
           name?: string
-          signoff?: string
-          subject?: string
+          signoff?: string | null
+          subject?: string | null
           updated_at?: string
           updated_by?: string | null
+          variant?: string
         }
         Relationships: []
       }

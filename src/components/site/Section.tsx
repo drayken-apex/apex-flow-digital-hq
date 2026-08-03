@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { useCTARoute, type CTAIntent } from "@/lib/cta-routes";
+import { usePersonalLens } from "@/lib/personal-lens";
 
 export function PageHero({
   eyebrow,
@@ -14,6 +15,32 @@ export function PageHero({
   description?: ReactNode;
   children?: ReactNode;
 }) {
+  const lens = usePersonalLens();
+
+  const heroEyebrow = lens ? lens.eyebrow : eyebrow;
+  const heroTitle: ReactNode = lens ? lens.title : title;
+  const heroDescription: ReactNode = lens ? lens.description : description;
+  const heroChildren: ReactNode = lens ? (
+    <div className="flex flex-wrap gap-3">
+      {lens.links.map((l, i) => (
+        <Link
+          key={l.to + i}
+          to={l.to}
+          className={
+            i === 0
+              ? "group inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all duration-300 hover:-translate-y-0.5"
+              : "group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.02] px-6 py-3 text-sm font-medium text-silver-bright transition-colors hover:bg-white/[0.06]"
+          }
+        >
+          {l.label}
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </Link>
+      ))}
+    </div>
+  ) : (
+    children
+  );
+
   return (
     <section className="relative overflow-hidden border-b border-white/[0.06]">
       <div
@@ -22,20 +49,21 @@ export function PageHero({
       />
       <div aria-hidden className="pointer-events-none absolute inset-0 grid-bg" />
       <div className="container-page relative py-24 md:py-32">
-        {eyebrow && <div className="chip-blue mb-6 animate-float-up">{eyebrow}</div>}
+        {heroEyebrow && <div className="chip-blue mb-6 animate-float-up">{heroEyebrow}</div>}
         <h1 className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-silver-bright md:text-6xl lg:text-7xl animate-float-up">
-          {title}
+          {heroTitle}
         </h1>
-        {description && (
+        {heroDescription && (
           <p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-silver-dim md:text-xl animate-float-up">
-            {description}
+            {heroDescription}
           </p>
         )}
-        {children && <div className="mt-10 animate-float-up">{children}</div>}
+        {heroChildren && <div className="mt-10 animate-float-up">{heroChildren}</div>}
       </div>
     </section>
   );
 }
+
 
 export function Section({
   children,

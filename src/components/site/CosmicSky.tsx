@@ -399,6 +399,11 @@ export function CosmicSky() {
         };
       });
       nebula = makeNebula();
+      const key = `${Math.round(w / 200)}x${Math.round(h / 200)}`;
+      if (!galaxy || galaxyKey !== key) {
+        galaxy = makeAndromeda();
+        galaxyKey = key;
+      }
     };
 
     const readProgress = () => {

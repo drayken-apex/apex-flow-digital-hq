@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Save, Trash2, Plus } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { getInternalNotes, safeColumns, setInternalNotes } from "@/lib/internal-notes";
+import { getInternalNotes, setInternalNotes } from "@/lib/internal-notes";
 import type { Database } from "@/integrations/supabase/types";
 import {
   DISCOVERY_STATUSES, DISCOVERY_STATUS_LABEL, DISCOVERY_STATUS_TONE,
@@ -39,7 +39,7 @@ function DiscoveryDetail() {
   const load = async () => {
     const { data } = await supabase
       .from("discoveries")
-      .select(`${safeColumns("discoveries")}, organization:organizations(name)`)
+      .select("id, organization_id, status, scheduled_at, completed_at, assigned_employee_id, flow_pillar, goals, challenges, current_technology, areas_of_improvement, budget_range, timeline_preference, relationship_preference, summary, created_by, created_at, updated_at, organization:organizations(name)")
       .eq("id", id)
       .single();
     if (data) {
@@ -49,7 +49,7 @@ function DiscoveryDetail() {
     }
     const { data: rm } = await supabase.from("roadmaps").select("*").eq("discovery_id", id).order("created_at", { ascending: false });
     setRoadmaps((rm ?? []) as Roadmap[]);
-    const { data: rc } = await supabase.from("recommendations").select(safeColumns("recommendations")).eq("discovery_id", id).order("created_at", { ascending: false });
+    const { data: rc } = await supabase.from("recommendations").select("id, organization_id, discovery_id, roadmap_id, area_of_improvement, title, summary, reason, priority, status, converted_project_id, created_by, created_at, updated_at").eq("discovery_id", id).order("created_at", { ascending: false });
     setRecs((rc ?? []) as unknown as Rec[]);
     setInternalNotesState(await getInternalNotes("discoveries", id));
   };

@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Save, Trash2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { getInternalNotes, safeColumns, setInternalNotes } from "@/lib/internal-notes";
+import { getInternalNotes, setInternalNotes } from "@/lib/internal-notes";
 import {
   CAPABILITY_CATEGORIES,
   CATEGORY_LABEL,
@@ -59,7 +59,7 @@ function CapabilityDetail() {
     setCap(data as Capability);
     const { data: p } = await supabase
       .from("capability_pricing")
-      .select(safeColumns("capability_pricing"))
+      .select("id, capability_id, pricing_type, starting_price, monthly_price, setup_price, custom_required, build_transfer_available, build_relationship_available, notes, created_at, updated_at")
       .eq("capability_id", id)
       .order("created_at", { ascending: true })
       .limit(1)
@@ -86,10 +86,10 @@ function CapabilityDetail() {
 
   const upsertPricing = async (patch: Partial<Pricing>) => {
     if (pricing) {
-      const { data } = await supabase.from("capability_pricing").update(patch).eq("id", pricing.id).select(safeColumns("capability_pricing")).single();
+      const { data } = await supabase.from("capability_pricing").update(patch).eq("id", pricing.id).select("id, capability_id, pricing_type, starting_price, monthly_price, setup_price, custom_required, build_transfer_available, build_relationship_available, notes, created_at, updated_at").single();
       if (data) setPricing(data as Pricing);
     } else {
-      const { data } = await supabase.from("capability_pricing").insert({ capability_id: id, pricing_type: "custom", ...patch }).select(safeColumns("capability_pricing")).single();
+      const { data } = await supabase.from("capability_pricing").insert({ capability_id: id, pricing_type: "custom", ...patch }).select("id, capability_id, pricing_type, starting_price, monthly_price, setup_price, custom_required, build_transfer_available, build_relationship_available, notes, created_at, updated_at").single();
       if (data) setPricing(data as Pricing);
     }
   };

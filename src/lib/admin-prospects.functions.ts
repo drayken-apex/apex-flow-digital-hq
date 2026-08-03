@@ -22,6 +22,13 @@ export type ProspectSuggestion = {
   contact_name: string | null;
   fit_score: number | null;
   fit_reason: string | null;
+  latitude?: number | null;
+  longitude?: number | null;
+};
+
+const num = (v: unknown): number | null => {
+  const n = Number(v);
+  return Number.isFinite(n) ? n : null;
 };
 
 /**
@@ -32,7 +39,15 @@ export type ProspectSuggestion = {
 export const findProspectCompanies = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => {
-    const i = input as { description?: string; niche?: string; location?: string; count?: number };
+    const i = input as {
+      description?: string;
+      niche?: string;
+      location?: string;
+      count?: number;
+      originLat?: number;
+      originLng?: number;
+      radiusMiles?: number;
+    };
     if (!i?.description || i.description.trim().length < 10) {
       throw new Error("Describe the kind of organization you want to find (at least a sentence).");
     }
@@ -41,6 +56,18 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
       niche: typeof i.niche === "string" ? i.niche.trim().slice(0, 120) : "",
       location: typeof i.location === "string" ? i.location.trim().slice(0, 120) : "",
       count: Math.min(Math.max(Number(i.count) || 10, 1), 25),
+      originLat: (() => {
+        const n = num(i.originLat);
+        return n !== null && n >= -90 && n <= 90 ? n : null;
+      })(),
+      originLng: (() => {
+        const n = num(i.originLng);
+        return n !== null && n >= -180 && n <= 180 ? n : null;
+      })(),
+      radiusMiles: (() => {
+        const n = num(i.radiusMiles);
+        return n !== null ? Math.min(Math.max(n, 1), 3000) : null;
+      })(),
     };
   })
   .handler(async ({ data, context }): Promise<{ saved: number; suggestions: ProspectSuggestion[] }> => {
@@ -52,10 +79,14 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
       `Find up to ${data.count} real organizations that match this profile.`,
       data.niche ? `Niche: ${data.niche}` : "",
       data.location ? `Geography: ${data.location}` : "",
+      data.originLat !== null && data.originLng !== null
+        ? `Only include organizations physically located within ${Math.round(data.radiusMiles ?? 50)} miles of latitude ${data.originLat.toFixed(4)}, longitude ${data.originLng.toFixed(4)}. Order them nearest first.`
+        : "",
       `Profile: ${data.description}`,
       "",
       "Return strict JSON only, shaped as:",
-      '{"companies":[{"name":"","website":"","industry":"","location":"","company_size":"","contact_email":"","contact_name":"","fit_score":0,"fit_reason":""}]}',
+      '{"companies":[{"name":"","website":"","industry":"","location":"","company_size":"","contact_email":"","contact_name":"","fit_score":0,"fit_reason":"","latitude":0,"longitude":0}]}',
+      "latitude/longitude are decimal degrees for the organization's main address (city-level is acceptable); use null if genuinely unknown.",
       "Rules: only include organizations you are confident exist. Use the public website domain.",
       "Use a general public inbox (like info@domain) for contact_email, or null if unknown. Never invent a personal email.",
       "fit_score is 0-100 for how well they match the profile.",
@@ -107,6 +138,9 @@ export const findProspectCompanies = createServerFn({ method: "POST" })
         contact_email: s.contact_email && /.+@.+\..+/.test(String(s.contact_email)) ? String(s.contact_email).toLowerCase() : null,
         fit_score: typeof s.fit_score === "number" ? Math.max(0, Math.min(100, Math.round(s.fit_score))) : null,
         fit_reason: s.fit_reason ? String(s.fit_reason).slice(0, 500) : null,
+        latitude: num(s.latitude),
+        longitude: num(s.longitude),
+        search_origin_miles: data.radiusMiles,
         source: "ai_research",
         status: "new",
       }));

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Search, Crown, Send, Plus, Trash2, Building2 } from "lucide-react";
+import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { findProspectCompanies, sendOutreachCampaign } from "@/lib/admin-prospects.functions";
 import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, shortDate } from "@/lib/owner-console";
@@ -41,7 +41,21 @@ type Prospect = {
   status: string;
   source: string;
   last_contacted_at: string | null;
+  latitude: number | null;
+  longitude: number | null;
 };
+
+/** Straight-line distance in miles between two coordinates. */
+function milesBetween(aLat: number, aLng: number, bLat: number, bLng: number) {
+  const toRad = (d: number) => (d * Math.PI) / 180;
+  const R = 3958.8;
+  const dLat = toRad(bLat - aLat);
+  const dLng = toRad(bLng - aLng);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
 
 function ProspectsPage() {
   const research = useServerFn(findProspectCompanies);
@@ -57,6 +71,11 @@ function ProspectsPage() {
   const [searchForm, setSearchForm] = useState({ description: "", niche: "", location: "", count: 10 });
   const [searching, setSearching] = useState(false);
 
+  const [origin, setOrigin] = useState<{ lat: number; lng: number } | null>(null);
+  const [radiusMiles, setRadiusMiles] = useState(50);
+  const [nearOnly, setNearOnly] = useState(false);
+  const [locating, setLocating] = useState(false);
+
   const [manual, setManual] = useState({ name: "", website: "", contact_email: "", location: "", niche: "" });
 
   const [campaign, setCampaign] = useState({ name: "", subject: "", body: "" });
@@ -66,7 +85,7 @@ function ProspectsPage() {
     setLoading(true);
     const { data, error } = await (supabase.from("prospect_companies") as any)
       .select(
-        "id, name, website, industry, niche, location, company_size, contact_name, contact_email, fit_score, fit_reason, status, source, last_contacted_at",
+        "id, name, website, industry, niche, location, company_size, contact_name, contact_email, fit_score, fit_reason, status, source, last_contacted_at, latitude, longitude",
       )
       .order("fit_score", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
@@ -79,22 +98,81 @@ function ProspectsPage() {
     void refresh();
   }, [refresh]);
 
+  const withDistance = useMemo(
+    () =>
+      rows.map((r) => ({
+        ...r,
+        distance:
+          origin && r.latitude != null && r.longitude != null
+            ? milesBetween(origin.lat, origin.lng, r.latitude, r.longitude)
+            : null,
+      })),
+    [rows, origin],
+  );
+
   const filtered = useMemo(() => {
     const term = q.trim().toLowerCase();
-    return rows.filter((r) => {
+    const list = withDistance.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
+      if (nearOnly && origin) {
+        if (r.distance == null || r.distance > radiusMiles) return false;
+      }
       if (!term) return true;
       return `${r.name} ${r.industry ?? ""} ${r.niche ?? ""} ${r.location ?? ""} ${r.contact_email ?? ""}`
         .toLowerCase()
         .includes(term);
     });
-  }, [rows, q, statusFilter]);
+    if (origin && nearOnly) {
+      list.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+    }
+    return list;
+  }, [withDistance, q, statusFilter, nearOnly, origin, radiusMiles]);
+
+  const missingCoords = useMemo(
+    () => rows.filter((r) => r.latitude == null || r.longitude == null).length,
+    [rows],
+  );
+
+  const useMyLocation = () => {
+    if (!("geolocation" in navigator)) {
+      setMsg({ tone: "err", text: "This browser can't share a location — type a geography instead." });
+      return;
+    }
+    setLocating(true);
+    setMsg(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setOrigin({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        setNearOnly(true);
+        setLocating(false);
+        setMsg({ tone: "ok", text: `Using your current location — showing companies within ${radiusMiles} miles.` });
+      },
+      (err) => {
+        setLocating(false);
+        setMsg({
+          tone: "err",
+          text:
+            err.code === err.PERMISSION_DENIED
+              ? "Location access was blocked. Allow location for this site, or type a geography instead."
+              : "Couldn't read your location — try again or type a geography instead.",
+        });
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+    );
+  };
 
   const runResearch = async () => {
     setSearching(true);
     setMsg(null);
     try {
-      const result = await research({ data: searchForm });
+      const result = await research({
+        data: {
+          ...searchForm,
+          originLat: origin?.lat,
+          originLng: origin?.lng,
+          radiusMiles: origin ? radiusMiles : undefined,
+        },
+      });
       setMsg({
         tone: "ok",
         text: `Added ${result.saved} companies to your list. Verify contact details before sending.`,
@@ -255,6 +333,56 @@ function ProspectsPage() {
             {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Build list
           </button>
         </div>
+
+        <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-sm text-silver-bright">
+              <MapPin className="h-4 w-4 text-primary" /> Search near me
+            </div>
+            <button
+              type="button"
+              onClick={useMyLocation}
+              disabled={locating}
+              className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs text-primary disabled:opacity-60"
+            >
+              {locating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Crosshair className="h-3.5 w-3.5" />}
+              {origin ? "Update my location" : "Use my location"}
+            </button>
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-4">
+            <label className="flex min-w-[240px] flex-1 items-center gap-3">
+              <span className="text-xs uppercase tracking-[0.14em] text-silver-dim">Range</span>
+              <input
+                type="range"
+                min={5}
+                max={500}
+                step={5}
+                value={radiusMiles}
+                onChange={(e) => setRadiusMiles(Number(e.target.value))}
+                className="flex-1 accent-[color:var(--primary,#c8a24a)]"
+                aria-label="Search radius in miles"
+              />
+              <span className="w-20 text-sm text-silver-bright">{radiusMiles} mi</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs text-silver-dim">
+              <input
+                type="checkbox"
+                checked={nearOnly}
+                onChange={(e) => setNearOnly(e.target.checked)}
+                disabled={!origin}
+              />
+              Only show companies inside this range
+            </label>
+          </div>
+          <p className="mt-2 text-xs text-silver-dim">
+            {origin
+              ? `Location set (${origin.lat.toFixed(3)}, ${origin.lng.toFixed(3)}). New searches only return organizations within ${radiusMiles} miles, nearest first.`
+              : "Share your location to auto-list organizations within a set driving range and filter your existing list by distance."}
+            {origin && missingCoords > 0
+              ? ` ${missingCoords} older ${missingCoords === 1 ? "company has" : "companies have"} no coordinates yet — rerun a search to place them on the map.`
+              : ""}
+          </p>
+        </div>
       </section>
 
       <section className="rounded-2xl surface-card p-5">
@@ -330,6 +458,7 @@ function ProspectsPage() {
                 <th className="px-4 py-3"> </th>
                 <th className="px-4 py-3">Company</th>
                 <th className="px-4 py-3">Email</th>
+                <th className="px-4 py-3">Distance</th>
                 <th className="px-4 py-3">Fit</th>
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Last contacted</th>
@@ -363,6 +492,9 @@ function ProspectsPage() {
                       className="w-52 rounded-lg border border-white/10 bg-white/[0.03] px-2 py-1 text-xs text-silver-bright placeholder:text-silver-dim focus:border-primary/40 focus:outline-none"
                       aria-label={`Email for ${r.name}`}
                     />
+                  </td>
+                  <td className="px-4 py-3 text-silver-dim">
+                    {r.distance != null ? `${Math.round(r.distance)} mi` : origin ? "—" : "Set location"}
                   </td>
                   <td className="px-4 py-3 text-silver-dim" title={r.fit_reason ?? undefined}>
                     {r.fit_score != null ? `${r.fit_score}%` : "—"}

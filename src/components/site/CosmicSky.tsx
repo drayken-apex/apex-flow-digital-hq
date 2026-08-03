@@ -629,7 +629,7 @@ export function CosmicSky() {
 
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = Math.min(1, 0.28 + amount * 0.82);
+      ctx.globalAlpha = Math.min(1, (0.2 + amount * 0.6) * (immersiveRef.current ? 1.25 : 1));
       ctx.translate(cx, cy);
       ctx.rotate(tilt);
       ctx.scale(1, inclination);

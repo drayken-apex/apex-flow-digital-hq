@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Eye, Save, RotateCcw, Loader2 } from "lucide-react";
+import { Eye, Save, RotateCcw, Loader2, Send } from "lucide-react";
 import {
   getAccountEmailCopy,
   saveAccountEmailCopy,
   previewAccountEmail,
+  sendTestAccountEmail,
   type AccountEmailCopy,
 } from "@/lib/admin-email-template.functions";
 import { PASSWORD_SETUP_DEFAULTS } from "@/lib/email-templates/password-setup";
@@ -24,6 +25,8 @@ export function PasswordEmailTemplate() {
   const load = useServerFn(getAccountEmailCopy);
   const save = useServerFn(saveAccountEmailCopy);
   const preview = useServerFn(previewAccountEmail);
+  const sendTest = useServerFn(sendTestAccountEmail);
+
 
   const [draft, setDraft] = useState<Draft>({
     subject: PASSWORD_SETUP_DEFAULTS.subject,
@@ -46,7 +49,10 @@ export function PasswordEmailTemplate() {
   const [loading, setLoading] = useState(true);
   const [rendering, setRendering] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [testEmail, setTestEmail] = useState("");
+  const [testing, setTesting] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
+
 
   useEffect(() => {
     load()
@@ -109,6 +115,43 @@ export function PasswordEmailTemplate() {
       setSaving(false);
     }
   };
+
+  const onSendTest = async () => {
+    const to = testEmail.trim();
+    if (!/.+@.+\..+/.test(to)) {
+      setMsg({ tone: "err", text: "Enter the address you want the test copy sent to." });
+      return;
+    }
+    setTesting(true);
+    setMsg(null);
+    try {
+      const roleLabel = PLATFORM_ROLES.find((r) => r.value === sample.role)?.label ?? "";
+      const res = await sendTest({
+        data: {
+          ...draft,
+          email: to,
+          mode: sample.mode,
+          fullName: sample.fullName,
+          roleLabel,
+          position: sample.mode === "set_password" ? sample.position : "",
+        },
+      });
+      setMsg(
+        res.sent
+          ? {
+              tone: "ok",
+              text: `Test copy sent to ${to}. It's marked [TEST] and the button inside grants no access — no accounts or passwords were touched.`,
+            }
+          : { tone: "err", text: res.reason ?? "The test email could not be sent." },
+      );
+    } catch (err) {
+      setMsg({ tone: "err", text: err instanceof Error ? err.message : "Could not send the test email" });
+    } finally {
+      setTesting(false);
+    }
+  };
+
+
 
   const resetDefaults = () =>
     setDraft({
@@ -199,6 +242,34 @@ export function PasswordEmailTemplate() {
             </select>
           </div>
         </div>
+
+        <div className="rounded-xl border border-white/10 p-4">
+          <p className="text-xs uppercase tracking-[0.14em] text-silver-dim">Send a test to yourself</p>
+          <p className="mt-2 text-xs text-silver-dim">
+            Delivers this exact email to any address so you can check it in a real inbox. It arrives marked
+            <span className="text-silver-bright"> [TEST]</span>, the button inside is a preview link that grants no
+            access, and no account, password, or role is created or changed.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <input
+              type="email"
+              value={testEmail}
+              onChange={(e) => setTestEmail(e.target.value)}
+              placeholder="you@apexflowsolutions.org"
+              className={`${fieldClass} sm:flex-1`}
+            />
+            <button
+              onClick={onSendTest}
+              disabled={testing}
+              className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-2 text-sm text-primary disabled:opacity-60"
+            >
+              {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {testing ? "Sending…" : "Send test email"}
+            </button>
+          </div>
+        </div>
+
+
 
         {msg && (
           <p

@@ -120,3 +120,78 @@ export const previewAccountEmail = createServerFn({ method: "POST" })
       tempPassword: "ApexOne•••••",
     });
   });
+
+/**
+ * Sends a clearly-marked test copy of the password setup email to an address of
+ * the owner's choosing. It never creates an account, never resets a password,
+ * and never touches roles — the link inside is a harmless preview link.
+ */
+export const sendTestAccountEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => {
+    const i = (input ?? {}) as Record<string, unknown>;
+    const email = clean(i["email"], 160).toLowerCase();
+    if (!/.+@.+\..+/.test(email)) throw new Error("Enter a valid test email address");
+    return {
+      email,
+      mode: i["mode"] === "temp_password" ? ("temp_password" as const) : ("set_password" as const),
+      fullName: clean(i["fullName"], 120),
+      roleLabel: clean(i["roleLabel"], 60),
+      position: clean(i["position"], 120),
+      draft: {
+        subject: clean(i["subject"], 200),
+        heading: clean(i["heading"], 120),
+        intro: clean(i["intro"], 1200),
+        buttonLabel: clean(i["buttonLabel"], 60),
+        closing: clean(i["closing"], 600),
+        signoff: clean(i["signoff"], 160),
+      },
+    } as const;
+  })
+  .handler(async ({ data, context }): Promise<{ sent: boolean; reason?: string }> => {
+    await assertOwner(context as any);
+    const { renderAccountEmail, loadAccountEmailCopy } = await import("./account-email-copy.server");
+    const saved = await loadAccountEmailCopy();
+    const copy = {
+      ...saved,
+      ...Object.fromEntries(Object.entries(data.draft).filter(([, v]) => v)),
+    } as AccountEmailCopy;
+
+    const rendered = await renderAccountEmail({
+      copy,
+      mode: data.mode,
+      email: data.email,
+      fullName: data.fullName || undefined,
+      roleLabel: data.roleLabel || undefined,
+      position: data.position || undefined,
+      actionUrl: "https://www.apexflowsolutions.org/reset-password?preview=1",
+      tempPassword: data.mode === "temp_password" ? "ApexOne-Example-1234" : undefined,
+    });
+
+    const { sendTestAccountEmail: deliver } = await import("./account-email-send.server");
+    const result = await deliver({
+      email: data.email,
+      subject: `[TEST] ${rendered.subject}`,
+      html: rendered.html,
+      text: `This is a test copy — the button below is a preview link and grants no access.\n\n${rendered.text}`,
+    });
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.rpc("log_platform_action", {
+      _action: "send_test_account_email",
+      _target_type: "email_template",
+      _target_id: TEMPLATE_NAME,
+      _metadata: { email: data.email, mode: data.mode, queued: result.queued },
+    });
+
+    if (!result.queued) {
+      return {
+        sent: false,
+        reason:
+          result.reason === "email_suppressed"
+            ? "That address has unsubscribed or previously bounced, so nothing was sent."
+            : "The test email could not be queued — try again in a moment.",
+      };
+    }
+    return { sent: true };
+  });

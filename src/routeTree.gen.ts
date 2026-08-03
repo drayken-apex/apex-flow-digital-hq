@@ -48,6 +48,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TransformationRouteImport } from './routes/transformation'
+import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WhyApexRouteImport } from './routes/why-apex'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
@@ -330,6 +331,11 @@ const ToolsRoute = ToolsRouteImport.update({
 const TransformationRoute = TransformationRouteImport.update({
   id: '/transformation',
   path: '/transformation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WelcomeRoute = WelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WhyApexRoute = WhyApexRouteImport.update({
@@ -891,6 +897,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
@@ -1020,6 +1027,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1147,6 +1155,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/employee': typeof AuthenticatedEmployeeRouteRouteWithChildren
@@ -1278,6 +1287,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/welcome'
     | '/why-apex'
     | '/admin'
     | '/employee'
@@ -1407,6 +1417,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/welcome'
     | '/why-apex'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
@@ -1533,6 +1544,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/welcome'
     | '/why-apex'
     | '/_authenticated/admin'
     | '/_authenticated/employee'
@@ -1664,6 +1676,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
   TransformationRoute: typeof TransformationRoute
+  WelcomeRoute: typeof WelcomeRoute
   WhyApexRoute: typeof WhyApexRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
@@ -1958,6 +1971,13 @@ declare module '@tanstack/react-router' {
       path: '/transformation'
       fullPath: '/transformation'
       preLoaderRoute: typeof TransformationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/welcome': {
+      id: '/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof WelcomeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/why-apex': {
@@ -2864,6 +2884,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
   TransformationRoute: TransformationRoute,
+  WelcomeRoute: WelcomeRoute,
   WhyApexRoute: WhyApexRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:

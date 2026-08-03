@@ -13,7 +13,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, shortDate } from "@/lib/owner-console";
+import { PROSPECT_STATUSES, shortDate } from "@/lib/owner-console";
 import { closeLikelihood, likelihoodTone } from "@/lib/prospect-likelihood";
 
 export const Route = createFileRoute("/_authenticated/admin/prospects_/$id")({

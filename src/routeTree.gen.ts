@@ -96,6 +96,7 @@ import { Route as AuthenticatedAdminFeatureFlagsRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminExecutiveRouteImport } from './routes/_authenticated/admin/executive'
 import { Route as AuthenticatedAdminEmailsRouteImport } from './routes/_authenticated/admin/emails'
 import { Route as AuthenticatedAdminDesignationsRouteImport } from './routes/_authenticated/admin/designations'
+import { Route as AuthenticatedAdminComingSoonRouteImport } from './routes/_authenticated/admin/coming-soon'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
 import { Route as AuthenticatedAdminAutomationRunsRouteImport } from './routes/_authenticated/admin/automation-runs'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin/audit-logs'
@@ -600,6 +601,12 @@ const AuthenticatedAdminDesignationsRoute =
     path: '/designations',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminComingSoonRoute =
+  AuthenticatedAdminComingSoonRouteImport.update({
+    id: '/coming-soon',
+    path: '/coming-soon',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminCaseStudiesRoute =
   AuthenticatedAdminCaseStudiesRouteImport.update({
     id: '/case-studies',
@@ -857,6 +864,7 @@ export interface FileRoutesByFullPath {
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/coming-soon': typeof AuthenticatedAdminComingSoonRoute
   '/admin/designations': typeof AuthenticatedAdminDesignationsRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
@@ -974,6 +982,7 @@ export interface FileRoutesByTo {
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/admin/coming-soon': typeof AuthenticatedAdminComingSoonRoute
   '/admin/designations': typeof AuthenticatedAdminDesignationsRoute
   '/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/admin/executive': typeof AuthenticatedAdminExecutiveRoute
@@ -1097,6 +1106,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
+  '/_authenticated/admin/coming-soon': typeof AuthenticatedAdminComingSoonRoute
   '/_authenticated/admin/designations': typeof AuthenticatedAdminDesignationsRoute
   '/_authenticated/admin/emails': typeof AuthenticatedAdminEmailsRoute
   '/_authenticated/admin/executive': typeof AuthenticatedAdminExecutiveRoute
@@ -1220,6 +1230,7 @@ export interface FileRouteTypes {
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
+    | '/admin/coming-soon'
     | '/admin/designations'
     | '/admin/emails'
     | '/admin/executive'
@@ -1337,6 +1348,7 @@ export interface FileRouteTypes {
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
+    | '/admin/coming-soon'
     | '/admin/designations'
     | '/admin/emails'
     | '/admin/executive'
@@ -1459,6 +1471,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/automation-runs'
     | '/_authenticated/admin/case-studies'
+    | '/_authenticated/admin/coming-soon'
     | '/_authenticated/admin/designations'
     | '/_authenticated/admin/emails'
     | '/_authenticated/admin/executive'
@@ -2191,6 +2204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminDesignationsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/coming-soon': {
+      id: '/_authenticated/admin/coming-soon'
+      path: '/coming-soon'
+      fullPath: '/admin/coming-soon'
+      preLoaderRoute: typeof AuthenticatedAdminComingSoonRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/case-studies': {
       id: '/_authenticated/admin/case-studies'
       path: '/case-studies'
@@ -2430,6 +2450,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
   AuthenticatedAdminAutomationRunsRoute: typeof AuthenticatedAdminAutomationRunsRoute
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
+  AuthenticatedAdminComingSoonRoute: typeof AuthenticatedAdminComingSoonRoute
   AuthenticatedAdminDesignationsRoute: typeof AuthenticatedAdminDesignationsRoute
   AuthenticatedAdminEmailsRoute: typeof AuthenticatedAdminEmailsRoute
   AuthenticatedAdminExecutiveRoute: typeof AuthenticatedAdminExecutiveRoute
@@ -2480,6 +2501,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminAutomationRunsRoute:
       AuthenticatedAdminAutomationRunsRoute,
     AuthenticatedAdminCaseStudiesRoute: AuthenticatedAdminCaseStudiesRoute,
+    AuthenticatedAdminComingSoonRoute: AuthenticatedAdminComingSoonRoute,
     AuthenticatedAdminDesignationsRoute: AuthenticatedAdminDesignationsRoute,
     AuthenticatedAdminEmailsRoute: AuthenticatedAdminEmailsRoute,
     AuthenticatedAdminExecutiveRoute: AuthenticatedAdminExecutiveRoute,

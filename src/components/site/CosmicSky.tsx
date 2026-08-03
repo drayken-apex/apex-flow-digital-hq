@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Expand, Minimize2, Sparkles, Telescope, X } from "lucide-react";
+import { CLASS_LABEL, starInfo, type StarInfo } from "@/lib/star-atlas";
+import { StarPortrait } from "@/components/site/StarPortrait";
 
 /**
  * CosmicSky — a cinematic, fully interactive sky that lives behind the entire
@@ -1144,7 +1146,7 @@ export function CosmicSky() {
                   <button
                     key={s.n}
                     type="button"
-                    onClick={() => setActiveStar(s.n)}
+                    onClick={() => setActiveStar(activeStar === s.n ? null : s.n)}
                     className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition-colors ${
                       activeStar === s.n
                         ? "border-primary/60 bg-primary/15 text-silver-bright"
@@ -1155,10 +1157,62 @@ export function CosmicSky() {
                   </button>
                 ))}
               </div>
+
+              {/* Per-star record: rendered portrait + description */}
+              {activeStar && starInfo(activeStar) && (
+                <StarRecord name={activeStar} info={starInfo(activeStar)!} />
+              )}
+
             </div>
           </div>
         </div>
       )}
     </>
+  );
+}
+
+/**
+ * StarRecord — the per-star card inside the constellation panel: a rendered
+ * portrait of that exact star plus its physical data and description.
+ */
+function StarRecord({ name, info }: { name: string; info: StarInfo }) {
+  return (
+    <div className="mt-5 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+      <div className="flex gap-4">
+        <StarPortrait star={info} size={112} />
+        <div className="min-w-0">
+          <div className="text-[10px] uppercase tracking-[0.22em] text-primary">{info.bayer}</div>
+          <h4 className="mt-1 truncate text-lg font-semibold text-silver-bright">{name}</h4>
+          <div className="mt-1 text-xs text-silver-dim">{info.type}</div>
+          <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px]">
+            <div className="flex justify-between gap-2">
+              <dt className="text-silver-dim">Class</dt>
+              <dd className="text-silver-bright">{CLASS_LABEL[info.cls].split(" — ")[0].replace("Class ", "")}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-silver-dim">Temp</dt>
+              <dd className="text-silver-bright">{info.kelvin.toLocaleString()} K</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-silver-dim">Distance</dt>
+              <dd className="text-silver-bright">{info.ly.toLocaleString()} ly</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-silver-dim">Radius</dt>
+              <dd className="text-silver-bright">{info.radius}&nbsp;R☉</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-silver-dim">Magnitude</dt>
+              <dd className="text-silver-bright">{info.mag}</dd>
+            </div>
+            <div className="flex justify-between gap-2">
+              <dt className="text-silver-dim">Colour</dt>
+              <dd className="truncate text-silver-bright">{CLASS_LABEL[info.cls].split(" — ")[1]}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      <p className="mt-3 text-sm leading-relaxed text-silver-dim">{info.desc}</p>
+    </div>
   );
 }

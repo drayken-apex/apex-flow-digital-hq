@@ -1223,6 +1223,7 @@ export function CosmicSky() {
         immersiveRef.current ? (i === 1 ? 1 : 0.25) : sectorWeight(i, sp),
       );
       const dom = immersiveRef.current ? 1 : sectorAt(sp);
+      (window as any).__sky = { sp, progress, dom };
       accent = SECTORS[dom]?.accent ?? accent;
 
       const universe = smoothstep(0.38, 0.96, sp);

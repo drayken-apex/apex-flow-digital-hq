@@ -129,7 +129,7 @@
     linear-gradient(180deg, oklch(0.10 0.008 252) 0%, oklch(0.06 0.005 252) 100%);
   --gradient-blue: linear-gradient(135deg, oklch(0.55 0.22 252), oklch(0.70 0.20 240));
   --gradient-blue-soft: linear-gradient(135deg, oklch(0.62 0.215 252 / 0.18), oklch(0.74 0.20 248 / 0.06));
-  --gradient-silver: linear-gradient(180deg, oklch(0.97 0.004 250) 0%, oklch(0.74 0.008 250) 100%);
+  --gradient-silver: linear-gradient(180deg, #fbfcfe 0%, #b6bcc6 100%);
   --gradient-card: linear-gradient(180deg, oklch(0.14 0.010 252) 0%, oklch(0.10 0.008 252) 100%);
   --gradient-border: linear-gradient(135deg, oklch(0.62 0.215 252 / 0.55), oklch(1 0 0 / 0.06) 45%, oklch(0.62 0.215 252 / 0.35));
 
@@ -504,11 +504,11 @@
 @utility text-chrome {
   background-image: linear-gradient(
     100deg,
-    oklch(0.72 0.006 250) 0%,
-    oklch(0.99 0.003 250) 28%,
-    oklch(0.80 0.05 248) 44%,
-    oklch(0.99 0.003 250) 58%,
-    oklch(0.70 0.006 250) 100%
+    #b9c0ca 0%,
+    #ffffff 26%,
+    #cfe2ff 44%,
+    #ffffff 58%,
+    #b3bac4 100%
   );
   background-size: 220% 100%;
   background-clip: text;

@@ -107,12 +107,36 @@ export function SiteFooter() {
   }
 
   return (
-    <footer className="relative mt-32 border-t border-white/[0.06] bg-[oklch(0.06_0.006_252)]">
+    <footer className="relative mt-32 overflow-hidden border-t border-white/[0.06] bg-[oklch(0.06_0.006_252)]">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 -top-px h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
+        className="pointer-events-none absolute inset-x-0 -top-px h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, oklch(0.62 0.215 252 / 0.55) 25%, oklch(0.96 0.004 250 / 0.7) 50%, oklch(0.55 0.19 292 / 0.5) 75%, transparent)",
+        }}
       />
-      <div className="container-page py-16 md:py-20">
+      {/* Monogram watermark — embossed into the base of the page */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-24 right-[-2rem] select-none font-display text-[16rem] font-semibold leading-none text-white/[0.018] md:text-[22rem]"
+      >
+        AF
+      </div>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-64 opacity-70"
+        style={{
+          background:
+            "radial-gradient(60% 100% at 50% 0%, oklch(0.62 0.215 252 / 0.10), transparent 72%)",
+        }}
+      />
+      <div className="container-page relative py-16 md:py-20">
+        <div className="mb-12 flex items-center gap-4">
+          <span className="numeral">EST. BRANSON · MISSOURI</span>
+          <span aria-hidden className="h-px flex-1 rule-ornament" />
+          <span className="engraved hidden sm:inline">Colophon</span>
+        </div>
         <div className="grid gap-12 lg:grid-cols-[1.2fr_3fr]">
           <div className="space-y-6">
             <Logo />
@@ -144,19 +168,28 @@ export function SiteFooter() {
           </div>
 
           <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-5">
-            {cols.map((col) => (
+            {cols.map((col, ci) => (
               <div key={col.title}>
-                <div className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-silver-bright">
-                  {col.title}
+                <div className="mb-4 flex items-baseline gap-2">
+                  <span className="numeral">{String(ci + 1).padStart(2, "0")}</span>
+                  <span className="engraved text-silver">{col.title}</span>
                 </div>
+                <div
+                  aria-hidden
+                  className="mb-4 h-px w-full max-w-[7rem] bg-[linear-gradient(90deg,oklch(0.62_0.215_252_/_0.6),transparent)]"
+                />
                 <ul className="space-y-2.5">
                   {col.links.map((l) => (
                     <li key={`${col.title}-${l.label}`}>
                       <Link
                         to={l.to}
                         hash={l.hash}
-                        className="text-sm text-silver-dim transition-colors hover:text-silver-bright"
+                        className="group inline-flex items-center gap-2 text-sm text-silver-dim transition-colors hover:text-silver-bright"
                       >
+                        <span
+                          aria-hidden
+                          className="h-px w-0 bg-primary/80 transition-all duration-300 group-hover:w-3"
+                        />
                         {l.label}
                       </Link>
                     </li>
@@ -167,16 +200,19 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="my-12 hairline" />
+        <div className="my-12 rule-ornament" />
 
         <div className="flex flex-col items-start justify-between gap-4 text-xs text-silver-dim md:flex-row md:items-center">
           <p>
             © {new Date().getFullYear()} Apex Flow Solutions LLC. A Missouri
             Limited Liability Company · LC014751477. All rights reserved.
           </p>
-          <p className="flex items-center gap-2">
-            <span className="inline-block h-1.5 w-1.5 animate-pulse-glow rounded-full bg-primary" />
-            Systems operational
+          <p className="flex items-center gap-4">
+            <span className="numeral">{APP_VERSION}</span>
+            <span className="flex items-center gap-2">
+              <span className="inline-block h-1.5 w-1.5 animate-pulse-glow rounded-full bg-primary" />
+              Systems operational
+            </span>
           </p>
         </div>
       </div>

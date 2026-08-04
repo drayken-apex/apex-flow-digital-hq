@@ -524,7 +524,7 @@ const SECTORS: Sector[] = [
     id: "circumpolar",
     index: "I",
     name: "Circumpolar Reach",
-    region: "Ursa Major · Cassiopeia",
+    region: "Ursa Major · Cassiopeia · Cepheus",
     accent: "150, 190, 255",
     clouds: [
       { c: "70, 110, 210", n: 8, a: 0.16 },
@@ -542,7 +542,7 @@ const SECTORS: Sector[] = [
     id: "summer-triangle",
     index: "II",
     name: "Summer Triangle",
-    region: "Lyra · Cygnus",
+    region: "Lyra · Cygnus · Aquila",
     accent: "170, 226, 255",
     clouds: [
       { c: "26, 132, 168", n: 7, a: 0.15 },
@@ -560,7 +560,7 @@ const SECTORS: Sector[] = [
     id: "winter-gate",
     index: "III",
     name: "Winter Gate",
-    region: "Orion · Draco",
+    region: "Orion · Taurus · Canis Major",
     accent: "255, 196, 206",
     clouds: [
       { c: "196, 86, 128", n: 6, a: 0.13 },
@@ -578,7 +578,7 @@ const SECTORS: Sector[] = [
     id: "galactic-core",
     index: "IV",
     name: "Galactic Core",
-    region: "Scorpius · Sagittarius edge",
+    region: "Scorpius · Sagittarius",
     accent: "255, 214, 168",
     clouds: [
       { c: "214, 132, 74", n: 6, a: 0.14 },

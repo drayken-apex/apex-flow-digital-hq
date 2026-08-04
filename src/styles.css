@@ -585,11 +585,11 @@
 @utility text-platinum {
   background-image: linear-gradient(
     168deg,
-    oklch(1 0 0) 0%,
-    oklch(0.985 0.003 250) 30%,
-    oklch(1 0 0) 48%,
-    oklch(0.945 0.006 250) 70%,
-    oklch(0.995 0.003 250) 100%
+    #ffffff 0%,
+    #f2f5f9 28%,
+    #ffffff 47%,
+    #d9dee6 70%,
+    #fbfcfe 100%
   );
   background-clip: text;
   -webkit-background-clip: text;

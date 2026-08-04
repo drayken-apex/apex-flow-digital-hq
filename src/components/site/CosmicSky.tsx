@@ -1207,14 +1207,13 @@ export function CosmicSky() {
     let prevTime = performance.now();
 
     const frame = (time: number) => {
-      (window as any).__frames = ((window as any).__frames ?? 0) + 1;
       if (!running) return;
       const dt = Math.min(0.05, (time - prevTime) / 1000);
       prevTime = time;
       clock += dt;
 
       readProgress();
-      sp += (progress - sp) * 0.055;
+      sp += (progress - sp) * 0.075;
       pointer.x += (pointer.tx - pointer.x) * 0.045;
       pointer.y += (pointer.ty - pointer.y) * 0.045;
 
@@ -1224,7 +1223,6 @@ export function CosmicSky() {
         immersiveRef.current ? (i === 1 ? 1 : 0.25) : sectorWeight(i, sp),
       );
       const dom = immersiveRef.current ? 1 : sectorAt(sp);
-      (window as any).__sky = { sp, progress, dom };
       accent = SECTORS[dom]?.accent ?? accent;
 
       const universe = smoothstep(0.38, 0.96, sp);

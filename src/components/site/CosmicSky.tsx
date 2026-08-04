@@ -1207,6 +1207,7 @@ export function CosmicSky() {
     let prevTime = performance.now();
 
     const frame = (time: number) => {
+      (window as any).__frames = ((window as any).__frames ?? 0) + 1;
       if (!running) return;
       const dt = Math.min(0.05, (time - prevTime) / 1000);
       prevTime = time;

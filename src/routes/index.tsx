@@ -137,24 +137,43 @@ function Home() {
         <div className="container-page relative pt-20 pb-20 md:pt-28 md:pb-28 lg:pt-32">
           <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
             <div className="animate-float-up">
-              <div className="chip mb-6 inline-flex">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
-                The operational intelligence platform
+              <div className="mb-7 flex items-center gap-4">
+                <span className="chip case-platinum inline-flex">
+                  <span className="inline-block h-1.5 w-1.5 rounded-full bg-primary animate-pulse-glow" />
+                  The operational intelligence platform
+                </span>
+                <span aria-hidden className="hidden h-px flex-1 seam sm:block" />
               </div>
-              <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-silver-bright md:text-6xl lg:text-[4.25rem]">
-                Run your entire organization from{" "}
-                <span className="text-gradient-blue">one intelligent platform.</span>
+
+              <div className="engraved mb-4">Est. Missouri · Operating since 2024</div>
+
+              <h1 className="text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.03em] md:text-6xl lg:text-[4.5rem]">
+                <span className="block text-platinum">Run your entire</span>
+                <span className="block text-platinum">organization from</span>
+                <span className="relative block text-gradient-blue">
+                  one intelligent platform.
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute -bottom-2 left-0 h-[2px] w-[62%]"
+                    style={{
+                      background:
+                        "linear-gradient(90deg, oklch(0.74 0.20 248 / 0.95), oklch(0.96 0.004 250 / 0.6) 55%, transparent)",
+                      boxShadow: "0 0 22px oklch(0.62 0.215 252 / 0.75)",
+                    }}
+                  />
+                </span>
               </h1>
-              <p className="mt-6 text-pretty text-lg leading-relaxed text-silver-dim md:text-xl">
-                Most organizations run their business on six vendors that don't
-                fully talk to each other — a CRM, a website platform, a
-                scheduler, an email tool, a phone system, and a productivity
-                suite. Six logins, six invoices, six roadmaps, and a team
-                stitching the data by hand. Apex is one connected operating
-                platform underneath all of it — replacing what overlaps,
-                integrating what stays, so your team runs the work in one
-                place instead of managing tools.
+
+              <p className="mt-8 max-w-xl text-pretty text-base leading-[1.85] text-silver-dim md:text-lg">
+                Most organizations run on six vendors that don't fully talk to
+                each other — a CRM, a website platform, a scheduler, an email
+                tool, a phone system, and a productivity suite. Six logins, six
+                invoices, six roadmaps, and a team stitching the data by hand.
+                Apex is one connected operating platform underneath all of it:
+                replacing what overlaps, integrating what stays, so your team
+                runs the work instead of managing tools.
               </p>
+
               <div className="mt-10 flex flex-wrap items-center gap-3">
                 <CTAButton to="/contact">Build Your Platform</CTAButton>
                 <CTAButton to="/capabilities" variant="ghost">
@@ -162,15 +181,17 @@ function Home() {
                 </CTAButton>
               </div>
 
-              <div className="mt-10 grid grid-cols-3 gap-6 border-t border-white/[0.06] pt-6 max-w-md">
+              <div className="mt-12 grid max-w-xl grid-cols-3 gap-3">
                 {[
-                  { n: "1", l: "Platform, one login" },
-                  { n: "10+", l: "Modules, one roadmap" },
+                  { n: "1", l: "Platform · one login" },
+                  { n: "10+", l: "Modules · one roadmap" },
                   { n: "24/7", l: "Always answering" },
                 ].map((s) => (
-                  <div key={s.l}>
-                    <div className="font-display text-2xl font-semibold text-silver-bright">{s.n}</div>
-                    <div className="mt-1 text-xs uppercase tracking-[0.14em] text-silver-dim">{s.l}</div>
+                  <div key={s.l} className="plinth">
+                    <div className="font-display text-3xl font-semibold leading-none text-platinum">
+                      {s.n}
+                    </div>
+                    <div className="engraved mt-3 leading-relaxed">{s.l}</div>
                   </div>
                 ))}
               </div>
@@ -180,6 +201,32 @@ function Home() {
               <div aria-hidden className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-primary/10 blur-3xl" />
               <EcosystemDiagram variant="compact" className="relative" />
             </div>
+          </div>
+        </div>
+
+        {/* Credential rail — a slow, quiet statement of scope */}
+        <div className="relative border-y border-white/[0.06] bg-white/[0.012] py-4 backdrop-blur-sm">
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-background to-transparent z-10" />
+          <div aria-hidden className="pointer-events-none absolute inset-y-0 right-0 w-32 bg-gradient-to-l from-background to-transparent z-10" />
+          <div className="rail-track">
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex shrink-0 items-center">
+                {[
+                  "Owned source code",
+                  "Role-based access · audit logged",
+                  "Encrypted in transit & at rest",
+                  "Quarterly platform improvement",
+                  "No exit fees · full data portability",
+                  "One accountable engineering team",
+                  "Managed cloud infrastructure",
+                ].map((t) => (
+                  <span key={dup + t} className="flex items-center">
+                    <span className="engraved whitespace-nowrap px-8">{t}</span>
+                    <span aria-hidden className="h-1 w-1 rounded-full bg-primary/60" />
+                  </span>
+                ))}
+              </div>
+            ))}
           </div>
         </div>
       </section>

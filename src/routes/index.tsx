@@ -242,7 +242,7 @@ function Home() {
           {industries.map((i) => (
             <div
               key={i.name}
-              className="group flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.015] px-4 py-3.5 transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary/[0.04]"
+              className="group flex items-center gap-3 rounded-xl case-platinum spec-sheen px-4 py-3.5 transition-all duration-500 hover:-translate-y-0.5 hover:border-primary/30"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.02] text-primary transition-colors group-hover:border-primary/40 group-hover:bg-primary/10">
                 <i.icon className="h-4 w-4" />
@@ -268,7 +268,7 @@ function Home() {
             { icon: ShieldCheck, title: "Engineered as one system, not glued together", body: "Shared identity, shared data, and shared automation across every module. No brittle Zaps between vendors, no duplicate customer records, no finger-pointing when something breaks — one team owns the whole platform." },
             { icon: Sparkles, title: "A partner, not another vendor", body: "One accountable team owns the platform, from Discovery through year three. Quarterly improvement is included — your system gets sharper each cycle instead of drifting between renewal negotiations." },
           ].map((b) => (
-            <div key={b.title} className="rounded-2xl surface-card surface-card-hover p-7">
+            <div key={b.title} className="rounded-2xl glass-panel spec-sheen surface-card-hover p-8">
               <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
                 <b.icon className="h-5 w-5" />
               </div>
@@ -298,7 +298,7 @@ function Home() {
             <Link
               key={c.name}
               to="/capabilities"
-              className="group relative overflow-hidden rounded-2xl surface-card surface-card-hover p-7"
+              className="group relative overflow-hidden rounded-2xl glass-panel spec-sheen surface-card-hover p-8"
             >
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
                 <c.icon className="h-5 w-5" />

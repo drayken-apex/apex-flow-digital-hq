@@ -72,27 +72,38 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "border-b border-white/[0.06] bg-background/80 backdrop-blur-xl"
+          ? "border-b border-white/[0.07] bg-background/70 backdrop-blur-2xl shadow-[0_18px_40px_-30px_oklch(0_0_0_/_0.95)]"
           : "border-b border-transparent"
       }`}
     >
+      {scrolled && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent, oklch(0.62 0.215 252 / 0.5) 30%, oklch(0.96 0.004 250 / 0.5) 50%, oklch(0.62 0.215 252 / 0.5) 70%, transparent)",
+          }}
+        />
+      )}
       <div className="container-page flex h-16 items-center justify-between md:h-20">
         <Logo />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
           {primary.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-md px-3 py-2 text-sm font-medium text-silver/80 transition-colors hover:text-silver-bright"
+              className="nav-rule rounded-md px-3 py-2 text-[0.8125rem] font-medium tracking-[0.02em] text-silver/75 transition-colors hover:text-silver-bright"
               activeProps={{ className: "text-silver-bright" }}
             >
               {item.label}
             </Link>
           ))}
         </nav>
+
 
         <div className="hidden items-center gap-2 lg:flex">
           {isAuthenticated ? (
@@ -176,11 +187,19 @@ export function SiteHeader() {
           )}
           <Link
             to={isConsole ? (isPlatformOwner ? "/admin/permissions" : "/admin/leads") : "/contact"}
-            className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all duration-300 hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
+            className="group relative isolate inline-flex items-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7),inset_0_1px_0_0_oklch(1_0_0_/_0.25)] transition-all duration-300 [background:linear-gradient(135deg,oklch(0.72_0.20_244),oklch(0.56_0.215_256))] hover:shadow-[0_0_46px_-6px_oklch(0.62_0.215_252_/_0.95),inset_0_1px_0_0_oklch(1_0_0_/_0.3)] hover:-translate-y-0.5"
           >
-            {isConsole ? (isPlatformOwner ? "Owner Controls" : "Work the Pipeline") : "Build Your Platform"}
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-700 ease-out group-hover:translate-x-full"
+              style={{ background: "linear-gradient(100deg, transparent, oklch(1 0 0 / 0.4) 50%, transparent)" }}
+            />
+            <span className="relative z-10 inline-flex items-center gap-2">
+              {isConsole ? (isPlatformOwner ? "Owner Controls" : "Work the Pipeline") : "Build Your Platform"}
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
           </Link>
+
 
         </div>
 

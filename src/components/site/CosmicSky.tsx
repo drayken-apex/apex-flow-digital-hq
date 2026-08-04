@@ -397,6 +397,15 @@ export function CosmicSky() {
     [activeId],
   );
 
+  const field = SECTORS[sector] ?? SECTORS[0]!;
+
+  const gotoSector = useCallback((i: number) => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (max <= 0) return;
+    const centre = ((i + 0.5) / SECTORS.length) * max;
+    window.scrollTo({ top: centre, behavior: "smooth" });
+  }, []);
+
   const openConstellation = useCallback((cid: string, starName?: string) => {
     setActiveId((cur) => (cur === cid && !starName ? null : cid));
     setActiveStar(starName ?? null);
@@ -1341,6 +1350,37 @@ export function CosmicSky() {
         )}
       </div>
 
+      {/* Field readout — updates as the sky walks between star systems */}
+      <div
+        className={`pointer-events-none fixed bottom-5 left-4 hidden md:block ${
+          immersive ? "z-50" : "z-30"
+        }`}
+      >
+        <div className="rounded-xl border border-white/10 bg-[oklch(0.11_0.012_252/0.6)] px-4 py-2.5 backdrop-blur-2xl">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[9px] uppercase tracking-[0.3em] text-primary">
+              Field {field.index}
+            </span>
+            <span className="text-[11px] font-medium tracking-tight text-silver-bright">
+              {field.name}
+            </span>
+          </div>
+          <div className="mt-1 text-[9px] uppercase tracking-[0.2em] text-silver-dim">
+            {field.region}
+          </div>
+          <div className="mt-2 flex gap-1">
+            {SECTORS.map((sc, i) => (
+              <span
+                key={sc.id}
+                className={`h-px w-6 transition-all duration-500 ${
+                  i === sector ? "bg-primary" : "bg-white/15"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* Observatory HUD */}
       <div className={`fixed right-4 bottom-4 flex flex-col items-end gap-2 ${immersive ? "z-50" : "z-30"}`}>
         {hudOpen && (
@@ -1353,8 +1393,12 @@ export function CosmicSky() {
                   Observatory
                 </div>
                 <h4 className="mt-1 text-base font-semibold tracking-tight text-silver-bright">
-                  Andromeda <span className="text-silver-dim">· M31</span>
+                  {field.name}{" "}
+                  <span className="text-silver-dim">· Field {field.index}</span>
                 </h4>
+                <p className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-silver-dim">
+                  {field.region}
+                </p>
               </div>
               <button
                 type="button"
@@ -1367,17 +1411,37 @@ export function CosmicSky() {
             </div>
 
             <dl className="mt-4 grid grid-cols-3 gap-px bg-white/[0.06] px-px">
-              {[
-                ["Distance", "2.54 Mly"],
-                ["Diameter", "152k ly"],
-                ["Inclination", "77°"],
-              ].map(([k, v]) => (
+              {field.stats.map(([k, v]) => (
                 <div key={k} className="bg-[oklch(0.11_0.012_252/0.9)] px-3 py-3 text-center">
                   <dt className="text-[8px] uppercase tracking-[0.18em] text-silver-dim">{k}</dt>
                   <dd className="mt-1 text-[11px] font-medium text-silver-bright">{v}</dd>
                 </div>
               ))}
             </dl>
+
+            <div className="px-5 pt-4">
+              <div className="text-[9px] uppercase tracking-[0.24em] text-silver-dim">
+                Sky sectors
+              </div>
+              <div className="mt-2.5 grid grid-cols-4 gap-1.5">
+                {SECTORS.map((sc, i) => (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    onClick={() => gotoSector(i)}
+                    title={`${sc.name} — ${sc.region}`}
+                    className={`rounded-lg border px-1 py-1.5 text-[10px] font-semibold tracking-[0.14em] transition-all duration-300 ${
+                      i === sector
+                        ? "border-primary/60 bg-primary/15 text-silver-bright shadow-[0_0_22px_-8px_oklch(0.62_0.215_252/0.9)]"
+                        : "border-white/10 bg-white/[0.02] text-silver-dim hover:border-primary/40 hover:text-silver-bright"
+                    }`}
+                  >
+                    {sc.index}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2.5 text-[11px] leading-relaxed text-silver-dim">{field.note}</p>
+            </div>
 
             <div className="px-5 py-4">
               <div className="text-[9px] uppercase tracking-[0.24em] text-silver-dim">
@@ -1392,7 +1456,9 @@ export function CosmicSky() {
                     className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition-all duration-300 ${
                       activeId === c.id
                         ? "border-primary/60 bg-primary/15 text-silver-bright shadow-[0_0_22px_-8px_oklch(0.62_0.215_252/0.9)]"
-                        : "border-white/10 bg-white/[0.02] text-silver-dim hover:border-primary/40 hover:text-silver-bright"
+                        : c.sector === sector
+                          ? "border-primary/25 bg-white/[0.04] text-silver hover:border-primary/40 hover:text-silver-bright"
+                          : "border-white/10 bg-white/[0.02] text-silver-dim/70 hover:border-primary/40 hover:text-silver-bright"
                     }`}
                   >
                     {c.name}

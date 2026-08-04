@@ -155,34 +155,63 @@ export function SectionHeader({
   title,
   description,
   align = "left",
+  index,
 }: {
   eyebrow?: string;
   title: ReactNode;
   description?: ReactNode;
   align?: "left" | "center";
+  index?: number;
 }) {
-  const alignCls = align === "center" ? "text-center mx-auto" : "";
+  const centered = align === "center";
+  const alignCls = centered ? "text-center mx-auto" : "";
   return (
-    <div className={`max-w-3xl ${alignCls}`}>
-      {eyebrow && (
-        <div
-          className={`chip-blue mb-5 ${align === "center" ? "mx-auto" : ""}`}
-        >
-          <span className="inline-flex h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_10px_2px_oklch(0.62_0.215_252_/_0.8)]" />
-          {eyebrow}
-        </div>
-      )}
-      <h2 className="text-balance text-3xl font-semibold tracking-tight text-chrome md:text-5xl">
+    <div className={`max-w-3xl ${alignCls} ${centered ? "" : "index-rail"}`}>
+      <div
+        className={`mb-5 flex items-center gap-3 ${centered ? "justify-center" : ""}`}
+      >
+        {typeof index === "number" && (
+          <span className="numeral">
+            {String(index).padStart(2, "0")}
+          </span>
+        )}
+        {eyebrow && (
+          <span className="chip-blue">
+            <span className="inline-flex h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_10px_2px_oklch(0.62_0.215_252_/_0.8)]" />
+            {eyebrow}
+          </span>
+        )}
+      </div>
+      <h2 className="text-balance text-3xl font-semibold tracking-tight text-platinum md:text-5xl [text-shadow:0_1px_0_oklch(0_0_0_/_0.55)]">
         {title}
       </h2>
       <div
         aria-hidden
-        className={`mt-5 h-px w-24 ${align === "center" ? "mx-auto" : ""}`}
-        style={{
-          background:
-            "linear-gradient(90deg, oklch(0.62 0.215 252 / 0.9), oklch(0.96 0.004 250 / 0.5), transparent)",
-        }}
-      />
+        className={`mt-5 flex items-center gap-2 ${centered ? "justify-center" : ""}`}
+      >
+        <span
+          className="h-px w-16"
+          style={{
+            background:
+              "linear-gradient(90deg, oklch(0.62 0.215 252 / 0.95), oklch(0.96 0.004 250 / 0.55))",
+          }}
+        />
+        <span
+          className="h-[5px] w-[5px] rotate-45"
+          style={{
+            background:
+              "linear-gradient(135deg, oklch(0.96 0.004 250), oklch(0.62 0.215 252))",
+            boxShadow: "0 0 12px 1px oklch(0.62 0.215 252 / 0.55)",
+          }}
+        />
+        <span
+          className="h-px w-24"
+          style={{
+            background:
+              "linear-gradient(90deg, oklch(0.96 0.004 250 / 0.35), transparent)",
+          }}
+        />
+      </div>
       {description && (
         <p className="mt-5 text-pretty text-lg leading-relaxed text-silver-dim">
           {description}

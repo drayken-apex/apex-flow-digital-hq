@@ -586,10 +586,10 @@
   background-image: linear-gradient(
     168deg,
     oklch(1 0 0) 0%,
-    oklch(0.96 0.003 250) 32%,
-    oklch(1 0 0) 50%,
-    oklch(0.90 0.005 250) 72%,
-    oklch(0.99 0.003 250) 100%
+    oklch(0.985 0.003 250) 30%,
+    oklch(1 0 0) 48%,
+    oklch(0.945 0.006 250) 70%,
+    oklch(0.995 0.003 250) 100%
   );
   background-clip: text;
   -webkit-background-clip: text;

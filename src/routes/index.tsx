@@ -147,9 +147,9 @@ function Home() {
 
               <div className="engraved mb-4">Est. Missouri · Operating since 2024</div>
 
-              <h1 className="text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.03em] md:text-6xl lg:text-[4.5rem]">
-                <span className="block text-platinum">Run your entire</span>
-                <span className="block text-platinum">organization from</span>
+              <h1 className="text-platinum text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.03em] md:text-6xl lg:text-[4.5rem]">
+                <span className="block">Run your entire</span>
+                <span className="block">organization from</span>
                 <span className="relative block text-gradient-blue">
                   one intelligent platform.
                   <span

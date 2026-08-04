@@ -1683,3 +1683,192 @@ p { text-wrap: pretty; }
   .disclosure-shell { transition: none; }
   .disclosure-shell > div > div { transition: none; opacity: 1; transform: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   EXPERIENCE ENGINE LAYER — instruments the visitor operates.
+   See docs/apex-experience-engine.md. Behaviour, not new surfaces:
+   every value below is sourced from the design language above.
+   ══════════════════════════════════════════════════════════════════ */
+
+@keyframes apex-beat-in {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: blur(0); }
+}
+
+@keyframes apex-engine-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 oklch(0.62 0.215 252 / 0.55); }
+  50%      { box-shadow: 0 0 22px 3px oklch(0.62 0.215 252 / 0.55); }
+}
+
+/* --- Command controls ------------------------------------------------ */
+@utility apex-engine-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  border: 1px solid oklch(0.62 0.215 252 / 0.35);
+  background:
+    linear-gradient(180deg, oklch(0.62 0.215 252 / 0.16), oklch(0.62 0.215 252 / 0.06));
+  font-family: var(--font-mono, ui-monospace), monospace;
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: oklch(0.96 0.004 250);
+  transition: transform 180ms cubic-bezier(0.16, 0.84, 0.44, 1),
+    border-color 180ms cubic-bezier(0.16, 0.84, 0.44, 1),
+    box-shadow 180ms cubic-bezier(0.16, 0.84, 0.44, 1);
+  &:hover:not(:disabled) {
+    border-color: oklch(0.62 0.215 252 / 0.6);
+    box-shadow: 0 0 30px -12px oklch(0.62 0.215 252 / 0.8), inset 0 1px 0 0 oklch(1 0 0 / 0.10);
+  }
+  &:active:not(:disabled) { transform: translate3d(0, 1px, 0); }
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px oklch(0.62 0.215 252 / 0.7), 0 0 30px -8px oklch(0.62 0.215 252 / 0.8);
+  }
+  &:disabled { opacity: 0.55; }
+}
+@utility apex-engine-btn-quiet {
+  border-color: var(--apex-line, oklch(1 0 0 / 0.08));
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.05), oklch(1 0 0 / 0.015));
+  color: oklch(0.84 0.008 250);
+}
+
+/* --- The operated stack --------------------------------------------- */
+@utility apex-engine-stack {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+@utility apex-engine-stage {
+  position: relative;
+  padding-left: 1.5rem;
+}
+/* the lit spine — one continuous filament, never a zig-zag */
+@utility apex-engine-spine {
+  position: absolute;
+  left: 0.375rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: oklch(1 0 0 / 0.09);
+  transition: background 320ms cubic-bezier(0.16, 0.84, 0.44, 1);
+}
+.apex-engine-stage[data-passed="true"] > .apex-engine-spine {
+  background: linear-gradient(180deg, oklch(0.62 0.215 252 / 0.75), oklch(0.62 0.215 252 / 0.35));
+  box-shadow: 0 0 12px 0 oklch(0.62 0.215 252 / 0.45);
+}
+@utility apex-engine-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.9rem;
+  min-height: 3.25rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--apex-r-md, 14px);
+  border: 1px solid transparent;
+  text-align: left;
+  transition: border-color 180ms cubic-bezier(0.16, 0.84, 0.44, 1),
+    background 320ms cubic-bezier(0.16, 0.84, 0.44, 1),
+    transform 180ms cubic-bezier(0.16, 0.84, 0.44, 1);
+  &:hover { border-color: oklch(0.62 0.215 252 / 0.28); background: oklch(1 0 0 / 0.022); }
+  &:active { transform: translate3d(0, 1px, 0); }
+  &:focus-visible {
+    outline: none;
+    border-color: oklch(0.62 0.215 252 / 0.7);
+    box-shadow: 0 0 24px -10px oklch(0.62 0.215 252 / 0.9);
+  }
+}
+.apex-engine-stage[data-passed="true"] .apex-engine-row {
+  background: linear-gradient(90deg, oklch(0.62 0.215 252 / 0.07), transparent 78%);
+  border-color: oklch(0.62 0.215 252 / 0.20);
+}
+.apex-engine-stage[data-live="true"] .apex-engine-row {
+  border-color: oklch(0.62 0.215 252 / 0.55);
+  animation: apex-engine-pulse 900ms ease-in-out infinite;
+}
+@utility apex-engine-tick {
+  flex-shrink: 0;
+  font-family: var(--font-mono, ui-monospace), monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: oklch(0.62 0.010 250 / 0.7);
+}
+.apex-engine-stage[data-passed="true"] .apex-engine-tick { color: oklch(0.62 0.215 252 / 0.9); }
+
+/* --- Instrumentation ------------------------------------------------ */
+@utility apex-engine-readout {
+  border-radius: var(--apex-r-md, 14px);
+  border: 1px solid var(--apex-line, oklch(1 0 0 / 0.07));
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.035), oklch(1 0 0 / 0.008));
+  padding: 0.9rem 1rem 1rem;
+  box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.06);
+}
+@utility apex-engine-log {
+  min-height: 11rem;
+  border-radius: var(--apex-r-md, 14px);
+  border: 1px solid var(--apex-line, oklch(1 0 0 / 0.07));
+  background:
+    radial-gradient(120% 70% at 0% 0%, oklch(0.62 0.215 252 / 0.06), transparent 60%),
+    oklch(0.06 0.005 252 / 0.6);
+  padding: 1rem;
+  box-shadow: inset 0 2px 14px 0 oklch(0 0 0 / 0.55);
+}
+@utility apex-engine-log-row {
+  display: grid;
+  grid-template-columns: 3.6rem minmax(0, 6.5rem) minmax(0, 1fr);
+  gap: 0.6rem;
+  font-family: var(--font-mono, ui-monospace), monospace;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  animation: apex-beat-in 320ms cubic-bezier(0.16, 0.84, 0.44, 1) both;
+}
+@utility apex-engine-detail {
+  border-radius: var(--apex-r-md, 14px);
+  border: 1px solid var(--apex-line, oklch(1 0 0 / 0.07));
+  background: linear-gradient(165deg, oklch(1 0 0 / 0.03), oklch(1 0 0 / 0.006));
+  padding: 1.15rem 1.15rem 1.35rem;
+}
+
+/* --- Continuation --------------------------------------------------- */
+@utility apex-engine-beat {
+  display: flex;
+  gap: 1.15rem;
+  padding: 1.35rem 0;
+  border-bottom: 1px solid oklch(1 0 0 / 0.055);
+  &:last-child { border-bottom: 0; }
+}
+@utility apex-engine-sealed {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--apex-r-lg, 18px);
+  border: 1px solid oklch(0.62 0.215 252 / 0.26);
+  background:
+    radial-gradient(110% 90% at 10% 0%, oklch(0.62 0.215 252 / 0.10), transparent 62%),
+    linear-gradient(165deg, oklch(0.15 0.012 252 / 0.85), oklch(0.09 0.006 252 / 0.95));
+  padding: 1.5rem;
+  box-shadow: 0 30px 70px -46px oklch(0 0 0 / 0.95), inset 0 1px 0 0 oklch(1 0 0 / 0.08);
+}
+/* redacted, but never hidden from assistive tech */
+@utility apex-engine-redacted {
+  max-width: 34rem;
+  font-size: 0.9375rem;
+  line-height: 1.75;
+  color: oklch(0.62 0.010 250);
+  filter: blur(5px);
+  opacity: 0.55;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-engine-log-row,
+  .apex-engine-beat { animation: none !important; }
+  .apex-engine-stage[data-live="true"] .apex-engine-row { animation: none; }
+  .apex-engine-row, .apex-engine-spine, .apex-engine-btn { transition: none; }
+}

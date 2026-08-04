@@ -27,6 +27,8 @@ import {
 import { CTAButton, Section, SectionHeader } from "@/components/site/Section";
 import { EcosystemDiagram } from "@/components/site/EcosystemDiagram";
 import { ProofStrip } from "@/components/site/ProofStrip";
+import { SpecPlate, SectorIndex, Ledger, MetricRow, Dossier } from "@/components/site/ApexSystem";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -234,47 +236,38 @@ function Home() {
       {/* INDUSTRIES */}
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
+          index={1}
           eyebrow="Industries we serve"
           title="One platform, calibrated to your sector."
           description="Discovery tailors the modules, language, and workflows to the operational realities of your industry."
         />
-        <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-          {industries.map((i) => (
-            <div
-              key={i.name}
-              className="group flex items-center gap-3 rounded-xl case-platinum spec-sheen px-4 py-3.5 transition-all duration-500 hover:-translate-y-0.5 hover:border-primary/30"
-            >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.02] text-primary transition-colors group-hover:border-primary/40 group-hover:bg-primary/10">
-                <i.icon className="h-4 w-4" />
-              </span>
-              <span className="truncate text-sm font-medium text-silver group-hover:text-silver-bright">
-                {i.name}
-              </span>
-            </div>
-          ))}
+        <div className="mt-14">
+          <SectorIndex items={industries} to="/industries" />
         </div>
       </Section>
 
       {/* APEX THESIS */}
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
+          index={2}
           eyebrow="The Apex thesis"
           title="You don't need another tool. You need the layer that connects the ones you already have."
           description="Every leadership team we meet is paying for a CRM, a website platform, a scheduler, an email tool, a phone system, and a productivity suite — and still stitching data between them by hand. Apex is the operating layer underneath: it replaces the tools that overlap, integrates the ones that stay, and gives your team one place to run the work."
         />
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <div className="mt-14 grid gap-5 md:grid-cols-3">
           {[
-            { icon: Layers, title: "Replace what overlaps, keep what works", body: "Discovery audits your current stack. We migrate off tools Apex replaces — and integrate the ones (Microsoft 365, your ERP, your accounting system) that stay best-in-class. Nothing gets ripped out until the replacement is running." },
-            { icon: ShieldCheck, title: "Engineered as one system, not glued together", body: "Shared identity, shared data, and shared automation across every module. No brittle Zaps between vendors, no duplicate customer records, no finger-pointing when something breaks — one team owns the whole platform." },
-            { icon: Sparkles, title: "A partner, not another vendor", body: "One accountable team owns the platform, from Discovery through year three. Quarterly improvement is included — your system gets sharper each cycle instead of drifting between renewal negotiations." },
-          ].map((b) => (
-            <div key={b.title} className="rounded-2xl glass-panel spec-sheen surface-card-hover p-8">
-              <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
-                <b.icon className="h-5 w-5" />
-              </div>
-              <h3 className="font-display text-lg font-semibold text-silver-bright">{b.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-silver-dim">{b.body}</p>
-            </div>
+            { icon: Layers, title: "Replace what overlaps, keep what works", meta: "Stack audit", body: "Discovery audits your current stack. We migrate off tools Apex replaces — and integrate the ones (Microsoft 365, your ERP, your accounting system) that stay best-in-class. Nothing gets ripped out until the replacement is running." },
+            { icon: ShieldCheck, title: "Engineered as one system, not glued together", meta: "Shared architecture", body: "Shared identity, shared data, and shared automation across every module. No brittle Zaps between vendors, no duplicate customer records, no finger-pointing when something breaks — one team owns the whole platform." },
+            { icon: Sparkles, title: "A partner, not another vendor", meta: "Quarterly cadence", body: "One accountable team owns the platform, from Discovery through year three. Quarterly improvement is included — your system gets sharper each cycle instead of drifting between renewal negotiations." },
+          ].map((b, i) => (
+            <SpecPlate
+              key={b.title}
+              index={i + 1}
+              icon={b.icon}
+              title={b.title}
+              body={b.body}
+              meta={b.meta}
+            />
           ))}
         </div>
       </Section>
@@ -282,33 +275,29 @@ function Home() {
       {/* PLATFORM CAPABILITIES */}
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
+          index={3}
           eyebrow="Platform capabilities"
           title="Six connected modules. One operating system."
           description="Every Apex product runs on the same architecture, identity, and automation layer."
         />
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { icon: PenTool, name: "Digital Presence", body: "Premium websites, SEO, local discovery, landing pages, brand systems, conversion optimization." },
-            { icon: Sparkles, name: "Customer Engagement", body: "AI receptionist, AI phone, SMS, email, live chat, scheduling, review automation." },
-            { icon: Building2, name: "Operations Platform", body: "CRM, workflow automation, scheduling, dispatch, customer portal, team portal, invoicing." },
-            { icon: Search, name: "Business Intelligence", body: "Executive dashboards, revenue analytics, KPIs, forecasting, AI decision support, reporting." },
-            { icon: Cpu, name: "Engineering", body: "Custom software, AI systems, API integrations, internal platforms, mobile apps, automation engines." },
-            { icon: ShieldCheck, name: "Infrastructure", body: "Cloud hosting, security, monitoring, identity, backups, disaster recovery, managed infra." },
-          ].map((c) => (
-            <Link
+            { icon: PenTool, name: "Digital Presence", meta: "Module 01", body: "Premium websites, SEO, local discovery, landing pages, brand systems, conversion optimization." },
+            { icon: Sparkles, name: "Customer Engagement", meta: "Module 02", body: "AI receptionist, AI phone, SMS, email, live chat, scheduling, review automation." },
+            { icon: Building2, name: "Operations Platform", meta: "Module 03", body: "CRM, workflow automation, scheduling, dispatch, customer portal, team portal, invoicing." },
+            { icon: Search, name: "Business Intelligence", meta: "Module 04", body: "Executive dashboards, revenue analytics, KPIs, forecasting, AI decision support, reporting." },
+            { icon: Cpu, name: "Engineering", meta: "Module 05", body: "Custom software, AI systems, API integrations, internal platforms, mobile apps, automation engines." },
+            { icon: ShieldCheck, name: "Infrastructure", meta: "Module 06", body: "Cloud hosting, security, monitoring, identity, backups, disaster recovery, managed infra." },
+          ].map((c, i) => (
+            <SpecPlate
               key={c.name}
+              index={i + 1}
+              icon={c.icon}
+              title={c.name}
+              body={c.body}
+              meta={c.meta}
               to="/capabilities"
-              className="group relative overflow-hidden rounded-2xl glass-panel spec-sheen surface-card-hover p-8"
-            >
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary">
-                <c.icon className="h-5 w-5" />
-              </div>
-              <h3 className="mt-5 font-display text-xl font-semibold text-silver-bright">{c.name}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-silver-dim">{c.body}</p>
-              <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-primary opacity-80 transition-opacity group-hover:opacity-100">
-                Explore <ArrowUpRight className="h-3.5 w-3.5" />
-              </div>
-            </Link>
+            />
           ))}
         </div>
       </Section>
@@ -316,68 +305,62 @@ function Home() {
       {/* IMPLEMENTATION TIMELINE */}
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
+          index={4}
           eyebrow="Implementation timeline"
           title="From Discovery to launched platform — in weeks, not quarters."
           description="A predictable, instrumented delivery cadence with checkpoints your leadership can see in real time."
         />
-        <div className="mt-12 relative">
-          <div aria-hidden className="absolute left-4 top-2 bottom-2 w-px bg-gradient-to-b from-primary/40 via-white/10 to-transparent md:left-1/2" />
-          <div className="space-y-6">
-            {timeline.map((t, i) => (
-              <div
-                key={t.title}
-                className={`relative grid md:grid-cols-2 md:gap-12 ${i % 2 === 1 ? "md:[direction:rtl]" : ""}`}
-              >
-                <div className={`pl-12 md:pl-0 ${i % 2 === 1 ? "md:pr-12 md:text-right" : "md:pl-0 md:pr-12 md:text-right"} [direction:ltr]`}>
-                  <div className="surface-card rounded-2xl p-6">
-                    <div className="font-mono text-xs uppercase tracking-[0.16em] text-primary/80">
-                      {t.week}
-                    </div>
-                    <h3 className="mt-2 font-display text-xl font-semibold text-silver-bright">
-                      {t.title}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-silver-dim">{t.body}</p>
-                  </div>
-                </div>
-                <div aria-hidden className="absolute left-4 top-7 -translate-x-1/2 md:left-1/2">
-                  <span className="flex h-3 w-3 items-center justify-center rounded-full bg-primary shadow-[0_0_16px_3px_oklch(0.62_0.215_252_/_0.6)]" />
-                </div>
-                <div className="hidden md:block" />
-              </div>
-            ))}
-          </div>
+        <div className="mt-14">
+          <Ledger rows={timeline} />
+          <MetricRow
+            className="mt-16"
+            items={[
+              { value: "2–5", label: "Weeks to launch", note: "Starter & Growth platforms" },
+              { value: "5–12", label: "Weeks to launch", note: "Professional & Enterprise" },
+              { value: "10+", label: "Modules available", note: "One roadmap, one login" },
+              { value: "0", label: "Exit fees", note: "Full data portability" },
+            ]}
+          />
         </div>
       </Section>
 
+
       {/* TRUST PREVIEW */}
       <Section className="border-t border-white/[0.06]">
-        <div className="relative overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[oklch(0.13_0.01_252)] via-[oklch(0.10_0.008_252)] to-[oklch(0.10_0.02_252)] p-10 md:p-16">
-          <div aria-hidden className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-primary/15 blur-3xl" />
-          <Quote className="h-10 w-10 text-primary/60" />
-          <blockquote className="mt-6 max-w-3xl text-balance text-2xl font-medium leading-snug text-silver-bright md:text-3xl">
-            Apex is currently onboarding founding organizations. Verified case studies and customer results will appear here as implementations go live.
+        <Dossier label="05 / Standing">
+          <Quote className="h-9 w-9 text-primary/60" />
+          <blockquote className="mt-7 max-w-3xl text-balance font-display text-2xl font-medium leading-[1.28] tracking-[-0.02em] text-platinum md:text-[2.125rem]">
+            Apex is currently onboarding founding organizations. Verified case
+            studies and customer results will appear here as implementations go
+            live.
           </blockquote>
-          <div className="mt-8 flex items-center justify-between gap-6 flex-wrap">
-            <div className="text-sm text-silver-dim">Founding cohort · 2026</div>
-            <Link to="/proof" className="inline-flex items-center gap-2 text-sm font-semibold text-primary">
-              See our trust center <ArrowUpRight className="h-4 w-4" />
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-6">
+            <div className="engraved">Founding cohort · 2026</div>
+            <Link
+              to="/proof"
+              className="group inline-flex items-center gap-2 text-sm font-semibold text-primary"
+            >
+              See our trust center
+              <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
           </div>
-        </div>
+        </Dossier>
       </Section>
 
       {/* FAQ */}
       <Section className="border-t border-white/[0.06]">
         <SectionHeader
+          index={6}
           eyebrow="Frequently asked"
           title="What leaders ask before Discovery."
         />
-        <div className="mt-12 mx-auto max-w-3xl divide-y divide-white/[0.07] rounded-2xl border border-white/[0.07] bg-white/[0.015]">
+        <div className="mt-14 mx-auto max-w-3xl overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.012] shadow-[0_24px_60px_-32px_oklch(0_0_0_/_0.9)] divide-y divide-white/[0.06]">
           {faqs.map((f, i) => (
             <FAQItem key={f.q} q={f.q} a={f.a} defaultOpen={i === 0} />
           ))}
         </div>
       </Section>
+
 
       {/* FINAL CTA */}
       <ProofStrip />

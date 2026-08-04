@@ -1578,3 +1578,108 @@ p { text-wrap: pretty; }
   .apex-plate, .apex-well, .apex-rule, .apex-index, .apex-ledger-node { transition: none; }
   .apex-plate-sheen { display: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════════
+   CINEMA LAYER — continuous presentation, not stacked blocks.
+   Section boundaries dissolve, light drifts, disclosures breathe.
+   ══════════════════════════════════════════════════════════════════ */
+
+@keyframes apex-drift {
+  0%   { transform: translate3d(-4%, -2%, 0) scale(1.06); opacity: 0.55; }
+  50%  { transform: translate3d(4%, 3%, 0) scale(1.14);  opacity: 0.9;  }
+  100% { transform: translate3d(-4%, -2%, 0) scale(1.06); opacity: 0.55; }
+}
+
+@keyframes apex-sheet {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(0, -60px, 0); }
+}
+
+/* Living aurora field — layered, slow, never a "cheap gradient" */
+@utility apex-aurora {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 22% 18%, oklch(0.62 0.215 252 / 0.20), transparent 68%),
+    radial-gradient(34% 28% at 78% 30%, oklch(0.55 0.19 292 / 0.15), transparent 70%),
+    radial-gradient(46% 34% at 50% 92%, oklch(0.68 0.14 218 / 0.13), transparent 72%);
+  filter: blur(24px);
+  animation: apex-drift 26s ease-in-out infinite;
+}
+
+/* Seam: a section transition you feel instead of see */
+@utility apex-seam {
+  position: relative;
+}
+@utility apex-seam-top {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(1 0 0 / 0.05) 18%,
+    oklch(0.62 0.215 252 / 0.28) 50%,
+    oklch(1 0 0 / 0.05) 82%,
+    transparent
+  );
+}
+
+/* A quiet vertical wash that makes adjacent sections read as one page */
+@utility apex-wash {
+  position: absolute;
+  inset-inline: 0;
+  pointer-events: none;
+  height: 14rem;
+  background: linear-gradient(180deg, oklch(0.62 0.215 252 / 0.05), transparent);
+}
+
+/* Lit variant of the signature plate — used for "after" / outcome states */
+@utility apex-plate-lit {
+  border-color: oklch(0.62 0.215 252 / 0.30);
+  box-shadow:
+    0 30px 70px -40px oklch(0 0 0 / 0.95),
+    0 0 60px -30px oklch(0.62 0.215 252 / 0.55),
+    inset 0 1px 0 0 oklch(1 0 0 / 0.10);
+}
+
+/* Disclosure body: grid-template-rows animation = true fluid height */
+.disclosure-shell {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 560ms cubic-bezier(0.16, 0.84, 0.44, 1);
+}
+.disclosure-shell[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.disclosure-shell > div > div {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 460ms ease 90ms, transform 520ms cubic-bezier(0.16, 0.84, 0.44, 1) 90ms;
+}
+.disclosure-shell[data-open="true"] > div > div {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero atmosphere: a fine luminous mesh drifting behind the headline */
+@utility apex-mesh {
+  position: absolute;
+  inset: -10% -10% -30% -10%;
+  pointer-events: none;
+  background-image:
+    linear-gradient(oklch(1 0 0 / 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, oklch(1 0 0 / 0.045) 1px, transparent 1px);
+  background-size: 58px 58px, 58px 58px;
+  mask-image: radial-gradient(60% 55% at 50% 40%, oklch(0 0 0) 0%, transparent 78%);
+  animation: apex-sheet 24s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-aurora, .apex-mesh { animation: none; }
+  .disclosure-shell { transition: none; }
+  .disclosure-shell > div > div { transition: none; opacity: 1; transform: none; }
+}

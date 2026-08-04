@@ -1628,6 +1628,20 @@ export function CosmicSky() {
         }}
       />
 
+      {/* Legibility veil — sits between the sky and page content so bright
+          fields (Andromeda, galactic core) never wash out typography */}
+      <div
+        aria-hidden
+        className={`pointer-events-none fixed inset-0 transition-opacity duration-700 ${
+          immersive ? "z-0 opacity-0" : "z-[5] opacity-100"
+        }`}
+        style={{
+          background:
+            "linear-gradient(to bottom, rgba(3,5,10,0.42) 0%, rgba(3,5,10,0.58) 45%, rgba(3,5,10,0.5) 100%)",
+        }}
+      />
+
+
       {/* Individually clickable constellation nodes */}
       <div className={`pointer-events-none fixed inset-0 ${immersive ? "z-50" : "z-30"}`}>
         {visibleNodes.map((n) =>

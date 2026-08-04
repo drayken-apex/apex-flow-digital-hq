@@ -511,6 +511,75 @@ export const STAR_ATLAS: Record<string, StarInfo> = {
     type: "Yellow supergiant",
     desc: "The dragon's head, paired with Eltanin as its two eyes. A yellow supergiant roughly 950 times the Sun's luminosity, with a faint dwarf companion in tow.",
   },
+
+  // ── Cepheus ──────────────────────────────────────────────────────────────
+  Alderamin: { bayer: "Alpha Cephei", cls: "A", kelvin: 7700, mag: 2.45, ly: 49, radius: 2.4, type: "White subgiant", desc: "The king's shoulder, spinning once every 12 hours — so fast it is squashed into a visible ellipse. Precession will make it the north pole star around the year 7500." },
+  Alfirk: { bayer: "Beta Cephei", cls: "B", kelvin: 27000, mag: 3.23, ly: 690, radius: 5.6, type: "Pulsating blue giant", desc: "The prototype of the Beta Cephei variables: it swells and shrinks every 4.6 hours, driven by iron opacity deep in its envelope." },
+  Errai: { bayer: "Gamma Cephei", cls: "K", kelvin: 4800, mag: 3.21, ly: 45, radius: 4.9, type: "Orange subgiant", desc: "Host to one of the first exoplanets ever suspected — a gas giant confirmed in 2003. It becomes Earth's pole star around the year 4000." },
+  "Zeta Cephei": { bayer: "Zeta Cephei", cls: "K", kelvin: 4600, mag: 3.35, ly: 730, radius: 51, type: "Orange bright giant", desc: "A cooling bright giant marking the base of the king's crown, roughly 1,000 times more luminous than the Sun." },
+  "Iota Cephei": { bayer: "Iota Cephei", cls: "K", kelvin: 4800, mag: 3.52, ly: 115, radius: 11.7, type: "Orange giant", desc: "A steady giant closing the Cepheus box, often used as a comparison star for the constellation's famously erratic variables." },
+
+  // ── Aquila ───────────────────────────────────────────────────────────────
+  Altair: { bayer: "Alpha Aquilae", cls: "A", kelvin: 7550, mag: 0.76, ly: 16.7, radius: 1.8, type: "White main-sequence", desc: "One of the closest bright stars and a corner of the Summer Triangle. It rotates in under nine hours, flattening it so severely that its equator is 22% wider than its poles — the first star ever imaged as a disc besides the Sun." },
+  Tarazed: { bayer: "Gamma Aquilae", cls: "K", kelvin: 4100, mag: 2.72, ly: 395, radius: 95, type: "Orange bright giant", desc: "The eagle's shoulder, a bloated giant 2,900 times the Sun's luminosity that has already burned through its core hydrogen." },
+  Alshain: { bayer: "Beta Aquilae", cls: "G", kelvin: 5100, mag: 3.71, ly: 44.7, radius: 3.1, type: "Yellow subgiant", desc: "A near neighbour just leaving the main sequence — a preview of what the Sun will look like in a few billion years." },
+  "Deneb el Okab": { bayer: "Zeta Aquilae", cls: "A", kelvin: 9620, mag: 2.99, ly: 83, radius: 2.4, type: "White main-sequence", desc: "The eagle's tail. A rapid rotator with a faint red-dwarf companion trailing far behind it." },
+  "Epsilon Aquilae": { bayer: "Epsilon Aquilae", cls: "K", kelvin: 4780, mag: 4.02, ly: 154, radius: 10, type: "Orange giant", desc: "A quiet giant on the eagle's trailing wing, known in Arabic tradition as one of the 'kite' stars." },
+
+  // ── Taurus ───────────────────────────────────────────────────────────────
+  Aldebaran: { bayer: "Alpha Tauri", cls: "K", kelvin: 3900, mag: 0.85, ly: 65.3, radius: 45, type: "Orange giant", desc: "The bull's eye, and the fourteenth brightest star in the sky. Pioneer 10 is drifting toward it and will arrive in about two million years." },
+  Elnath: { bayer: "Beta Tauri", cls: "B", kelvin: 13800, mag: 1.65, ly: 134, radius: 4.2, type: "Blue-white giant", desc: "The tip of the bull's northern horn, shared historically with the chariot of Auriga next door. Its magnetic field organises silicon patches on its surface." },
+  Alcyone: { bayer: "Eta Tauri", cls: "B", kelvin: 12300, mag: 2.87, ly: 440, radius: 10, type: "Blue giant (Pleiades)", desc: "The brightest star of the Pleiades cluster — a multiple system wrapped in a disc of gas, and the anchor of the most famous star cluster in the sky." },
+  Ain: { bayer: "Epsilon Tauri", cls: "K", kelvin: 4900, mag: 3.53, ly: 155, radius: 12.7, type: "Orange giant", desc: "The 'second eye' of the bull and a member of the Hyades cluster. It hosts a confirmed planet several times Jupiter's mass." },
+  Tianguan: { bayer: "Zeta Tauri", cls: "B", kelvin: 22000, mag: 3.0, ly: 440, radius: 5.5, type: "Blue giant binary", desc: "The southern horn tip, sitting right beside the Crab Nebula — the wreckage of the supernova Chinese astronomers recorded in 1054." },
+
+  // ── Canis Major ──────────────────────────────────────────────────────────
+  Sirius: { bayer: "Alpha Canis Majoris", cls: "A", kelvin: 9940, mag: -1.46, ly: 8.6, radius: 1.71, type: "Brightest star (binary)", desc: "The brightest star in the night sky, and one of the nearest. Its dense white-dwarf companion, Sirius B, packs the Sun's mass into an Earth-sized sphere." },
+  Mirzam: { bayer: "Beta Canis Majoris", cls: "B", kelvin: 25000, mag: 1.98, ly: 490, radius: 9.7, type: "Pulsating blue giant", desc: "The 'herald' that rises just before Sirius. A Beta Cephei variable whose brightness shivers every six hours." },
+  Adhara: { bayer: "Epsilon Canis Majoris", cls: "B", kelvin: 22900, mag: 1.5, ly: 430, radius: 13.9, type: "Blue supergiant", desc: "The strongest source of extreme ultraviolet light in the sky. Around five million years ago it passed within 34 light-years of us and outshone everything else in the heavens." },
+  Wezen: { bayer: "Delta Canis Majoris", cls: "F", kelvin: 6390, mag: 1.83, ly: 1600, radius: 215, type: "Yellow-white supergiant", desc: "Only about ten million years old but already dying: it has stopped fusing hydrogen and is swelling toward a red supergiant end." },
+  Aludra: { bayer: "Eta Canis Majoris", cls: "B", kelvin: 15500, mag: 2.45, ly: 2000, radius: 80, type: "Blue supergiant", desc: "The dog's tail, roughly 176,000 times the Sun's luminosity, shedding mass in a strong wind on its way to a supernova." },
+
+  // ── Sagittarius ──────────────────────────────────────────────────────────
+  "Kaus Australis": { bayer: "Epsilon Sagittarii", cls: "B", kelvin: 9960, mag: 1.85, ly: 143, radius: 6.8, type: "Blue-white giant", desc: "The brightest star of Sagittarius and the bottom of the archer's bow. It sits near the direction of the galactic centre, in the richest star fields we can see." },
+  "Kaus Media": { bayer: "Delta Sagittarii", cls: "K", kelvin: 4200, mag: 2.7, ly: 348, radius: 16, type: "Orange giant", desc: "The middle of the bow. Its light passes through the thick dust of the inner galaxy, reddening it further than its temperature alone would." },
+  "Kaus Borealis": { bayer: "Lambda Sagittarii", cls: "K", kelvin: 4770, mag: 2.82, ly: 78, radius: 11, type: "Orange giant", desc: "The top of the bow, and the lid of the famous 'Teapot' asterism. The Lagoon Nebula lies just off its spout." },
+  Nunki: { bayer: "Sigma Sagittarii", cls: "B", kelvin: 18890, mag: 2.05, ly: 228, radius: 4.5, type: "Blue main-sequence", desc: "Carrying a Babylonian name older than the Greek constellations. It lies near the ecliptic, so the Moon and planets regularly graze past it." },
+  Ascella: { bayer: "Zeta Sagittarii", cls: "A", kelvin: 9700, mag: 2.6, ly: 88, radius: 6, type: "White giant binary", desc: "Two nearly identical white stars orbiting each other every 21 years — the archer's armpit, and the base of the Teapot." },
+  Alnasl: { bayer: "Gamma Sagittarii", cls: "K", kelvin: 4850, mag: 2.98, ly: 96, radius: 12, type: "Orange giant", desc: "The arrowhead. A line drawn from here points almost exactly at Sagittarius A*, the supermassive black hole at the centre of the Milky Way." },
+
+  // ── Leo ──────────────────────────────────────────────────────────────────
+  Regulus: { bayer: "Alpha Leonis", cls: "B", kelvin: 12460, mag: 1.4, ly: 79.3, radius: 3.1, type: "Blue-white main-sequence", desc: "The 'little king' and the heart of the lion. It spins at 320 km/s — a third of the speed that would tear it apart — leaving it dramatically egg-shaped." },
+  Denebola: { bayer: "Beta Leonis", cls: "A", kelvin: 8500, mag: 2.14, ly: 35.9, radius: 1.73, type: "White main-sequence", desc: "The lion's tail. A young Delta Scuti pulsator surrounded by a substantial debris disc, meaning planets may still be assembling around it." },
+  Algieba: { bayer: "Gamma Leonis", cls: "K", kelvin: 4470, mag: 2.08, ly: 130, radius: 31.9, type: "Golden giant double", desc: "A gorgeous gold-and-yellow pair for small telescopes, marking the lion's mane. The brighter component hosts a confirmed giant planet." },
+  Zosma: { bayer: "Delta Leonis", cls: "A", kelvin: 8300, mag: 2.56, ly: 58.4, radius: 2.1, type: "White main-sequence", desc: "The lion's hip. It rotates fast enough to be noticeably oblate and is nearing the end of its hydrogen-burning life." },
+  Chertan: { bayer: "Theta Leonis", cls: "A", kelvin: 9350, mag: 3.33, ly: 165, radius: 4.0, type: "White subgiant", desc: "The lion's rear haunch. An unusually metal-rich star with an infrared excess that hints at surrounding dust." },
+  Adhafera: { bayer: "Zeta Leonis", cls: "F", kelvin: 7030, mag: 3.44, ly: 274, radius: 6.5, type: "Yellow-white giant", desc: "Part of the sickle that forms the lion's head. Its name means 'the curl' — a lock of the mane." },
+
+  // ── Boötes ───────────────────────────────────────────────────────────────
+  Arcturus: { bayer: "Alpha Bootis", cls: "K", kelvin: 4286, mag: -0.05, ly: 36.7, radius: 25.4, type: "Orange giant", desc: "The brightest star in the northern celestial hemisphere. It belongs to an older population of stars racing through the galaxy at an angle to the disc — a visitor from the halo." },
+  Izar: { bayer: "Epsilon Bootis", cls: "K", kelvin: 4550, mag: 2.37, ly: 210, radius: 33, type: "Orange giant double", desc: "Nicknamed 'Pulcherrima', the most beautiful: an orange giant with a blue-white companion, one of the finest colour-contrast doubles in the sky." },
+  Muphrid: { bayer: "Eta Bootis", cls: "G", kelvin: 6100, mag: 2.68, ly: 37, radius: 2.7, type: "Yellow subgiant", desc: "A close neighbour of Arcturus on the sky and in space — only about 3 light-years separate them. From Arcturus, Muphrid would blaze brighter than Venus." },
+  Seginus: { bayer: "Gamma Bootis", cls: "A", kelvin: 7800, mag: 3.03, ly: 85, radius: 3.4, type: "White giant variable", desc: "A Delta Scuti pulsator at the herdsman's shoulder, changing brightness slightly every seven hours." },
+  Nekkar: { bayer: "Beta Bootis", cls: "G", kelvin: 4930, mag: 3.49, ly: 225, radius: 21.5, type: "Yellow giant", desc: "The herdsman's head. Normally placid, it has been caught throwing off enormous X-ray flares far stronger than anything the Sun produces." },
+
+  // ── Crux ─────────────────────────────────────────────────────────────────
+  Acrux: { bayer: "Alpha Crucis", cls: "B", kelvin: 28000, mag: 0.77, ly: 321, radius: 7.8, type: "Blue multiple", desc: "The foot of the Southern Cross and the thirteenth brightest star in the sky. Three hot blue stars share the system, all destined to end as supernovae." },
+  Mimosa: { bayer: "Beta Crucis", cls: "B", kelvin: 27000, mag: 1.25, ly: 280, radius: 8.4, type: "Pulsating blue giant", desc: "The eastern arm of the Cross, and one of the hottest bright stars visible to the naked eye. It pulses on a cycle of a few hours." },
+  Gacrux: { bayer: "Gamma Crucis", cls: "M", kelvin: 3689, mag: 1.63, ly: 88.6, radius: 84, type: "Red giant", desc: "The nearest red giant to Earth, and the top of the Cross. Its atmosphere is enriched with barium dredged up from its own interior." },
+  Imai: { bayer: "Delta Crucis", cls: "B", kelvin: 22570, mag: 2.79, ly: 345, radius: 8, type: "Blue subgiant", desc: "The western arm of the Cross, completing the pattern that has guided southern navigators for centuries." },
+
+  // ── Centaurus ────────────────────────────────────────────────────────────
+  "Rigil Kentaurus": { bayer: "Alpha Centauri", cls: "G", kelvin: 5790, mag: -0.27, ly: 4.4, radius: 1.22, type: "Nearest star system", desc: "The closest stellar system to the Sun: two sunlike stars plus the red dwarf Proxima, which hosts a planet in its habitable zone. Light from here left just over four years ago." },
+  Hadar: { bayer: "Beta Centauri", cls: "B", kelvin: 25000, mag: 0.61, ly: 390, radius: 9, type: "Blue giant triple", desc: "The other 'pointer' to the Southern Cross. Three massive blue stars, each pulsating, together radiating over 40,000 Suns of light." },
+  Menkent: { bayer: "Theta Centauri", cls: "K", kelvin: 4980, mag: 2.06, ly: 61, radius: 10.6, type: "Orange giant", desc: "The centaur's shoulder, and one of the closest bright giants — a star caught in the brief, luminous act of dying." },
+  Muhlifain: { bayer: "Gamma Centauri", cls: "A", kelvin: 9100, mag: 2.2, ly: 130, radius: 4, type: "White giant binary", desc: "Two nearly identical white stars circling each other every 84 years, marking the centaur's flank." },
+
+  // ── Carina ───────────────────────────────────────────────────────────────
+  Canopus: { bayer: "Alpha Carinae", cls: "F", kelvin: 7400, mag: -0.74, ly: 310, radius: 71, type: "Yellow-white supergiant", desc: "The second brightest star in the night sky and the favourite attitude reference for interplanetary spacecraft — bright, isolated, and unmistakable." },
+  Miaplacidus: { bayer: "Beta Carinae", cls: "A", kelvin: 9030, mag: 1.68, ly: 113, radius: 6.8, type: "White giant", desc: "The 'placid waters' at the keel of the ship Argo. A fast rotator seen nearly pole-on from Earth." },
+  Avior: { bayer: "Epsilon Carinae", cls: "K", kelvin: 4300, mag: 1.86, ly: 610, radius: 153, type: "Orange giant binary", desc: "An orange giant paired with a hot blue companion — one of the few bright stars whose name was invented in the 20th century, for aviation navigation charts." },
+  Aspidiske: { bayer: "Iota Carinae", cls: "A", kelvin: 7500, mag: 2.21, ly: 690, radius: 43, type: "White supergiant", desc: "A supergiant on the ship's keel, roughly 4,900 times the Sun's luminosity and visibly losing mass into space." },
 };
 
 export function starInfo(name: string): StarInfo | null {

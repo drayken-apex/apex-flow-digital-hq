@@ -733,7 +733,21 @@ export function CosmicSky() {
     let nebulae: (HTMLCanvasElement | null)[] = [];
     let weights: number[] = SECTORS.map(() => 0);
     let galaxy: HTMLCanvasElement | null = null;
+    let galaxyBloom: HTMLCanvasElement | null = null;
+    let galaxyFringe: HTMLCanvasElement | null = null;
     let galaxyKey = "";
+
+    /** Pre-blur a sprite once so the render loop never touches ctx.filter. */
+    const bakeBlur = (src: HTMLCanvasElement, px: number) => {
+      const bc = document.createElement("canvas");
+      bc.width = src.width;
+      bc.height = src.height;
+      const g = bc.getContext("2d");
+      if (!g) return src;
+      g.filter = `blur(${px}px)`;
+      g.drawImage(src, 0, 0);
+      return bc;
+    };
     let raf = 0;
     let running = true;
     let lastPublish = 0;
@@ -806,10 +820,17 @@ export function CosmicSky() {
           spike: z > 0.9 && Math.random() < 0.5,
         };
       });
-      nebulae = SECTORS.map((sc) => makeNebula(sc.clouds));
+      // Blur is baked into the sprites once here — running `ctx.filter` on
+      // full-screen draws every frame was costing ~90% of the frame budget.
+      nebulae = SECTORS.map((sc) => {
+        const n = makeNebula(sc.clouds);
+        return n ? bakeBlur(n, 26) : n;
+      });
       const key = `${Math.round(w / 200)}x${Math.round(h / 200)}`;
       if (!galaxy || galaxyKey !== key) {
         galaxy = makeAndromeda();
+        galaxyBloom = galaxy ? bakeBlur(galaxy, 30) : null;
+        galaxyFringe = galaxy ? bakeBlur(galaxy, 8) : null;
         galaxyKey = key;
       }
     };
@@ -832,7 +853,6 @@ export function CosmicSky() {
     const drawNebula = (amount: number) => {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.filter = "blur(26px)";
       const drift = clock * 2.2;
       nebulae.forEach((neb, i) => {
         const wgt = weights[i] ?? 0;
@@ -1139,17 +1159,16 @@ export function CosmicSky() {
       const inclination = 0.26 + amount * 0.06 + pointer.y * 0.02; // ~77° inclined disc
       const alpha = Math.min(1, (0.2 + amount * 0.62) * (immersiveRef.current ? 1.3 : 1));
 
-      const place = (scale: number, a: number, blur: number, hue?: string) => {
+      const place = (scale: number, a: number, sprite: HTMLCanvasElement, hue?: string) => {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
         ctx.globalAlpha = a;
-        if (blur) ctx.filter = `blur(${blur}px)`;
         ctx.translate(cx, cy);
         ctx.rotate(tilt);
         ctx.scale(1, inclination);
         ctx.rotate(spin);
         const s = spread * scale;
-        ctx.drawImage(galaxy!, -s / 2, -s / 2, s, s);
+        ctx.drawImage(sprite, -s / 2, -s / 2, s, s);
         if (hue) {
           ctx.globalCompositeOperation = "color-dodge";
           ctx.globalAlpha = a * 0.18;
@@ -1160,9 +1179,9 @@ export function CosmicSky() {
       };
 
       // wide atmospheric bloom → chromatic fringe → crisp core plate
-      place(1.06, alpha * 0.34, 34);
-      place(1.002, alpha * 0.22, 9, "rgba(90, 140, 255, 0.5)");
-      place(1, alpha, 0);
+      place(1.06, alpha * 0.34, galaxyBloom ?? galaxy);
+      place(1.002, alpha * 0.22, galaxyFringe ?? galaxy, "rgba(90, 140, 255, 0.5)");
+      place(1, alpha, galaxy);
 
       // nucleus flare + anamorphic streak (cinematic lens signature)
       ctx.save();
@@ -1185,7 +1204,6 @@ export function CosmicSky() {
       streak.addColorStop(0.65, `rgba(140, 190, 255, ${0.1 * amount})`);
       streak.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = streak;
-      ctx.filter = "blur(3px)";
       ctx.fillRect(-len, -spread * 0.004, len * 2, spread * 0.008);
       ctx.restore();
 
@@ -1305,7 +1323,8 @@ export function CosmicSky() {
         // off-field figures stay as faint ghosts; the current sector resolves
         const target = isActive ? 1 : Math.min(1, amount) * (0.07 + 0.93 * inField);
         const cur = reveal.get(c.id) ?? 0;
-        const eased = cur + (target - cur) * 0.06;
+        // frame-rate independent: figures hand off in ~0.4s no matter the fps
+        const eased = cur + (target - cur) * (1 - Math.exp(-7 * frameDt));
         reveal.set(c.id, eased);
         const a = eased;
 
@@ -1410,18 +1429,26 @@ export function CosmicSky() {
         if (publish) {
           const cxs = pts.reduce((s, p) => s + p[0], 0) / pts.length;
           const cys = pts.reduce((s, p) => s + p[1], 0) / pts.length;
-          const labelY = Math.min(...pts.map((p) => p[1])) - 26;
-          next.push({
-            key: `${c.id}-label`,
-            cid: c.id,
-            name: c.name,
-            starName: c.latin,
-            x: cxs,
-            y: labelY,
-            alpha: a,
-            mag: 1,
-            isLabel: true,
-          });
+          const rawY = Math.min(...pts.map((p) => p[1])) - 30;
+          // keep the name plate fully on screen — never clipped by an edge
+          const padX = Math.min(120, w * 0.3);
+          const labelX = Math.max(padX, Math.min(w - padX, cxs));
+          const labelY = Math.max(84, Math.min(h - 120, rawY < 84 ? cys + 34 : rawY));
+          // only the figures belonging to the sector currently in view get named,
+          // so the plates hand off as you scroll instead of piling up
+          if (isActive || inField > 0.22) {
+            next.push({
+              key: `${c.id}-label`,
+              cid: c.id,
+              name: c.name,
+              starName: c.latin,
+              x: labelX,
+              y: labelY,
+              alpha: a,
+              mag: 1,
+              isLabel: true,
+            });
+          }
           pts.forEach((p, idx) => {
             const meta = c.stars[idx];
             if (!meta) return;
@@ -1493,17 +1520,22 @@ export function CosmicSky() {
     };
 
     let prevTime = performance.now();
+    let frameDt = 1 / 60;
 
     const frame = (time: number) => {
       if (!running) return;
-      const dt = Math.min(0.05, (time - prevTime) / 1000);
+      const elapsed = Math.min(0.4, (time - prevTime) / 1000);
+      const dt = Math.min(0.05, elapsed);
       prevTime = time;
       clock += dt;
 
       readProgress();
-      sp += (progress - sp) * 0.075;
-      pointer.x += (pointer.tx - pointer.x) * 0.045;
-      pointer.y += (pointer.ty - pointer.y) * 0.045;
+      frameDt = elapsed;
+      const kSp = 1 - Math.exp(-5.5 * elapsed);
+      const kPt = 1 - Math.exp(-2.8 * elapsed);
+      sp += (progress - sp) * kSp;
+      pointer.x += (pointer.tx - pointer.x) * kPt;
+      pointer.y += (pointer.ty - pointer.y) * kPt;
 
       ctx.clearRect(0, 0, w, h);
 
@@ -1511,6 +1543,7 @@ export function CosmicSky() {
         immersiveRef.current ? (i === 1 ? 1 : 0.25) : sectorWeight(i, sp),
       );
       const dom = immersiveRef.current ? 1 : sectorAt(sp);
+      (window as any).__sky = { sp, progress, dom, immersive: immersiveRef.current, weights };
       accent = SECTORS[dom]?.accent ?? accent;
 
       const universe = smoothstep(0.38, 0.96, sp);
@@ -1605,13 +1638,26 @@ export function CosmicSky() {
               type="button"
               onClick={() => openConstellation(n.cid)}
               style={{ left: n.x, top: n.y, opacity: Math.min(1, n.alpha) }}
-              className={`pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.22em] backdrop-blur-md transition-all duration-300 ${
+              className={`pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[14px] border px-3.5 py-1.5 text-left backdrop-blur-xl transition-all duration-300 hover:-translate-y-[calc(50%+1px)] ${
                 activeId === n.cid
-                  ? "border-primary/70 bg-primary/15 text-silver-bright shadow-[0_0_28px_-6px_oklch(0.62_0.215_252/0.8)]"
-                  : "border-white/10 bg-background/50 text-silver-dim hover:border-primary/50 hover:bg-primary/10 hover:text-silver-bright"
+                  ? "border-primary/70 bg-[oklch(0.16_0.03_252/0.78)] shadow-[0_0_34px_-8px_oklch(0.62_0.215_252/0.9),inset_0_1px_0_oklch(0.9_0.02_250/0.25)]"
+                  : "border-white/12 bg-[oklch(0.11_0.012_252/0.62)] shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9),inset_0_1px_0_oklch(0.9_0.02_250/0.14)] hover:border-primary/50"
               }`}
             >
-              {n.name}
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-70"
+              />
+              <span
+                className={`block text-[10px] font-semibold uppercase leading-none tracking-[0.24em] [margin-right:-0.24em] transition-colors ${
+                  activeId === n.cid ? "text-silver-bright" : "text-silver group-hover:text-silver-bright"
+                }`}
+              >
+                {n.name}
+              </span>
+              <span className="mt-1 block font-mono text-[8px] uppercase leading-none tracking-[0.2em] [margin-right:-0.2em] text-silver-dim">
+                {n.starName}
+              </span>
             </button>
           ) : (
             <button
@@ -1630,7 +1676,7 @@ export function CosmicSky() {
               className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-200 hover:scale-125"
             >
               <span className="absolute inset-0 rounded-full ring-1 ring-white/0 transition-all duration-300 group-hover:bg-primary/15 group-hover:ring-primary/50 group-hover:shadow-[0_0_24px_-2px_oklch(0.62_0.215_252/0.9)]" />
-              <span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-background/85 px-2 py-0.5 text-[9px] uppercase tracking-[0.18em] text-silver opacity-0 backdrop-blur-md transition-opacity duration-200 group-hover:opacity-100">
+              <span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/12 bg-[oklch(0.11_0.012_252/0.9)] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-silver-bright opacity-0 shadow-[0_10px_28px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-opacity duration-200 group-hover:opacity-100">
                 {n.starName}
               </span>
             </button>
@@ -1640,13 +1686,17 @@ export function CosmicSky() {
 
       {/* Field readout — updates as the sky walks between star systems */}
       <div
-        className={`pointer-events-none fixed bottom-5 left-4 hidden md:block ${
+        className={`pointer-events-none fixed bottom-5 left-4 ${
           immersive ? "z-50" : "z-30"
         }`}
       >
-        <div className="rounded-xl border border-white/10 bg-[oklch(0.11_0.012_252/0.6)] px-4 py-2.5 backdrop-blur-2xl">
+        <div className="relative overflow-hidden rounded-xl border border-white/12 bg-[oklch(0.11_0.012_252/0.66)] px-4 py-2.5 shadow-[0_26px_70px_-40px_rgba(0,0,0,0.95),inset_0_1px_0_oklch(0.9_0.02_250/0.16)] backdrop-blur-2xl">
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent"
+          />
           <div className="flex items-baseline gap-2">
-            <span className="text-[9px] uppercase tracking-[0.3em] text-primary">
+            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-primary">
               Field {field.index}
             </span>
             <span className="text-[11px] font-medium tracking-tight text-silver-bright">
@@ -1660,8 +1710,8 @@ export function CosmicSky() {
             {SECTORS.map((sc, i) => (
               <span
                 key={sc.id}
-                className={`h-px w-6 transition-all duration-500 ${
-                  i === sector ? "bg-primary" : "bg-white/15"
+                className={`h-px transition-all duration-500 ${
+                  i === sector ? "w-8 bg-primary shadow-[0_0_10px_oklch(0.62_0.215_252/0.9)]" : "w-5 bg-white/15"
                 }`}
               />
             ))}

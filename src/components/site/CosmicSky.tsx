@@ -384,6 +384,7 @@ export function CosmicSky() {
   const [activeStar, setActiveStar] = useState<string | null>(null);
   const [immersive, setImmersive] = useState(false);
   const [hudOpen, setHudOpen] = useState(false);
+  const [sector, setSector] = useState(0);
   const [reduced, setReduced] = useState(false);
 
   const activeRef = useRef<string | null>(null);
@@ -432,7 +433,8 @@ export function CosmicSky() {
     let h = 0;
     let stars: Star[] = [];
     let meteors: Meteor[] = [];
-    let nebula: HTMLCanvasElement | null = null;
+    let nebulae: (HTMLCanvasElement | null)[] = [];
+    let weights: number[] = SECTORS.map(() => 0);
     let galaxy: HTMLCanvasElement | null = null;
     let galaxyKey = "";
     let raf = 0;
@@ -445,18 +447,12 @@ export function CosmicSky() {
     let sp = 0; // smoothed progress
     const reveal = new Map<string, number>();
 
-    const makeNebula = () => {
+    const makeNebula = (clouds: { c: string; n: number; a: number }[]) => {
       const nc = document.createElement("canvas");
       nc.width = Math.max(360, Math.floor(w / 3));
       nc.height = Math.max(240, Math.floor(h / 3));
       const nx = nc.getContext("2d");
       if (!nx) return null;
-      const clouds = [
-        { c: "70, 110, 210", n: 8, a: 0.16 },
-        { c: "36, 74, 150", n: 7, a: 0.14 },
-        { c: "150, 120, 220", n: 4, a: 0.07 },
-        { c: "20, 140, 170", n: 4, a: 0.07 },
-      ];
       nx.globalCompositeOperation = "lighter";
       for (const cl of clouds) {
         for (let i = 0; i < cl.n; i++) {
@@ -513,7 +509,7 @@ export function CosmicSky() {
           spike: z > 0.9 && Math.random() < 0.5,
         };
       });
-      nebula = makeNebula();
+      nebulae = SECTORS.map((sc) => makeNebula(sc.clouds));
       const key = `${Math.round(w / 200)}x${Math.round(h / 200)}`;
       if (!galaxy || galaxyKey !== key) {
         galaxy = makeAndromeda();
@@ -537,16 +533,30 @@ export function CosmicSky() {
     };
 
     const drawNebula = (amount: number) => {
-      if (!nebula) return;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = 0.35 + amount * 0.45;
       ctx.filter = "blur(26px)";
       const drift = clock * 2.2;
-      const ox = Math.sin(clock * 0.05) * 40 + pointer.x * 26 - drift * 0.02;
-      const oy = Math.cos(clock * 0.04) * 30 + pointer.y * 20 - sp * 60;
-      const scale = 1.18 + amount * 0.14;
-      ctx.drawImage(nebula, ox - (w * (scale - 1)) / 2, oy - (h * (scale - 1)) / 2, w * scale, h * scale);
+      nebulae.forEach((neb, i) => {
+        const wgt = weights[i] ?? 0;
+        if (!neb || wgt <= 0.01) return;
+        // each sector's cloud deck slides in from its own direction, so the
+        // transition reads as travelling to a new field rather than a fade
+        const lane = (i - (SECTORS.length - 1) / 2) * 0.5;
+        const ox =
+          Math.sin(clock * 0.05 + i) * 40 +
+          pointer.x * 26 -
+          drift * 0.02 +
+          (1 - wgt) * lane * w * 0.55;
+        const oy =
+          Math.cos(clock * 0.04 + i * 0.7) * 30 +
+          pointer.y * 20 -
+          sp * 60 +
+          (1 - wgt) * h * 0.18 * (i % 2 === 0 ? 1 : -1);
+        const scale = 1.18 + amount * 0.14 + (1 - wgt) * 0.12;
+        ctx.globalAlpha = (0.3 + amount * 0.5) * wgt;
+        ctx.drawImage(neb, ox - (w * (scale - 1)) / 2, oy - (h * (scale - 1)) / 2, w * scale, h * scale);
+      });
       ctx.restore();
     };
 
@@ -905,6 +915,8 @@ export function CosmicSky() {
     };
 
 
+    let accent = SECTORS[0]?.accent ?? "180, 210, 255";
+
     const drawStar = (px: number, py: number, s: Star, alpha: number, boost: number) => {
       const tint = TINTS[s.tint];
       const rad = s.r * boost;
@@ -936,8 +948,8 @@ export function CosmicSky() {
         ctx.fill();
 
         const outer = ctx.createRadialGradient(px, py, 0, px, py, rad * 13);
-        outer.addColorStop(0, `rgba(${tint}, ${0.24 * alpha})`);
-        outer.addColorStop(0.45, `rgba(${tint}, ${0.07 * alpha})`);
+        outer.addColorStop(0, `rgba(${accent}, ${0.26 * alpha})`);
+        outer.addColorStop(0.45, `rgba(${accent}, ${0.08 * alpha})`);
         outer.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = outer;
         ctx.beginPath();
@@ -992,9 +1004,11 @@ export function CosmicSky() {
       const next: NodeHit[] = [];
       for (const c of CONSTELLATIONS) {
         const isActive = c.id === activeRef.current;
-        const target = isActive ? 1 : Math.min(1, amount);
+        const inField = immersiveRef.current ? 1 : (weights[c.sector] ?? 0);
+        // off-field figures stay as faint ghosts; the current sector resolves
+        const target = isActive ? 1 : Math.min(1, amount) * (0.07 + 0.93 * inField);
         const cur = reveal.get(c.id) ?? 0;
-        const eased = cur + (target - cur) * 0.05;
+        const eased = cur + (target - cur) * 0.06;
         reveal.set(c.id, eased);
         const a = eased;
 
@@ -1196,6 +1210,12 @@ export function CosmicSky() {
 
       ctx.clearRect(0, 0, w, h);
 
+      weights = SECTORS.map((_, i) =>
+        immersiveRef.current ? (i === 1 ? 1 : 0.25) : sectorWeight(i, sp),
+      );
+      const dom = immersiveRef.current ? 1 : sectorAt(sp);
+      accent = SECTORS[dom]?.accent ?? accent;
+
       const universe = smoothstep(0.38, 0.96, sp);
       const constellate = immersiveRef.current
         ? 1
@@ -1224,7 +1244,10 @@ export function CosmicSky() {
       drawMeteors(dt);
 
       const publish = time - lastPublish > 90;
-      if (publish) lastPublish = time;
+      if (publish) {
+        lastPublish = time;
+        setSector((cur) => (cur === dom ? cur : dom));
+      }
       drawConstellations(constellate, publish);
 
       raf = requestAnimationFrame(frame);

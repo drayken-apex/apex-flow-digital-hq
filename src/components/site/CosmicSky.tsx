@@ -50,6 +50,8 @@ type Constellation = {
   ax: number;
   ay: number;
   scale: number;
+  /** Which sky sector this figure belongs to — drives scroll-driven reveal. */
+  sector: number;
   stars: StarNode[];
   edges: [number, number][];
 };
@@ -57,6 +59,7 @@ type Constellation = {
 const CONSTELLATIONS: Constellation[] = [
   {
     id: "orion",
+    sector: 2,
     name: "Orion",
     latin: "The Hunter",
     story:
@@ -87,6 +90,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "ursa-major",
+    sector: 0,
     name: "Ursa Major",
     latin: "The Great Bear",
     story:
@@ -116,6 +120,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "cassiopeia",
+    sector: 0,
     name: "Cassiopeia",
     latin: "The Queen",
     story: "A bright W that never sets from northern latitudes — visible every night of the year.",
@@ -139,6 +144,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "lyra",
+    sector: 1,
     name: "Lyra",
     latin: "The Harp",
     story: "Anchored by Vega — the first star ever photographed, and a former pole star.",
@@ -163,6 +169,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "cygnus",
+    sector: 1,
     name: "Cygnus",
     latin: "The Swan",
     story: "Flying straight down the Milky Way — also known as the Northern Cross.",
@@ -188,6 +195,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "scorpius",
+    sector: 3,
     name: "Scorpius",
     latin: "The Scorpion",
     story: "Red supergiant Antares burns at its heart — a rival to Mars in color and brightness.",
@@ -215,6 +223,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "draco",
+    sector: 2,
     name: "Draco",
     latin: "The Dragon",
     story: "Coiling around the north celestial pole — Thuban was humanity's pole star when the pyramids rose.",
@@ -241,6 +250,108 @@ const CONSTELLATIONS: Constellation[] = [
     ],
   },
 ];
+
+/**
+ * Sky sectors — the telescope walks a different star system as you scroll.
+ * Each sector owns a set of constellations, its own nebula palette, an accent
+ * tint applied to field stars, and a real deep-sky readout for the HUD.
+ */
+type Sector = {
+  id: string;
+  index: string;
+  name: string;
+  region: string;
+  accent: string;
+  clouds: { c: string; n: number; a: number }[];
+  stats: [string, string][];
+  note: string;
+};
+
+const SECTORS: Sector[] = [
+  {
+    id: "circumpolar",
+    index: "I",
+    name: "Circumpolar Reach",
+    region: "Ursa Major · Cassiopeia",
+    accent: "150, 190, 255",
+    clouds: [
+      { c: "70, 110, 210", n: 8, a: 0.16 },
+      { c: "36, 74, 150", n: 7, a: 0.14 },
+      { c: "120, 150, 220", n: 4, a: 0.06 },
+    ],
+    stats: [
+      ["Field", "Northern"],
+      ["Decl.", "+55° to +75°"],
+      ["Seeing", "1.1\u2033"],
+    ],
+    note: "The stars that never set — a fixed reference the whole sky turns around.",
+  },
+  {
+    id: "summer-triangle",
+    index: "II",
+    name: "Summer Triangle",
+    region: "Lyra · Cygnus",
+    accent: "170, 226, 255",
+    clouds: [
+      { c: "26, 132, 168", n: 7, a: 0.15 },
+      { c: "48, 96, 190", n: 6, a: 0.13 },
+      { c: "150, 120, 220", n: 4, a: 0.08 },
+    ],
+    stats: [
+      ["Field", "Milky Way"],
+      ["Decl.", "+30° to +50°"],
+      ["Objects", "M57 · NGC 7000"],
+    ],
+    note: "Vega, Deneb and the great rift — the densest run of star-forming gas we can see.",
+  },
+  {
+    id: "winter-gate",
+    index: "III",
+    name: "Winter Gate",
+    region: "Orion · Draco",
+    accent: "255, 196, 206",
+    clouds: [
+      { c: "196, 86, 128", n: 6, a: 0.13 },
+      { c: "40, 120, 190", n: 6, a: 0.13 },
+      { c: "22, 150, 170", n: 4, a: 0.08 },
+    ],
+    stats: [
+      ["Field", "Orion Arm"],
+      ["Decl.", "-08° to +65°"],
+      ["Objects", "M42 · NGC 2024"],
+    ],
+    note: "The nearest stellar nursery: 1,300 light-years of hydrogen lit from inside.",
+  },
+  {
+    id: "galactic-core",
+    index: "IV",
+    name: "Galactic Core",
+    region: "Scorpius · Sagittarius edge",
+    accent: "255, 214, 168",
+    clouds: [
+      { c: "214, 132, 74", n: 6, a: 0.14 },
+      { c: "150, 70, 120", n: 5, a: 0.12 },
+      { c: "60, 90, 180", n: 5, a: 0.1 },
+    ],
+    stats: [
+      ["Field", "Core"],
+      ["Decl.", "-26° to -43°"],
+      ["Objects", "M4 · Antares"],
+    ],
+    note: "Looking straight down the barrel of the galaxy, through 26,000 light-years of dust.",
+  },
+];
+
+/** Triangular weight for a sector at a given scroll progress. */
+const sectorWeight = (i: number, p: number) => {
+  const n = SECTORS.length;
+  const centre = (i + 0.5) / n;
+  return Math.max(0, 1 - Math.abs(p - centre) * n * 0.92);
+};
+
+/** Index of the sector currently dominating the sky. */
+const sectorAt = (p: number) =>
+  Math.min(SECTORS.length - 1, Math.max(0, Math.floor(p * SECTORS.length)));
 
 const TINTS = [
   "236, 243, 255", // silver-white
@@ -273,6 +384,7 @@ export function CosmicSky() {
   const [activeStar, setActiveStar] = useState<string | null>(null);
   const [immersive, setImmersive] = useState(false);
   const [hudOpen, setHudOpen] = useState(false);
+  const [sector, setSector] = useState(0);
   const [reduced, setReduced] = useState(false);
 
   const activeRef = useRef<string | null>(null);
@@ -284,6 +396,15 @@ export function CosmicSky() {
     () => CONSTELLATIONS.find((c) => c.id === activeId) ?? null,
     [activeId],
   );
+
+  const field = SECTORS[sector] ?? SECTORS[0]!;
+
+  const gotoSector = useCallback((i: number) => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    if (max <= 0) return;
+    const centre = ((i + 0.5) / SECTORS.length) * max;
+    window.scrollTo({ top: centre, behavior: "smooth" });
+  }, []);
 
   const openConstellation = useCallback((cid: string, starName?: string) => {
     setActiveId((cur) => (cur === cid && !starName ? null : cid));
@@ -321,7 +442,8 @@ export function CosmicSky() {
     let h = 0;
     let stars: Star[] = [];
     let meteors: Meteor[] = [];
-    let nebula: HTMLCanvasElement | null = null;
+    let nebulae: (HTMLCanvasElement | null)[] = [];
+    let weights: number[] = SECTORS.map(() => 0);
     let galaxy: HTMLCanvasElement | null = null;
     let galaxyKey = "";
     let raf = 0;
@@ -334,18 +456,12 @@ export function CosmicSky() {
     let sp = 0; // smoothed progress
     const reveal = new Map<string, number>();
 
-    const makeNebula = () => {
+    const makeNebula = (clouds: { c: string; n: number; a: number }[]) => {
       const nc = document.createElement("canvas");
       nc.width = Math.max(360, Math.floor(w / 3));
       nc.height = Math.max(240, Math.floor(h / 3));
       const nx = nc.getContext("2d");
       if (!nx) return null;
-      const clouds = [
-        { c: "70, 110, 210", n: 8, a: 0.16 },
-        { c: "36, 74, 150", n: 7, a: 0.14 },
-        { c: "150, 120, 220", n: 4, a: 0.07 },
-        { c: "20, 140, 170", n: 4, a: 0.07 },
-      ];
       nx.globalCompositeOperation = "lighter";
       for (const cl of clouds) {
         for (let i = 0; i < cl.n; i++) {
@@ -402,7 +518,7 @@ export function CosmicSky() {
           spike: z > 0.9 && Math.random() < 0.5,
         };
       });
-      nebula = makeNebula();
+      nebulae = SECTORS.map((sc) => makeNebula(sc.clouds));
       const key = `${Math.round(w / 200)}x${Math.round(h / 200)}`;
       if (!galaxy || galaxyKey !== key) {
         galaxy = makeAndromeda();
@@ -426,16 +542,30 @@ export function CosmicSky() {
     };
 
     const drawNebula = (amount: number) => {
-      if (!nebula) return;
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = 0.35 + amount * 0.45;
       ctx.filter = "blur(26px)";
       const drift = clock * 2.2;
-      const ox = Math.sin(clock * 0.05) * 40 + pointer.x * 26 - drift * 0.02;
-      const oy = Math.cos(clock * 0.04) * 30 + pointer.y * 20 - sp * 60;
-      const scale = 1.18 + amount * 0.14;
-      ctx.drawImage(nebula, ox - (w * (scale - 1)) / 2, oy - (h * (scale - 1)) / 2, w * scale, h * scale);
+      nebulae.forEach((neb, i) => {
+        const wgt = weights[i] ?? 0;
+        if (!neb || wgt <= 0.01) return;
+        // each sector's cloud deck slides in from its own direction, so the
+        // transition reads as travelling to a new field rather than a fade
+        const lane = (i - (SECTORS.length - 1) / 2) * 0.5;
+        const ox =
+          Math.sin(clock * 0.05 + i) * 40 +
+          pointer.x * 26 -
+          drift * 0.02 +
+          (1 - wgt) * lane * w * 0.55;
+        const oy =
+          Math.cos(clock * 0.04 + i * 0.7) * 30 +
+          pointer.y * 20 -
+          sp * 60 +
+          (1 - wgt) * h * 0.18 * (i % 2 === 0 ? 1 : -1);
+        const scale = 1.18 + amount * 0.14 + (1 - wgt) * 0.12;
+        ctx.globalAlpha = (0.3 + amount * 0.5) * wgt;
+        ctx.drawImage(neb, ox - (w * (scale - 1)) / 2, oy - (h * (scale - 1)) / 2, w * scale, h * scale);
+      });
       ctx.restore();
     };
 
@@ -794,6 +924,8 @@ export function CosmicSky() {
     };
 
 
+    let accent = SECTORS[0]?.accent ?? "180, 210, 255";
+
     const drawStar = (px: number, py: number, s: Star, alpha: number, boost: number) => {
       const tint = TINTS[s.tint];
       const rad = s.r * boost;
@@ -825,8 +957,8 @@ export function CosmicSky() {
         ctx.fill();
 
         const outer = ctx.createRadialGradient(px, py, 0, px, py, rad * 13);
-        outer.addColorStop(0, `rgba(${tint}, ${0.24 * alpha})`);
-        outer.addColorStop(0.45, `rgba(${tint}, ${0.07 * alpha})`);
+        outer.addColorStop(0, `rgba(${accent}, ${0.26 * alpha})`);
+        outer.addColorStop(0.45, `rgba(${accent}, ${0.08 * alpha})`);
         outer.addColorStop(1, "rgba(0,0,0,0)");
         ctx.fillStyle = outer;
         ctx.beginPath();
@@ -881,9 +1013,11 @@ export function CosmicSky() {
       const next: NodeHit[] = [];
       for (const c of CONSTELLATIONS) {
         const isActive = c.id === activeRef.current;
-        const target = isActive ? 1 : Math.min(1, amount);
+        const inField = immersiveRef.current ? 1 : (weights[c.sector] ?? 0);
+        // off-field figures stay as faint ghosts; the current sector resolves
+        const target = isActive ? 1 : Math.min(1, amount) * (0.07 + 0.93 * inField);
         const cur = reveal.get(c.id) ?? 0;
-        const eased = cur + (target - cur) * 0.05;
+        const eased = cur + (target - cur) * 0.06;
         reveal.set(c.id, eased);
         const a = eased;
 
@@ -1079,11 +1213,17 @@ export function CosmicSky() {
       clock += dt;
 
       readProgress();
-      sp += (progress - sp) * 0.055;
+      sp += (progress - sp) * 0.075;
       pointer.x += (pointer.tx - pointer.x) * 0.045;
       pointer.y += (pointer.ty - pointer.y) * 0.045;
 
       ctx.clearRect(0, 0, w, h);
+
+      weights = SECTORS.map((_, i) =>
+        immersiveRef.current ? (i === 1 ? 1 : 0.25) : sectorWeight(i, sp),
+      );
+      const dom = immersiveRef.current ? 1 : sectorAt(sp);
+      accent = SECTORS[dom]?.accent ?? accent;
 
       const universe = smoothstep(0.38, 0.96, sp);
       const constellate = immersiveRef.current
@@ -1113,7 +1253,10 @@ export function CosmicSky() {
       drawMeteors(dt);
 
       const publish = time - lastPublish > 90;
-      if (publish) lastPublish = time;
+      if (publish) {
+        lastPublish = time;
+        setSector((cur) => (cur === dom ? cur : dom));
+      }
       drawConstellations(constellate, publish);
 
       raf = requestAnimationFrame(frame);
@@ -1207,6 +1350,37 @@ export function CosmicSky() {
         )}
       </div>
 
+      {/* Field readout — updates as the sky walks between star systems */}
+      <div
+        className={`pointer-events-none fixed bottom-5 left-4 hidden md:block ${
+          immersive ? "z-50" : "z-30"
+        }`}
+      >
+        <div className="rounded-xl border border-white/10 bg-[oklch(0.11_0.012_252/0.6)] px-4 py-2.5 backdrop-blur-2xl">
+          <div className="flex items-baseline gap-2">
+            <span className="text-[9px] uppercase tracking-[0.3em] text-primary">
+              Field {field.index}
+            </span>
+            <span className="text-[11px] font-medium tracking-tight text-silver-bright">
+              {field.name}
+            </span>
+          </div>
+          <div className="mt-1 text-[9px] uppercase tracking-[0.2em] text-silver-dim">
+            {field.region}
+          </div>
+          <div className="mt-2 flex gap-1">
+            {SECTORS.map((sc, i) => (
+              <span
+                key={sc.id}
+                className={`h-px w-6 transition-all duration-500 ${
+                  i === sector ? "bg-primary" : "bg-white/15"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+
       {/* Observatory HUD */}
       <div className={`fixed right-4 bottom-4 flex flex-col items-end gap-2 ${immersive ? "z-50" : "z-30"}`}>
         {hudOpen && (
@@ -1219,8 +1393,12 @@ export function CosmicSky() {
                   Observatory
                 </div>
                 <h4 className="mt-1 text-base font-semibold tracking-tight text-silver-bright">
-                  Andromeda <span className="text-silver-dim">· M31</span>
+                  {field.name}{" "}
+                  <span className="text-silver-dim">· Field {field.index}</span>
                 </h4>
+                <p className="mt-0.5 text-[10px] uppercase tracking-[0.16em] text-silver-dim">
+                  {field.region}
+                </p>
               </div>
               <button
                 type="button"
@@ -1233,17 +1411,37 @@ export function CosmicSky() {
             </div>
 
             <dl className="mt-4 grid grid-cols-3 gap-px bg-white/[0.06] px-px">
-              {[
-                ["Distance", "2.54 Mly"],
-                ["Diameter", "152k ly"],
-                ["Inclination", "77°"],
-              ].map(([k, v]) => (
+              {field.stats.map(([k, v]) => (
                 <div key={k} className="bg-[oklch(0.11_0.012_252/0.9)] px-3 py-3 text-center">
                   <dt className="text-[8px] uppercase tracking-[0.18em] text-silver-dim">{k}</dt>
                   <dd className="mt-1 text-[11px] font-medium text-silver-bright">{v}</dd>
                 </div>
               ))}
             </dl>
+
+            <div className="px-5 pt-4">
+              <div className="text-[9px] uppercase tracking-[0.24em] text-silver-dim">
+                Sky sectors
+              </div>
+              <div className="mt-2.5 grid grid-cols-4 gap-1.5">
+                {SECTORS.map((sc, i) => (
+                  <button
+                    key={sc.id}
+                    type="button"
+                    onClick={() => gotoSector(i)}
+                    title={`${sc.name} — ${sc.region}`}
+                    className={`rounded-lg border px-1 py-1.5 text-[10px] font-semibold tracking-[0.14em] transition-all duration-300 ${
+                      i === sector
+                        ? "border-primary/60 bg-primary/15 text-silver-bright shadow-[0_0_22px_-8px_oklch(0.62_0.215_252/0.9)]"
+                        : "border-white/10 bg-white/[0.02] text-silver-dim hover:border-primary/40 hover:text-silver-bright"
+                    }`}
+                  >
+                    {sc.index}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2.5 text-[11px] leading-relaxed text-silver-dim">{field.note}</p>
+            </div>
 
             <div className="px-5 py-4">
               <div className="text-[9px] uppercase tracking-[0.24em] text-silver-dim">
@@ -1258,7 +1456,9 @@ export function CosmicSky() {
                     className={`rounded-full border px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] transition-all duration-300 ${
                       activeId === c.id
                         ? "border-primary/60 bg-primary/15 text-silver-bright shadow-[0_0_22px_-8px_oklch(0.62_0.215_252/0.9)]"
-                        : "border-white/10 bg-white/[0.02] text-silver-dim hover:border-primary/40 hover:text-silver-bright"
+                        : c.sector === sector
+                          ? "border-primary/25 bg-white/[0.04] text-silver hover:border-primary/40 hover:text-silver-bright"
+                          : "border-white/10 bg-white/[0.02] text-silver-dim/70 hover:border-primary/40 hover:text-silver-bright"
                     }`}
                   >
                     {c.name}

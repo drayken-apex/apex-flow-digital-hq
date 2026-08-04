@@ -50,6 +50,8 @@ type Constellation = {
   ax: number;
   ay: number;
   scale: number;
+  /** Which sky sector this figure belongs to — drives scroll-driven reveal. */
+  sector: number;
   stars: StarNode[];
   edges: [number, number][];
 };
@@ -57,6 +59,7 @@ type Constellation = {
 const CONSTELLATIONS: Constellation[] = [
   {
     id: "orion",
+    sector: 2,
     name: "Orion",
     latin: "The Hunter",
     story:
@@ -87,6 +90,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "ursa-major",
+    sector: 0,
     name: "Ursa Major",
     latin: "The Great Bear",
     story:
@@ -116,6 +120,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "cassiopeia",
+    sector: 0,
     name: "Cassiopeia",
     latin: "The Queen",
     story: "A bright W that never sets from northern latitudes — visible every night of the year.",
@@ -139,6 +144,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "lyra",
+    sector: 1,
     name: "Lyra",
     latin: "The Harp",
     story: "Anchored by Vega — the first star ever photographed, and a former pole star.",
@@ -163,6 +169,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "cygnus",
+    sector: 1,
     name: "Cygnus",
     latin: "The Swan",
     story: "Flying straight down the Milky Way — also known as the Northern Cross.",
@@ -188,6 +195,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "scorpius",
+    sector: 3,
     name: "Scorpius",
     latin: "The Scorpion",
     story: "Red supergiant Antares burns at its heart — a rival to Mars in color and brightness.",
@@ -215,6 +223,7 @@ const CONSTELLATIONS: Constellation[] = [
   },
   {
     id: "draco",
+    sector: 2,
     name: "Draco",
     latin: "The Dragon",
     story: "Coiling around the north celestial pole — Thuban was humanity's pole star when the pyramids rose.",
@@ -241,6 +250,108 @@ const CONSTELLATIONS: Constellation[] = [
     ],
   },
 ];
+
+/**
+ * Sky sectors — the telescope walks a different star system as you scroll.
+ * Each sector owns a set of constellations, its own nebula palette, an accent
+ * tint applied to field stars, and a real deep-sky readout for the HUD.
+ */
+type Sector = {
+  id: string;
+  index: string;
+  name: string;
+  region: string;
+  accent: string;
+  clouds: { c: string; n: number; a: number }[];
+  stats: [string, string][];
+  note: string;
+};
+
+const SECTORS: Sector[] = [
+  {
+    id: "circumpolar",
+    index: "I",
+    name: "Circumpolar Reach",
+    region: "Ursa Major · Cassiopeia",
+    accent: "150, 190, 255",
+    clouds: [
+      { c: "70, 110, 210", n: 8, a: 0.16 },
+      { c: "36, 74, 150", n: 7, a: 0.14 },
+      { c: "120, 150, 220", n: 4, a: 0.06 },
+    ],
+    stats: [
+      ["Field", "Northern"],
+      ["Decl.", "+55° to +75°"],
+      ["Seeing", "1.1\u2033"],
+    ],
+    note: "The stars that never set — a fixed reference the whole sky turns around.",
+  },
+  {
+    id: "summer-triangle",
+    index: "II",
+    name: "Summer Triangle",
+    region: "Lyra · Cygnus",
+    accent: "170, 226, 255",
+    clouds: [
+      { c: "26, 132, 168", n: 7, a: 0.15 },
+      { c: "48, 96, 190", n: 6, a: 0.13 },
+      { c: "150, 120, 220", n: 4, a: 0.08 },
+    ],
+    stats: [
+      ["Field", "Milky Way"],
+      ["Decl.", "+30° to +50°"],
+      ["Objects", "M57 · NGC 7000"],
+    ],
+    note: "Vega, Deneb and the great rift — the densest run of star-forming gas we can see.",
+  },
+  {
+    id: "winter-gate",
+    index: "III",
+    name: "Winter Gate",
+    region: "Orion · Draco",
+    accent: "255, 196, 206",
+    clouds: [
+      { c: "196, 86, 128", n: 6, a: 0.13 },
+      { c: "40, 120, 190", n: 6, a: 0.13 },
+      { c: "22, 150, 170", n: 4, a: 0.08 },
+    ],
+    stats: [
+      ["Field", "Orion Arm"],
+      ["Decl.", "-08° to +65°"],
+      ["Objects", "M42 · NGC 2024"],
+    ],
+    note: "The nearest stellar nursery: 1,300 light-years of hydrogen lit from inside.",
+  },
+  {
+    id: "galactic-core",
+    index: "IV",
+    name: "Galactic Core",
+    region: "Scorpius · Sagittarius edge",
+    accent: "255, 214, 168",
+    clouds: [
+      { c: "214, 132, 74", n: 6, a: 0.14 },
+      { c: "150, 70, 120", n: 5, a: 0.12 },
+      { c: "60, 90, 180", n: 5, a: 0.1 },
+    ],
+    stats: [
+      ["Field", "Core"],
+      ["Decl.", "-26° to -43°"],
+      ["Objects", "M4 · Antares"],
+    ],
+    note: "Looking straight down the barrel of the galaxy, through 26,000 light-years of dust.",
+  },
+];
+
+/** Triangular weight for a sector at a given scroll progress. */
+const sectorWeight = (i: number, p: number) => {
+  const n = SECTORS.length;
+  const centre = (i + 0.5) / n;
+  return Math.max(0, 1 - Math.abs(p - centre) * n * 0.92);
+};
+
+/** Index of the sector currently dominating the sky. */
+const sectorAt = (p: number) =>
+  Math.min(SECTORS.length - 1, Math.max(0, Math.floor(p * SECTORS.length)));
 
 const TINTS = [
   "236, 243, 255", // silver-white

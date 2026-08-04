@@ -440,12 +440,13 @@ export function CosmicSky() {
     };
 
     /**
-     * Andromeda (M31) — rendered once into an offscreen sprite at high detail
-     * (resolved star populations, tightly wound arms, dust lanes, HII knots),
-     * then composited each frame with its true ~77° inclination and slow spin.
+     * Andromeda (M31) — rendered once into a high-resolution offscreen sprite.
+     * Built from a true logarithmic spiral (13° pitch, like M31), with an
+     * outer HI ring, flocculent spurs, ~70k resolved stars, OB associations,
+     * rose HII knots, globular clusters, layered dust lanes and a boxy bulge.
      */
     const makeAndromeda = () => {
-      const S = Math.floor(Math.min(1500, Math.max(820, Math.max(w, h) * 0.95)));
+      const S = Math.floor(Math.min(2048, Math.max(1100, Math.max(w, h) * 1.15)));
       const gc = document.createElement("canvas");
       gc.width = S;
       gc.height = S;
@@ -453,37 +454,58 @@ export function CosmicSky() {
       if (!g) return null;
       const c = S / 2;
       const R = S / 2;
-      const ARMS = 2;
-      const TURNS = 2.55;
 
-      const armPoint = (arm: number, f: number, jitter: number) => {
-        const ang = (arm / ARMS) * Math.PI * 2 + f * Math.PI * 2 * TURNS + jitter;
-        const rr = (0.15 + f * 0.83) * R * 0.95;
-        return { x: c + Math.cos(ang) * rr, y: c + Math.sin(ang) * rr, ang, rr };
+      // Logarithmic spiral: r = r0 · e^(b·θ). b = tan(pitch).
+      const PITCH = Math.tan((13.5 * Math.PI) / 180);
+      const THETA = Math.PI * 2 * 1.35; // sweep per arm
+      const R0 = R * 0.135;
+      const spiral = (armPhase: number, t: number, jitter: number, radial = 1) => {
+        const th = t * THETA;
+        const rr = Math.min(R * 0.99, R0 * Math.exp(PITCH * th) * radial);
+        const ang = armPhase + th + jitter;
+        return { x: c + Math.cos(ang) * rr, y: c + Math.sin(ang) * rr, rr, ang };
+      };
+      // two grand-design arms plus flocculent spurs offset slightly
+      const ARMS = [0, Math.PI, 0.55, Math.PI + 0.62, 1.9, Math.PI + 1.95];
+      const ARM_W = [1, 1, 0.42, 0.4, 0.26, 0.24];
+
+      const dot = (x: number, y: number, r: number, col: string) => {
+        g.fillStyle = col;
+        if (r <= 0.62) {
+          g.fillRect(x, y, r * 1.7, r * 1.7);
+          return;
+        }
+        g.beginPath();
+        g.arc(x, y, r, 0, Math.PI * 2);
+        g.fill();
       };
 
-      // faint extended halo / outer disc light
       g.globalCompositeOperation = "lighter";
+
+      // 1 · extended halo + outer disc light
       const halo = g.createRadialGradient(c, c, 0, c, c, R);
-      halo.addColorStop(0, "rgba(255, 236, 206, 0.30)");
-      halo.addColorStop(0.16, "rgba(214, 208, 218, 0.16)");
-      halo.addColorStop(0.5, "rgba(126, 158, 220, 0.085)");
-      halo.addColorStop(0.82, "rgba(70, 104, 180, 0.03)");
+      halo.addColorStop(0, "rgba(255, 238, 210, 0.34)");
+      halo.addColorStop(0.12, "rgba(255, 224, 186, 0.19)");
+      halo.addColorStop(0.34, "rgba(178, 190, 224, 0.10)");
+      halo.addColorStop(0.62, "rgba(112, 150, 222, 0.065)");
+      halo.addColorStop(0.86, "rgba(64, 100, 186, 0.022)");
       halo.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = halo;
       g.beginPath();
       g.arc(c, c, R, 0, Math.PI * 2);
       g.fill();
 
-      // diffuse arm light — broad, blurred sweeps
-      for (let a = 0; a < ARMS; a++) {
+      // 2 · diffuse arm luminosity — three blurred passes per arm
+      ARMS.forEach((phase, ai) => {
+        const wgt = ARM_W[ai] ?? 1;
         for (const pass of [
-          { w: R * 0.13, col: "rgba(96, 138, 220, 0.055)", blur: 30 },
-          { w: R * 0.05, col: "rgba(178, 206, 250, 0.07)", blur: 12 },
+          { w: R * 0.15 * wgt, col: `rgba(88, 132, 216, ${0.05 * wgt})`, blur: 34 },
+          { w: R * 0.062 * wgt, col: `rgba(150, 190, 250, ${0.06 * wgt})`, blur: 15 },
+          { w: R * 0.02 * wgt, col: `rgba(214, 234, 255, ${0.05 * wgt})`, blur: 5 },
         ]) {
           g.beginPath();
-          for (let i = 0; i <= 300; i++) {
-            const p = armPoint(a, i / 300, 0);
+          for (let i = 0; i <= 340; i++) {
+            const p = spiral(phase, i / 340, Math.sin(i * 0.07 + ai) * 0.035);
             if (i === 0) g.moveTo(p.x, p.y);
             else g.lineTo(p.x, p.y);
           }
@@ -494,50 +516,79 @@ export function CosmicSky() {
           g.stroke();
           g.filter = "none";
         }
+      });
+
+      // 3 · the outer HI / dust ring M31 is famous for
+      for (const ring of [
+        { r: R * 0.9, w: R * 0.03, a: 0.05 },
+        { r: R * 0.74, w: R * 0.045, a: 0.038 },
+      ]) {
+        g.strokeStyle = `rgba(132, 172, 240, ${ring.a})`;
+        g.lineWidth = ring.w;
+        g.filter = "blur(16px)";
+        g.beginPath();
+        g.arc(c, c, ring.r, 0, Math.PI * 2);
+        g.stroke();
+        g.filter = "none";
       }
 
-      // resolved stellar population along the arms
-      const POP = 22000;
+      // 4 · resolved stellar population along the arms
+      const POP = 70000;
       for (let i = 0; i < POP; i++) {
-        const arm = Math.floor(Math.random() * ARMS);
-        const f = Math.pow(Math.random(), 0.52);
-        const spread = (Math.random() - 0.5) * (0.14 + f * 0.3);
-        const p = armPoint(arm, f, spread);
-        const warm = 1 - Math.min(1, f * 1.35);
+        const ai = Math.floor(Math.random() * ARMS.length);
+        const phase = ARMS[ai] ?? 0;
+        const wgt = ARM_W[ai] ?? 1;
+        if (Math.random() > 0.35 + wgt * 0.65) continue;
+        const t = Math.pow(Math.random(), 0.62);
+        const spread = (Math.random() - 0.5) * (0.1 + t * 0.34);
+        const p = spiral(phase, t, spread, 1 + (Math.random() - 0.5) * 0.06);
+        const warm = 1 - Math.min(1, (p.rr / R) * 1.5);
+        const roll = Math.random();
         const col =
-          Math.random() < 0.05
-            ? "255, 244, 226"
-            : warm > 0.55
-              ? "255, 226, 192"
-              : warm > 0.3
-                ? "226, 224, 232"
-                : "158, 196, 255";
-        const r = 0.28 + Math.random() * 0.85;
-        g.fillStyle = `rgba(${col}, ${0.05 + Math.random() * 0.28})`;
-        g.beginPath();
-        g.arc(p.x, p.y, r, 0, Math.PI * 2);
-        g.fill();
+          roll < 0.035
+            ? "255, 250, 236"
+            : warm > 0.6
+              ? "255, 222, 184"
+              : warm > 0.32
+                ? "232, 230, 238"
+                : roll < 0.6
+                  ? "168, 202, 255"
+                  : "202, 224, 255";
+        dot(p.x, p.y, 0.24 + Math.random() * 0.8, `rgba(${col}, ${0.045 + Math.random() * 0.3})`);
       }
 
-      // sparse halo field so the disc dissolves instead of ending
-      for (let i = 0; i < 2600; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const rr = R * (0.2 + Math.pow(Math.random(), 0.7) * 0.8);
-        g.fillStyle = `rgba(214, 220, 236, ${0.02 + Math.random() * 0.09})`;
+      // 5 · OB associations — hot blue clumps of young stars
+      for (let i = 0; i < 190; i++) {
+        const ai = Math.floor(Math.random() * ARMS.length);
+        const p = spiral(ARMS[ai] ?? 0, 0.22 + Math.random() * 0.76, (Math.random() - 0.5) * 0.09);
+        const rad = R * (0.008 + Math.random() * 0.018);
+        const kg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad * 2.4);
+        kg.addColorStop(0, "rgba(196, 224, 255, 0.20)");
+        kg.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = kg;
         g.beginPath();
-        g.arc(c + Math.cos(ang) * rr, c + Math.sin(ang) * rr, 0.3 + Math.random() * 0.5, 0, Math.PI * 2);
+        g.arc(p.x, p.y, rad * 2.4, 0, Math.PI * 2);
         g.fill();
+        for (let k = 0; k < 26; k++) {
+          const a2 = Math.random() * Math.PI * 2;
+          const rr = rad * Math.pow(Math.random(), 0.6);
+          dot(
+            p.x + Math.cos(a2) * rr,
+            p.y + Math.sin(a2) * rr,
+            0.3 + Math.random() * 0.8,
+            `rgba(214, 234, 255, ${0.16 + Math.random() * 0.4})`,
+          );
+        }
       }
 
-      // HII star-forming knots — Andromeda's signature pink/rose beads
-      for (let i = 0; i < 90; i++) {
-        const arm = Math.floor(Math.random() * ARMS);
-        const f = 0.3 + Math.random() * 0.68;
-        const p = armPoint(arm, f, (Math.random() - 0.5) * 0.12);
-        const rad = R * (0.012 + Math.random() * 0.022);
+      // 6 · HII star-forming knots — Andromeda's signature rose beads
+      for (let i = 0; i < 150; i++) {
+        const ai = Math.floor(Math.random() * ARMS.length);
+        const p = spiral(ARMS[ai] ?? 0, 0.24 + Math.random() * 0.74, (Math.random() - 0.5) * 0.1);
+        const rad = R * (0.009 + Math.random() * 0.024);
         const k = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
-        k.addColorStop(0, "rgba(255, 196, 214, 0.34)");
-        k.addColorStop(0.4, "rgba(226, 140, 190, 0.16)");
+        k.addColorStop(0, "rgba(255, 198, 216, 0.34)");
+        k.addColorStop(0.35, "rgba(232, 138, 186, 0.17)");
         k.addColorStop(1, "rgba(0,0,0,0)");
         g.fillStyle = k;
         g.beginPath();
@@ -545,52 +596,86 @@ export function CosmicSky() {
         g.fill();
       }
 
-      // dust lanes — dark, tightly wound, offset just inside each arm
+      // 7 · sparse halo field + globular clusters so the disc dissolves
+      for (let i = 0; i < 6000; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const rr = R * (0.18 + Math.pow(Math.random(), 0.62) * 0.82);
+        dot(
+          c + Math.cos(ang) * rr,
+          c + Math.sin(ang) * rr,
+          0.24 + Math.random() * 0.46,
+          `rgba(220, 226, 240, ${0.018 + Math.random() * 0.085})`,
+        );
+      }
+      for (let i = 0; i < 46; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const rr = R * (0.3 + Math.random() * 0.68);
+        const x = c + Math.cos(ang) * rr;
+        const y = c + Math.sin(ang) * rr;
+        const rad = R * (0.004 + Math.random() * 0.006);
+        const cg = g.createRadialGradient(x, y, 0, x, y, rad);
+        cg.addColorStop(0, "rgba(255, 240, 214, 0.42)");
+        cg.addColorStop(0.5, "rgba(255, 226, 190, 0.12)");
+        cg.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = cg;
+        g.beginPath();
+        g.arc(x, y, rad, 0, Math.PI * 2);
+        g.fill();
+      }
+
+      // 8 · dust lanes — dark, tightly wound, just inside each grand arm
       g.globalCompositeOperation = "source-over";
-      for (let a = 0; a < ARMS; a++) {
+      for (const phase of [0, Math.PI]) {
         for (const lane of [
-          { off: -0.055, w: R * 0.035, alpha: 0.5 },
-          { off: 0.075, w: R * 0.022, alpha: 0.32 },
+          { off: -0.075, w: R * 0.038, alpha: 0.55, blur: 9 },
+          { off: 0.055, w: R * 0.026, alpha: 0.38, blur: 7 },
+          { off: -0.2, w: R * 0.018, alpha: 0.24, blur: 6 },
         ]) {
           g.beginPath();
-          for (let i = 0; i <= 260; i++) {
-            const p = armPoint(a, i / 260, lane.off);
+          for (let i = 0; i <= 300; i++) {
+            const p = spiral(phase, i / 300, lane.off + Math.sin(i * 0.05) * 0.012);
             if (i === 0) g.moveTo(p.x, p.y);
             else g.lineTo(p.x, p.y);
           }
-          g.strokeStyle = `rgba(5, 7, 12, ${lane.alpha})`;
+          g.strokeStyle = `rgba(4, 6, 11, ${lane.alpha})`;
           g.lineWidth = lane.w;
-          g.filter = "blur(7px)";
+          g.filter = `blur(${lane.blur}px)`;
           g.lineCap = "round";
           g.stroke();
           g.filter = "none";
         }
       }
 
-      // bulge — dense, warm, slightly boxy nucleus
+      // 9 · bulge — dense, warm, slightly boxy nucleus
       g.globalCompositeOperation = "lighter";
       for (const [rad, alpha] of [
-        [R * 0.42, 0.1],
-        [R * 0.2, 0.2],
-        [R * 0.085, 0.42],
-        [R * 0.03, 0.75],
+        [R * 0.46, 0.085],
+        [R * 0.24, 0.17],
+        [R * 0.1, 0.4],
+        [R * 0.034, 0.8],
       ] as const) {
         const b = g.createRadialGradient(c, c, 0, c, c, rad);
-        b.addColorStop(0, `rgba(255, 248, 232, ${alpha})`);
-        b.addColorStop(0.4, `rgba(255, 224, 186, ${alpha * 0.5})`);
+        b.addColorStop(0, `rgba(255, 250, 236, ${alpha})`);
+        b.addColorStop(0.38, `rgba(255, 226, 188, ${alpha * 0.52})`);
         b.addColorStop(1, "rgba(0,0,0,0)");
         g.fillStyle = b;
+        g.save();
+        g.translate(c, c);
+        g.scale(1, 0.86);
         g.beginPath();
-        g.arc(c, c, rad, 0, Math.PI * 2);
+        g.arc(0, 0, rad, 0, Math.PI * 2);
         g.fill();
+        g.restore();
       }
-      for (let i = 0; i < 5000; i++) {
+      for (let i = 0; i < 16000; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const rr = R * 0.34 * Math.pow(Math.random(), 1.9);
-        g.fillStyle = `rgba(255, 240, 214, ${0.05 + Math.random() * 0.2})`;
-        g.beginPath();
-        g.arc(c + Math.cos(ang) * rr, c + Math.sin(ang) * rr, 0.3 + Math.random() * 0.6, 0, Math.PI * 2);
-        g.fill();
+        const rr = R * 0.36 * Math.pow(Math.random(), 2.1);
+        dot(
+          c + Math.cos(ang) * rr,
+          c + Math.sin(ang) * rr * 0.88,
+          0.24 + Math.random() * 0.6,
+          `rgba(255, 242, 218, ${0.045 + Math.random() * 0.22})`,
+        );
       }
 
       return gc;
@@ -609,14 +694,20 @@ export function CosmicSky() {
       ctx.translate(x, y);
       ctx.rotate(rot);
       ctx.scale(1, squash);
-      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad);
-      g.addColorStop(0, `rgba(255, 246, 226, ${0.5 * alpha})`);
-      g.addColorStop(0.3, `rgba(255, 226, 194, ${0.2 * alpha})`);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(0, 0, rad, 0, Math.PI * 2);
-      ctx.fill();
+      for (const [f, a] of [
+        [1, 0.34],
+        [0.42, 0.4],
+        [0.12, 0.6],
+      ] as const) {
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rad * f);
+        g.addColorStop(0, `rgba(255, 248, 232, ${a * alpha})`);
+        g.addColorStop(0.35, `rgba(255, 228, 196, ${a * 0.4 * alpha})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(0, 0, rad * f, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     };
 
@@ -624,19 +715,60 @@ export function CosmicSky() {
       if (amount <= 0.002 || !galaxy) return;
       const cx = w * 0.5 + pointer.x * 34;
       const cy = h * (0.52 - sp * 0.07) + pointer.y * 24;
-      const spread = Math.max(w, h) * (0.72 + amount * 0.86);
+      const spread = Math.max(w, h) * (0.78 + amount * 0.92);
       const spin = reduced ? 0 : clock * 0.012;
       const tilt = -0.42 + pointer.x * 0.03;
       const inclination = 0.26 + amount * 0.06 + pointer.y * 0.02; // ~77° inclined disc
+      const alpha = Math.min(1, (0.2 + amount * 0.62) * (immersiveRef.current ? 1.3 : 1));
 
+      const place = (scale: number, a: number, blur: number, hue?: string) => {
+        ctx.save();
+        ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = a;
+        if (blur) ctx.filter = `blur(${blur}px)`;
+        ctx.translate(cx, cy);
+        ctx.rotate(tilt);
+        ctx.scale(1, inclination);
+        ctx.rotate(spin);
+        const s = spread * scale;
+        ctx.drawImage(galaxy!, -s / 2, -s / 2, s, s);
+        if (hue) {
+          ctx.globalCompositeOperation = "color-dodge";
+          ctx.globalAlpha = a * 0.18;
+          ctx.fillStyle = hue;
+          ctx.fillRect(-s / 2, -s / 2, s, s);
+        }
+        ctx.restore();
+      };
+
+      // wide atmospheric bloom → chromatic fringe → crisp core plate
+      place(1.06, alpha * 0.34, 34);
+      place(1.002, alpha * 0.22, 9, "rgba(90, 140, 255, 0.5)");
+      place(1, alpha, 0);
+
+      // nucleus flare + anamorphic streak (cinematic lens signature)
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = Math.min(1, (0.2 + amount * 0.6) * (immersiveRef.current ? 1.25 : 1));
+      const flare = ctx.createRadialGradient(cx, cy, 0, cx, cy, spread * 0.1);
+      flare.addColorStop(0, `rgba(255, 252, 240, ${0.5 * amount})`);
+      flare.addColorStop(0.22, `rgba(255, 226, 186, ${0.16 * amount})`);
+      flare.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = flare;
+      ctx.beginPath();
+      ctx.arc(cx, cy, spread * 0.1, 0, Math.PI * 2);
+      ctx.fill();
       ctx.translate(cx, cy);
       ctx.rotate(tilt);
-      ctx.scale(1, inclination);
-      ctx.rotate(spin);
-      ctx.drawImage(galaxy, -spread / 2, -spread / 2, spread, spread);
+      const len = spread * 0.5;
+      const streak = ctx.createLinearGradient(-len, 0, len, 0);
+      streak.addColorStop(0, "rgba(0,0,0,0)");
+      streak.addColorStop(0.35, `rgba(140, 190, 255, ${0.1 * amount})`);
+      streak.addColorStop(0.5, `rgba(226, 240, 255, ${0.22 * amount})`);
+      streak.addColorStop(0.65, `rgba(140, 190, 255, ${0.1 * amount})`);
+      streak.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = streak;
+      ctx.filter = "blur(3px)";
+      ctx.fillRect(-len, -spread * 0.004, len * 2, spread * 0.008);
       ctx.restore();
 
       // satellites M32 and M110 riding along the major axis
@@ -664,43 +796,66 @@ export function CosmicSky() {
 
     const drawStar = (px: number, py: number, s: Star, alpha: number, boost: number) => {
       const tint = TINTS[s.tint];
+      const rad = s.r * boost;
+
+      // core with a hot white centre so bright stars read as light, not dots
       ctx.fillStyle = `rgba(${tint}, ${Math.min(1, alpha)})`;
       ctx.beginPath();
-      ctx.arc(px, py, s.r * boost, 0, Math.PI * 2);
+      ctx.arc(px, py, rad, 0, Math.PI * 2);
       ctx.fill();
+      if (s.z > 0.55) {
+        ctx.fillStyle = `rgba(255,255,255,${Math.min(1, alpha * 0.9)})`;
+        ctx.beginPath();
+        ctx.arc(px, py, rad * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
 
-      if (s.z > 0.78) {
+      if (s.z > 0.7) {
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
-        const g = ctx.createRadialGradient(px, py, 0, px, py, s.r * 11);
-        g.addColorStop(0, `rgba(${tint}, ${0.3 * alpha})`);
-        g.addColorStop(1, "rgba(0,0,0,0)");
-        ctx.fillStyle = g;
+
+        // two-stage bloom: tight airy disc + wide atmospheric halo
+        const inner = ctx.createRadialGradient(px, py, 0, px, py, rad * 4);
+        inner.addColorStop(0, `rgba(255,255,255,${0.42 * alpha})`);
+        inner.addColorStop(0.5, `rgba(${tint}, ${0.22 * alpha})`);
+        inner.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = inner;
         ctx.beginPath();
-        ctx.arc(px, py, s.r * 11, 0, Math.PI * 2);
+        ctx.arc(px, py, rad * 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        const outer = ctx.createRadialGradient(px, py, 0, px, py, rad * 13);
+        outer.addColorStop(0, `rgba(${tint}, ${0.24 * alpha})`);
+        outer.addColorStop(0.45, `rgba(${tint}, ${0.07 * alpha})`);
+        outer.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = outer;
+        ctx.beginPath();
+        ctx.arc(px, py, rad * 13, 0, Math.PI * 2);
         ctx.fill();
 
         if (s.spike) {
-          const len = s.r * (9 + Math.sin(s.tw) * 3);
-          const grad = ctx.createLinearGradient(px - len, py, px + len, py);
-          grad.addColorStop(0, "rgba(0,0,0,0)");
-          grad.addColorStop(0.5, `rgba(${tint}, ${0.32 * alpha})`);
-          grad.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.strokeStyle = grad;
-          ctx.lineWidth = 0.7;
-          ctx.beginPath();
-          ctx.moveTo(px - len, py);
-          ctx.lineTo(px + len, py);
-          ctx.stroke();
-          const grad2 = ctx.createLinearGradient(px, py - len, px, py + len);
-          grad2.addColorStop(0, "rgba(0,0,0,0)");
-          grad2.addColorStop(0.5, `rgba(${tint}, ${0.28 * alpha})`);
-          grad2.addColorStop(1, "rgba(0,0,0,0)");
-          ctx.strokeStyle = grad2;
-          ctx.beginPath();
-          ctx.moveTo(px, py - len);
-          ctx.lineTo(px, py + len);
-          ctx.stroke();
+          // six-point diffraction cross, animated on the twinkle phase
+          const breathe = 9 + Math.sin(s.tw) * 3.4;
+          const len = rad * breathe;
+          const spikes = [0, Math.PI / 3, (2 * Math.PI) / 3];
+          ctx.lineCap = "round";
+          spikes.forEach((ang, i) => {
+            const dx = Math.cos(ang) * len;
+            const dy = Math.sin(ang) * len;
+            const grad = ctx.createLinearGradient(px - dx, py - dy, px + dx, py + dy);
+            const a = (i === 0 ? 0.34 : 0.2) * alpha;
+            grad.addColorStop(0, "rgba(0,0,0,0)");
+            grad.addColorStop(0.42, `rgba(${tint}, ${a * 0.5})`);
+            grad.addColorStop(0.5, `rgba(255,255,255,${a})`);
+            grad.addColorStop(0.58, `rgba(${tint}, ${a * 0.5})`);
+            grad.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = i === 0 ? 0.9 : 0.6;
+            ctx.beginPath();
+            ctx.moveTo(px - dx, py - dy);
+            ctx.lineTo(px + dx, py + dy);
+            ctx.stroke();
+          });
         }
         ctx.restore();
       }
@@ -773,18 +928,59 @@ export function CosmicSky() {
             if (!meta) return;
             const twinkle = 0.75 + Math.sin(clock * 1.7 + idx * 1.3) * 0.25;
             const base = (1.6 + meta.mag * 2.4) * twinkle * (isActive ? 1.25 : 1);
-            const glow = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], base * 8);
-            glow.addColorStop(0, `rgba(255, 255, 255, ${0.85 * a})`);
-            glow.addColorStop(0.25, `rgba(150, 200, 255, ${0.4 * a})`);
+
+            // wide atmospheric bloom
+            const glow = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], base * 11);
+            glow.addColorStop(0, `rgba(255, 255, 255, ${0.6 * a})`);
+            glow.addColorStop(0.18, `rgba(186, 220, 255, ${0.34 * a})`);
+            glow.addColorStop(0.55, `rgba(96, 156, 255, ${0.12 * a})`);
             glow.addColorStop(1, "rgba(0,0,0,0)");
             ctx.fillStyle = glow;
             ctx.beginPath();
-            ctx.arc(p[0], p[1], base * 8, 0, Math.PI * 2);
+            ctx.arc(p[0], p[1], base * 11, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = `rgba(255,255,255,${0.95 * a})`;
+
+            // diffraction cross — four blades, brighter on the active figure
+            const len = base * (isActive ? 9 : 6.2);
+            ctx.lineCap = "round";
+            for (const ang of [0, Math.PI / 2, Math.PI / 4, -Math.PI / 4]) {
+              const dx = Math.cos(ang) * len * (Math.abs(ang) === Math.PI / 4 ? 0.55 : 1);
+              const dy = Math.sin(ang) * len * (Math.abs(ang) === Math.PI / 4 ? 0.55 : 1);
+              const gr = ctx.createLinearGradient(p[0] - dx, p[1] - dy, p[0] + dx, p[1] + dy);
+              const aa = (Math.abs(ang) === Math.PI / 4 ? 0.24 : 0.45) * a * (isActive ? 1.3 : 1);
+              gr.addColorStop(0, "rgba(0,0,0,0)");
+              gr.addColorStop(0.5, `rgba(226, 240, 255, ${aa})`);
+              gr.addColorStop(1, "rgba(0,0,0,0)");
+              ctx.strokeStyle = gr;
+              ctx.lineWidth = isActive ? 1.1 : 0.8;
+              ctx.beginPath();
+              ctx.moveTo(p[0] - dx, p[1] - dy);
+              ctx.lineTo(p[0] + dx, p[1] + dy);
+              ctx.stroke();
+            }
+
+            // resolved airy disc: soft rim + hot white core
+            const disc = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], base * 1.9);
+            disc.addColorStop(0, `rgba(255,255,255,${0.98 * a})`);
+            disc.addColorStop(0.42, `rgba(236, 246, 255, ${0.6 * a})`);
+            disc.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.fillStyle = disc;
             ctx.beginPath();
-            ctx.arc(p[0], p[1], base * 0.55, 0, Math.PI * 2);
+            ctx.arc(p[0], p[1], base * 1.9, 0, Math.PI * 2);
             ctx.fill();
+            ctx.fillStyle = `rgba(255,255,255,${0.98 * a})`;
+            ctx.beginPath();
+            ctx.arc(p[0], p[1], base * 0.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // slow halo ring on the active constellation — instrumentation feel
+            if (isActive) {
+              ctx.strokeStyle = `rgba(150, 200, 255, ${0.28 * a})`;
+              ctx.lineWidth = 0.7;
+              ctx.beginPath();
+              ctx.arc(p[0], p[1], base * (4 + Math.sin(clock * 0.9 + idx) * 0.5), 0, Math.PI * 2);
+              ctx.stroke();
+            }
           });
           ctx.restore();
         }

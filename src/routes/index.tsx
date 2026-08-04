@@ -145,7 +145,7 @@ function Home() {
                 <span aria-hidden className="hidden h-px flex-1 seam sm:block" />
               </div>
 
-              <div className="engraved mb-4">Est. Missouri · Operating since 2024</div>
+              <div className="engraved mb-4">Est. Missouri · Operating since 2026</div>
 
               <h1 className="text-platinum text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.03em] md:text-6xl lg:text-[4.5rem]">
                 <span className="block">Run your entire</span>

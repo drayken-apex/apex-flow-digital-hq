@@ -239,8 +239,8 @@ export function CTAButton({
     "group relative isolate inline-flex items-center gap-2 overflow-hidden rounded-full px-6 py-3 text-sm font-semibold transition-all duration-300";
   const styles =
     variant === "primary"
-      ? "text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] hover:shadow-[0_0_52px_-6px_oklch(0.62_0.215_252_/_0.95)] hover:-translate-y-0.5 [background:linear-gradient(135deg,oklch(0.70_0.20_244),oklch(0.58_0.215_256))]"
-      : "border border-white/10 bg-white/[0.03] text-silver-bright backdrop-blur-md hover:bg-white/[0.07] hover:border-primary/40";
+      ? "text-primary-foreground shadow-[0_10px_30px_-12px_oklch(0_0_0_/_0.9),0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7),inset_0_1px_0_0_oklch(1_0_0_/_0.45),inset_0_-2px_6px_-2px_oklch(0.30_0.14_260_/_0.9)] hover:shadow-[0_14px_38px_-12px_oklch(0_0_0_/_0.95),0_0_56px_-6px_oklch(0.62_0.215_252_/_0.95),inset_0_1px_0_0_oklch(1_0_0_/_0.55)] hover:-translate-y-0.5 [background:linear-gradient(135deg,oklch(0.74_0.19_242),oklch(0.60_0.215_254)_55%,oklch(0.50_0.20_262))]"
+      : "border border-white/10 bg-white/[0.03] text-silver-bright backdrop-blur-md shadow-[inset_0_1px_0_0_oklch(1_0_0_/_0.12)] hover:bg-white/[0.07] hover:border-primary/40 hover:-translate-y-0.5";
   const inner = (
     <>
       {/* liquid-glass highlight sweep */}
@@ -249,7 +249,16 @@ export function CTAButton({
         className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-700 ease-out group-hover:translate-x-full"
         style={{
           background:
-            "linear-gradient(100deg, transparent, oklch(1 0 0 / 0.35) 50%, transparent)",
+            "linear-gradient(100deg, transparent, oklch(1 0 0 / 0.38) 50%, transparent)",
+        }}
+      />
+      {/* bezel top light */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-4 top-0 h-px"
+        style={{
+          background:
+            "linear-gradient(90deg, transparent, oklch(1 0 0 / 0.6), transparent)",
         }}
       />
       <span className="relative z-10 inline-flex items-center gap-2">
@@ -278,30 +287,51 @@ export function FeatureCard({
   title,
   description,
   href,
+  index,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   title: string;
   description: string;
   href?: string;
+  index?: number;
 }) {
   const tiltRef = useTilt<HTMLDivElement>(6);
   const body = (
     <>
-      <div className="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-primary/30 bg-primary/10 text-primary shadow-[0_0_28px_-10px_oklch(0.62_0.215_252_/_0.9),inset_0_1px_0_0_oklch(1_0_0_/_0.12)] transition-transform duration-300 group-hover:scale-105">
-        <Icon className="h-5 w-5" />
-      </div>
-      <h3 className="text-xl font-semibold text-silver-bright">{title}</h3>
-      <p className="mt-2 text-sm leading-relaxed text-silver-dim">{description}</p>
-      {href && (
-        <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary opacity-80 transition-opacity group-hover:opacity-100">
-          Learn more
-          <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+      <span aria-hidden className="foil" />
+      <div className="relative z-10">
+        <div className="mb-5 flex items-start justify-between gap-4">
+          <div className="relative inline-flex h-12 w-12 items-center justify-center rounded-xl border border-primary/30 bg-[linear-gradient(180deg,oklch(0.62_0.215_252_/_0.22),oklch(0.62_0.215_252_/_0.06))] text-primary shadow-[0_0_30px_-10px_oklch(0.62_0.215_252_/_0.95),inset_0_1px_0_0_oklch(1_0_0_/_0.22)] transition-transform duration-500 group-hover:scale-105">
+            <Icon className="h-5 w-5" />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              style={{
+                background:
+                  "radial-gradient(60% 60% at 30% 20%, oklch(1 0 0 / 0.30), transparent 70%)",
+              }}
+            />
+          </div>
+          {typeof index === "number" && (
+            <span className="numeral pt-1">
+              {String(index).padStart(2, "0")}
+            </span>
+          )}
         </div>
-      )}
+        <h3 className="text-xl font-semibold text-platinum">{title}</h3>
+        <div aria-hidden className="mt-3 h-px w-10 bg-[linear-gradient(90deg,oklch(0.62_0.215_252_/_0.9),transparent)] transition-all duration-500 group-hover:w-20" />
+        <p className="mt-3 text-sm leading-relaxed text-silver-dim">{description}</p>
+        {href && (
+          <div className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary opacity-80 transition-opacity group-hover:opacity-100">
+            Learn more
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </div>
+        )}
+      </div>
     </>
   );
   const cls =
-    "group relative block h-full rounded-2xl glass-panel spec-sheen surface-card-hover p-7";
+    "group relative block h-full plate brushed tick-corners foil-sweep spec-sheen p-7";
   return (
     <div ref={tiltRef} className="tilt-3d h-full">
       {href ? (

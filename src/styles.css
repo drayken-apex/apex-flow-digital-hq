@@ -1868,7 +1868,7 @@ p { text-wrap: pretty; }
 }
 
 /* Mobile: the instrument reduces, never crams. */
-@media (width < 48rem) {
+@media (max-width: 767px) {
   .apex-engine-stage { padding-left: 1.1rem; }
   .apex-engine-spine { left: 0.25rem; }
   .apex-engine-row { gap: 0.6rem; padding-inline: 0.55rem; }

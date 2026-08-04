@@ -428,8 +428,9 @@ function Home() {
           <MetricRow
             className="mt-16"
             items={[
-              { value: "2–5", label: "Weeks to launch", note: "Starter & Growth platforms" },
-              { value: "5–12", label: "Weeks to launch", note: "Professional & Enterprise" },
+              { value: "2–5", label: "Weeks · Starter & Growth", note: "Core platform live" },
+              { value: "5–12", label: "Weeks · Professional & Enterprise", note: "Full operating layer live" },
+
               { value: "10+", label: "Modules available", note: "One roadmap, one login" },
               { value: "0", label: "Exit fees", note: "Full data portability" },
             ]}

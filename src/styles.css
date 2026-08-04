@@ -1867,6 +1867,15 @@ p { text-wrap: pretty; }
   user-select: none;
 }
 
+/* Mobile: the instrument reduces, never crams. */
+@media (width < 48rem) {
+  .apex-engine-stage { padding-left: 1.1rem; }
+  .apex-engine-spine { left: 0.25rem; }
+  .apex-engine-row { gap: 0.6rem; padding-inline: 0.55rem; }
+  .apex-engine-log-row { grid-template-columns: 3.2rem minmax(0, 1fr); }
+  .apex-engine-log-row > *:last-child { display: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .apex-engine-log-row,
   .apex-engine-beat { animation: none !important; }

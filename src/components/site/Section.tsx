@@ -80,7 +80,7 @@ export function PageHero({
             {heroEyebrow}
           </div>
         )}
-        <h1 className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-platinum md:text-6xl lg:text-7xl [text-shadow:0_1px_0_oklch(0_0_0_/_0.6)]">
+        <h1 className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-platinum md:text-6xl lg:text-7xl">
           <KineticTitle>{heroTitle}</KineticTitle>
         </h1>
         {heroDescription && (
@@ -182,7 +182,7 @@ export function SectionHeader({
           </span>
         )}
       </div>
-      <h2 className="text-balance text-3xl font-semibold tracking-tight text-platinum md:text-5xl [text-shadow:0_1px_0_oklch(0_0_0_/_0.55)]">
+      <h2 className="text-balance text-3xl font-semibold tracking-tight text-platinum md:text-5xl">
         {title}
       </h2>
       <div

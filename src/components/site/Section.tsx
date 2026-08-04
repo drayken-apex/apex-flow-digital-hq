@@ -68,33 +68,61 @@ export function PageHero({
         }}
       />
       <div className="container-page relative py-24 md:py-32">
+        {/* Provenance rule — engraved instrumentation above the headline */}
+        <div className="mb-7 flex items-center gap-4">
+          <span className="numeral">APEX / FLOW</span>
+          <span aria-hidden className="h-px flex-1 max-w-[10rem] rule-ornament" />
+          <span className="engraved hidden sm:inline">Systems Atelier</span>
+        </div>
         {heroEyebrow && (
           <div className="chip-blue mb-6 animate-float-up ring-conic">
             <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_10px_2px_oklch(0.62_0.215_252_/_0.8)]" />
             {heroEyebrow}
           </div>
         )}
-        <h1
-          className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-chrome md:text-6xl lg:text-7xl animate-float-up"
-          style={{ animationDelay: "60ms" }}
-        >
-          {heroTitle}
+        <h1 className="max-w-4xl text-balance text-4xl font-semibold tracking-tight text-platinum md:text-6xl lg:text-7xl [text-shadow:0_1px_0_oklch(0_0_0_/_0.6)]">
+          <KineticTitle>{heroTitle}</KineticTitle>
         </h1>
         {heroDescription && (
           <p
             className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-silver-dim md:text-xl animate-float-up"
-            style={{ animationDelay: "140ms" }}
+            style={{ animationDelay: "420ms" }}
           >
             {heroDescription}
           </p>
         )}
         {heroChildren && (
-          <div className="mt-10 animate-float-up" style={{ animationDelay: "220ms" }}>
+          <div className="mt-10 animate-float-up" style={{ animationDelay: "520ms" }}>
             {heroChildren}
           </div>
         )}
       </div>
     </section>
+  );
+}
+
+/**
+ * KineticTitle — splits plain-text headlines into words that rise, unblur and
+ * settle in sequence. Non-string children pass through untouched so rich
+ * headline markup keeps working.
+ */
+function KineticTitle({ children }: { children: ReactNode }) {
+  if (typeof children !== "string") return <>{children}</>;
+  const words = children.split(" ");
+  return (
+    <>
+      {words.map((w, i) => (
+        <span key={`${w}-${i}`} className="inline-block overflow-hidden pb-[0.06em]">
+          <span
+            className="word-rise"
+            style={{ animationDelay: `${60 + i * 70}ms` }}
+          >
+            {w}
+          </span>
+          {i < words.length - 1 ? "\u00A0" : ""}
+        </span>
+      ))}
+    </>
   );
 }
 

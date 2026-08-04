@@ -187,11 +187,19 @@ export function SiteHeader() {
           )}
           <Link
             to={isConsole ? (isPlatformOwner ? "/admin/permissions" : "/admin/leads") : "/contact"}
-            className="group inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7)] transition-all duration-300 hover:shadow-[0_0_40px_-6px_oklch(0.62_0.215_252_/_0.9)] hover:-translate-y-0.5"
+            className="group relative isolate inline-flex items-center gap-2 overflow-hidden rounded-full px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_0_30px_-8px_oklch(0.62_0.215_252_/_0.7),inset_0_1px_0_0_oklch(1_0_0_/_0.25)] transition-all duration-300 [background:linear-gradient(135deg,oklch(0.72_0.20_244),oklch(0.56_0.215_256))] hover:shadow-[0_0_46px_-6px_oklch(0.62_0.215_252_/_0.95),inset_0_1px_0_0_oklch(1_0_0_/_0.3)] hover:-translate-y-0.5"
           >
-            {isConsole ? (isPlatformOwner ? "Owner Controls" : "Work the Pipeline") : "Build Your Platform"}
-            <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-700 ease-out group-hover:translate-x-full"
+              style={{ background: "linear-gradient(100deg, transparent, oklch(1 0 0 / 0.4) 50%, transparent)" }}
+            />
+            <span className="relative z-10 inline-flex items-center gap-2">
+              {isConsole ? (isPlatformOwner ? "Owner Controls" : "Work the Pipeline") : "Build Your Platform"}
+              <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </span>
           </Link>
+
 
         </div>
 

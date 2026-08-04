@@ -1223,3 +1223,30 @@ p { text-wrap: pretty; }
   .lux-tab, .lux-tab::before, .lux-toggle { transition: none; }
 }
 
+
+/* --- Shimmering loading surface ------------------------------------ */
+@keyframes lux-sweep {
+  0% { background-position: -160% 0; }
+  100% { background-position: 260% 0; }
+}
+
+@utility lux-shimmer {
+  position: relative;
+  background:
+    linear-gradient(
+      90deg,
+      oklch(1 0 0 / 0.03) 0%,
+      oklch(1 0 0 / 0.09) 45%,
+      oklch(1 0 0 / 0.03) 90%
+    )
+    oklch(0.16 0.01 252 / 0.6);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  border: 1px solid oklch(1 0 0 / 0.05);
+  box-shadow: inset 0 1px 0 0 oklch(1 0 0 / 0.05);
+  animation: lux-sweep 1.9s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-shimmer { animation: none; }
+}

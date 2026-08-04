@@ -910,3 +910,186 @@
   .plate:hover { transform: none; }
   .foil-sweep > .foil { transition: none; }
 }
+
+/* ============================================================
+ * MAISON LAYER — the site-wide finish. Applies to every page
+ * through the shadcn primitives: metallic buttons, glass plates,
+ * inset wells, engraved table furniture, optical typography.
+ * ============================================================ */
+
+/* --- Optical typography + document furniture ------------------------- */
+:root {
+  --lux-sheen: linear-gradient(
+    100deg,
+    transparent 18%,
+    oklch(1 0 0 / 0.22) 46%,
+    oklch(1 0 0 / 0.34) 50%,
+    oklch(1 0 0 / 0.22) 54%,
+    transparent 82%
+  );
+}
+
+body {
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "ss01" 1;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+
+::selection {
+  background: oklch(0.62 0.215 252 / 0.32);
+  color: oklch(0.99 0.003 250);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: oklch(1 0 0 / 0.14) transparent;
+}
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: oklch(0 0 0 / 0.35); }
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  background-clip: content-box;
+  border-radius: 9999px;
+  background-color: oklch(1 0 0 / 0.16);
+}
+::-webkit-scrollbar-thumb:hover { background-color: oklch(0.62 0.215 252 / 0.55); }
+
+:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 1px oklch(0.08 0.006 252),
+    0 0 0 3px oklch(0.62 0.215 252 / 0.55),
+    0 0 22px -6px oklch(0.62 0.215 252 / 0.7);
+}
+
+/* --- Metallic control surface (buttons, toggles) --------------------- */
+@utility lux-control {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition:
+    transform 260ms cubic-bezier(0.16, 0.84, 0.44, 1),
+    box-shadow 260ms cubic-bezier(0.16, 0.84, 0.44, 1),
+    border-color 260ms ease,
+    background-color 260ms ease,
+    color 200ms ease;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, oklch(1 0 0 / 0.16), transparent 46%);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -1px -140% -1px -140%;
+    z-index: -1;
+    background: var(--lux-sheen);
+    transform: translateX(-42%);
+    opacity: 0;
+    transition: transform 900ms cubic-bezier(0.16, 0.84, 0.44, 1), opacity 260ms ease;
+    pointer-events: none;
+  }
+  &:hover::after { transform: translateX(42%); opacity: 1; }
+  &:hover { transform: translateY(-1px); }
+  &:active { transform: translateY(0) scale(0.994); }
+}
+
+/* --- Glass plate used by every Card -------------------------------- */
+@utility lux-plate {
+  position: relative;
+  background:
+    linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.055) 0%,
+      oklch(1 0 0 / 0.014) 32%,
+      oklch(0 0 0 / 0.10) 78%,
+      oklch(0 0 0 / 0.24) 100%
+    ),
+    oklch(0.118 0.009 252 / 0.72);
+  border: 1px solid oklch(1 0 0 / 0.075);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.13),
+    inset 0 -22px 40px -36px oklch(0.62 0.215 252 / 0.5),
+    0 24px 58px -34px oklch(0 0 0 / 0.9);
+  transition:
+    border-color 320ms ease,
+    box-shadow 320ms ease,
+    transform 320ms cubic-bezier(0.16, 0.84, 0.44, 1);
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 12%;
+    right: 12%;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      oklch(1 0 0 / 0.32) 30%,
+      oklch(0.62 0.215 252 / 0.5) 50%,
+      oklch(1 0 0 / 0.32) 70%,
+      transparent
+    );
+    opacity: 0.7;
+    pointer-events: none;
+  }
+}
+
+/* --- Inset well used by inputs, textareas, selects ------------------ */
+@utility lux-well {
+  background:
+    linear-gradient(180deg, oklch(0 0 0 / 0.34), oklch(0 0 0 / 0.16));
+  border: 1px solid oklch(1 0 0 / 0.09);
+  box-shadow:
+    inset 0 1px 2px 0 oklch(0 0 0 / 0.6),
+    inset 0 -1px 0 0 oklch(1 0 0 / 0.05);
+  transition: border-color 240ms ease, box-shadow 240ms ease, background-color 240ms ease;
+  &:hover { border-color: oklch(1 0 0 / 0.16); }
+  &:focus-visible,
+  &:focus-within {
+    border-color: oklch(0.62 0.215 252 / 0.55);
+    box-shadow:
+      inset 0 1px 2px 0 oklch(0 0 0 / 0.6),
+      0 0 0 3px oklch(0.62 0.215 252 / 0.22),
+      0 0 26px -8px oklch(0.62 0.215 252 / 0.6);
+  }
+}
+
+/* --- Floating glass panel: dialogs, popovers, menus, tooltips ------- */
+@utility lux-panel {
+  background:
+    linear-gradient(180deg, oklch(1 0 0 / 0.06), oklch(1 0 0 / 0.012) 42%, oklch(0 0 0 / 0.2)),
+    oklch(0.105 0.009 252 / 0.9);
+  border: 1px solid oklch(1 0 0 / 0.1);
+  backdrop-filter: blur(26px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.14),
+    0 40px 90px -44px oklch(0 0 0 / 0.95);
+}
+
+/* --- Engraved table furniture -------------------------------------- */
+@utility lux-thead {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: oklch(0.74 0.012 250);
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.045), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lux-control, .lux-plate { transition: none; }
+  .lux-control::after { display: none; }
+  .lux-control:hover, .lux-control:active { transform: none; }
+}

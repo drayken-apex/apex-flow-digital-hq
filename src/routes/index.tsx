@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
 import {
   ArrowUpRight,
   Layers,
@@ -20,14 +19,19 @@ import {
   Search,
   PenTool,
   Cpu,
-  Rocket,
-  Plus,
-  Minus,
 } from "lucide-react";
 import { CTAButton, Section, SectionHeader } from "@/components/site/Section";
 import { EcosystemDiagram } from "@/components/site/EcosystemDiagram";
 import { ProofStrip } from "@/components/site/ProofStrip";
 import { SpecPlate, SectorIndex, Ledger, MetricRow, Dossier } from "@/components/site/ApexSystem";
+import {
+  HeroField,
+  JourneyFlow,
+  Disclosure,
+  SplitCompare,
+  ClosingInvitation,
+  Reveal,
+} from "@/components/site/ApexNarrative";
 
 
 export const Route = createFileRoute("/")({
@@ -125,19 +129,61 @@ const faqs = [
   },
 ];
 
+const journey = [
+  {
+    stage: "Stage 01 · The situation",
+    title: "The business is growing faster than the systems under it.",
+    body: "Leads arrive in five places. Scheduling lives in a calendar nobody trusts. The phone rings while the crew is on a roof. Growth stops being a revenue problem and becomes an operations problem.",
+  },
+  {
+    stage: "Stage 02 · The bottleneck",
+    title: "Six vendors, six roadmaps, one team stitching data by hand.",
+    body: "Every tool is individually fine and collectively expensive. Nobody owns the seams between them, so the seams are where work — and revenue — quietly leaks out.",
+  },
+  {
+    stage: "Stage 03 · The strategy",
+    title: "Discovery maps the stack before a line of code is written.",
+    body: "We audit what you pay for, what your team actually uses, and what the overlap costs. You leave Discovery with an architecture, a tier, and a written scope — not a proposal full of adjectives.",
+  },
+  {
+    stage: "Stage 04 · Implementation",
+    title: "One connected platform, stood up in weeks.",
+    body: "Website, CRM, AI reception, scheduling, automation, and analytics on shared identity and shared data. Legacy tools are migrated on your timeline; nothing is cut over until the replacement is running.",
+  },
+  {
+    stage: "Stage 05 · Optimization",
+    title: "Instrumented from day one, sharpened every quarter.",
+    body: "Every event is measured, so improvement is a decision rather than an opinion. Quarterly platform work is included in the engagement, not sold back to you as a change order.",
+  },
+  {
+    stage: "Stage 06 · Compounding",
+    title: "The platform gets more valuable the longer you run it.",
+    body: "New modules, new automations, and AI decision support extend the same architecture. You add capability without adding vendors, logins, or migrations.",
+  },
+];
+
+function Seam() {
+  return (
+    <div aria-hidden className="relative h-px w-full">
+      <span className="apex-seam-top" />
+    </div>
+  );
+}
+
 function Home() {
   return (
     <>
-      {/* HERO */}
+      {/* ══ ACT I — WHO ARE THEY ══ */}
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0 [background:var(--gradient-hero)]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 grid-bg" />
+        <div aria-hidden className="apex-mesh" />
+        <div aria-hidden className="apex-aurora" />
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-0 h-[600px] w-[600px] -translate-x-1/2 rounded-full bg-primary/20 blur-[120px] animate-pulse-glow"
+          className="pointer-events-none absolute left-1/2 top-0 h-[620px] w-[620px] -translate-x-1/2 rounded-full bg-primary/15 blur-[130px]"
         />
         <div className="container-page relative pt-20 pb-20 md:pt-28 md:pb-28 lg:pt-32">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+          <div className="grid items-center gap-14 lg:grid-cols-[1.12fr_1fr] lg:gap-16">
             <div className="animate-float-up">
               <div className="mb-7 flex items-center gap-4">
                 <span className="chip case-platinum inline-flex">
@@ -167,19 +213,17 @@ function Home() {
               </h1>
 
               <p className="mt-8 max-w-xl text-pretty text-base leading-[1.85] text-silver-dim md:text-lg">
-                Most organizations run on six vendors that don't fully talk to
-                each other — a CRM, a website platform, a scheduler, an email
-                tool, a phone system, and a productivity suite. Six logins, six
-                invoices, six roadmaps, and a team stitching the data by hand.
-                Apex is one connected operating platform underneath all of it:
-                replacing what overlaps, integrating what stays, so your team
-                runs the work instead of managing tools.
+                Apex replaces the six disconnected vendors most organizations run
+                on — CRM, website, scheduler, email, phone, productivity — with
+                one engineered operating layer. What overlaps gets replaced. What
+                works gets integrated. Your team runs the work instead of
+                managing tools.
               </p>
 
               <div className="mt-10 flex flex-wrap items-center gap-3">
-                <CTAButton to="/contact">Build Your Platform</CTAButton>
-                <CTAButton to="/capabilities" variant="ghost">
-                  Explore Capabilities
+                <CTAButton to="/contact">Book a Discovery Consultation</CTAButton>
+                <CTAButton to="/platform" variant="ghost">
+                  See how the platform works
                 </CTAButton>
               </div>
 
@@ -199,9 +243,26 @@ function Home() {
               </div>
             </div>
 
+            {/* Interactive centerpiece — a live lattice of connected operations */}
             <div className="relative animate-float-up [animation-delay:120ms]">
-              <div aria-hidden className="pointer-events-none absolute -inset-6 rounded-[2rem] bg-primary/10 blur-3xl" />
-              <EcosystemDiagram variant="compact" className="relative" />
+              <div
+                aria-hidden
+                className="pointer-events-none absolute -inset-8 rounded-[2.5rem] bg-primary/10 blur-3xl"
+              />
+              <div className="relative overflow-hidden rounded-[1.75rem] border border-white/[0.07] bg-[oklch(0.09_0.015_252_/_0.55)] backdrop-blur-xl shadow-[0_50px_120px_-60px_oklch(0_0_0_/_1)]">
+                <div className="absolute inset-0">
+                  <HeroField />
+                </div>
+                <div className="relative p-6 md:p-7">
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="engraved">Live operating layer</div>
+                    <div className="engraved">Shared identity · shared data</div>
+                  </div>
+                  <div className="mt-5">
+                    <EcosystemDiagram variant="compact" className="relative" />
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -233,8 +294,11 @@ function Home() {
         </div>
       </section>
 
-      {/* INDUSTRIES */}
-      <Section className="border-t border-white/[0.06]">
+
+      <Seam />
+
+      {/* ══ ACT II — THEY UNDERSTAND MY BUSINESS ══ */}
+      <Section>
         <SectionHeader
           index={1}
           eyebrow="Industries we serve"
@@ -246,10 +310,33 @@ function Home() {
         </div>
       </Section>
 
-      {/* APEX THESIS */}
-      <Section className="border-t border-white/[0.06]">
+      <Seam />
+
+      {/* ══ THE STORY — challenge → bottleneck → strategy → growth ══ */}
+      <section className="relative overflow-hidden py-20 md:py-28">
+        <div aria-hidden className="apex-wash top-0" />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute right-[-10%] top-1/3 h-[420px] w-[420px] rounded-full bg-primary/[0.07] blur-[130px]"
+        />
+        <div className="container-page relative">
+          <SectionHeader
+            index={2}
+            eyebrow="How this actually goes"
+            title="Six stages between where you are and a platform that compounds."
+            description="Not a sales process. An engineering sequence — the same one every Apex engagement follows, drawn end to end so you can see exactly where your organization enters it."
+          />
+          <div className="mt-16">
+            <JourneyFlow stops={journey} />
+          </div>
+        </div>
+      </section>
+      <Seam />
+
+      {/* ══ ACT III — THEY'RE DIFFERENT ══ */}
+      <Section>
         <SectionHeader
-          index={2}
+          index={3}
           eyebrow="The Apex thesis"
           title="You don't need another tool. You need the layer that connects the ones you already have."
           description="Every leadership team we meet is paying for a CRM, a website platform, a scheduler, an email tool, a phone system, and a productivity suite — and still stitching data between them by hand. Apex is the operating layer underneath: it replaces the tools that overlap, integrates the ones that stay, and gives your team one place to run the work."
@@ -270,12 +357,37 @@ function Home() {
             />
           ))}
         </div>
+
+        {/* Before / after — the difference made legible */}
+        <div className="mt-20">
+          <div className="engraved mb-8">Operating reality · before Apex / after Apex</div>
+          <SplitCompare
+            beforeLabel="Six vendors"
+            afterLabel="One platform"
+            before={[
+              "Leads land in a form, an inbox, a voicemail, and two DMs — nobody knows the real number.",
+              "Customer records duplicated across CRM, scheduler, and invoicing.",
+              "Missed calls after hours become tomorrow's competitor's job.",
+              "Reporting means exporting spreadsheets from four dashboards.",
+              "Every renewal is a separate negotiation with a separate roadmap.",
+            ]}
+            after={[
+              "Every lead enters one pipeline, attributed to its source, routed automatically.",
+              "One customer record, shared by every module and every team.",
+              "AI reception answers, qualifies, and books — around the clock.",
+              "One executive dashboard, instrumented at the event level.",
+              "One accountable engineering team and one quarterly improvement cadence.",
+            ]}
+          />
+        </div>
       </Section>
 
-      {/* PLATFORM CAPABILITIES */}
-      <Section className="border-t border-white/[0.06]">
+      <Seam />
+
+      {/* ══ ACT IV — THEY CAN HELP ME ══ */}
+      <Section>
         <SectionHeader
-          index={3}
+          index={4}
           eyebrow="Platform capabilities"
           title="Six connected modules. One operating system."
           description="Every Apex product runs on the same architecture, identity, and automation layer."
@@ -301,11 +413,12 @@ function Home() {
           ))}
         </div>
       </Section>
+      <Seam />
 
-      {/* IMPLEMENTATION TIMELINE */}
-      <Section className="border-t border-white/[0.06]">
+      {/* ══ ACT V — I TRUST THEM ══ */}
+      <Section>
         <SectionHeader
-          index={4}
+          index={5}
           eyebrow="Implementation timeline"
           title="From Discovery to launched platform — in weeks, not quarters."
           description="A predictable, instrumented delivery cadence with checkpoints your leadership can see in real time."
@@ -324,10 +437,11 @@ function Home() {
         </div>
       </Section>
 
+      <Seam />
 
       {/* TRUST PREVIEW */}
-      <Section className="border-t border-white/[0.06]">
-        <Dossier label="05 / Standing">
+      <Section>
+        <Dossier label="06 / Standing">
           <Quote className="h-9 w-9 text-primary/60" />
           <blockquote className="mt-7 max-w-3xl text-balance font-display text-2xl font-medium leading-[1.28] tracking-[-0.02em] text-platinum md:text-[2.125rem]">
             Apex is currently onboarding founding organizations. Verified case
@@ -347,69 +461,35 @@ function Home() {
         </Dossier>
       </Section>
 
+      <Seam />
+
       {/* FAQ */}
-      <Section className="border-t border-white/[0.06]">
+      <Section>
         <SectionHeader
-          index={6}
+          index={7}
           eyebrow="Frequently asked"
           title="What leaders ask before Discovery."
         />
-        <div className="mt-14 mx-auto max-w-3xl overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.012] shadow-[0_24px_60px_-32px_oklch(0_0_0_/_0.9)] divide-y divide-white/[0.06]">
+        <Reveal className="mt-14 mx-auto max-w-3xl overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.012] shadow-[0_24px_60px_-32px_oklch(0_0_0_/_0.9)] divide-y divide-white/[0.06]">
           {faqs.map((f, i) => (
-            <FAQItem key={f.q} q={f.q} a={f.a} defaultOpen={i === 0} />
+            <Disclosure key={f.q} q={f.q} a={f.a} defaultOpen={i === 0} />
           ))}
-        </div>
+        </Reveal>
       </Section>
 
-
-      {/* FINAL CTA */}
+      {/* ══ ACT VI — I WANT TO TALK TO THEM ══ */}
       <ProofStrip />
 
       <Section className="pb-32">
-        <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-20">
-          <div aria-hidden className="absolute inset-0 grid-bg opacity-50" />
-          <div aria-hidden className="absolute -top-32 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-primary/25 blur-[100px]" />
-          <div className="relative">
-            <div className="chip-blue mx-auto mb-6 inline-flex">
-              <Rocket className="h-3.5 w-3.5" /> Build with Apex
-            </div>
-            <h2 className="mx-auto max-w-3xl text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
-              See what your stack looks like on one platform.
-            </h2>
-            <p className="mx-auto mt-5 max-w-xl text-pretty text-silver-dim md:text-lg">
-              The Discovery Builder maps your current tools, models the right Apex tier, and estimates the ROI of consolidating — in about two minutes, no call required.
-            </p>
-            <div className="mt-10 flex flex-wrap justify-center gap-3">
-              <CTAButton to="/contact">Build Your Platform</CTAButton>
-              <CTAButton to="/platform" variant="ghost">See the Ecosystem</CTAButton>
-            </div>
-          </div>
-        </div>
+        <ClosingInvitation
+          eyebrow="Build with Apex"
+          title="See what your stack looks like on one platform."
+          body="Discovery maps your current tools, models the right Apex tier, and puts the architecture and investment in writing — before anything is built."
+          primary={{ to: "/contact", label: "Book a Discovery Consultation" }}
+          secondary={{ to: "/platform", label: "See the ecosystem" }}
+        />
       </Section>
     </>
   );
-}
 
-function FAQItem({ q, a, defaultOpen = false }: { q: string; a: string; defaultOpen?: boolean }) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-6 px-6 py-5 text-left transition-colors hover:bg-white/[0.02]"
-      >
-        <span className="text-base font-semibold text-silver-bright md:text-lg">{q}</span>
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 text-silver">
-          {open ? <Minus className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-        </span>
-      </button>
-      {open && (
-        <div className="px-6 pb-6 -mt-1 animate-fade-in">
-          <p className="text-sm leading-relaxed text-silver-dim md:text-base">{a}</p>
-        </div>
-      )}
-    </div>
-  );
 }

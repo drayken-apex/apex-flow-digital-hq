@@ -1651,7 +1651,7 @@ export function CosmicSky() {
               type="button"
               onClick={() => openConstellation(n.cid)}
               style={{ left: n.x, top: n.y, opacity: Math.min(1, n.alpha) }}
-              className={`pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[14px] border px-3.5 py-1.5 text-left backdrop-blur-xl transition-all duration-300 hover:-translate-y-[calc(50%+1px)] ${
+              className={`pointer-events-auto group absolute hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[14px] border px-3.5 py-1.5 text-left backdrop-blur-xl transition-all duration-300 hover:-translate-y-[calc(50%+1px)] sm:block ${
                 activeId === n.cid
                   ? "border-primary/70 bg-[oklch(0.16_0.03_252/0.78)] shadow-[0_0_34px_-8px_oklch(0.62_0.215_252/0.9),inset_0_1px_0_oklch(0.9_0.02_250/0.25)]"
                   : "border-white/12 bg-[oklch(0.11_0.012_252/0.62)] shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9),inset_0_1px_0_oklch(0.9_0.02_250/0.14)] hover:border-primary/50"
@@ -1699,10 +1699,11 @@ export function CosmicSky() {
 
       {/* Field readout — updates as the sky walks between star systems */}
       <div
-        className={`pointer-events-none fixed bottom-5 left-4 ${
+        className={`pointer-events-none fixed bottom-5 left-4 hidden sm:block ${
           immersive ? "z-50" : "z-30"
         }`}
       >
+
         <div className="relative overflow-hidden rounded-xl border border-white/12 bg-[oklch(0.11_0.012_252/0.66)] px-4 py-2.5 shadow-[0_26px_70px_-40px_rgba(0,0,0,0.95),inset_0_1px_0_oklch(0.9_0.02_250/0.16)] backdrop-blur-2xl">
           <span
             aria-hidden

@@ -195,7 +195,7 @@ function Home() {
 
               <div className="engraved mb-4">Est. Missouri · Operating since 2026</div>
 
-              <h1 className="text-platinum text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.03em] md:text-6xl lg:text-[4.5rem]">
+              <h1 className="text-platinum text-balance text-[2.35rem] font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl sm:leading-[1.02] md:text-6xl lg:text-[4.5rem]">
                 <span className="block">Run your entire</span>
                 <span className="block">organization from</span>
                 <span className="relative block text-gradient-blue">
@@ -428,8 +428,9 @@ function Home() {
           <MetricRow
             className="mt-16"
             items={[
-              { value: "2–5", label: "Weeks to launch", note: "Starter & Growth platforms" },
-              { value: "5–12", label: "Weeks to launch", note: "Professional & Enterprise" },
+              { value: "2–5", label: "Weeks · Starter & Growth", note: "Core platform live" },
+              { value: "5–12", label: "Weeks · Professional & Enterprise", note: "Full operating layer live" },
+
               { value: "10+", label: "Modules available", note: "One roadmap, one login" },
               { value: "0", label: "Exit fees", note: "Full data portability" },
             ]}

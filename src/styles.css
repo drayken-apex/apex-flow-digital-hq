@@ -1250,3 +1250,331 @@ p { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .lux-shimmer { animation: none; }
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   APEX SIGNATURE LAYER
+   One radius language, one shadow system, one motion curve. These are the
+   house primitives — machined plates, engraved indices, instrument wells and
+   spec ledgers — used by src/components/site/ApexSystem.tsx.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --apex-ease: cubic-bezier(0.16, 0.84, 0.44, 1);
+  --apex-r-sm: 0.625rem;   /* wells, chips */
+  --apex-r-md: 0.875rem;   /* rows */
+  --apex-r-lg: 1.25rem;    /* plates */
+  --apex-r-xl: 1.75rem;    /* dossiers */
+  --apex-line: oklch(1 0 0 / 0.07);
+  --apex-line-lit: oklch(0.62 0.215 252 / 0.34);
+  --apex-plate-shadow:
+    0 1px 0 0 oklch(1 0 0 / 0.05) inset,
+    0 24px 60px -32px oklch(0 0 0 / 0.9),
+    0 2px 10px -6px oklch(0 0 0 / 0.7);
+  --apex-plate-shadow-lift:
+    0 1px 0 0 oklch(1 0 0 / 0.09) inset,
+    0 40px 90px -36px oklch(0 0 0 / 0.95),
+    0 0 60px -28px oklch(0.62 0.215 252 / 0.55);
+}
+
+/* --- Plate ---------------------------------------------------------- */
+@utility apex-plate {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--apex-r-lg);
+  border: 1px solid var(--apex-line);
+  background:
+    linear-gradient(
+      168deg,
+      oklch(0.185 0.012 252 / 0.92),
+      oklch(0.128 0.008 252 / 0.94) 46%,
+      oklch(0.112 0.01 254 / 0.96)
+    );
+  box-shadow: var(--apex-plate-shadow);
+  transition:
+    border-color 520ms var(--apex-ease),
+    box-shadow 520ms var(--apex-ease),
+    background 520ms var(--apex-ease);
+
+  /* top bezel light */
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 12%;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      oklch(1 0 0 / 0.34),
+      transparent
+    );
+    opacity: 0.7;
+    transition: opacity 520ms var(--apex-ease), inset-inline 520ms var(--apex-ease);
+  }
+  &:hover {
+    border-color: var(--apex-line-lit);
+    box-shadow: var(--apex-plate-shadow-lift);
+  }
+  &:hover::before { opacity: 1; inset-inline: 4%; }
+  &:focus-visible {
+    outline: none;
+    border-color: oklch(0.62 0.215 252 / 0.6);
+    box-shadow: var(--apex-plate-shadow-lift), 0 0 0 3px oklch(0.62 0.215 252 / 0.25);
+  }
+}
+
+/* cursor-tracked specular sheen (fed by --mx/--my from useMagnet) */
+@utility apex-plate-sheen {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  background: radial-gradient(
+    38% 46% at var(--mx, 50%) var(--my, 0%),
+    oklch(1 0 0 / 0.09),
+    transparent 72%
+  );
+  transition: opacity 620ms var(--apex-ease);
+  .group:hover & { opacity: 1; }
+}
+
+/* --- Instrument well (icon housing) --------------------------------- */
+@utility apex-well {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.875rem;
+  width: 2.875rem;
+  border-radius: var(--apex-r-sm);
+  border: 1px solid oklch(0.62 0.215 252 / 0.26);
+  color: oklch(0.78 0.15 250);
+  background:
+    linear-gradient(180deg, oklch(0.62 0.215 252 / 0.2), oklch(0.62 0.215 252 / 0.04));
+  box-shadow:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.16),
+    inset 0 -6px 12px -8px oklch(0 0 0 / 0.9),
+    0 0 26px -14px oklch(0.62 0.215 252 / 0.9);
+  transition: transform 520ms var(--apex-ease), border-color 520ms var(--apex-ease),
+    box-shadow 520ms var(--apex-ease);
+  .group:hover & {
+    transform: translateY(-1px) scale(1.04);
+    border-color: oklch(0.62 0.215 252 / 0.55);
+    box-shadow:
+      inset 0 1px 0 0 oklch(1 0 0 / 0.24),
+      0 0 34px -12px oklch(0.62 0.215 252 / 1);
+  }
+}
+
+@utility apex-well-sm {
+  height: 2rem;
+  width: 2rem;
+  border-radius: 0.5rem;
+}
+
+/* --- Engraved index numeral ----------------------------------------- */
+@utility apex-index {
+  font-family: var(--font-mono, ui-monospace), monospace;
+  font-size: 0.625rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: oklch(0.72 0.01 250 / 0.5);
+  text-shadow: 0 1px 0 oklch(0 0 0 / 0.85);
+  transition: color 520ms var(--apex-ease);
+  .group:hover & { color: oklch(0.78 0.14 250 / 0.95); }
+}
+
+/* --- Rule that extends on approach --------------------------------- */
+@utility apex-rule {
+  display: block;
+  height: 1px;
+  width: 2.5rem;
+  background: linear-gradient(90deg, oklch(0.62 0.215 252 / 0.95), transparent);
+  transition: width 620ms var(--apex-ease);
+  .group:hover & { width: 5.5rem; }
+}
+
+/* --- Inline action affordance --------------------------------------- */
+@utility apex-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: oklch(0.78 0.15 250);
+  opacity: 0.78;
+  transition: opacity 420ms var(--apex-ease), gap 420ms var(--apex-ease);
+  .group:hover & { opacity: 1; gap: 0.625rem; }
+}
+
+/* --- Sector index grid --------------------------------------------- */
+@utility apex-index-grid {
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--apex-line);
+  border-radius: var(--apex-r-lg);
+  overflow: hidden;
+  background: oklch(1 0 0 / 0.012);
+  box-shadow: var(--apex-plate-shadow);
+  grid-template-columns: 1fr;
+  @media (width >= 40rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (width >= 64rem) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@utility apex-index-row {
+  position: relative;
+  padding: 1.125rem 1.375rem;
+  border-bottom: 1px solid oklch(1 0 0 / 0.05);
+  border-right: 1px solid oklch(1 0 0 / 0.05);
+  transition: background 420ms var(--apex-ease);
+  &:hover { background: oklch(1 0 0 / 0.03); }
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12%;
+    bottom: 12%;
+    width: 2px;
+    background: linear-gradient(180deg, transparent, oklch(0.62 0.215 252), transparent);
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 480ms var(--apex-ease);
+  }
+  &:hover::before { transform: scaleY(1); }
+}
+
+/* --- Ledger (delivery cadence) ------------------------------------- */
+@utility apex-ledger {
+  position: relative;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--apex-line);
+}
+
+@utility apex-ledger-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  padding: 2rem 0 2rem 2rem;
+  border-bottom: 1px solid var(--apex-line);
+  transition: background 480ms var(--apex-ease);
+  &:hover { background: oklch(1 0 0 / 0.018); }
+  @media (width >= 48rem) {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 3rem;
+    padding-left: 2.75rem;
+  }
+}
+
+@utility apex-ledger-node {
+  position: absolute;
+  left: 0;
+  top: 2.4rem;
+  height: 0.5rem;
+  width: 0.5rem;
+  border-radius: 999px;
+  background: oklch(0.62 0.215 252);
+  box-shadow: 0 0 0 4px oklch(0.62 0.215 252 / 0.12), 0 0 18px 2px oklch(0.62 0.215 252 / 0.7);
+  transition: box-shadow 520ms var(--apex-ease), transform 520ms var(--apex-ease);
+  .group:hover & {
+    transform: scale(1.25);
+    box-shadow: 0 0 0 6px oklch(0.62 0.215 252 / 0.16), 0 0 26px 4px oklch(0.62 0.215 252 / 0.95);
+  }
+}
+
+@utility apex-ledger-phase {
+  position: relative;
+  padding-left: 0;
+  @media (width >= 48rem) {
+    &::after {
+      content: "";
+      position: absolute;
+      right: -1.5rem;
+      top: 0.25rem;
+      bottom: 0.25rem;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, oklch(1 0 0 / 0.12), transparent);
+    }
+  }
+}
+
+/* --- Metric readouts ----------------------------------------------- */
+@utility apex-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-block: 1px solid var(--apex-line);
+  @media (width >= 48rem) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@utility apex-metric {
+  position: relative;
+  padding: 2rem 1.5rem;
+  &:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: 18%;
+    bottom: 18%;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, oklch(1 0 0 / 0.12), transparent);
+  }
+}
+
+@utility apex-metric-value {
+  font-family: var(--font-display, inherit);
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(
+    170deg,
+    oklch(0.99 0.002 250) 0%,
+    oklch(0.86 0.008 250) 42%,
+    oklch(0.66 0.012 250) 72%,
+    oklch(0.93 0.004 250) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Dossier -------------------------------------------------------- */
+@utility apex-dossier {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--apex-r-xl);
+  border: 1px solid var(--apex-line);
+  padding: 2.5rem;
+  background:
+    radial-gradient(120% 90% at 12% 0%, oklch(0.62 0.215 252 / 0.09), transparent 62%),
+    linear-gradient(165deg, oklch(0.16 0.012 252 / 0.9), oklch(0.105 0.008 252 / 0.96));
+  box-shadow: var(--apex-plate-shadow);
+  @media (width >= 48rem) { padding: 4rem; }
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      oklch(0.62 0.215 252 / 0.6) 28%,
+      oklch(0.96 0.004 250 / 0.7) 52%,
+      oklch(0.55 0.19 292 / 0.55) 76%,
+      transparent
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .apex-plate, .apex-well, .apex-rule, .apex-index, .apex-ledger-node { transition: none; }
+  .apex-plate-sheen { display: none; }
+}

@@ -228,7 +228,7 @@ export function MetricRow({
   return (
     <div className={`apex-metrics ${className}`}>
       {items.map((m) => (
-        <div key={m.label} className="apex-metric group">
+        <div key={`${m.label}-${i}`} className="apex-metric group">
           <div className="apex-metric-value">{m.value}</div>
           <div className="mt-3 text-[0.9375rem] font-medium tracking-[-0.01em] text-silver-bright">
             {m.label}

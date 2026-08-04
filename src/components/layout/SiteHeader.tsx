@@ -72,27 +72,38 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
+      className={`sticky top-0 z-50 transition-all duration-500 ${
         scrolled
-          ? "border-b border-white/[0.06] bg-background/80 backdrop-blur-xl"
+          ? "border-b border-white/[0.07] bg-background/70 backdrop-blur-2xl shadow-[0_18px_40px_-30px_oklch(0_0_0_/_0.95)]"
           : "border-b border-transparent"
       }`}
     >
+      {scrolled && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-px"
+          style={{
+            background:
+              "linear-gradient(90deg, transparent, oklch(0.62 0.215 252 / 0.5) 30%, oklch(0.96 0.004 250 / 0.5) 50%, oklch(0.62 0.215 252 / 0.5) 70%, transparent)",
+          }}
+        />
+      )}
       <div className="container-page flex h-16 items-center justify-between md:h-20">
         <Logo />
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
           {primary.map((item) => (
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-md px-3 py-2 text-sm font-medium text-silver/80 transition-colors hover:text-silver-bright"
+              className="nav-rule rounded-md px-3 py-2 text-[0.8125rem] font-medium tracking-[0.02em] text-silver/75 transition-colors hover:text-silver-bright"
               activeProps={{ className: "text-silver-bright" }}
             >
               {item.label}
             </Link>
           ))}
         </nav>
+
 
         <div className="hidden items-center gap-2 lg:flex">
           {isAuthenticated ? (

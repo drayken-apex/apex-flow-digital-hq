@@ -1699,10 +1699,11 @@ export function CosmicSky() {
 
       {/* Field readout — updates as the sky walks between star systems */}
       <div
-        className={`pointer-events-none fixed bottom-5 left-4 ${
+        className={`pointer-events-none fixed bottom-5 left-4 hidden sm:block ${
           immersive ? "z-50" : "z-30"
         }`}
       >
+
         <div className="relative overflow-hidden rounded-xl border border-white/12 bg-[oklch(0.11_0.012_252/0.66)] px-4 py-2.5 shadow-[0_26px_70px_-40px_rgba(0,0,0,0.95),inset_0_1px_0_oklch(0.9_0.02_250/0.16)] backdrop-blur-2xl">
           <span
             aria-hidden

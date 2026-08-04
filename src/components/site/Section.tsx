@@ -114,7 +114,7 @@ function KineticTitle({ children }: { children: ReactNode }) {
       {words.map((w, i) => (
         <span key={`${w}-${i}`} className="inline-block overflow-hidden pb-[0.06em]">
           <span
-            className="word-rise"
+            className="word-rise text-platinum"
             style={{ animationDelay: `${60 + i * 70}ms` }}
           >
             {w}

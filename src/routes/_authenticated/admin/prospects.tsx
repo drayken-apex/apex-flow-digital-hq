@@ -696,7 +696,16 @@ function ProspectsPage() {
                     <div className="text-xs text-silver-dim">
                       {[r.industry, r.location, r.company_size].filter(Boolean).join(" · ") || "—"}
                     </div>
-                    {r.website && <div className="text-xs text-silver-dim/70">{r.website}</div>}
+                    {r.website && (
+                      <a
+                        href={r.website.startsWith("http") ? r.website : `https://${r.website}`}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="block text-xs text-silver-dim/70 underline decoration-white/20 underline-offset-2 hover:text-primary hover:decoration-primary/60"
+                      >
+                        {r.website.replace(/^https?:\/\//, "").replace(/\/$/, "")}
+                      </a>
+                    )}
                     <Link
                       to="/admin/prospects/$id"
                       params={{ id: r.id }}

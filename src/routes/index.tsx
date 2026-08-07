@@ -32,6 +32,9 @@ import {
   ClosingInvitation,
   Reveal,
 } from "@/components/site/ApexNarrative";
+import { PersonalHome } from "@/components/site/PersonalHome";
+import { usePersonalLens } from "@/lib/personal-lens";
+
 
 
 export const Route = createFileRoute("/")({

@@ -408,7 +408,7 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
             return (
               <Link
                 key={r.item.slug}
-                to={`${basePath}/${r.item.slug}`}
+                to={`${basePath}/${r.item.slug}` as string}
                 className="group rounded-2xl surface-card surface-card-hover p-5"
               >
                 <div className="flex items-center justify-between gap-2">

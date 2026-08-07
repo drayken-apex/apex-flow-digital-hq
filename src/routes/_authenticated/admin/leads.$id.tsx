@@ -87,7 +87,7 @@ function LeadDetail() {
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <Link to="/admin/leads" className="inline-flex items-center gap-2 text-sm text-silver-dim hover:text-silver-bright">
+        <Link to="/admin/leads" search={{}} className="inline-flex items-center gap-2 text-sm text-silver-dim hover:text-silver-bright">
           <ArrowLeft className="h-4 w-4" /> Back to leads
         </Link>
         <StatusBadge status={lead.status} />

@@ -32,6 +32,9 @@ import {
   ClosingInvitation,
   Reveal,
 } from "@/components/site/ApexNarrative";
+import { PersonalHome } from "@/components/site/PersonalHome";
+import { usePersonalLens } from "@/lib/personal-lens";
+
 
 
 export const Route = createFileRoute("/")({
@@ -171,10 +174,13 @@ function Seam() {
 }
 
 function Home() {
+  const lens = usePersonalLens();
   return (
     <>
-      {/* ══ ACT I — WHO ARE THEY ══ */}
-      <section className="relative overflow-hidden">
+      {/* ══ ACT I — WHO ARE THEY (signed in: who YOU are) ══ */}
+      <PersonalHome />
+      <section className={`relative overflow-hidden ${lens ? "hidden" : ""}`}>
+
         <div aria-hidden className="pointer-events-none absolute inset-0 [background:var(--gradient-hero)]" />
         <div aria-hidden className="apex-mesh" />
         <div aria-hidden className="apex-aurora" />

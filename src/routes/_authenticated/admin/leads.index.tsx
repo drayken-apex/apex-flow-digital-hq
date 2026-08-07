@@ -40,7 +40,7 @@ function LeadsList() {
   const setFilter = (patch: { status?: string; source?: string; q?: string }) => {
     navigate({
       to: "/admin/leads",
-      search: (prev: Record<string, unknown>) => ({ ...prev, ...patch }),
+      search: (prev) => ({ ...prev, ...patch }),
       replace: true,
     });
   };

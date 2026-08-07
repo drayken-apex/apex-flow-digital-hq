@@ -199,7 +199,7 @@ function FunnelPage() {
 
       <p className="text-xs text-silver-dim">
         Leads themselves live in{" "}
-        <Link to="/admin/leads" className="text-primary hover:underline">
+        <Link to="/admin/leads" search={{ status: "all", source: "all", q: "" }} className="text-primary hover:underline">
           Leads
         </Link>
         .

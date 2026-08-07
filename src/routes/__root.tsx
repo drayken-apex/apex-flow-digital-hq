@@ -16,6 +16,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AuthAwareBanner } from "@/components/site/AuthAwareBanner";
 import { CosmicSky } from "@/components/site/CosmicSky";
 import { PremiumFX } from "@/components/site/PremiumFX";
+import { PersonalLensLayer } from "@/components/site/PersonalPage";
 
 function NotFoundComponent() {
   return (
@@ -195,7 +196,9 @@ function RootComponent() {
         <SiteHeader />
         <AuthAwareBanner />
         <main className="flex-1">
-          <Outlet />
+          <PersonalLensLayer>
+            <Outlet />
+          </PersonalLensLayer>
         </main>
         <SiteFooter />
       </div>

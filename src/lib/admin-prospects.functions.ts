@@ -5,7 +5,7 @@ const SITE_NAME = "Apex Flow Solutions";
 // Sending on the verified subdomain keeps SPF/DKIM/DMARC aligned, which is what
 // keeps outreach out of spam folders.
 const SENDER_DOMAIN = "notify.apexflowsolutions.org";
-const FROM_ADDRESS = `Dalton at ${SITE_NAME} <dalton@${SENDER_DOMAIN}>`;
+const FROM_ADDRESS = `Drayken at ${SITE_NAME} <drayken@${SENDER_DOMAIN}>`;
 
 async function assertOwner(context: { supabase: any; userId: string }) {
   const { data } = await context.supabase.rpc("is_platform_owner", { _user_id: context.userId });
@@ -318,7 +318,7 @@ function renderOutreachHtml(args: { subject: string; body: string; companyName: 
 <div style="max-width:560px;margin:0 auto;padding:28px 24px">
 ${paragraphs}
 <div style="margin-top:28px;border-top:1px solid #e6e8ee;padding-top:16px;font-size:12px;line-height:1.6;color:#6b7280">
-Dalton · ${SITE_NAME} · apexflowsolutions.org<br />${escapeHtml(args.unsubNote)}
+Drayken · ${SITE_NAME} · apexflowsolutions.org<br />${escapeHtml(args.unsubNote)}
 </div></div></body></html>`;
 }
 

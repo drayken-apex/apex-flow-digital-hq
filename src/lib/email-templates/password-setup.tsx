@@ -38,7 +38,7 @@ export const PASSWORD_SETUP_DEFAULTS = {
   buttonLabel: 'Set my password',
   closing:
     "If you weren't expecting this, you can ignore this email and nothing will change on your account.",
-  signoff: 'Dalton — Apex Flow Solutions',
+  signoff: 'Drayken — Apex Flow Solutions',
 }
 
 const fill = (v: string | undefined, fallback: string) => (v && v.trim() ? v : fallback)

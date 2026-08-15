@@ -151,7 +151,7 @@ function BillView() {
 
         <p className="mt-8 text-xs text-[#6b7280]">
           Thank you for working with Apex Flow Solutions. Questions about this bill? Reply to the email it came from
-          and it goes straight to Dalton.
+          and it goes straight to Drayken.
         </p>
       </div>
     </div>

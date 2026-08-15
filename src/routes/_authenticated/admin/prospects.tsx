@@ -913,7 +913,7 @@ function ProspectsPage() {
         <h2 className="font-display text-lg font-semibold text-silver-bright">Send a campaign</h2>
         <p className="mt-1 text-sm text-silver-dim">
           {selected.size} company{selected.size === 1 ? "" : "ies"} selected. Each one gets its own email, greeted
-          by name, from Dalton at your verified domain — no bulk “to everyone” header.
+          by name, from Drayken at your verified domain — no bulk “to everyone” header.
         </p>
         <div className="mt-3 grid gap-3 md:grid-cols-2">
           <input

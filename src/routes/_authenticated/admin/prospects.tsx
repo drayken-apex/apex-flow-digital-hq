@@ -639,7 +639,7 @@ function ProspectsPage() {
         )}
       </div>
 
-      <div className="overflow-hidden rounded-2xl surface-card">
+      <div className="rounded-2xl surface-card">
         {loading ? (
           <div className="flex items-center gap-2 p-8 text-sm text-silver-dim">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading companies…
@@ -649,8 +649,9 @@ function ProspectsPage() {
             <Building2 className="mx-auto mb-2 h-5 w-5 text-primary" /> No companies on your list yet.
           </div>
         ) : (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-white/[0.06] text-xs uppercase tracking-wide text-silver-dim">
+          <div className="max-h-[72vh] overflow-auto rounded-2xl [scrollbar-color:oklch(0.62_0.215_252_/_0.6)_transparent] [scrollbar-width:thin]">
+          <table className="w-full min-w-[1100px] text-left text-sm">
+            <thead className="sticky top-0 z-10 border-b border-white/[0.06] bg-[#0a0d14]/95 text-xs uppercase tracking-wide text-silver-dim backdrop-blur">
               <tr>
                 <th className="px-4 py-3"> </th>
                 <th className="px-4 py-3">Company</th>
@@ -666,6 +667,7 @@ function ProspectsPage() {
                 <th className="px-4 py-3"> </th>
               </tr>
             </thead>
+
             <tbody>
               {filtered.map((r) => (
                 <Fragment key={r.id}>
@@ -902,6 +904,8 @@ function ProspectsPage() {
               ))}
             </tbody>
           </table>
+          </div>
+
         )}
       </div>
 

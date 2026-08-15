@@ -13,7 +13,7 @@ type Props = {
 
 /**
  * A warm, personal confirmation screen shown after a form submits.
- * Signed by "Dalton" so it doesn't read like an autoresponder.
+ * Signed by "Drayken" so it doesn't read like an autoresponder.
  */
 export function ConfirmationCard({
   firstName,
@@ -108,7 +108,7 @@ export function ConfirmationCard({
       </div>
 
       <p className="mt-6 text-xs text-silver-dim">
-        — Dalton, Apex Flow Solutions ·{" "}
+        — Drayken, Apex Flow Solutions ·{" "}
         <Link to="/" className="hover:text-primary">
           apexflowsolutions.org
         </Link>

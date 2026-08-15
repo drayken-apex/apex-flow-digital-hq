@@ -62,7 +62,7 @@ const LeadFollowUpEmail = ({
 
           <Hr style={hr} />
           <Text style={muted}>
-            Dalton
+            Drayken
             <br />
             Apex Flow Solutions LLC
           </Text>

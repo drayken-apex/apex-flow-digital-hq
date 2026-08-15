@@ -904,6 +904,8 @@ function ProspectsPage() {
               ))}
             </tbody>
           </table>
+          </div>
+
         )}
       </div>
 

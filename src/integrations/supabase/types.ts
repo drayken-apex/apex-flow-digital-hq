@@ -5333,6 +5333,7 @@ export type Database = {
         | "invoice_paid"
         | "invoice_overdue"
         | "payment_recorded"
+        | "demand_signal_priority"
       organization_type:
         | "home_services"
         | "professional_services"
@@ -5846,6 +5847,7 @@ export const Constants = {
         "invoice_paid",
         "invoice_overdue",
         "payment_recorded",
+        "demand_signal_priority",
       ],
       organization_type: [
         "home_services",

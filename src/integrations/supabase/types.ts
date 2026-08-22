@@ -3910,6 +3910,138 @@ export type Database = {
           },
         ]
       }
+      prospect_autopilot_runs: {
+        Row: {
+          created_at: string
+          discovered: number
+          duplicates_removed: number
+          emails_found: number
+          enriched: number
+          error: string | null
+          finished_at: string | null
+          id: string
+          note: string | null
+          ok: boolean
+          outreach_queued: number
+          signals_added: number
+          skipped: number
+          started_at: string
+          trigger_source: string
+        }
+        Insert: {
+          created_at?: string
+          discovered?: number
+          duplicates_removed?: number
+          emails_found?: number
+          enriched?: number
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          note?: string | null
+          ok?: boolean
+          outreach_queued?: number
+          signals_added?: number
+          skipped?: number
+          started_at?: string
+          trigger_source?: string
+        }
+        Update: {
+          created_at?: string
+          discovered?: number
+          duplicates_removed?: number
+          emails_found?: number
+          enriched?: number
+          error?: string | null
+          finished_at?: string | null
+          id?: string
+          note?: string | null
+          ok?: boolean
+          outreach_queued?: number
+          signals_added?: number
+          skipped?: number
+          started_at?: string
+          trigger_source?: string
+        }
+        Relationships: []
+      }
+      prospect_autopilot_settings: {
+        Row: {
+          daily_outreach_cap: number
+          discover_count: number
+          enabled: boolean
+          enrich_limit: number
+          id: string
+          last_run_at: string | null
+          location: string | null
+          max_outreach_per_run: number
+          min_confidence: number
+          min_fit_score: number
+          niche: string | null
+          origin_lat: number | null
+          origin_lng: number | null
+          outreach_body: string
+          outreach_enabled: boolean
+          outreach_subject: string
+          personalize_with_ai: boolean
+          profile: string | null
+          radius_miles: number
+          scan_limit: number
+          send_delay_hours: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          daily_outreach_cap?: number
+          discover_count?: number
+          enabled?: boolean
+          enrich_limit?: number
+          id?: string
+          last_run_at?: string | null
+          location?: string | null
+          max_outreach_per_run?: number
+          min_confidence?: number
+          min_fit_score?: number
+          niche?: string | null
+          origin_lat?: number | null
+          origin_lng?: number | null
+          outreach_body?: string
+          outreach_enabled?: boolean
+          outreach_subject?: string
+          personalize_with_ai?: boolean
+          profile?: string | null
+          radius_miles?: number
+          scan_limit?: number
+          send_delay_hours?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          daily_outreach_cap?: number
+          discover_count?: number
+          enabled?: boolean
+          enrich_limit?: number
+          id?: string
+          last_run_at?: string | null
+          location?: string | null
+          max_outreach_per_run?: number
+          min_confidence?: number
+          min_fit_score?: number
+          niche?: string | null
+          origin_lat?: number | null
+          origin_lng?: number | null
+          outreach_body?: string
+          outreach_enabled?: boolean
+          outreach_subject?: string
+          personalize_with_ai?: boolean
+          profile?: string | null
+          radius_miles?: number
+          scan_limit?: number
+          send_delay_hours?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       prospect_companies: {
         Row: {
           address: string | null

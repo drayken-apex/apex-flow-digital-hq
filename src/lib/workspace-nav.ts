@@ -3,6 +3,8 @@
 import {
   Activity,
   Bell,
+  Bot,
+  Megaphone,
   Building2,
   Compass,
   DollarSign,
@@ -61,6 +63,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, audience: "staff" },
       { to: "/admin/executive", label: "Executive", icon: Gauge, audience: "staff", permission: "section.executive" },
+      { to: "/apex-ai", label: "Apex AI", icon: Bot, audience: "staff" },
       { to: "/admin/funnel", label: "Funnel Analytics", icon: TrendingUp, audience: "owner" },
       { to: "/admin/revenue", label: "Revenue", icon: DollarSign, audience: "owner" },
     ],
@@ -182,6 +185,8 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/admin/security-checklist", label: "Security", icon: Shield, audience: "staff", permission: "section.security" },
       { to: "/admin/launch-readiness", label: "Launch", icon: Rocket, audience: "staff", permission: "section.security" },
+      { to: "/admin/updates", label: "Site Updates", icon: Megaphone, audience: "owner" },
+      { to: "/admin/ai-access", label: "Apex AI Access", icon: Bot, audience: "owner" },
       { to: "/admin/coming-soon", label: "Coming Soon", icon: Sparkles, audience: "owner" },
       { to: "/admin/feature-flags", label: "Feature Flags", icon: Flag, audience: "owner" },
       { to: "/admin/audit-logs", label: "Audit Logs", icon: ScrollText, audience: "owner" },
@@ -198,6 +203,7 @@ export const EMPLOYEE_NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/employee", label: "Team Home", icon: LayoutDashboard, exact: true, audience: "employee" },
       { to: "/employee/projects", label: "Projects", icon: FolderKanban, audience: "employee" },
+      { to: "/apex-ai", label: "Apex AI", icon: Bot, audience: "employee" },
     ],
   },
   {
@@ -216,6 +222,7 @@ export const PORTAL_NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/portal", label: "Overview", icon: LayoutDashboard, exact: true, audience: "customer" },
       { to: "/portal/projects", label: "Projects", icon: FolderKanban, audience: "customer" },
+      { to: "/apex-ai", label: "Apex AI", icon: Bot, audience: "customer" },
       { to: "/portal/discovery", label: "Discovery", icon: Compass, audience: "customer" },
       { to: "/portal/capabilities", label: "Capabilities", icon: Sparkles, audience: "customer" },
       { to: "/portal/integrations", label: "Integrations", icon: Plug, audience: "customer" },

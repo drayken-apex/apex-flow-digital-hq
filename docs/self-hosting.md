@@ -24,6 +24,10 @@ docker build -t apexflow .
 docker run --env-file .env -p 3000:3000 apexflow
 ```
 
+Note: builds run *inside the Lovable editor* always target Lovable's own host —
+`NITRO_PRESET` is ignored there on purpose. Run `npm run build:node` on your own
+machine, CI, or in the Docker image above and you get the Node output.
+
 Other targets are one env var away, since the build uses Nitro presets:
 
 | Target | Command |

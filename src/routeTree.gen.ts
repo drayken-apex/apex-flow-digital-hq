@@ -144,6 +144,7 @@ import { Route as ApiPublicEmailClickRouteImport } from './routes/api/public/ema
 import { Route as ApiPublicEmailOpenRouteImport } from './routes/api/public/email.open'
 import { Route as ApiPublicHooksDemandAlertsRouteImport } from './routes/api/public/hooks/demand-alerts'
 import { Route as ApiPublicHooksLeadFollowupRouteImport } from './routes/api/public/hooks/lead-followup'
+import { Route as ApiPublicHooksProspectAutopilotRouteImport } from './routes/api/public/hooks/prospect-autopilot'
 import { Route as ApiPublicHooksProspectSignalFollowupsRouteImport } from './routes/api/public/hooks/prospect-signal-followups'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -901,6 +902,12 @@ const ApiPublicHooksLeadFollowupRoute =
     path: '/api/public/hooks/lead-followup',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksProspectAutopilotRoute =
+  ApiPublicHooksProspectAutopilotRouteImport.update({
+    id: '/api/public/hooks/prospect-autopilot',
+    path: '/api/public/hooks/prospect-autopilot',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksProspectSignalFollowupsRoute =
   ApiPublicHooksProspectSignalFollowupsRouteImport.update({
     id: '/api/public/hooks/prospect-signal-followups',
@@ -1055,6 +1062,7 @@ export interface FileRoutesByFullPath {
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
   '/api/public/hooks/demand-alerts': typeof ApiPublicHooksDemandAlertsRoute
   '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
+  '/api/public/hooks/prospect-autopilot': typeof ApiPublicHooksProspectAutopilotRoute
   '/api/public/hooks/prospect-signal-followups': typeof ApiPublicHooksProspectSignalFollowupsRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1192,6 +1200,7 @@ export interface FileRoutesByTo {
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
   '/api/public/hooks/demand-alerts': typeof ApiPublicHooksDemandAlertsRoute
   '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
+  '/api/public/hooks/prospect-autopilot': typeof ApiPublicHooksProspectAutopilotRoute
   '/api/public/hooks/prospect-signal-followups': typeof ApiPublicHooksProspectSignalFollowupsRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1335,6 +1344,7 @@ export interface FileRoutesById {
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
   '/api/public/hooks/demand-alerts': typeof ApiPublicHooksDemandAlertsRoute
   '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
+  '/api/public/hooks/prospect-autopilot': typeof ApiPublicHooksProspectAutopilotRoute
   '/api/public/hooks/prospect-signal-followups': typeof ApiPublicHooksProspectSignalFollowupsRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1478,6 +1488,7 @@ export interface FileRouteTypes {
     | '/api/public/email/open'
     | '/api/public/hooks/demand-alerts'
     | '/api/public/hooks/lead-followup'
+    | '/api/public/hooks/prospect-autopilot'
     | '/api/public/hooks/prospect-signal-followups'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
@@ -1615,6 +1626,7 @@ export interface FileRouteTypes {
     | '/api/public/email/open'
     | '/api/public/hooks/demand-alerts'
     | '/api/public/hooks/lead-followup'
+    | '/api/public/hooks/prospect-autopilot'
     | '/api/public/hooks/prospect-signal-followups'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
@@ -1757,6 +1769,7 @@ export interface FileRouteTypes {
     | '/api/public/email/open'
     | '/api/public/hooks/demand-alerts'
     | '/api/public/hooks/lead-followup'
+    | '/api/public/hooks/prospect-autopilot'
     | '/api/public/hooks/prospect-signal-followups'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
@@ -1835,6 +1848,7 @@ export interface RootRouteChildren {
   ApiPublicEmailOpenRoute: typeof ApiPublicEmailOpenRoute
   ApiPublicHooksDemandAlertsRoute: typeof ApiPublicHooksDemandAlertsRoute
   ApiPublicHooksLeadFollowupRoute: typeof ApiPublicHooksLeadFollowupRoute
+  ApiPublicHooksProspectAutopilotRoute: typeof ApiPublicHooksProspectAutopilotRoute
   ApiPublicHooksProspectSignalFollowupsRoute: typeof ApiPublicHooksProspectSignalFollowupsRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -2788,6 +2802,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksLeadFollowupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/prospect-autopilot': {
+      id: '/api/public/hooks/prospect-autopilot'
+      path: '/api/public/hooks/prospect-autopilot'
+      fullPath: '/api/public/hooks/prospect-autopilot'
+      preLoaderRoute: typeof ApiPublicHooksProspectAutopilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/prospect-signal-followups': {
       id: '/api/public/hooks/prospect-signal-followups'
       path: '/api/public/hooks/prospect-signal-followups'
@@ -3150,6 +3171,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEmailOpenRoute: ApiPublicEmailOpenRoute,
   ApiPublicHooksDemandAlertsRoute: ApiPublicHooksDemandAlertsRoute,
   ApiPublicHooksLeadFollowupRoute: ApiPublicHooksLeadFollowupRoute,
+  ApiPublicHooksProspectAutopilotRoute: ApiPublicHooksProspectAutopilotRoute,
   ApiPublicHooksProspectSignalFollowupsRoute:
     ApiPublicHooksProspectSignalFollowupsRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,

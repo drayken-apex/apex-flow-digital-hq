@@ -6,6 +6,8 @@ import { Sparkles, X, Send, Loader2, MapPin, UserCog, ArrowRight, Check } from "
 import { askApex, askApexPrimer } from "@/lib/ask-apex.functions";
 import { apexAiChat } from "@/lib/apex-ai.functions";
 import { supabase } from "@/integrations/supabase/client";
+import { YuiPresence } from "@/components/site/YuiPresence";
+
 import type { AskApexPrimer } from "@/lib/ask-apex.server";
 import {
   hasVisitorDetails,

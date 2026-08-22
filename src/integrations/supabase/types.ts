@@ -4717,46 +4717,73 @@ export type Database = {
       }
       site_updates: {
         Row: {
+          ai_model: string | null
+          ai_prompt: string | null
           author_id: string | null
           author_name: string | null
           body: string
           category: string
           created_at: string
           id: string
+          origin: string
           pinned: boolean
           published_at: string | null
+          review_note: string | null
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           slug: string
           status: string
+          submitted_at: string | null
+          submitted_by: string | null
           summary: string | null
           title: string
           updated_at: string
         }
         Insert: {
+          ai_model?: string | null
+          ai_prompt?: string | null
           author_id?: string | null
           author_name?: string | null
           body?: string
           category?: string
           created_at?: string
           id?: string
+          origin?: string
           pinned?: boolean
           published_at?: string | null
+          review_note?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           slug: string
           status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
           summary?: string | null
           title: string
           updated_at?: string
         }
         Update: {
+          ai_model?: string | null
+          ai_prompt?: string | null
           author_id?: string | null
           author_name?: string | null
           body?: string
           category?: string
           created_at?: string
           id?: string
+          origin?: string
           pinned?: boolean
           published_at?: string | null
+          review_note?: string | null
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           slug?: string
           status?: string
+          submitted_at?: string | null
+          submitted_by?: string | null
           summary?: string | null
           title?: string
           updated_at?: string

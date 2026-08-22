@@ -85,3 +85,44 @@ export const resumeAutopilot = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+/**
+ * Owner-only: everything autopilot has gathered — the companies it researched,
+ * the requests it detected on them, and every email it queued or sent.
+ */
+export const getAutopilotHarvest = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertOwner(context as any);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as any;
+
+    const { data: emails } = await admin
+      .from("prospect_signal_emails")
+      .select(
+        "id, prospect_id, signal_id, to_email, subject, body, status, send_after, sent_at, error, created_at, prospect_companies(name, website, phone, location)",
+      )
+      .eq("trigger_status", "autopilot")
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    const { data: companies } = await admin
+      .from("prospect_companies")
+      .select(
+        "id, name, website, phone, contact_email, contact_name, owner_name, owner_title, owner_phone, owner_email, managers, location, address, niche, industry, company_size, distance_miles, fit_score, fit_reason, call_status, outcome, last_contacted_at, created_at, source, status",
+      )
+      .order("created_at", { ascending: false })
+      .limit(200);
+
+    const { data: signals } = await admin
+      .from("prospect_demand_signals")
+      .select("id, prospect_id, service, summary, evidence, confidence, status, source, source_url, detected_at")
+      .order("detected_at", { ascending: false })
+      .limit(300);
+
+    return {
+      emails: emails ?? [],
+      companies: companies ?? [],
+      signals: signals ?? [],
+    };
+  });

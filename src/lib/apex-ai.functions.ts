@@ -23,6 +23,7 @@ import {
   memoryFactsBriefing,
   personalityBriefing,
 } from "@/lib/apex-ai-mind.server";
+import { doctrineBriefing, type DoctrineRole } from "@/lib/apex-ai-doctrine.server";
 import {
   runTool,
   toolBriefing,
@@ -31,6 +32,7 @@ import {
   type ToolActivity,
   type ToolRole,
 } from "@/lib/apex-ai-tools.server";
+
 
 type ApexAiMode = "assistant" | "builder";
 

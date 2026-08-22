@@ -48,6 +48,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TransformationRouteImport } from './routes/transformation'
+import { Route as UpdatesRouteImport } from './routes/updates'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WhyApexRouteImport } from './routes/why-apex'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
@@ -339,6 +340,11 @@ const ToolsRoute = ToolsRouteImport.update({
 const TransformationRoute = TransformationRouteImport.update({
   id: '/transformation',
   path: '/transformation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UpdatesRoute = UpdatesRouteImport.update({
+  id: '/updates',
+  path: '/updates',
   getParentRoute: () => rootRouteImport,
 } as any)
 const WelcomeRoute = WelcomeRouteImport.update({
@@ -952,6 +958,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/updates': typeof UpdatesRoute
   '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -1090,6 +1097,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/updates': typeof UpdatesRoute
   '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
@@ -1226,6 +1234,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/updates': typeof UpdatesRoute
   '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -1366,6 +1375,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/updates'
     | '/welcome'
     | '/why-apex'
     | '/admin'
@@ -1504,6 +1514,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/updates'
     | '/welcome'
     | '/why-apex'
     | '/.mcp/list-tools'
@@ -1639,6 +1650,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/updates'
     | '/welcome'
     | '/why-apex'
     | '/_authenticated/admin'
@@ -1779,6 +1791,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
   TransformationRoute: typeof TransformationRoute
+  UpdatesRoute: typeof UpdatesRoute
   WelcomeRoute: typeof WelcomeRoute
   WhyApexRoute: typeof WhyApexRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
@@ -2076,6 +2089,13 @@ declare module '@tanstack/react-router' {
       path: '/transformation'
       fullPath: '/transformation'
       preLoaderRoute: typeof TransformationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/updates': {
+      id: '/updates'
+      path: '/updates'
+      fullPath: '/updates'
+      preLoaderRoute: typeof UpdatesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/welcome': {
@@ -3057,6 +3077,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
   TransformationRoute: TransformationRoute,
+  UpdatesRoute: UpdatesRoute,
   WelcomeRoute: WelcomeRoute,
   WhyApexRoute: WhyApexRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,

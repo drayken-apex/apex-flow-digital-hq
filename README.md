@@ -202,7 +202,7 @@ The branding should feel polished, confident, and trustworthy while remaining pr
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://apex-flow-digital-hq.lovable.app
+**Live app**: https://apexflowsolutions.org
 
 ## Build with Lovable
 

@@ -86,6 +86,7 @@ import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminPlatformSettingsRouteImport } from './routes/_authenticated/admin/platform-settings'
 import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
 import { Route as AuthenticatedAdminProspectsRouteImport } from './routes/_authenticated/admin/prospects'
+import { Route as AuthenticatedAdminQuestionsRouteImport } from './routes/_authenticated/admin/questions'
 import { Route as AuthenticatedAdminRevenueRouteImport } from './routes/_authenticated/admin/revenue'
 import { Route as AuthenticatedAdminSecurityChecklistRouteImport } from './routes/_authenticated/admin/security-checklist'
 import { Route as AuthenticatedAdminSystemHealthRouteImport } from './routes/_authenticated/admin/system-health'
@@ -551,6 +552,12 @@ const AuthenticatedAdminProspectsRoute =
     path: '/prospects',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminQuestionsRoute =
+  AuthenticatedAdminQuestionsRouteImport.update({
+    id: '/questions',
+    path: '/questions',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminRevenueRoute =
   AuthenticatedAdminRevenueRouteImport.update({
     id: '/revenue',
@@ -941,6 +948,7 @@ export interface FileRoutesByFullPath {
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/prospects': typeof AuthenticatedAdminProspectsRoute
+  '/admin/questions': typeof AuthenticatedAdminQuestionsRoute
   '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
@@ -1068,6 +1076,7 @@ export interface FileRoutesByTo {
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/admin/prospects': typeof AuthenticatedAdminProspectsRoute
+  '/admin/questions': typeof AuthenticatedAdminQuestionsRoute
   '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
   '/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
@@ -1201,6 +1210,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
   '/_authenticated/admin/prospects': typeof AuthenticatedAdminProspectsRoute
+  '/_authenticated/admin/questions': typeof AuthenticatedAdminQuestionsRoute
   '/_authenticated/admin/revenue': typeof AuthenticatedAdminRevenueRoute
   '/_authenticated/admin/security-checklist': typeof AuthenticatedAdminSecurityChecklistRoute
   '/_authenticated/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
@@ -1334,6 +1344,7 @@ export interface FileRouteTypes {
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
     | '/admin/prospects'
+    | '/admin/questions'
     | '/admin/revenue'
     | '/admin/security-checklist'
     | '/admin/system-health'
@@ -1461,6 +1472,7 @@ export interface FileRouteTypes {
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
     | '/admin/prospects'
+    | '/admin/questions'
     | '/admin/revenue'
     | '/admin/security-checklist'
     | '/admin/system-health'
@@ -1593,6 +1605,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/platform-settings'
     | '/_authenticated/admin/pricing-requests'
     | '/_authenticated/admin/prospects'
+    | '/_authenticated/admin/questions'
     | '/_authenticated/admin/revenue'
     | '/_authenticated/admin/security-checklist'
     | '/_authenticated/admin/system-health'
@@ -2252,6 +2265,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProspectsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/questions': {
+      id: '/_authenticated/admin/questions'
+      path: '/questions'
+      fullPath: '/admin/questions'
+      preLoaderRoute: typeof AuthenticatedAdminQuestionsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/revenue': {
       id: '/_authenticated/admin/revenue'
       path: '/revenue'
@@ -2661,6 +2681,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminPlatformSettingsRoute: typeof AuthenticatedAdminPlatformSettingsRoute
   AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
   AuthenticatedAdminProspectsRoute: typeof AuthenticatedAdminProspectsRoute
+  AuthenticatedAdminQuestionsRoute: typeof AuthenticatedAdminQuestionsRoute
   AuthenticatedAdminRevenueRoute: typeof AuthenticatedAdminRevenueRoute
   AuthenticatedAdminSecurityChecklistRoute: typeof AuthenticatedAdminSecurityChecklistRoute
   AuthenticatedAdminSystemHealthRoute: typeof AuthenticatedAdminSystemHealthRoute
@@ -2720,6 +2741,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminPricingRequestsRoute:
       AuthenticatedAdminPricingRequestsRoute,
     AuthenticatedAdminProspectsRoute: AuthenticatedAdminProspectsRoute,
+    AuthenticatedAdminQuestionsRoute: AuthenticatedAdminQuestionsRoute,
     AuthenticatedAdminRevenueRoute: AuthenticatedAdminRevenueRoute,
     AuthenticatedAdminSecurityChecklistRoute:
       AuthenticatedAdminSecurityChecklistRoute,

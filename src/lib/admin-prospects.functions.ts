@@ -1,5 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { discoverProspects, validateDiscoveryInput } from "@/lib/prospect-discovery.server";
+export type { ProspectSuggestion } from "@/lib/prospect-discovery.server";
+
 
 const SITE_NAME = "Apex Flow Solutions";
 // Sending on the verified subdomain keeps SPF/DKIM/DMARC aligned, which is what

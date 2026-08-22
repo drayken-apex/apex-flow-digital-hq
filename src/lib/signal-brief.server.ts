@@ -102,7 +102,7 @@ export async function briefDemandSignalsHandler({
         `logged summary: ${str(s["summary"], 300, "none")}`,
         `evidence: ${str(s["evidence"], 300, "none")}`,
         `industry: ${p["industry"] ?? "unknown"} | niche: ${p["niche"] ?? "unknown"} | location: ${p["location"] ?? "unknown"} | size: ${p["company_size"] ?? "unknown"}`,
-        `contact: ${p["contact_name"] ?? "unknown"} | called before: ${p["called"] ? `yes (${p["call_outcome"] ?? "no outcome"})` : "no"}`,
+        `contact: ${p["contact_name"] ?? "unknown"} | called before: ${p["call_status"] && p["call_status"] !== "not_called" ? `yes (${p["outcome"] ?? p["call_status"]})` : "no"}`,
         `fit notes: ${str(p["fit_reason"], 240, "none")}`,
         `call notes: ${str(p["call_notes"], 240, "none")}`,
       ].join(" | ");

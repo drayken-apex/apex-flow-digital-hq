@@ -3770,6 +3770,59 @@ export type Database = {
         }
         Relationships: []
       }
+      prospect_demand_signals: {
+        Row: {
+          confidence: number | null
+          created_at: string
+          detected_at: string
+          evidence: string | null
+          id: string
+          prospect_id: string
+          service: string
+          source: string
+          source_url: string | null
+          status: string
+          summary: string | null
+          updated_at: string
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string
+          detected_at?: string
+          evidence?: string | null
+          id?: string
+          prospect_id: string
+          service: string
+          source?: string
+          source_url?: string | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string
+          detected_at?: string
+          evidence?: string | null
+          id?: string
+          prospect_id?: string
+          service?: string
+          source?: string
+          source_url?: string | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_demand_signals_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recommendations: {
         Row: {
           area_of_improvement: string | null
@@ -4126,6 +4179,45 @@ export type Database = {
           permission_key?: string
           role?: Database["public"]["Enums"]["app_role"]
           updated_at?: string
+        }
+        Relationships: []
+      }
+      site_ai_questions: {
+        Row: {
+          answer: string | null
+          created_at: string
+          id: string
+          owner_notes: string | null
+          page_path: string | null
+          question: string
+          session_id: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          answer?: string | null
+          created_at?: string
+          id?: string
+          owner_notes?: string | null
+          page_path?: string | null
+          question: string
+          session_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          answer?: string | null
+          created_at?: string
+          id?: string
+          owner_notes?: string | null
+          page_path?: string | null
+          question?: string
+          session_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }

@@ -182,7 +182,12 @@ function ApexAiPage() {
       });
       setTurns((prev) => [
         ...prev,
-        { role: "assistant", content: res.answer, activity: res.activity as Activity[] },
+        {
+          role: "assistant",
+          content: res.answer,
+          activity: res.activity as Activity[],
+          followUps: (res.followUps as string[]) ?? [],
+        },
       ]);
       await refresh();
     } catch (err) {

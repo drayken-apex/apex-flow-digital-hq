@@ -256,7 +256,21 @@ export const apexAiChat = createServerFn({ method: "POST" })
     if (!answer) throw new Error("Apex AI came back empty — try rephrasing.");
 
     const turns: ChatTurn[] = [...history, { role: "user", content: data.question }, { role: "assistant", content: answer }];
-    const note = await summarizeConversation(turns);
+
+    // Short-term recall (thread summary) and long-term memory are written together.
+    const [note, remembered] = await Promise.all([
+      summarizeConversation(turns),
+      personality.memory_enabled
+        ? harvestMemories({
+            runtime,
+            supabase,
+            userId,
+            conversationId: conversationId as string,
+            existing: memories,
+            turns: turns.slice(-4),
+          })
+        : Promise.resolve(0),
+    ]);
 
     await supabase.from("ai_messages").insert([
       { conversation_id: conversationId, user_id: userId, role: "user", content: data.question },
@@ -272,16 +286,35 @@ export const apexAiChat = createServerFn({ method: "POST" })
       })
       .eq("id", conversationId);
 
+    // Auditable trail: which runtime answered and which tools it used.
+    if (activity.length) {
+      await supabase.from("ai_activity_log").insert(
+        activity.map((a) => ({
+          user_id: userId,
+          conversation_id: conversationId,
+          runtime_label: runtime.label,
+          model: runtime.model,
+          tool_name: a.name,
+          mutates: a.mutates,
+          ok: a.ok,
+          detail: a.detail.slice(0, 500),
+        })),
+      );
+    }
+
     return {
       conversationId,
       answer,
       title: note.title,
       mode: effectiveMode,
       tier,
-      downgraded: resolved.downgraded,
+      downgraded,
       activity,
       actionsEnabled: data.allowActions && canAct,
       canAct,
+      runtime: { label: runtime.label, model: runtime.model, isLocal: runtime.isLocal },
+      memoriesWritten: remembered,
+      assistantName: personality.assistant_name,
     };
   });
 

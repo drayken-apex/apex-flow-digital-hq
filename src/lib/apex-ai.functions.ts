@@ -95,7 +95,7 @@ export const apexAiChat = createServerFn({ method: "POST" })
         .from("ai_conversations")
         .insert({
           user_id: userId,
-          mode: data.mode,
+          mode: effectiveMode,
           title: data.question.replace(/\s+/g, " ").slice(0, 70),
           page_path: data.pagePath,
         })

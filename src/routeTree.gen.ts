@@ -53,6 +53,7 @@ import { Route as WhyApexRouteImport } from './routes/why-apex'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
+import { Route as AuthenticatedApexAiRouteImport } from './routes/_authenticated/apex-ai'
 import { Route as AuthenticatedEmployeeRouteRouteImport } from './routes/_authenticated/employee/route'
 import { Route as AuthenticatedPartnerRouteRouteImport } from './routes/_authenticated/partner/route'
 import { Route as AuthenticatedPortalRouteRouteImport } from './routes/_authenticated/portal/route'
@@ -363,6 +364,11 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedApexAiRoute = AuthenticatedApexAiRouteImport.update({
+  id: '/apex-ai',
+  path: '/apex-ai',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedEmployeeRouteRoute =
@@ -940,6 +946,7 @@ export interface FileRoutesByFullPath {
   '/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/apex-ai': typeof AuthenticatedApexAiRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
@@ -1071,6 +1078,7 @@ export interface FileRoutesByTo {
   '/why-apex': typeof WhyApexRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/apex-ai': typeof AuthenticatedApexAiRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
@@ -1208,6 +1216,7 @@ export interface FileRoutesById {
   '/_authenticated/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/_authenticated/apex-ai': typeof AuthenticatedApexAiRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
@@ -1345,6 +1354,7 @@ export interface FileRouteTypes {
     | '/portal'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/apex-ai'
     | '/capabilities/$slug'
     | '/email/unsubscribe'
     | '/experience/ai-call'
@@ -1476,6 +1486,7 @@ export interface FileRouteTypes {
     | '/why-apex'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/apex-ai'
     | '/capabilities/$slug'
     | '/email/unsubscribe'
     | '/experience/ai-call'
@@ -1612,6 +1623,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/_authenticated/apex-ai'
     | '/capabilities/$slug'
     | '/email/unsubscribe'
     | '/experience/ai-call'
@@ -2073,6 +2085,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/apex-ai': {
+      id: '/_authenticated/apex-ai'
+      path: '/apex-ai'
+      fullPath: '/apex-ai'
+      preLoaderRoute: typeof AuthenticatedApexAiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/employee': {
@@ -2928,6 +2947,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEmployeeRouteRoute: typeof AuthenticatedEmployeeRouteRouteWithChildren
   AuthenticatedPartnerRouteRoute: typeof AuthenticatedPartnerRouteRouteWithChildren
   AuthenticatedPortalRouteRoute: typeof AuthenticatedPortalRouteRouteWithChildren
+  AuthenticatedApexAiRoute: typeof AuthenticatedApexAiRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -2935,6 +2955,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEmployeeRouteRoute: AuthenticatedEmployeeRouteRouteWithChildren,
   AuthenticatedPartnerRouteRoute: AuthenticatedPartnerRouteRouteWithChildren,
   AuthenticatedPortalRouteRoute: AuthenticatedPortalRouteRouteWithChildren,
+  AuthenticatedApexAiRoute: AuthenticatedApexAiRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

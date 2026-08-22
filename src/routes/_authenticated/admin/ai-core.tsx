@@ -138,7 +138,7 @@ function AiCorePage() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const data = (await load({ data: {} })) as {
+      const data = (await load({ data: undefined })) as {
         personality: Personality | null;
         runtimes: Runtime[];
         memory: Memory[];

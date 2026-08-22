@@ -8,8 +8,10 @@ import {
   MessageSquare,
   Plus,
   Send,
+  ShieldCheck,
   Sparkles,
   Trash2,
+  Wrench,
   User,
 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
@@ -51,7 +53,16 @@ type Conversation = {
   last_message_at: string;
 };
 
-type Turn = { role: "user" | "assistant"; content: string };
+type Activity = {
+  name: string;
+  label: string;
+  mutates: boolean;
+  ok: boolean;
+  args: string;
+  detail: string;
+};
+
+type Turn = { role: "user" | "assistant"; content: string; activity?: Activity[] };
 
 const field =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/40 focus:outline-none";
@@ -66,6 +77,8 @@ function ApexAiPage() {
 
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [canBuild, setCanBuild] = useState(false);
+  const [canAct, setCanAct] = useState(false);
+  const [allowActions, setAllowActions] = useState(false);
   const [mode, setMode] = useState<"assistant" | "builder">("assistant");
   const [activeId, setActiveId] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -144,10 +157,15 @@ function ApexAiPage() {
           pageTitle: document.title,
           pageHeading: null,
           serviceSlug: null,
+          allowActions,
         },
       });
       setActiveId(res.conversationId);
-      setTurns((prev) => [...prev, { role: "assistant", content: res.answer }]);
+      setCanAct(res.canAct);
+      setTurns((prev) => [
+        ...prev,
+        { role: "assistant", content: res.answer, activity: res.activity as Activity[] },
+      ]);
       await refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -164,8 +182,12 @@ function ApexAiPage() {
           Your assistant, with memory of every conversation
         </h1>
         <p className="max-w-2xl text-sm text-silver-dim">
-          Everything you discuss here is remembered against your account, so the next conversation
-          picks up where the last one ended.
+          Everything you discuss here is remembered against your account, and Apex AI reads your live
+          pipeline, prospects, projects, invoices and revenue directly before it answers — no guessed
+          numbers.{" "}
+          {canAct
+            ? "Switch on Let Apex act and it can also move leads, set demand requests, log calls, add initiatives and draft site updates for approval."
+            : ""}
           {canBuild
             ? " Builder mode is unlocked on your account — it can reason about and write Apex platform code."
             : " Builder mode is limited to accounts the owner authorizes."}
@@ -241,6 +263,18 @@ function ApexAiPage() {
             >
               <Code2 className="h-4 w-4" /> Builder
             </button>
+            <button
+              type="button"
+              onClick={() => setAllowActions((v) => !v)}
+              title={
+                canAct
+                  ? "Let Apex AI change records for you (leads, demand requests, calls, initiatives, update drafts)"
+                  : "Owner accounts only"
+              }
+              className={`${btn} ${allowActions ? "border-emerald-400/50 text-emerald-200" : ""}`}
+            >
+              <ShieldCheck className="h-4 w-4" /> {allowActions ? "Acting" : "Let Apex act"}
+            </button>
             <span className="ml-auto text-[11px] uppercase tracking-[0.14em] text-silver-dim">
               {mode === "builder" ? "engineering partner" : "operations assistant"}
             </span>
@@ -270,6 +304,32 @@ function ApexAiPage() {
                   <div className="prose prose-invert prose-sm max-w-none prose-pre:overflow-x-auto prose-pre:rounded-xl prose-pre:bg-black/50">
                     <ReactMarkdown>{t.content}</ReactMarkdown>
                   </div>
+                  {!!t.activity?.length && (
+                    <details className="mt-3 rounded-xl border border-white/10 bg-black/30 px-3 py-2">
+                      <summary className="cursor-pointer text-[11px] uppercase tracking-[0.14em] text-silver-dim">
+                        {t.activity.length} live action{t.activity.length === 1 ? "" : "s"} taken
+                      </summary>
+                      <ul className="mt-2 space-y-1.5">
+                        {t.activity.map((a, k) => (
+                          <li key={k} className="flex items-start gap-2 text-[11px]">
+                            {a.mutates ? (
+                              <ShieldCheck
+                                className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${a.ok ? "text-emerald-300" : "text-rose-300"}`}
+                              />
+                            ) : (
+                              <Wrench
+                                className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${a.ok ? "text-primary" : "text-rose-300"}`}
+                              />
+                            )}
+                            <span className="text-silver-dim">
+                              <span className="text-silver-bright">{a.label}</span>
+                              {a.args && a.args !== "{}" ? ` ${a.args}` : ""} — {a.detail}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  )}
                 </div>
                 {t.role === "user" && <User className="mt-1 h-4 w-4 shrink-0 text-silver-dim" />}
               </article>

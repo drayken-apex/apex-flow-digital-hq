@@ -5,13 +5,23 @@ import {
   type BuilderTier,
   builderBriefing,
   callChat,
+  callChatWithTools,
   contextBriefing,
   memberBriefing,
   memoryBriefing,
   summarizeConversation,
   trimText,
   type ChatTurn,
+  type GatewayMessage,
 } from "@/lib/apex-ai.server";
+import {
+  runTool,
+  toolBriefing,
+  toolSchemas,
+  toolsFor,
+  type ToolActivity,
+  type ToolRole,
+} from "@/lib/apex-ai-tools.server";
 
 type ApexAiMode = "assistant" | "builder";
 
@@ -23,6 +33,7 @@ type ChatInput = {
   pageTitle: string | null;
   pageHeading: string | null;
   serviceSlug: string | null;
+  allowActions: boolean;
 };
 
 function validateChat(input: unknown): ChatInput {
@@ -37,6 +48,7 @@ function validateChat(input: unknown): ChatInput {
     pageTitle: trimText(i["pageTitle"], 240),
     pageHeading: trimText(i["pageHeading"], 240),
     serviceSlug: trimText(i["serviceSlug"], 120),
+    allowActions: i["allowActions"] === true,
   };
 }
 
@@ -148,13 +160,76 @@ export const apexAiChat = createServerFn({ method: "POST" })
             .join("\n")
         : memberBriefing(member);
 
-    const answer = await callChat(resolved.model, [
+    // Live tools: reads for everyone, actions only when the owner turned them on.
+    const role = member.role as ToolRole;
+    const tools = toolsFor(role, data.allowActions);
+    const schemas = toolSchemas(tools);
+    const canAct = role === "owner";
+
+    const convo: GatewayMessage[] = [
       { role: "system", content: system },
-      ...(memory ? [{ role: "system", content: memory }] : []),
-      ...(page && effectiveMode === "assistant" ? [{ role: "system", content: page }] : []),
-      ...history,
+      { role: "system", content: toolBriefing(tools, canAct) },
+      ...(memory ? [{ role: "system" as const, content: memory }] : []),
+      ...(page && effectiveMode === "assistant"
+        ? [{ role: "system" as const, content: page }]
+        : []),
+      ...history.map((h) => ({ role: h.role, content: h.content }) as GatewayMessage),
       { role: "user", content: data.question },
-    ]);
+    ];
+
+    const activity: ToolActivity[] = [];
+    let answer = "";
+    for (let step = 0; step < 8; step += 1) {
+      const message = await callChatWithTools(resolved.model, convo, schemas);
+      const calls = message.tool_calls ?? [];
+      if (!calls.length) {
+        answer = String(message.content ?? "").trim();
+        break;
+      }
+      convo.push({ role: "assistant", content: message.content ?? "", tool_calls: calls });
+      for (const call of calls) {
+        let args: Record<string, unknown> = {};
+        try {
+          args = JSON.parse(call.function.arguments || "{}") as Record<string, unknown>;
+        } catch {
+          args = {};
+        }
+        const allowed = tools.some((t) => t.name === call.function.name);
+        const outcome = allowed
+          ? await runTool(call.function.name, args, { supabase, userId })
+          : {
+              result: {
+                error:
+                  "Not permitted for this account or actions are switched off for this message.",
+              },
+              activity: {
+                name: call.function.name,
+                label: call.function.name.replace(/_/g, " "),
+                mutates: true,
+                ok: false,
+                args: JSON.stringify(args),
+                detail: "blocked — actions not enabled",
+              } satisfies ToolActivity,
+            };
+        activity.push(outcome.activity);
+        convo.push({
+          role: "tool",
+          tool_call_id: call.id,
+          content: JSON.stringify(outcome.result).slice(0, 12000),
+        });
+      }
+    }
+
+    if (!answer) {
+      // The model ran out of steps still holding tools — ask it to conclude.
+      answer = await callChat(resolved.model, [
+        ...convo.filter((m) => m.role === "system").map((m) => ({ role: "system", content: String(m.content ?? "") })),
+        {
+          role: "user",
+          content: `${data.question}\n\nTool results so far:\n${JSON.stringify(activity).slice(0, 4000)}\n\nAnswer now from what you have.`,
+        },
+      ]);
+    }
     if (!answer) throw new Error("Apex AI came back empty — try rephrasing.");
 
     const turns: ChatTurn[] = [...history, { role: "user", content: data.question }, { role: "assistant", content: answer }];
@@ -181,6 +256,9 @@ export const apexAiChat = createServerFn({ method: "POST" })
       mode: effectiveMode,
       tier,
       downgraded: resolved.downgraded,
+      activity,
+      actionsEnabled: data.allowActions && canAct,
+      canAct,
     };
   });
 

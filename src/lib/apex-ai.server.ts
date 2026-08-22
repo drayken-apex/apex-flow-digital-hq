@@ -79,6 +79,46 @@ export async function callChat(
   return String(payload.choices?.[0]?.message?.content ?? "").trim();
 }
 
+export type GatewayMessage = {
+  role: "system" | "user" | "assistant" | "tool";
+  content: string | null;
+  tool_calls?: Array<{ id: string; type: "function"; function: { name: string; arguments: string } }>;
+  tool_call_id?: string;
+};
+
+/**
+ * Tool-enabled chat turn. Returns the raw assistant message so the caller can
+ * run any requested tools and continue the loop.
+ */
+export async function callChatWithTools(
+  model: string,
+  messages: GatewayMessage[],
+  tools: Array<{ type: "function"; function: Record<string, unknown> }>,
+): Promise<GatewayMessage> {
+  const apiKey = process.env["LOVABLE_API_KEY"];
+  if (!apiKey) throw new Error("Apex AI is not configured yet.");
+
+  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify(tools.length ? { model, messages, tools } : { model, messages }),
+  });
+
+  if (!res.ok) {
+    if (res.status === 429) throw new Error("Apex AI is rate limited right now — try again in a moment.");
+    if (res.status === 402)
+      throw new Error("Apex AI is out of credits. Add credits in Lovable to keep it running.");
+    if (res.status === 403) throw new Error("Apex AI is blocked by a workspace policy or credit limit.");
+    const detail = await res.text().catch(() => "");
+    throw new Error(`Apex AI could not answer that. ${detail.slice(0, 200)}`);
+  }
+
+  const payload = (await res.json()) as {
+    choices?: Array<{ message?: GatewayMessage }>;
+  };
+  return payload.choices?.[0]?.message ?? { role: "assistant", content: "" };
+}
+
 /** The builder persona: Apex product brain plus senior full-stack engineer. */
 export function builderBriefing(): string {
   return [

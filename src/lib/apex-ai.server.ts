@@ -4,6 +4,33 @@ import { apexBriefing, buildContextBriefing, type AskApexContext } from "@/lib/a
 
 export const ASSISTANT_MODEL = "google/gemini-2.5-flash";
 export const BUILDER_MODEL = "google/gemini-2.5-pro";
+/** Deeper reasoning for accounts the owner marks unrestricted. */
+export const BUILDER_MODEL_UNRESTRICTED = "google/gemini-2.5-pro";
+
+export type BuilderTier = "standard" | "unrestricted" | null;
+
+/**
+ * Single source of truth for which model a request may use.
+ * Only authorized accounts reach the coding-capable models; everyone else
+ * is served by the standard assistant model, whatever mode they ask for.
+ */
+export function resolveModel(
+  requestedMode: "assistant" | "builder",
+  access: { canBuild: boolean; tier: BuilderTier },
+): { mode: "assistant" | "builder"; model: string; downgraded: boolean } {
+  if (requestedMode === "builder" && access.canBuild) {
+    return {
+      mode: "builder",
+      model: access.tier === "unrestricted" ? BUILDER_MODEL_UNRESTRICTED : BUILDER_MODEL,
+      downgraded: false,
+    };
+  }
+  return {
+    mode: "assistant",
+    model: ASSISTANT_MODEL,
+    downgraded: requestedMode === "builder",
+  };
+}
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
 

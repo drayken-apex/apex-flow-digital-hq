@@ -680,7 +680,28 @@ function ProspectsPage() {
               {scanning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Radar className="h-3.5 w-3.5" />}
               {selected.size > 0 ? `Scan ${selected.size} for requests` : "Scan for open requests"}
             </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={exportRows.length === 0}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5 text-xs text-silver-bright disabled:opacity-50"
+              title="Download the demand requests in view as a spreadsheet"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              {`Export CSV${exportRows.length ? ` (${exportRows.length})` : ""}`}
+            </button>
+            <button
+              type="button"
+              onClick={exportPdf}
+              disabled={exportRows.length === 0}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5 text-xs text-silver-bright disabled:opacity-50"
+              title="Open a print-ready report you can save as PDF"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Export PDF
+            </button>
           </div>
+
           {sweepNote && <p className="mt-2 text-xs text-primary">{sweepNote}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-4">
             <label className="flex min-w-[240px] flex-1 items-center gap-3">

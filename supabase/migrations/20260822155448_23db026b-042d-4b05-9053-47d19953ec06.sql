@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.enforce_site_update_approval() FROM anon, authenticated, PUBLIC;

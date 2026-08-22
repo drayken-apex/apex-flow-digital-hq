@@ -340,7 +340,7 @@ function ProspectsPage() {
       list.sort((a, b) => b.odds.percent - a.odds.percent);
     }
     return list;
-  }, [withDistance, q, statusFilter, callFilter, signalFilter, signals, nearOnly, origin, radiusMiles]);
+  }, [withDistance, q, statusFilter, callFilter, outcomeFilter, signalFilter, signals, nearOnly, origin, radiusMiles]);
 
   // Export scope: selected companies when any are checked, else the current filtered view.
   const exportRows = useMemo(() => {
@@ -862,6 +862,20 @@ function ProspectsPage() {
           {CALL_FILTERS.map((c) => (
             <option key={c.value} value={c.value} className="bg-[#0d1016]">
               {c.label}
+            </option>
+          ))}
+        </select>
+        <select
+          value={outcomeFilter}
+          onChange={(e) => setOutcomeFilter(e.target.value)}
+          className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-silver-bright focus:border-primary/40 focus:outline-none"
+          aria-label="Filter by labeled outreach outcome"
+        >
+          <option value="all" className="bg-[#0d1016]">Any outcome</option>
+          <option value="unlabeled" className="bg-[#0d1016]">Not labeled yet</option>
+          {OUTCOME_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value} className="bg-[#0d1016]">
+              {o.label}
             </option>
           ))}
         </select>

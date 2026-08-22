@@ -92,6 +92,8 @@ export function AskApex() {
   const [showProfile, setShowProfile] = useState(false);
   const [primer, setPrimer] = useState<AskApexPrimer>(DEFAULT_PRIMER);
   const [priming, setPriming] = useState(false);
+  // Fresh questions generated from the latest answer.
+  const [followUps, setFollowUps] = useState<string[]>([]);
   const scroller = useRef<HTMLDivElement | null>(null);
   const primedKey = useRef<string | null>(null);
   // When someone is signed in we keep the thread in their account so the

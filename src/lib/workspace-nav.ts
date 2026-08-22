@@ -189,6 +189,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { to: "/admin/launch-readiness", label: "Launch", icon: Rocket, audience: "staff", permission: "section.security" },
       { to: "/admin/updates", label: "Site Updates", icon: Megaphone, audience: "owner" },
       { to: "/admin/update-approvals", label: "Update Approvals", icon: ShieldCheck, audience: "owner" },
+      { to: "/admin/ai-core", label: "Apex AI Core", icon: Brain, audience: "owner" },
       { to: "/admin/ai-access", label: "Apex AI Access", icon: Bot, audience: "owner" },
       { to: "/admin/coming-soon", label: "Coming Soon", icon: Sparkles, audience: "owner" },
       { to: "/admin/feature-flags", label: "Feature Flags", icon: Flag, audience: "owner" },

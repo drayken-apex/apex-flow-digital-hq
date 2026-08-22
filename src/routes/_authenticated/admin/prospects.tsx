@@ -8,6 +8,7 @@ import { enrichProspectContacts } from "@/lib/admin-prospect-enrichment.function
 import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, shortDate } from "@/lib/owner-console";
 import { closeLikelihood, likelihoodTone } from "@/lib/prospect-likelihood";
 import { scanProspectDemand } from "@/lib/admin-prospect-demand.functions";
+import { SignalBriefPanel } from "@/components/admin/SignalBriefPanel";
 import {
   DEMAND_SERVICES,
   DEMAND_SERVICE_LABEL,
@@ -512,6 +513,18 @@ function ProspectsPage() {
       setSending(false);
     }
   };
+
+  const allSignals = useMemo(() => Object.values(signals).flat(), [signals]);
+
+  // Brief the selected companies' open requests when a selection exists; otherwise
+  // let the panel pull the newest open requests across the whole list.
+  const briefTargets = useMemo(() => {
+    if (selected.size === 0) return undefined;
+    return allSignals
+      .filter((s) => selected.has(s.prospect_id) && s.status === "open")
+      .slice(0, 12)
+      .map((s) => s.id);
+  }, [allSignals, selected]);
 
   const inputClass =
     "rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-silver-bright placeholder:text-silver-dim focus:border-primary/40 focus:outline-none";

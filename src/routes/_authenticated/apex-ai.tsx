@@ -85,6 +85,13 @@ function ApexAiPage() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Which engine answered and whether it committed anything to long-term memory.
+  const [mind, setMind] = useState<{
+    runtime: string | null;
+    model: string | null;
+    isLocal: boolean;
+    remembered: number;
+  } | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const refresh = useCallback(async () => {

@@ -278,7 +278,9 @@ export function AskApex() {
                   ))}
                 </div>
               )}
+              </div>
             </div>
+
             <div className="flex items-center gap-1">
               <button
                 type="button"

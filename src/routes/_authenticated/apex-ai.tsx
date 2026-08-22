@@ -162,6 +162,12 @@ function ApexAiPage() {
       });
       setActiveId(res.conversationId);
       setCanAct(res.canAct);
+      setMind({
+        runtime: res.runtime?.label ?? null,
+        model: res.runtime?.model ?? null,
+        isLocal: res.runtime?.isLocal ?? false,
+        remembered: res.memoriesWritten ?? 0,
+      });
       setTurns((prev) => [
         ...prev,
         { role: "assistant", content: res.answer, activity: res.activity as Activity[] },

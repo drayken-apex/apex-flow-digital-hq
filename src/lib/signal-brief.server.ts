@@ -60,7 +60,7 @@ export async function briefDemandSignalsHandler({
 
   let query = (supabaseAdmin.from("prospect_demand_signals") as any)
     .select(
-      "id, prospect_id, service, summary, evidence, source_url, confidence, status, detected_at, prospect_companies(name, industry, niche, location, company_size, website, contact_name, contact_email, phone, fit_reason, call_notes, called, call_outcome)",
+      "id, prospect_id, service, summary, evidence, source_url, confidence, status, detected_at, prospect_companies(name, industry, niche, location, company_size, website, contact_name, contact_email, phone, fit_reason, call_notes, call_status, outcome)",
     )
     .limit(data.limit);
 
@@ -102,7 +102,7 @@ export async function briefDemandSignalsHandler({
         `logged summary: ${str(s["summary"], 300, "none")}`,
         `evidence: ${str(s["evidence"], 300, "none")}`,
         `industry: ${p["industry"] ?? "unknown"} | niche: ${p["niche"] ?? "unknown"} | location: ${p["location"] ?? "unknown"} | size: ${p["company_size"] ?? "unknown"}`,
-        `contact: ${p["contact_name"] ?? "unknown"} | called before: ${p["called"] ? `yes (${p["call_outcome"] ?? "no outcome"})` : "no"}`,
+        `contact: ${p["contact_name"] ?? "unknown"} | called before: ${p["call_status"] && p["call_status"] !== "not_called" ? `yes (${p["outcome"] ?? p["call_status"]})` : "no"}`,
         `fit notes: ${str(p["fit_reason"], 240, "none")}`,
         `call notes: ${str(p["call_notes"], 240, "none")}`,
       ].join(" | ");

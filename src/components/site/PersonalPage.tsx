@@ -52,7 +52,9 @@ export function PersonalLensLayer({ children }: { children: ReactNode }) {
   const body = usePersonalLensBody();
   const [showPublic, setShowPublic] = useState(false);
 
-  const excluded = ALWAYS_PUBLIC.some((p) => path === p || path.startsWith(p + "/"));
+  const excluded = [...ALWAYS_PUBLIC, ...WORKSPACE_PREFIXES].some(
+    (p) => path === p || path.startsWith(p + "/"),
+  );
 
   if (!lens || !body || excluded) return <>{children}</>;
 

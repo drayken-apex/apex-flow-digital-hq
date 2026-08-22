@@ -62,7 +62,12 @@ type Activity = {
   detail: string;
 };
 
-type Turn = { role: "user" | "assistant"; content: string; activity?: Activity[] };
+type Turn = {
+  role: "user" | "assistant";
+  content: string;
+  activity?: Activity[];
+  followUps?: string[];
+};
 
 const field =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/40 focus:outline-none";

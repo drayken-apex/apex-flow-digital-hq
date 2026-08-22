@@ -168,12 +168,15 @@ async function callGateway(messages: Array<{ role: string; content: string }>): 
 
 export async function askApexHandler({ data }: { data: AskApexInput }): Promise<{ answer: string }> {
   const contextBlock = buildContextBriefing(data);
+  const { doctrineBriefing } = await import("@/lib/apex-ai-doctrine.server");
   const answer = await callGateway([
     { role: "system", content: apexBriefing() },
+    { role: "system", content: doctrineBriefing({ role: "visitor", canAct: false, hasTools: false }) },
     ...(contextBlock ? [{ role: "system", content: contextBlock }] : []),
     ...data.history,
     { role: "user", content: data.question },
   ]);
+
   if (!answer) throw new Error("The assistant came back empty — try rephrasing the question.");
 
   try {

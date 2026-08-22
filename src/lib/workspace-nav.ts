@@ -30,6 +30,7 @@ import {
   Search,
   Settings,
   Shield,
+  ShieldCheck,
   Sparkles,
   Target,
   TrendingUp,

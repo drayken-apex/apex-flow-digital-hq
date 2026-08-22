@@ -168,13 +168,20 @@ export const apexAiChat = createServerFn({ method: "POST" })
       .from("ai_conversations")
       .update({
         last_message_at: new Date().toISOString(),
-        mode: data.mode,
+        mode: effectiveMode,
         ...(note.title ? { title: note.title } : {}),
         ...(note.summary ? { summary: note.summary } : {}),
       })
       .eq("id", conversationId);
 
-    return { conversationId, answer, title: note.title, mode: data.mode };
+    return {
+      conversationId,
+      answer,
+      title: note.title,
+      mode: effectiveMode,
+      tier,
+      downgraded: resolved.downgraded,
+    };
   });
 
 /** Thread list for the signed-in person, plus whether builder mode is unlocked. */

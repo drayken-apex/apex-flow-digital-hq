@@ -17,6 +17,7 @@ import { AuthAwareBanner } from "@/components/site/AuthAwareBanner";
 import { CosmicSky } from "@/components/site/CosmicSky";
 import { PremiumFX } from "@/components/site/PremiumFX";
 import { PersonalLensLayer } from "@/components/site/PersonalPage";
+import { AskApex } from "@/components/site/AskApex";
 
 function NotFoundComponent() {
   return (
@@ -202,6 +203,7 @@ function RootComponent() {
         </main>
         <SiteFooter />
       </div>
+      <AskApex />
     </QueryClientProvider>
   );
 }

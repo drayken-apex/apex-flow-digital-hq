@@ -72,7 +72,7 @@ export function validateAskApexPrimerInput(input: unknown): AskApexPrimerInput {
   return { ...parseContext(i), sessionId: str(i["sessionId"], 80) };
 }
 
-function apexBriefing() {
+export function apexBriefing() {
   const services = capabilityAreas
     .slice(0, 24)
     .map((area) =>

@@ -48,11 +48,13 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as TransformationRouteImport } from './routes/transformation'
+import { Route as UpdatesRouteImport } from './routes/updates'
 import { Route as WelcomeRouteImport } from './routes/welcome'
 import { Route as WhyApexRouteImport } from './routes/why-apex'
 import { Route as Char91DotmcpChar93ListToolsRouteImport } from './routes/[.mcp]/list-tools'
 import { Route as Char91DotwellKnownChar93OauthProtectedResourceRouteImport } from './routes/[.well-known]/oauth-protected-resource'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
+import { Route as AuthenticatedApexAiRouteImport } from './routes/_authenticated/apex-ai'
 import { Route as AuthenticatedEmployeeRouteRouteImport } from './routes/_authenticated/employee/route'
 import { Route as AuthenticatedPartnerRouteRouteImport } from './routes/_authenticated/partner/route'
 import { Route as AuthenticatedPortalRouteRouteImport } from './routes/_authenticated/portal/route'
@@ -63,10 +65,12 @@ import { Route as ExperienceAutomationFlowRouteImport } from './routes/experienc
 import { Route as ExperienceWebsiteBuildRouteImport } from './routes/experience.website-build'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesSlugRouteImport } from './routes/services.$slug'
+import { Route as UpdatesSlugRouteImport } from './routes/updates.$slug'
 import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.oauth.consent'
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAccountsRouteImport } from './routes/_authenticated/admin/accounts'
+import { Route as AuthenticatedAdminAiAccessRouteImport } from './routes/_authenticated/admin/ai-access'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin/audit-logs'
 import { Route as AuthenticatedAdminAutomationRunsRouteImport } from './routes/_authenticated/admin/automation-runs'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
@@ -92,6 +96,7 @@ import { Route as AuthenticatedAdminSecurityChecklistRouteImport } from './route
 import { Route as AuthenticatedAdminSystemHealthRouteImport } from './routes/_authenticated/admin/system-health'
 import { Route as AuthenticatedAdminTeamRouteImport } from './routes/_authenticated/admin/team'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin/testimonials'
+import { Route as AuthenticatedAdminUpdatesRouteImport } from './routes/_authenticated/admin/updates'
 import { Route as AuthenticatedAdminWorkflowsRouteImport } from './routes/_authenticated/admin/workflows'
 import { Route as AuthenticatedAdminWorkforceRouteImport } from './routes/_authenticated/admin/workforce'
 import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
@@ -338,6 +343,11 @@ const TransformationRoute = TransformationRouteImport.update({
   path: '/transformation',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UpdatesRoute = UpdatesRouteImport.update({
+  id: '/updates',
+  path: '/updates',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const WelcomeRoute = WelcomeRouteImport.update({
   id: '/welcome',
   path: '/welcome',
@@ -363,6 +373,11 @@ const Char91DotwellKnownChar93OauthProtectedResourceRoute =
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedApexAiRoute = AuthenticatedApexAiRouteImport.update({
+  id: '/apex-ai',
+  path: '/apex-ai',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedEmployeeRouteRoute =
@@ -419,6 +434,11 @@ const ServicesSlugRoute = ServicesSlugRouteImport.update({
   path: '/services/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const UpdatesSlugRoute = UpdatesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => UpdatesRoute,
+} as any)
 const DotlovableOauthConsentRoute = DotlovableOauthConsentRouteImport.update({
   id: '/.lovable/oauth/consent',
   path: '/.lovable/oauth/consent',
@@ -439,6 +459,12 @@ const AuthenticatedAdminAccountsRoute =
   AuthenticatedAdminAccountsRouteImport.update({
     id: '/accounts',
     path: '/accounts',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAiAccessRoute =
+  AuthenticatedAdminAiAccessRouteImport.update({
+    id: '/ai-access',
+    path: '/ai-access',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminAuditLogsRoute =
@@ -588,6 +614,12 @@ const AuthenticatedAdminTestimonialsRoute =
   AuthenticatedAdminTestimonialsRouteImport.update({
     id: '/testimonials',
     path: '/testimonials',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminUpdatesRoute =
+  AuthenticatedAdminUpdatesRouteImport.update({
+    id: '/updates',
+    path: '/updates',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminWorkflowsRoute =
@@ -932,6 +964,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/updates': typeof UpdatesRouteWithChildren
   '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -940,16 +973,19 @@ export interface FileRoutesByFullPath {
   '/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/apex-ai': typeof AuthenticatedApexAiRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/updates/$slug': typeof UpdatesSlugRoute
   '/services/': typeof ServicesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/accounts': typeof AuthenticatedAdminAccountsRoute
+  '/admin/ai-access': typeof AuthenticatedAdminAiAccessRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -975,6 +1011,7 @@ export interface FileRoutesByFullPath {
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/admin/updates': typeof AuthenticatedAdminUpdatesRoute
   '/admin/workflows': typeof AuthenticatedAdminWorkflowsRoute
   '/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
@@ -1067,20 +1104,24 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/updates': typeof UpdatesRouteWithChildren
   '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/apex-ai': typeof AuthenticatedApexAiRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/updates/$slug': typeof UpdatesSlugRoute
   '/services': typeof ServicesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/accounts': typeof AuthenticatedAdminAccountsRoute
+  '/admin/ai-access': typeof AuthenticatedAdminAiAccessRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -1106,6 +1147,7 @@ export interface FileRoutesByTo {
   '/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/admin/team': typeof AuthenticatedAdminTeamRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/admin/updates': typeof AuthenticatedAdminUpdatesRoute
   '/admin/workflows': typeof AuthenticatedAdminWorkflowsRoute
   '/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
@@ -1200,6 +1242,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRoute
   '/transformation': typeof TransformationRoute
+  '/updates': typeof UpdatesRouteWithChildren
   '/welcome': typeof WelcomeRoute
   '/why-apex': typeof WhyApexRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
@@ -1208,16 +1251,19 @@ export interface FileRoutesById {
   '/_authenticated/portal': typeof AuthenticatedPortalRouteRouteWithChildren
   '/.mcp/list-tools': typeof Char91DotmcpChar93ListToolsRoute
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  '/_authenticated/apex-ai': typeof AuthenticatedApexAiRoute
   '/capabilities/$slug': typeof CapabilitiesSlugRoute
   '/email/unsubscribe': typeof EmailUnsubscribeRoute
   '/experience/ai-call': typeof ExperienceAiCallRoute
   '/experience/automation-flow': typeof ExperienceAutomationFlowRoute
   '/experience/website-build': typeof ExperienceWebsiteBuildRoute
   '/services/$slug': typeof ServicesSlugRoute
+  '/updates/$slug': typeof UpdatesSlugRoute
   '/services/': typeof ServicesIndexRoute
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/accounts': typeof AuthenticatedAdminAccountsRoute
+  '/_authenticated/admin/ai-access': typeof AuthenticatedAdminAiAccessRoute
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -1243,6 +1289,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/system-health': typeof AuthenticatedAdminSystemHealthRoute
   '/_authenticated/admin/team': typeof AuthenticatedAdminTeamRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/_authenticated/admin/updates': typeof AuthenticatedAdminUpdatesRoute
   '/_authenticated/admin/workflows': typeof AuthenticatedAdminWorkflowsRoute
   '/_authenticated/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
   '/_authenticated/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
@@ -1337,6 +1384,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/updates'
     | '/welcome'
     | '/why-apex'
     | '/admin'
@@ -1345,16 +1393,19 @@ export interface FileRouteTypes {
     | '/portal'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/apex-ai'
     | '/capabilities/$slug'
     | '/email/unsubscribe'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
     | '/services/$slug'
+    | '/updates/$slug'
     | '/services/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/accounts'
+    | '/admin/ai-access'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
@@ -1380,6 +1431,7 @@ export interface FileRouteTypes {
     | '/admin/system-health'
     | '/admin/team'
     | '/admin/testimonials'
+    | '/admin/updates'
     | '/admin/workflows'
     | '/admin/workforce'
     | '/employee/messages'
@@ -1472,20 +1524,24 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/updates'
     | '/welcome'
     | '/why-apex'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/apex-ai'
     | '/capabilities/$slug'
     | '/email/unsubscribe'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
     | '/services/$slug'
+    | '/updates/$slug'
     | '/services'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/accounts'
+    | '/admin/ai-access'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
@@ -1511,6 +1567,7 @@ export interface FileRouteTypes {
     | '/admin/system-health'
     | '/admin/team'
     | '/admin/testimonials'
+    | '/admin/updates'
     | '/admin/workflows'
     | '/admin/workforce'
     | '/employee/messages'
@@ -1604,6 +1661,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/tools'
     | '/transformation'
+    | '/updates'
     | '/welcome'
     | '/why-apex'
     | '/_authenticated/admin'
@@ -1612,16 +1670,19 @@ export interface FileRouteTypes {
     | '/_authenticated/portal'
     | '/.mcp/list-tools'
     | '/.well-known/oauth-protected-resource'
+    | '/_authenticated/apex-ai'
     | '/capabilities/$slug'
     | '/email/unsubscribe'
     | '/experience/ai-call'
     | '/experience/automation-flow'
     | '/experience/website-build'
     | '/services/$slug'
+    | '/updates/$slug'
     | '/services/'
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/accounts'
+    | '/_authenticated/admin/ai-access'
     | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/automation-runs'
     | '/_authenticated/admin/case-studies'
@@ -1647,6 +1708,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/system-health'
     | '/_authenticated/admin/team'
     | '/_authenticated/admin/testimonials'
+    | '/_authenticated/admin/updates'
     | '/_authenticated/admin/workflows'
     | '/_authenticated/admin/workforce'
     | '/_authenticated/employee/messages'
@@ -1741,6 +1803,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRoute
   TransformationRoute: typeof TransformationRoute
+  UpdatesRoute: typeof UpdatesRouteWithChildren
   WelcomeRoute: typeof WelcomeRoute
   WhyApexRoute: typeof WhyApexRoute
   Char91DotmcpChar93ListToolsRoute: typeof Char91DotmcpChar93ListToolsRoute
@@ -2040,6 +2103,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TransformationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/updates': {
+      id: '/updates'
+      path: '/updates'
+      fullPath: '/updates'
+      preLoaderRoute: typeof UpdatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/welcome': {
       id: '/welcome'
       path: '/welcome'
@@ -2073,6 +2143,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/apex-ai': {
+      id: '/_authenticated/apex-ai'
+      path: '/apex-ai'
+      fullPath: '/apex-ai'
+      preLoaderRoute: typeof AuthenticatedApexAiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/employee': {
@@ -2145,6 +2222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/updates/$slug': {
+      id: '/updates/$slug'
+      path: '/$slug'
+      fullPath: '/updates/$slug'
+      preLoaderRoute: typeof UpdatesSlugRouteImport
+      parentRoute: typeof UpdatesRoute
+    }
     '/.lovable/oauth/consent': {
       id: '/.lovable/oauth/consent'
       path: '/.lovable/oauth/consent'
@@ -2171,6 +2255,13 @@ declare module '@tanstack/react-router' {
       path: '/accounts'
       fullPath: '/admin/accounts'
       preLoaderRoute: typeof AuthenticatedAdminAccountsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/ai-access': {
+      id: '/_authenticated/admin/ai-access'
+      path: '/ai-access'
+      fullPath: '/admin/ai-access'
+      preLoaderRoute: typeof AuthenticatedAdminAiAccessRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/audit-logs': {
@@ -2346,6 +2437,13 @@ declare module '@tanstack/react-router' {
       path: '/testimonials'
       fullPath: '/admin/testimonials'
       preLoaderRoute: typeof AuthenticatedAdminTestimonialsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/updates': {
+      id: '/_authenticated/admin/updates'
+      path: '/updates'
+      fullPath: '/admin/updates'
+      preLoaderRoute: typeof AuthenticatedAdminUpdatesRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/workflows': {
@@ -2724,6 +2822,7 @@ const AuthenticatedAdminBillingIdRouteWithChildren =
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAccountsRoute: typeof AuthenticatedAdminAccountsRoute
+  AuthenticatedAdminAiAccessRoute: typeof AuthenticatedAdminAiAccessRoute
   AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
   AuthenticatedAdminAutomationRunsRoute: typeof AuthenticatedAdminAutomationRunsRoute
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
@@ -2749,6 +2848,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminSystemHealthRoute: typeof AuthenticatedAdminSystemHealthRoute
   AuthenticatedAdminTeamRoute: typeof AuthenticatedAdminTeamRoute
   AuthenticatedAdminTestimonialsRoute: typeof AuthenticatedAdminTestimonialsRoute
+  AuthenticatedAdminUpdatesRoute: typeof AuthenticatedAdminUpdatesRoute
   AuthenticatedAdminWorkflowsRoute: typeof AuthenticatedAdminWorkflowsRoute
   AuthenticatedAdminWorkforceRoute: typeof AuthenticatedAdminWorkforceRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -2780,6 +2880,7 @@ interface AuthenticatedAdminRouteRouteChildren {
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminAccountsRoute: AuthenticatedAdminAccountsRoute,
+    AuthenticatedAdminAiAccessRoute: AuthenticatedAdminAiAccessRoute,
     AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,
     AuthenticatedAdminAutomationRunsRoute:
       AuthenticatedAdminAutomationRunsRoute,
@@ -2811,6 +2912,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminSystemHealthRoute: AuthenticatedAdminSystemHealthRoute,
     AuthenticatedAdminTeamRoute: AuthenticatedAdminTeamRoute,
     AuthenticatedAdminTestimonialsRoute: AuthenticatedAdminTestimonialsRoute,
+    AuthenticatedAdminUpdatesRoute: AuthenticatedAdminUpdatesRoute,
     AuthenticatedAdminWorkflowsRoute: AuthenticatedAdminWorkflowsRoute,
     AuthenticatedAdminWorkforceRoute: AuthenticatedAdminWorkforceRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
@@ -2928,6 +3030,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEmployeeRouteRoute: typeof AuthenticatedEmployeeRouteRouteWithChildren
   AuthenticatedPartnerRouteRoute: typeof AuthenticatedPartnerRouteRouteWithChildren
   AuthenticatedPortalRouteRoute: typeof AuthenticatedPortalRouteRouteWithChildren
+  AuthenticatedApexAiRoute: typeof AuthenticatedApexAiRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -2935,6 +3038,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEmployeeRouteRoute: AuthenticatedEmployeeRouteRouteWithChildren,
   AuthenticatedPartnerRouteRoute: AuthenticatedPartnerRouteRouteWithChildren,
   AuthenticatedPortalRouteRoute: AuthenticatedPortalRouteRouteWithChildren,
+  AuthenticatedApexAiRoute: AuthenticatedApexAiRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -2951,6 +3055,17 @@ const CapabilitiesRouteChildren: CapabilitiesRouteChildren = {
 const CapabilitiesRouteWithChildren = CapabilitiesRoute._addFileChildren(
   CapabilitiesRouteChildren,
 )
+
+interface UpdatesRouteChildren {
+  UpdatesSlugRoute: typeof UpdatesSlugRoute
+}
+
+const UpdatesRouteChildren: UpdatesRouteChildren = {
+  UpdatesSlugRoute: UpdatesSlugRoute,
+}
+
+const UpdatesRouteWithChildren =
+  UpdatesRoute._addFileChildren(UpdatesRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -2992,6 +3107,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ToolsRoute: ToolsRoute,
   TransformationRoute: TransformationRoute,
+  UpdatesRoute: UpdatesRouteWithChildren,
   WelcomeRoute: WelcomeRoute,
   WhyApexRoute: WhyApexRoute,
   Char91DotmcpChar93ListToolsRoute: Char91DotmcpChar93ListToolsRoute,

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock, Globe2, ClipboardList, Radar } from "lucide-react";
+import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock, Globe2, ClipboardList, Radar, FileSpreadsheet, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { findProspectCompanies, sendOutreachCampaign } from "@/lib/admin-prospects.functions";
 import { enrichProspectContacts } from "@/lib/admin-prospect-enrichment.functions";
@@ -17,6 +17,7 @@ import {
   signalTone,
   type DemandSignal,
 } from "@/lib/demand-signals";
+import { buildDemandExportRows, downloadDemandCsv, printDemandReport } from "@/lib/demand-export";
 
 
 export const Route = createFileRoute("/_authenticated/admin/prospects")({
@@ -264,6 +265,45 @@ function ProspectsPage() {
     }
     return list;
   }, [withDistance, q, statusFilter, callFilter, signalFilter, signals, nearOnly, origin, radiusMiles]);
+
+  // Export scope: selected companies when any are checked, else the current filtered view.
+  const exportRows = useMemo(() => {
+    const scope = selected.size > 0 ? filtered.filter((r) => selected.has(r.id)) : filtered;
+    return buildDemandExportRows(scope, signals);
+  }, [filtered, selected, signals]);
+
+  const exportNote = () => {
+    const parts: string[] = [];
+    if (selected.size > 0) parts.push(`${selected.size} selected companies`);
+    if (statusFilter !== "all") parts.push(`pipeline: ${PROSPECT_STATUS_LABEL[statusFilter] ?? statusFilter}`);
+    if (signalFilter !== "all")
+      parts.push(`asking for: ${signalFilter === "any" ? "any open request" : DEMAND_SERVICE_LABEL[signalFilter] ?? signalFilter}`);
+    if (q.trim()) parts.push(`search: ${q.trim()}`);
+    return parts.join(" · ");
+  };
+
+  const exportCsv = () => {
+    if (exportRows.length === 0) {
+      setMsg({ tone: "err", text: "No demand requests in the current view to export." });
+      return;
+    }
+    downloadDemandCsv(exportRows);
+    setMsg({ tone: "ok", text: `Exported ${exportRows.length} request${exportRows.length === 1 ? "" : "s"} to CSV.` });
+  };
+
+  const exportPdf = () => {
+    if (exportRows.length === 0) {
+      setMsg({ tone: "err", text: "No demand requests in the current view to export." });
+      return;
+    }
+    const ok = printDemandReport(exportRows, exportNote());
+    setMsg(
+      ok
+        ? { tone: "ok", text: "Report opened — choose “Save as PDF” in the print dialog." }
+        : { tone: "err", text: "Allow pop-ups for this site to build the PDF report." },
+    );
+  };
+
 
   const missingContact = useMemo(
     () => rows.filter((r) => !r.phone && !r.contact_email).length,
@@ -640,7 +680,28 @@ function ProspectsPage() {
               {scanning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Radar className="h-3.5 w-3.5" />}
               {selected.size > 0 ? `Scan ${selected.size} for requests` : "Scan for open requests"}
             </button>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={exportRows.length === 0}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5 text-xs text-silver-bright disabled:opacity-50"
+              title="Download the demand requests in view as a spreadsheet"
+            >
+              <FileSpreadsheet className="h-3.5 w-3.5" />
+              {`Export CSV${exportRows.length ? ` (${exportRows.length})` : ""}`}
+            </button>
+            <button
+              type="button"
+              onClick={exportPdf}
+              disabled={exportRows.length === 0}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5 text-xs text-silver-bright disabled:opacity-50"
+              title="Open a print-ready report you can save as PDF"
+            >
+              <FileText className="h-3.5 w-3.5" />
+              Export PDF
+            </button>
           </div>
+
           {sweepNote && <p className="mt-2 text-xs text-primary">{sweepNote}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-4">
             <label className="flex min-w-[240px] flex-1 items-center gap-3">

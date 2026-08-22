@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useRouterState } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import { Sparkles, X, Send, Loader2, MapPin, UserCog, ArrowRight, Check } from "lucide-react";
 import { askApex, askApexPrimer } from "@/lib/ask-apex.functions";
@@ -174,11 +174,7 @@ export function AskApex() {
   if (hidden) return null;
 
   const contextChips = [
-    primer !== DEFAULT_PRIMER || serviceSlug
-      ? serviceSlug
-        ? { icon: MapPin, label: serviceSlug.replace(/-/g, " ") }
-        : null
-      : null,
+    serviceSlug ? { icon: MapPin, label: serviceSlug.replace(/-/g, " ") } : null,
     visitor.organization ? { icon: UserCog, label: visitor.organization } : null,
     visitor.orgType && !visitor.organization ? { icon: UserCog, label: visitor.orgType } : null,
   ].filter(Boolean) as Array<{ icon: typeof MapPin; label: string }>;
@@ -373,9 +369,9 @@ export function AskApex() {
                 <div className="text-[10px] uppercase tracking-[0.18em] text-silver-dim">Your next steps</div>
                 {primer.nextSteps.map((step) =>
                   step.href ? (
-                    <Link
+                    <a
                       key={step.label}
-                      to={step.href}
+                      href={step.href}
                       onClick={() => setOpen(false)}
                       className="flex items-start gap-2 rounded-lg px-2 py-1.5 transition-colors hover:bg-white/[0.04]"
                     >
@@ -384,7 +380,7 @@ export function AskApex() {
                         {step.label}
                         {step.detail && <span className="block text-[11px] text-silver-dim">{step.detail}</span>}
                       </span>
-                    </Link>
+                    </a>
                   ) : (
                     <div key={step.label} className="flex items-start gap-2 px-2 py-1.5">
                       <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />

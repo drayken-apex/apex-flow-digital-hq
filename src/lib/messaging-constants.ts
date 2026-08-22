@@ -38,6 +38,7 @@ export const NOTIFICATION_TYPES: NotificationType[] = [
   "project_created","project_status_changed","milestone_completed","document_uploaded","new_message",
   "agreement_sent","agreement_accepted","agreement_declined",
   "invoice_sent","invoice_paid","invoice_overdue","payment_recorded",
+  "demand_signal_priority",
 ];
 
 export const NOTIFICATION_TYPE_LABEL: Record<NotificationType, string> = {
@@ -61,6 +62,7 @@ export const NOTIFICATION_TYPE_LABEL: Record<NotificationType, string> = {
   invoice_paid: "Invoice paid",
   invoice_overdue: "Invoice overdue",
   payment_recorded: "Payment recorded",
+  demand_signal_priority: "Priority demand request",
 };
 
 export function formatWhen(s: string | null) {

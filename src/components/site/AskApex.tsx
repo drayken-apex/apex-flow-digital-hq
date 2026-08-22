@@ -4,6 +4,8 @@ import { useRouterState } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import { Sparkles, X, Send, Loader2, MapPin, UserCog, ArrowRight, Check } from "lucide-react";
 import { askApex, askApexPrimer } from "@/lib/ask-apex.functions";
+import { apexAiChat } from "@/lib/apex-ai.functions";
+import { supabase } from "@/integrations/supabase/client";
 import type { AskApexPrimer } from "@/lib/ask-apex.server";
 import {
   hasVisitorDetails,
@@ -77,6 +79,7 @@ function readPageContext() {
 export function AskApex() {
   const ask = useServerFn(askApex);
   const primeFn = useServerFn(askApexPrimer);
+  const askSignedIn = useServerFn(apexAiChat);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const searchStr = useRouterState({ select: (s) => s.location.searchStr });
   const [open, setOpen] = useState(false);
@@ -91,11 +94,24 @@ export function AskApex() {
   const [priming, setPriming] = useState(false);
   const scroller = useRef<HTMLDivElement | null>(null);
   const primedKey = useRef<string | null>(null);
+  // When someone is signed in we keep the thread in their account so the
+  // assistant remembers earlier conversations instead of starting cold.
+  const [signedIn, setSignedIn] = useState(false);
+  const [conversationId, setConversationId] = useState<string | null>(null);
 
   useEffect(() => {
     setSessionId(newSessionId());
     setVisitor(readVisitorDetails());
-    return subscribeVisitorDetails(setVisitor);
+    void supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session));
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
+      setSignedIn(!!session);
+      if (!session) setConversationId(null);
+    });
+    const unsubscribe = subscribeVisitorDetails(setVisitor);
+    return () => {
+      sub.subscription.unsubscribe();
+      unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -160,15 +176,32 @@ export function AskApex() {
       setTurns((prev) => [...prev, { role: "user", content: text }]);
       setBusy(true);
       try {
-        const result = await ask({ data: { ...context(), question: text, history } });
-        setTurns((prev) => [...prev, { role: "assistant", content: result.answer }]);
+        if (signedIn) {
+          const ctx = context();
+          const result = await askSignedIn({
+            data: {
+              question: text,
+              conversationId,
+              mode: "assistant" as const,
+              pagePath: ctx.pagePath,
+              pageTitle: ctx.pageTitle,
+              pageHeading: ctx.pageHeading,
+              serviceSlug: ctx.serviceSlug,
+            },
+          });
+          setConversationId(result.conversationId);
+          setTurns((prev) => [...prev, { role: "assistant", content: result.answer }]);
+        } else {
+          const result = await ask({ data: { ...context(), question: text, history } });
+          setTurns((prev) => [...prev, { role: "assistant", content: result.answer }]);
+        }
       } catch (e) {
         setError(e instanceof Error ? e.message : "The assistant could not answer that right now.");
       } finally {
         setBusy(false);
       }
     },
-    [ask, busy, context, turns],
+    [ask, askSignedIn, busy, context, conversationId, signedIn, turns],
   );
 
   if (hidden) return null;

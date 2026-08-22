@@ -1855,6 +1855,30 @@ export type Database = {
         }
         Relationships: []
       }
+      job_leases: {
+        Row: {
+          job_name: string
+          locked_until: string
+          pause_reason: string | null
+          paused: boolean
+          updated_at: string
+        }
+        Insert: {
+          job_name: string
+          locked_until: string
+          pause_reason?: string | null
+          paused?: boolean
+          updated_at?: string
+        }
+        Update: {
+          job_name?: string
+          locked_until?: string
+          pause_reason?: string | null
+          paused?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       launch_checklist_items: {
         Row: {
           created_at: string
@@ -3823,6 +3847,258 @@ export type Database = {
           },
         ]
       }
+      prospect_signal_emails: {
+        Row: {
+          attempts: number
+          body: string
+          created_at: string
+          error: string | null
+          id: string
+          prospect_id: string
+          send_after: string
+          sent_at: string | null
+          signal_id: string | null
+          status: string
+          subject: string
+          to_email: string
+          trigger_status: string | null
+          updated_at: string
+          workflow_id: string | null
+        }
+        Insert: {
+          attempts?: number
+          body: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          prospect_id: string
+          send_after?: string
+          sent_at?: string | null
+          signal_id?: string | null
+          status?: string
+          subject: string
+          to_email: string
+          trigger_status?: string | null
+          updated_at?: string
+          workflow_id?: string | null
+        }
+        Update: {
+          attempts?: number
+          body?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          prospect_id?: string
+          send_after?: string
+          sent_at?: string | null
+          signal_id?: string | null
+          status?: string
+          subject?: string
+          to_email?: string
+          trigger_status?: string | null
+          updated_at?: string
+          workflow_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_signal_emails_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_signal_emails_signal_id_fkey"
+            columns: ["signal_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_demand_signals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_signal_emails_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_signal_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospect_signal_tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          details: string | null
+          due_at: string | null
+          id: string
+          prospect_id: string
+          signal_id: string | null
+          status: string
+          title: string
+          trigger_status: string | null
+          updated_at: string
+          workflow_id: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          details?: string | null
+          due_at?: string | null
+          id?: string
+          prospect_id: string
+          signal_id?: string | null
+          status?: string
+          title: string
+          trigger_status?: string | null
+          updated_at?: string
+          workflow_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          details?: string | null
+          due_at?: string | null
+          id?: string
+          prospect_id?: string
+          signal_id?: string | null
+          status?: string
+          title?: string
+          trigger_status?: string | null
+          updated_at?: string
+          workflow_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_signal_tasks_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_signal_tasks_signal_id_fkey"
+            columns: ["signal_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_demand_signals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_signal_tasks_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_signal_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospect_signal_workflows: {
+        Row: {
+          created_at: string
+          email_body: string | null
+          email_delay_hours: number
+          email_enabled: boolean
+          email_subject: string | null
+          enabled: boolean
+          id: string
+          name: string
+          pipeline_status: string | null
+          service: string | null
+          sort_order: number
+          task_details: string | null
+          task_due_days: number
+          task_title: string | null
+          trigger_status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email_body?: string | null
+          email_delay_hours?: number
+          email_enabled?: boolean
+          email_subject?: string | null
+          enabled?: boolean
+          id?: string
+          name: string
+          pipeline_status?: string | null
+          service?: string | null
+          sort_order?: number
+          task_details?: string | null
+          task_due_days?: number
+          task_title?: string | null
+          trigger_status: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email_body?: string | null
+          email_delay_hours?: number
+          email_enabled?: boolean
+          email_subject?: string | null
+          enabled?: boolean
+          id?: string
+          name?: string
+          pipeline_status?: string | null
+          service?: string | null
+          sort_order?: number
+          task_details?: string | null
+          task_due_days?: number
+          task_title?: string | null
+          trigger_status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      prospect_workflow_runs: {
+        Row: {
+          actions: Json
+          created_at: string
+          id: string
+          prospect_id: string | null
+          signal_id: string | null
+          trigger_status: string
+          workflow_id: string | null
+        }
+        Insert: {
+          actions?: Json
+          created_at?: string
+          id?: string
+          prospect_id?: string | null
+          signal_id?: string | null
+          trigger_status: string
+          workflow_id?: string | null
+        }
+        Update: {
+          actions?: Json
+          created_at?: string
+          id?: string
+          prospect_id?: string | null
+          signal_id?: string | null
+          trigger_status?: string
+          workflow_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_workflow_runs_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_workflow_runs_signal_id_fkey"
+            columns: ["signal_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_demand_signals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_workflow_runs_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_signal_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       recommendations: {
         Row: {
           area_of_improvement: string | null
@@ -4623,6 +4899,10 @@ export type Database = {
       }
     }
     Functions: {
+      acquire_job_lease: {
+        Args: { _job: string; _seconds: number }
+        Returns: boolean
+      }
       activate_organization: {
         Args: { _organization_id: string }
         Returns: undefined

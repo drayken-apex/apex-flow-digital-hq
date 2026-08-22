@@ -197,6 +197,10 @@ function ApexAiPage() {
     }
   };
 
+  // Only the newest answer offers next questions, so the thread stays readable.
+  const lastFollowUps: string[] =
+    [...turns].reverse().find((t) => t.role === "assistant")?.followUps ?? [];
+
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
       <header className="space-y-2">

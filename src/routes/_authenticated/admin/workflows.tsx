@@ -580,6 +580,227 @@ function WorkflowsPage() {
             </article>
           ))}
         </div>
+      ) : tab === "alerts" ? (
+        <div className="space-y-5">
+          {alertsPaused?.paused && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+              <span>Alert emails are paused: {alertsPaused.reason ?? "manually parked"}.</span>
+              <button type="button" onClick={unpauseAlerts} disabled={busy} className={btn}>
+                <Play className="h-4 w-4" /> Resume alerts
+              </button>
+            </div>
+          )}
+
+          <article className="lux-plate space-y-4 rounded-2xl p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <BellRing className="h-4 w-4 text-primary" />
+              <h2 className="text-sm uppercase tracking-[0.14em] text-silver-dim">Alert settings</h2>
+              <button
+                type="button"
+                onClick={drainAlerts}
+                disabled={busy || pendingAlertCount === 0}
+                className={`${btn} ml-auto`}
+              >
+                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                Send {pendingAlertCount} queued alert{pendingAlertCount === 1 ? "" : "s"}
+              </button>
+            </div>
+
+            {alertSettings ? (
+              <>
+                <div className="grid gap-4 md:grid-cols-3">
+                  <label className="flex items-center gap-2 text-sm text-silver-dim">
+                    <input
+                      type="checkbox"
+                      checked={alertSettings.in_app_enabled}
+                      onChange={(e) => void patchAlertSettings({ in_app_enabled: e.target.checked })}
+                    />
+                    In-app alerts
+                  </label>
+                  <label className="flex items-center gap-2 text-sm text-silver-dim">
+                    <input
+                      type="checkbox"
+                      checked={alertSettings.email_enabled}
+                      onChange={(e) => void patchAlertSettings({ email_enabled: e.target.checked })}
+                    />
+                    Team email alerts
+                  </label>
+                  <label className="space-y-1 text-xs text-silver-dim">
+                    Priority bar (confidence %)
+                    <input
+                      type="number"
+                      min={0}
+                      max={100}
+                      value={alertSettings.min_confidence}
+                      onChange={(e) =>
+                        void patchAlertSettings({
+                          min_confidence: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                        })
+                      }
+                      className={field}
+                    />
+                  </label>
+                </div>
+
+                <label className="block space-y-1 text-xs text-silver-dim">
+                  Alert subject line
+                  <input
+                    value={alertSettings.email_subject}
+                    onChange={(e) => void patchAlertSettings({ email_subject: e.target.value })}
+                    className={field}
+                  />
+                </label>
+
+                <div className="space-y-2">
+                  <p className="text-xs uppercase tracking-[0.14em] text-silver-dim">
+                    Always alert on these services, whatever the confidence
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {DEMAND_SERVICES.map((sv) => {
+                      const on = alertSettings.priority_services.includes(sv.value);
+                      return (
+                        <button
+                          key={sv.value}
+                          type="button"
+                          onClick={() => toggleWatchedService(sv.value)}
+                          className={`${chip} ${
+                            on
+                              ? "border-primary/50 bg-primary/10 text-primary"
+                              : "border-white/10 bg-white/[0.03] text-silver-dim hover:text-silver-bright"
+                          }`}
+                        >
+                          {sv.short}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="text-xs uppercase tracking-[0.14em] text-silver-dim">
+                    Team channel addresses
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {alertSettings.recipients.map((r) => (
+                      <span key={r} className={`${chip} border-white/10 bg-white/[0.03] text-silver-bright`}>
+                        {r}
+                        <button
+                          type="button"
+                          aria-label={`Remove ${r}`}
+                          onClick={() =>
+                            void patchAlertSettings({
+                              recipients: alertSettings.recipients.filter((x) => x !== r),
+                            })
+                          }
+                          className="text-silver-dim transition hover:text-rose-300"
+                        >
+                          <XCircle className="h-3.5 w-3.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      value={recipientDraft}
+                      onChange={(e) => setRecipientDraft(e.target.value)}
+                      placeholder="alerts@yourteam.com"
+                      aria-label="New alert recipient"
+                      className={`${field} max-w-xs`}
+                    />
+                    <button type="button" onClick={addRecipient} className={btn}>
+                      <Plus className="h-4 w-4" /> Add address
+                    </button>
+                  </div>
+                  <p className="text-xs text-silver-dim">
+                    Point these at your shared inbox or a channel forwarding address so the whole team
+                    sees the request the moment it lands.
+                  </p>
+                </div>
+              </>
+            ) : (
+              <p className="text-sm text-silver-dim">Alert settings are still loading.</p>
+            )}
+          </article>
+
+          <div className="space-y-3">
+            {alerts.length === 0 && (
+              <p className="text-sm text-silver-dim">
+                No priority alerts yet. They fire the moment an open request clears the bar above.
+              </p>
+            )}
+            {alerts.map((a) => (
+              <article key={a.id} className="lux-plate space-y-2 rounded-2xl p-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Radio
+                    className={`h-4 w-4 ${a.acknowledged_at ? "text-silver-dim" : "text-primary"}`}
+                  />
+                  <span className="text-sm text-silver-bright">{a.company_name}</span>
+                  <span className={`${chip} border-primary/40 bg-primary/10 text-primary`}>
+                    {DEMAND_SERVICE_LABEL[a.service] ?? a.service}
+                  </span>
+                  {a.confidence != null && (
+                    <span className={`${chip} border-white/10 bg-white/[0.03] text-silver-dim`}>
+                      {a.confidence}% likely
+                    </span>
+                  )}
+                  <span className={`${chip} ${emailStateTone(a.email_status)}`}>
+                    email {a.email_status}
+                  </span>
+                  {a.in_app_sent && (
+                    <span className={`${chip} border-white/10 bg-white/[0.03] text-silver-dim`}>
+                      in-app sent
+                    </span>
+                  )}
+                  <span className="ml-auto text-xs text-silver-dim">{shortDate(a.created_at)}</span>
+                </div>
+                {a.summary && <p className="text-xs text-silver-dim">{a.summary}</p>}
+                <p className="text-xs text-silver-dim">{a.reason}</p>
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  {a.prospect_id && (
+                    <Link
+                      to="/admin/prospects/$id"
+                      params={{ id: a.prospect_id }}
+                      className="text-primary underline-offset-4 hover:underline"
+                    >
+                      Open company
+                    </Link>
+                  )}
+                  {a.contact_email && (
+                    <a href={`mailto:${a.contact_email}`} className="text-primary underline-offset-4 hover:underline">
+                      {a.contact_email}
+                    </a>
+                  )}
+                  {a.contact_phone && (
+                    <a href={`tel:${a.contact_phone}`} className="text-primary underline-offset-4 hover:underline">
+                      {a.contact_phone}
+                    </a>
+                  )}
+                  {!a.acknowledged_at ? (
+                    <button
+                      type="button"
+                      onClick={() => void patchAlert(a.id, { acknowledged_at: new Date().toISOString() })}
+                      className={btn}
+                    >
+                      <CheckCircle2 className="h-4 w-4" /> I'm on it
+                    </button>
+                  ) : (
+                    <span className="text-silver-dim">Handled {shortDate(a.acknowledged_at)}</span>
+                  )}
+                  {(a.email_status === "failed" || a.email_status === "skipped") && (
+                    <button
+                      type="button"
+                      onClick={() => void patchAlert(a.id, { email_status: "pending", attempts: 0, error: null })}
+                      className={btn}
+                    >
+                      <Send className="h-4 w-4" /> Queue email
+                    </button>
+                  )}
+                </div>
+                {a.error && <p className="text-xs text-rose-300">{a.error}</p>}
+              </article>
+            ))}
+          </div>
+        </div>
       ) : tab === "tasks" ? (
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">

@@ -265,6 +265,45 @@ function ProspectsPage() {
     return list;
   }, [withDistance, q, statusFilter, callFilter, signalFilter, signals, nearOnly, origin, radiusMiles]);
 
+  // Export scope: selected companies when any are checked, else the current filtered view.
+  const exportRows = useMemo(() => {
+    const scope = selected.size > 0 ? filtered.filter((r) => selected.has(r.id)) : filtered;
+    return buildDemandExportRows(scope, signals);
+  }, [filtered, selected, signals]);
+
+  const exportNote = () => {
+    const parts: string[] = [];
+    if (selected.size > 0) parts.push(`${selected.size} selected companies`);
+    if (statusFilter !== "all") parts.push(`pipeline: ${PROSPECT_STATUS_LABEL[statusFilter] ?? statusFilter}`);
+    if (signalFilter !== "all")
+      parts.push(`asking for: ${signalFilter === "any" ? "any open request" : DEMAND_SERVICE_LABEL[signalFilter] ?? signalFilter}`);
+    if (q.trim()) parts.push(`search: ${q.trim()}`);
+    return parts.join(" · ");
+  };
+
+  const exportCsv = () => {
+    if (exportRows.length === 0) {
+      setMsg({ tone: "err", text: "No demand requests in the current view to export." });
+      return;
+    }
+    downloadDemandCsv(exportRows);
+    setMsg({ tone: "ok", text: `Exported ${exportRows.length} request${exportRows.length === 1 ? "" : "s"} to CSV.` });
+  };
+
+  const exportPdf = () => {
+    if (exportRows.length === 0) {
+      setMsg({ tone: "err", text: "No demand requests in the current view to export." });
+      return;
+    }
+    const ok = printDemandReport(exportRows, exportNote());
+    setMsg(
+      ok
+        ? { tone: "ok", text: "Report opened — choose “Save as PDF” in the print dialog." }
+        : { tone: "err", text: "Allow pop-ups for this site to build the PDF report." },
+    );
+  };
+
+
   const missingContact = useMemo(
     () => rows.filter((r) => !r.phone && !r.contact_email).length,
     [rows],

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarCheck2, MessageCircle, ClipboardList, Send } from "lucide-react";
 import { useState } from "react";
+import { saveVisitorDetails } from "@/lib/visitor-context";
 import { z } from "zod";
 import { CTAButton, PageHero, Section } from "@/components/site/Section";
 import { ConfirmationCard } from "@/components/site/ConfirmationCard";
@@ -64,6 +65,7 @@ function Page() {
           focus: d.focus,
         },
       });
+      saveVisitorDetails({ name: d.name, email: d.email, phone: d.phone, goal: d.focus });
       setSubmitted(d);
       setStatus("sent");
       form.reset();

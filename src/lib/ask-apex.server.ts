@@ -1,13 +1,50 @@
 // Answers visitor questions about Apex Flow Solutions and logs each exchange so
 // the owner can review, reply, and tune the wording later.
-import { capabilityAreas } from "@/lib/capabilities-catalog";
+import { capabilityAreas, getCapabilityBySlug } from "@/lib/capabilities-catalog";
 
-export type AskApexInput = {
+export type AskApexVisitor = {
+  name?: string;
+  organization?: string;
+  orgType?: string;
+  teamSize?: string;
+  goal?: string;
+};
+
+export type AskApexContext = {
+  pagePath: string | null;
+  pageTitle: string | null;
+  pageHeading: string | null;
+  serviceSlug: string | null;
+  visitor: AskApexVisitor;
+};
+
+export type AskApexInput = AskApexContext & {
   question: string;
   history: Array<{ role: "user" | "assistant"; content: string }>;
-  pagePath: string | null;
   sessionId: string | null;
 };
+
+export type AskApexPrimerInput = AskApexContext & { sessionId: string | null };
+
+function str(value: unknown, max = 200): string | null {
+  return typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
+}
+
+function parseContext(i: Record<string, unknown>): AskApexContext {
+  const v = (i["visitor"] ?? {}) as Record<string, unknown>;
+  const visitor: AskApexVisitor = {};
+  for (const key of ["name", "organization", "orgType", "teamSize", "goal"] as const) {
+    const value = str(v[key], key === "goal" ? 600 : 160);
+    if (value) visitor[key] = value;
+  }
+  return {
+    pagePath: str(i["pagePath"]),
+    pageTitle: str(i["pageTitle"], 240),
+    pageHeading: str(i["pageHeading"], 240),
+    serviceSlug: str(i["serviceSlug"], 120),
+    visitor,
+  };
+}
 
 export function validateAskApexInput(input: unknown): AskApexInput {
   const i = (input ?? {}) as Record<string, unknown>;
@@ -23,11 +60,16 @@ export function validateAskApexInput(input: unknown): AskApexInput {
     })
     .filter((m) => m.content);
   return {
+    ...parseContext(i),
     question: question.slice(0, 1200),
     history,
-    pagePath: typeof i["pagePath"] === "string" ? i["pagePath"].slice(0, 200) : null,
-    sessionId: typeof i["sessionId"] === "string" ? i["sessionId"].slice(0, 80) : null,
+    sessionId: str(i["sessionId"], 80),
   };
+}
+
+export function validateAskApexPrimerInput(input: unknown): AskApexPrimerInput {
+  const i = (input ?? {}) as Record<string, unknown>;
+  return { ...parseContext(i), sessionId: str(i["sessionId"], 80) };
 }
 
 function apexBriefing() {
@@ -57,21 +99,59 @@ function apexBriefing() {
   ].join("\n");
 }
 
-export async function askApexHandler({ data }: { data: AskApexInput }): Promise<{ answer: string }> {
+/** The page the visitor is reading, the offering in focus, and who they are. */
+export function buildContextBriefing(ctx: AskApexContext): string {
+  const lines: string[] = [];
+  if (ctx.pagePath) lines.push(`They are reading the page ${ctx.pagePath}${ctx.pageTitle ? ` ("${ctx.pageTitle}")` : ""}.`);
+  if (ctx.pageHeading) lines.push(`The section headline in front of them: "${ctx.pageHeading}".`);
+
+  if (ctx.serviceSlug) {
+    const match = getCapabilityBySlug(ctx.serviceSlug);
+    if (match) {
+      const related = match.area.items
+        .filter((i) => i.slug !== match.item.slug)
+        .slice(0, 4)
+        .map((i) => i.title)
+        .join(", ");
+      lines.push(
+        `Offering in focus: ${match.item.title} — part of ${match.area.name}. ${match.item.body}`.trim(),
+      );
+      if (related) lines.push(`Neighbouring modules you can bridge to: ${related}.`);
+    } else {
+      lines.push(`Offering in focus: ${ctx.serviceSlug}.`);
+    }
+  }
+
+  const v = ctx.visitor;
+  const who = [
+    v.name && `name ${v.name}`,
+    v.organization && `organization ${v.organization}`,
+    v.orgType && `type of operation: ${v.orgType}`,
+    v.teamSize && `team size ${v.teamSize}`,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  if (who) lines.push(`What the visitor already told us: ${who}.`);
+  if (v.goal) lines.push(`The problem they said they want solved: "${v.goal}".`);
+
+  if (!lines.length) return "";
+  return [
+    "CONTEXT FOR THIS CONVERSATION (use it — do not ask for details already listed):",
+    ...lines.map((l) => `- ${l}`),
+    v.organization || v.orgType
+      ? "- Address them as that kind of operation by name and use their own words for the problem."
+      : "- If you still don't know their type of operation, ask one short qualifying question at the end.",
+  ].join("\n");
+}
+
+async function callGateway(messages: Array<{ role: string; content: string }>): Promise<string> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("The assistant is not configured yet — reach out through the contact page.");
 
   const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      model: "google/gemini-2.5-flash",
-      messages: [
-        { role: "system", content: apexBriefing() },
-        ...data.history,
-        { role: "user", content: data.question },
-      ],
-    }),
+    body: JSON.stringify({ model: "google/gemini-2.5-flash", messages }),
   });
 
   if (!res.ok) {
@@ -83,7 +163,17 @@ export async function askApexHandler({ data }: { data: AskApexInput }): Promise<
   }
 
   const payload = (await res.json()) as any;
-  const answer = String(payload?.choices?.[0]?.message?.content ?? "").trim();
+  return String(payload?.choices?.[0]?.message?.content ?? "").trim();
+}
+
+export async function askApexHandler({ data }: { data: AskApexInput }): Promise<{ answer: string }> {
+  const contextBlock = buildContextBriefing(data);
+  const answer = await callGateway([
+    { role: "system", content: apexBriefing() },
+    ...(contextBlock ? [{ role: "system", content: contextBlock }] : []),
+    ...data.history,
+    { role: "user", content: data.question },
+  ]);
   if (!answer) throw new Error("The assistant came back empty — try rephrasing the question.");
 
   try {
@@ -100,4 +190,96 @@ export async function askApexHandler({ data }: { data: AskApexInput }): Promise<
   }
 
   return { answer };
+}
+
+export type AskApexPrimer = {
+  intro: string;
+  questions: string[];
+  nextSteps: Array<{ label: string; detail: string; href?: string }>;
+};
+
+const FALLBACK_PRIMER: AskApexPrimer = {
+  intro: "Ask anything about how Apex would run your operation — phones, website, CRM, scheduling, invoicing.",
+  questions: [
+    "What would Apex actually take off my plate?",
+    "How does the AI receptionist handle my calls?",
+    "Can Apex replace my scheduling and CRM?",
+    "What does getting started look like?",
+  ],
+  nextSteps: [
+    { label: "Book a consultation", detail: "Twenty minutes with Drayken to scope your build.", href: "/consultation" },
+    { label: "See pricing", detail: "How scoping and pricing works.", href: "/pricing" },
+  ],
+};
+
+function extractJson(text: string): unknown {
+  const fenced = text.replace(/```json|```/g, "");
+  const start = fenced.indexOf("{");
+  const end = fenced.lastIndexOf("}");
+  if (start < 0 || end <= start) return null;
+  try {
+    return JSON.parse(fenced.slice(start, end + 1));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Generates the opening line, personalised starter questions, and next steps
+ * for whatever page/offering/prospect details the assistant was opened with.
+ */
+export async function askApexPrimerHandler({
+  data,
+}: {
+  data: AskApexPrimerInput;
+}): Promise<{ primer: AskApexPrimer }> {
+  const contextBlock = buildContextBriefing(data);
+  if (!contextBlock) return { primer: FALLBACK_PRIMER };
+
+  try {
+    const raw = await callGateway([
+      { role: "system", content: apexBriefing() },
+      { role: "system", content: contextBlock },
+      {
+        role: "user",
+        content: [
+          "Prepare the assistant's opening panel for this exact visitor.",
+          'Return ONLY JSON: {"intro": string, "questions": string[], "nextSteps": [{"label": string, "detail": string, "href": string}]}',
+          "intro: one sentence, max 22 words, referencing what they are reading or the problem they described.",
+          "questions: 4 questions the VISITOR would ask Apex, written in their voice and about their own operation (e.g. \"Can Apex answer my after-hours calls?\"). Never questions Apex would ask them. Max 14 words each.",
+          "nextSteps: 2 or 3 concrete moves for them, href chosen from real site paths like /consultation, /pricing, /contact, /capabilities, /how-it-works, /demo.",
+          "No prices, no guarantees, no invented client names.",
+        ].join("\n"),
+      },
+    ]);
+    const parsed = extractJson(raw) as Partial<AskApexPrimer> | null;
+    const questions = (Array.isArray(parsed?.questions) ? parsed!.questions : [])
+      .filter((q): q is string => typeof q === "string" && q.trim().length > 4)
+      .slice(0, 4)
+      .map((q) => q.trim().slice(0, 140));
+    const nextSteps = (Array.isArray(parsed?.nextSteps) ? parsed!.nextSteps : [])
+      .map((s) => {
+        const o = (s ?? {}) as Record<string, unknown>;
+        const label = str(o["label"], 60);
+        if (!label) return null;
+        const href = str(o["href"], 120);
+        return {
+          label,
+          detail: str(o["detail"], 160) ?? "",
+          ...(href && href.startsWith("/") ? { href } : {}),
+        };
+      })
+      .filter(Boolean)
+      .slice(0, 3) as AskApexPrimer["nextSteps"];
+
+    return {
+      primer: {
+        intro: str(parsed?.intro, 220) ?? FALLBACK_PRIMER.intro,
+        questions: questions.length ? questions : FALLBACK_PRIMER.questions,
+        nextSteps: nextSteps.length ? nextSteps : FALLBACK_PRIMER.nextSteps,
+      },
+    };
+  } catch {
+    return { primer: FALLBACK_PRIMER };
+  }
 }

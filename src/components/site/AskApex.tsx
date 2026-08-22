@@ -232,24 +232,39 @@ export function AskApex() {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Ask the Apex assistant a question"
-          className="group fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-[#0b0e15]/90 px-5 py-3 text-sm font-medium text-primary shadow-[0_18px_50px_-18px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-transform hover:-translate-y-0.5"
+          aria-label={workspace ? "Open Yui, your Apex operations copilot" : "Ask Yui about Apex"}
+          className="group fixed bottom-5 right-5 z-50 inline-flex items-center gap-3 rounded-full border border-primary/35 bg-[#080b11]/85 py-2 pl-2 pr-5 text-left shadow-[0_24px_70px_-24px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-primary/70"
         >
-          <Sparkles className="h-4 w-4" />
-          Ask Apex AI
+          <YuiPresence size={40} thinking={busy} />
+          <span className="min-w-0">
+            <span className="block text-[13px] font-semibold leading-tight text-silver-bright">Yui</span>
+            <span className="block text-[10px] uppercase tracking-[0.18em] text-primary/80">
+              {workspace ? "Operations copilot" : "Apex Mind"}
+            </span>
+          </span>
         </button>
       )}
 
       {open && (
         <div className="fixed bottom-5 right-5 z-50 flex h-[min(78vh,660px)] w-[min(94vw,420px)] flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#080b11]/95 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.95)] backdrop-blur-2xl">
           <header className="flex items-start justify-between gap-3 border-b border-white/[0.07] px-5 py-4">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-sm font-semibold text-silver-bright">
-                <Sparkles className="h-4 w-4 text-primary" /> Apex Assistant
-              </div>
-              <p className="mt-0.5 truncate text-[11px] text-silver-dim">
-                Reading this page with you{visitor.name ? `, ${visitor.name.split(" ")[0]}` : ""}.
-              </p>
+            <div className="flex min-w-0 items-start gap-3">
+              <YuiPresence size={38} thinking={busy || priming} />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-sm font-semibold text-silver-bright">
+                  Yui
+                  <span className="text-[10px] font-normal uppercase tracking-[0.16em] text-primary/80">
+                    {workspace ? "operations copilot" : "apex mind"}
+                  </span>
+                </div>
+                <p className="mt-0.5 truncate text-[11px] text-silver-dim">
+                  {busy
+                    ? "Thinking it through…"
+                    : workspace
+                      ? `Watching this console with you${visitor.name ? `, ${visitor.name.split(" ")[0]}` : ""}.`
+                      : `Reading this page with you${visitor.name ? `, ${visitor.name.split(" ")[0]}` : ""}.`}
+                </p>
+
               {contextChips.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {contextChips.map((chip) => (

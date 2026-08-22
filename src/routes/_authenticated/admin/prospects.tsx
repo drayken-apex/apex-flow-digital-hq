@@ -17,6 +17,7 @@ import {
   signalTone,
   type DemandSignal,
 } from "@/lib/demand-signals";
+import { buildDemandExportRows, downloadDemandCsv, printDemandReport } from "@/lib/demand-export";
 
 
 export const Route = createFileRoute("/_authenticated/admin/prospects")({

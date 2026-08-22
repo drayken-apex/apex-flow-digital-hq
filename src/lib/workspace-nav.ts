@@ -4,6 +4,7 @@ import {
   Activity,
   Bell,
   Bot,
+  Brain,
   Megaphone,
   Building2,
   Compass,

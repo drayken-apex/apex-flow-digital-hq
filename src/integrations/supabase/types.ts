@@ -331,6 +331,113 @@ export type Database = {
           },
         ]
       }
+      ai_builder_access: {
+        Row: {
+          created_at: string
+          email: string | null
+          enabled: boolean
+          granted_by: string | null
+          note: string | null
+          tier: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          enabled?: boolean
+          granted_by?: string | null
+          note?: string | null
+          tier?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          enabled?: boolean
+          granted_by?: string | null
+          note?: string | null
+          tier?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_conversations: {
+        Row: {
+          archived: boolean
+          created_at: string
+          id: string
+          last_message_at: string
+          mode: string
+          page_path: string | null
+          summary: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archived?: boolean
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          mode?: string
+          page_path?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived?: boolean
+          created_at?: string
+          id?: string
+          last_message_at?: string
+          mode?: string
+          page_path?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      ai_messages: {
+        Row: {
+          content: string
+          conversation_id: string
+          created_at: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_messages_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "ai_conversations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       automation_actions: {
         Row: {
           action_type: Database["public"]["Enums"]["automation_action_type"]
@@ -4608,6 +4715,54 @@ export type Database = {
         }
         Relationships: []
       }
+      site_updates: {
+        Row: {
+          author_id: string | null
+          author_name: string | null
+          body: string
+          category: string
+          created_at: string
+          id: string
+          pinned: boolean
+          published_at: string | null
+          slug: string
+          status: string
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_id?: string | null
+          author_name?: string | null
+          body?: string
+          category?: string
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          published_at?: string | null
+          slug: string
+          status?: string
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string | null
+          author_name?: string | null
+          body?: string
+          category?: string
+          created_at?: string
+          id?: string
+          pinned?: boolean
+          published_at?: string | null
+          slug?: string
+          status?: string
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           agreement_id: string | null
@@ -5027,6 +5182,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      can_i_build: { Args: never; Returns: boolean }
       compute_organization_health: {
         Args: { _org_id: string }
         Returns: {
@@ -5074,6 +5230,7 @@ export type Database = {
         Returns: number
       }
       grant_admin_role: { Args: { _email: string }; Returns: string }
+      has_builder_access: { Args: { _user_id: string }; Returns: boolean }
       has_permission: {
         Args: { _permission_key: string; _user_id: string }
         Returns: boolean

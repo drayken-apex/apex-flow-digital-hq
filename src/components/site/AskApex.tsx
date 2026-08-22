@@ -207,6 +207,7 @@ export function AskApex() {
   if (hidden) return null;
 
   const contextChips = [
+    signedIn ? { icon: Sparkles, label: "remembers your past chats" } : null,
     serviceSlug ? { icon: MapPin, label: serviceSlug.replace(/-/g, " ") } : null,
     visitor.organization ? { icon: UserCog, label: visitor.organization } : null,
     visitor.orgType && !visitor.organization ? { icon: UserCog, label: visitor.orgType } : null,

@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock, Globe2, ClipboardList, Radar } from "lucide-react";
+import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock, Globe2, ClipboardList, Radar, FileSpreadsheet, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { findProspectCompanies, sendOutreachCampaign } from "@/lib/admin-prospects.functions";
 import { enrichProspectContacts } from "@/lib/admin-prospect-enrichment.functions";

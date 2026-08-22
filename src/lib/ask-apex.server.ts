@@ -33,7 +33,12 @@ export function validateAskApexInput(input: unknown): AskApexInput {
 function apexBriefing() {
   const services = capabilityAreas
     .slice(0, 24)
-    .map((area) => `- ${area.title}: ${area.summary ?? ""}`.slice(0, 260))
+    .map((area) =>
+      `- ${area.name} (${area.tagline}): ${area.items
+        .slice(0, 8)
+        .map((i) => i.title)
+        .join(", ")}`.slice(0, 320),
+    )
     .join("\n");
   return [
     "You are the Apex Assistant on the Apex Flow Solutions website. Apex Flow Solutions LLC is an AI-powered operations platform for organizations — trades and home services, professional services, clinics, churches, nonprofits, schools, municipalities, contractors and manufacturers.",

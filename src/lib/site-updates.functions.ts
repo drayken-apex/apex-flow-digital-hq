@@ -11,6 +11,14 @@ export type SiteUpdate = {
   status: string;
   pinned: boolean;
   published_at: string | null;
+  origin: string;
+  review_status: string;
+  submitted_by: string | null;
+  submitted_at: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  ai_model: string | null;
+  ai_prompt: string | null;
   author_name: string | null;
   created_at: string;
   updated_at: string;
@@ -48,6 +56,7 @@ export const listPublishedUpdates = createServerFn({ method: "GET" }).handler(as
     .from("site_updates")
     .select("id, slug, title, summary, category, pinned, published_at, author_name")
     .eq("status", "published")
+    .eq("review_status", "approved")
     .order("pinned", { ascending: false })
     .order("published_at", { ascending: false })
     .limit(60);
@@ -67,6 +76,7 @@ export const getPublishedUpdate = createServerFn({ method: "GET" })
       .from("site_updates")
       .select("id, slug, title, summary, body, category, published_at, author_name")
       .eq("status", "published")
+      .eq("review_status", "approved")
       .eq("slug", data.slug)
       .maybeSingle();
     return { update: (row ?? null) as Partial<SiteUpdate> | null };

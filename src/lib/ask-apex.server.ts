@@ -246,7 +246,7 @@ export async function askApexPrimerHandler({
           "Prepare the assistant's opening panel for this exact visitor.",
           'Return ONLY JSON: {"intro": string, "questions": string[], "nextSteps": [{"label": string, "detail": string, "href": string}]}',
           "intro: one sentence, max 22 words, referencing what they are reading or the problem they described.",
-          "questions: 4 questions written in the visitor's own first person, specific to this page/offering/their operation. Max 12 words each.",
+          "questions: 4 questions the VISITOR would ask Apex, written in their voice and about their own operation (e.g. \"Can Apex answer my after-hours calls?\"). Never questions Apex would ask them. Max 14 words each.",
           "nextSteps: 2 or 3 concrete moves for them, href chosen from real site paths like /consultation, /pricing, /contact, /capabilities, /how-it-works, /demo.",
           "No prices, no guarantees, no invented client names.",
         ].join("\n"),

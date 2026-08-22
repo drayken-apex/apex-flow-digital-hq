@@ -269,7 +269,7 @@ export const apexAiChat = createServerFn({ method: "POST" })
     const turns: ChatTurn[] = [...history, { role: "user", content: data.question }, { role: "assistant", content: answer }];
 
     // Short-term recall (thread summary) and long-term memory are written together.
-    const [note, remembered] = await Promise.all([
+    const [note, remembered, followUps] = await Promise.all([
       summarizeConversation(turns),
       personality.memory_enabled
         ? harvestMemories({
@@ -281,6 +281,14 @@ export const apexAiChat = createServerFn({ method: "POST" })
             turns: turns.slice(-4),
           })
         : Promise.resolve(0),
+      suggestFollowUps({
+        complete: (messages) => runtimeText(runtime, messages as RuntimeMessage[]),
+        turns: turns.map((t) => ({ role: t.role, content: t.content })) as FollowUpTurn[],
+        audience:
+          effectiveMode === "builder"
+            ? "an authorized builder who can ask for code, migrations and reviews"
+            : "an operator working their own workspace, pipeline, prospects and revenue",
+      }),
     ]);
 
     await supabase.from("ai_messages").insert([

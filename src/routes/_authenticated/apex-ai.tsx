@@ -62,7 +62,12 @@ type Activity = {
   detail: string;
 };
 
-type Turn = { role: "user" | "assistant"; content: string; activity?: Activity[] };
+type Turn = {
+  role: "user" | "assistant";
+  content: string;
+  activity?: Activity[];
+  followUps?: string[];
+};
 
 const field =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/40 focus:outline-none";
@@ -147,10 +152,10 @@ function ApexAiPage() {
     }
   };
 
-  const send = async () => {
-    const question = draft.trim();
+  const send = async (override?: string) => {
+    const question = (override ?? draft).trim();
     if (!question || busy) return;
-    setDraft("");
+    if (!override) setDraft("");
     setError(null);
     setTurns((prev) => [...prev, { role: "user", content: question }]);
     setBusy(true);
@@ -177,7 +182,12 @@ function ApexAiPage() {
       });
       setTurns((prev) => [
         ...prev,
-        { role: "assistant", content: res.answer, activity: res.activity as Activity[] },
+        {
+          role: "assistant",
+          content: res.answer,
+          activity: res.activity as Activity[],
+          followUps: (res.followUps as string[]) ?? [],
+        },
       ]);
       await refresh();
     } catch (err) {
@@ -186,6 +196,10 @@ function ApexAiPage() {
       setBusy(false);
     }
   };
+
+  // Only the newest answer offers next questions, so the thread stays readable.
+  const lastFollowUps: string[] =
+    [...turns].reverse().find((t) => t.role === "assistant")?.followUps ?? [];
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 px-4 py-8">
@@ -359,6 +373,23 @@ function ApexAiPage() {
               <p className="flex items-center gap-2 text-sm text-silver-dim">
                 <Loader2 className="h-4 w-4 animate-spin" /> Thinking…
               </p>
+            )}
+            {!busy && !!lastFollowUps.length && (
+              <div className="space-y-2">
+                <p className="text-[10px] uppercase tracking-[0.18em] text-silver-dim">Ask next</p>
+                <div className="flex flex-wrap gap-2">
+                  {lastFollowUps.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => void send(q)}
+                      className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-left text-xs text-silver-bright transition hover:border-primary/40 hover:text-primary"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
             )}
             <div ref={endRef} />
           </div>

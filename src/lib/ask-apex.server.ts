@@ -166,7 +166,11 @@ async function callGateway(messages: Array<{ role: string; content: string }>): 
   return String(payload?.choices?.[0]?.message?.content ?? "").trim();
 }
 
-export async function askApexHandler({ data }: { data: AskApexInput }): Promise<{ answer: string }> {
+export async function askApexHandler({
+  data,
+}: {
+  data: AskApexInput;
+}): Promise<{ answer: string; followUps: string[] }> {
   const contextBlock = buildContextBriefing(data);
   const { doctrineBriefing } = await import("@/lib/apex-ai-doctrine.server");
   const answer = await callGateway([
@@ -178,6 +182,18 @@ export async function askApexHandler({ data }: { data: AskApexInput }): Promise<
   ]);
 
   if (!answer) throw new Error("The assistant came back empty — try rephrasing the question.");
+
+  // Fresh directions the visitor can take next, generated from this exchange.
+  const { suggestFollowUps } = await import("@/lib/apex-ai-followups.server");
+  const followUps = await suggestFollowUps({
+    complete: callGateway,
+    turns: [
+      ...data.history.map((h) => ({ role: h.role, content: h.content })),
+      { role: "user" as const, content: data.question },
+      { role: "assistant" as const, content: answer },
+    ],
+    audience: "a business owner evaluating Apex Flow Solutions for their own operation",
+  });
 
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -192,7 +208,7 @@ export async function askApexHandler({ data }: { data: AskApexInput }): Promise<
     // Logging must never block the visitor's answer.
   }
 
-  return { answer };
+  return { answer, followUps };
 }
 
 export type AskApexPrimer = {

@@ -92,6 +92,8 @@ export function AskApex() {
   const [showProfile, setShowProfile] = useState(false);
   const [primer, setPrimer] = useState<AskApexPrimer>(DEFAULT_PRIMER);
   const [priming, setPriming] = useState(false);
+  // Fresh questions generated from the latest answer.
+  const [followUps, setFollowUps] = useState<string[]>([]);
   const scroller = useRef<HTMLDivElement | null>(null);
   const primedKey = useRef<string | null>(null);
   // When someone is signed in we keep the thread in their account so the
@@ -172,6 +174,7 @@ export function AskApex() {
       if (!text || busy) return;
       setInput("");
       setError(null);
+      setFollowUps([]);
       const history = turns.slice(-8);
       setTurns((prev) => [...prev, { role: "user", content: text }]);
       setBusy(true);
@@ -191,9 +194,11 @@ export function AskApex() {
           });
           setConversationId(result.conversationId);
           setTurns((prev) => [...prev, { role: "assistant", content: result.answer }]);
+          setFollowUps((result.followUps as string[]) ?? []);
         } else {
           const result = await ask({ data: { ...context(), question: text, history } });
           setTurns((prev) => [...prev, { role: "assistant", content: result.answer }]);
+          setFollowUps(result.followUps ?? []);
         }
       } catch (e) {
         setError(e instanceof Error ? e.message : "The assistant could not answer that right now.");
@@ -397,6 +402,26 @@ export function AskApex() {
                 {error}
               </div>
             )}
+
+            {!busy && followUps.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-[10px] uppercase tracking-[0.18em] text-silver-dim">Ask next</div>
+                <div className="space-y-2">
+                  {followUps.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => void send(q)}
+                      className="w-full rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-left text-xs text-silver-bright transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+
 
             {!busy && primer.nextSteps.length > 0 && (
               <div className="space-y-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">

@@ -65,12 +65,20 @@ export const apexAiChat = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context as { supabase: any; userId: string };
 
+    // Authorization decides the model, not the client. Unauthorized accounts are
+    // quietly served the standard assistant instead of the coding-capable model.
     let canBuild = false;
+    let tier: BuilderTier = null;
     if (data.mode === "builder") {
-      const { data: allowed } = await supabase.rpc("can_i_build");
+      const [{ data: allowed }, { data: row }] = await Promise.all([
+        supabase.rpc("can_i_build"),
+        supabase.from("ai_builder_access").select("tier, enabled").eq("user_id", userId).maybeSingle(),
+      ]);
       canBuild = !!allowed;
-      if (!canBuild) throw new Error("Builder mode is not enabled on your account.");
+      tier = canBuild ? ((row?.tier as BuilderTier) ?? "standard") : null;
     }
+    const resolved = resolveModel(data.mode, { canBuild, tier });
+    const effectiveMode = resolved.mode;
 
     // Resolve (or open) the thread this message belongs to.
     let conversationId = data.conversationId;

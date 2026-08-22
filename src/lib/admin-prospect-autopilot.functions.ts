@@ -1,0 +1,87 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { validateAutopilotSettings } from "@/lib/prospect-autopilot-settings.server";
+
+async function assertOwner(context: { supabase: any; userId: string }) {
+  const { data } = await context.supabase.rpc("is_platform_owner", { _user_id: context.userId });
+  if (!data) throw new Error("Forbidden");
+}
+
+/** Owner-only: current autopilot configuration plus the recent run history. */
+export const getAutopilotState = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertOwner(context as any);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as any;
+
+    const { data: settings } = await admin
+      .from("prospect_autopilot_settings")
+      .select("*")
+      .eq("id", "default")
+      .maybeSingle();
+    const { data: runs } = await admin
+      .from("prospect_autopilot_runs")
+      .select("*")
+      .order("started_at", { ascending: false })
+      .limit(15);
+    const { data: lease } = await admin
+      .from("job_leases")
+      .select("paused, pause_reason, locked_until")
+      .eq("job_name", "prospect_autopilot")
+      .maybeSingle();
+    const { count: queued } = await admin
+      .from("prospect_signal_emails")
+      .select("id", { count: "exact", head: true })
+      .eq("trigger_status", "autopilot")
+      .eq("status", "pending");
+    const { count: sent } = await admin
+      .from("prospect_signal_emails")
+      .select("id", { count: "exact", head: true })
+      .eq("trigger_status", "autopilot")
+      .eq("status", "sent");
+
+    return {
+      settings: settings ?? null,
+      runs: runs ?? [],
+      lease: lease ?? null,
+      queuedOutreach: queued ?? 0,
+      sentOutreach: sent ?? 0,
+    };
+  });
+
+/** Owner-only: saves the autopilot configuration. */
+export const saveAutopilotSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(validateAutopilotSettings)
+  .handler(async ({ data, context }) => {
+    await assertOwner(context as any);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await (supabaseAdmin.from("prospect_autopilot_settings") as any)
+      .update({ ...data, updated_at: new Date().toISOString(), updated_by: context.userId })
+      .eq("id", "default");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+/** Owner-only: runs one full autopilot cycle right now. */
+export const runAutopilotNow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertOwner(context as any);
+    const { runProspectAutopilot } = await import("@/lib/prospect-autopilot.server");
+    return runProspectAutopilot({ ignoreLease: true, triggerSource: "manual" });
+  });
+
+/** Owner-only: clears a paused autopilot so the hourly schedule resumes. */
+export const resumeAutopilot = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertOwner(context as any);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await (supabaseAdmin.from("job_leases") as any)
+      .update({ paused: false, pause_reason: null, locked_until: new Date().toISOString() })
+      .eq("job_name", "prospect_autopilot");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

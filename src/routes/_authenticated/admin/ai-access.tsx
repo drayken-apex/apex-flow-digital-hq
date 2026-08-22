@@ -82,7 +82,7 @@ function AiAccessPage() {
   const refresh = useCallback(async () => {
     setVerifying(true);
     try {
-      const result = await audit({ data: {} });
+      const result = await audit();
       setRows(result.rows);
       setCheckedAt(result.checkedAt);
     } catch (err) {

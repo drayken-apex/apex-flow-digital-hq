@@ -92,7 +92,7 @@ export const revokeBuilderAccess = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-type AuditRow = {
+export type AuditRow = {
   user_id: string;
   email: string | null;
   enabled: boolean;

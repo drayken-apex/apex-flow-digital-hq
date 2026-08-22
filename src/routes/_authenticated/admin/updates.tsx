@@ -144,7 +144,11 @@ function UpdatesAdminPage() {
             updates feed
           </Link>{" "}
           the moment you publish. Everything lives in your own database, so it keeps working the same
-          way when the site runs on your server.
+          way when the site runs on your server. Anything Apex AI drafts waits for you in{" "}
+          <Link to="/admin/update-approvals" className="text-primary underline-offset-4 hover:underline">
+            Update approvals
+          </Link>{" "}
+          before it can go live.
         </p>
       </header>
 

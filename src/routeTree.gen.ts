@@ -89,6 +89,7 @@ import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin/permissions'
 import { Route as AuthenticatedAdminPlatformSettingsRouteImport } from './routes/_authenticated/admin/platform-settings'
 import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
+import { Route as AuthenticatedAdminProspectAutopilotRouteImport } from './routes/_authenticated/admin/prospect-autopilot'
 import { Route as AuthenticatedAdminProspectsRouteImport } from './routes/_authenticated/admin/prospects'
 import { Route as AuthenticatedAdminQuestionsRouteImport } from './routes/_authenticated/admin/questions'
 import { Route as AuthenticatedAdminRevenueRouteImport } from './routes/_authenticated/admin/revenue'
@@ -577,6 +578,12 @@ const AuthenticatedAdminPricingRequestsRoute =
     path: '/pricing-requests',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminProspectAutopilotRoute =
+  AuthenticatedAdminProspectAutopilotRouteImport.update({
+    id: '/prospect-autopilot',
+    path: '/prospect-autopilot',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminProspectsRoute =
   AuthenticatedAdminProspectsRouteImport.update({
     id: '/prospects',
@@ -1018,6 +1025,7 @@ export interface FileRoutesByFullPath {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
+  '/admin/prospect-autopilot': typeof AuthenticatedAdminProspectAutopilotRoute
   '/admin/prospects': typeof AuthenticatedAdminProspectsRoute
   '/admin/questions': typeof AuthenticatedAdminQuestionsRoute
   '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
@@ -1156,6 +1164,7 @@ export interface FileRoutesByTo {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
+  '/admin/prospect-autopilot': typeof AuthenticatedAdminProspectAutopilotRoute
   '/admin/prospects': typeof AuthenticatedAdminProspectsRoute
   '/admin/questions': typeof AuthenticatedAdminQuestionsRoute
   '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
@@ -1300,6 +1309,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
+  '/_authenticated/admin/prospect-autopilot': typeof AuthenticatedAdminProspectAutopilotRoute
   '/_authenticated/admin/prospects': typeof AuthenticatedAdminProspectsRoute
   '/_authenticated/admin/questions': typeof AuthenticatedAdminQuestionsRoute
   '/_authenticated/admin/revenue': typeof AuthenticatedAdminRevenueRoute
@@ -1444,6 +1454,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
+    | '/admin/prospect-autopilot'
     | '/admin/prospects'
     | '/admin/questions'
     | '/admin/revenue'
@@ -1582,6 +1593,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
+    | '/admin/prospect-autopilot'
     | '/admin/prospects'
     | '/admin/questions'
     | '/admin/revenue'
@@ -1725,6 +1737,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/platform-settings'
     | '/_authenticated/admin/pricing-requests'
+    | '/_authenticated/admin/prospect-autopilot'
     | '/_authenticated/admin/prospects'
     | '/_authenticated/admin/questions'
     | '/_authenticated/admin/revenue'
@@ -2417,6 +2430,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPricingRequestsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/prospect-autopilot': {
+      id: '/_authenticated/admin/prospect-autopilot'
+      path: '/prospect-autopilot'
+      fullPath: '/admin/prospect-autopilot'
+      preLoaderRoute: typeof AuthenticatedAdminProspectAutopilotRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/prospects': {
       id: '/_authenticated/admin/prospects'
       path: '/prospects'
@@ -2882,6 +2902,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminPlatformSettingsRoute: typeof AuthenticatedAdminPlatformSettingsRoute
   AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
+  AuthenticatedAdminProspectAutopilotRoute: typeof AuthenticatedAdminProspectAutopilotRoute
   AuthenticatedAdminProspectsRoute: typeof AuthenticatedAdminProspectsRoute
   AuthenticatedAdminQuestionsRoute: typeof AuthenticatedAdminQuestionsRoute
   AuthenticatedAdminRevenueRoute: typeof AuthenticatedAdminRevenueRoute
@@ -2946,6 +2967,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminPlatformSettingsRoute,
     AuthenticatedAdminPricingRequestsRoute:
       AuthenticatedAdminPricingRequestsRoute,
+    AuthenticatedAdminProspectAutopilotRoute:
+      AuthenticatedAdminProspectAutopilotRoute,
     AuthenticatedAdminProspectsRoute: AuthenticatedAdminProspectsRoute,
     AuthenticatedAdminQuestionsRoute: AuthenticatedAdminQuestionsRoute,
     AuthenticatedAdminRevenueRoute: AuthenticatedAdminRevenueRoute,

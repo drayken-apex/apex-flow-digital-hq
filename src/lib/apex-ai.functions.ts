@@ -187,8 +187,17 @@ export const apexAiChat = createServerFn({ method: "POST" })
 
     const convo: RuntimeMessage[] = [
       { role: "system", content: personalityBriefing(personality) },
+      {
+        role: "system",
+        content: doctrineBriefing({
+          role: (role === "owner" || role === "manager" || role === "employee" ? role : "customer") as DoctrineRole,
+          canAct: canAct && data.allowActions,
+          hasTools: tools.length > 0,
+        }),
+      },
       { role: "system", content: system },
       { role: "system", content: toolBriefing(tools, canAct) },
+
       ...(facts ? [{ role: "system" as const, content: facts }] : []),
       ...(recent ? [{ role: "system" as const, content: recent }] : []),
       ...(page && effectiveMode === "assistant"

@@ -188,8 +188,8 @@ export const apexAiChat = createServerFn({ method: "POST" })
 export const listApexConversations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase } = context as { supabase: any };
-    const [{ data: rows }, { data: allowed }] = await Promise.all([
+    const { supabase, userId } = context as { supabase: any; userId: string };
+    const [{ data: rows }, { data: allowed }, { data: access }] = await Promise.all([
       supabase
         .from("ai_conversations")
         .select("id, mode, title, summary, page_path, last_message_at, created_at")
@@ -197,8 +197,14 @@ export const listApexConversations = createServerFn({ method: "POST" })
         .order("last_message_at", { ascending: false })
         .limit(50),
       supabase.rpc("can_i_build"),
+      supabase.from("ai_builder_access").select("tier").eq("user_id", userId).maybeSingle(),
     ]);
-    return { conversations: (rows ?? []) as any[], canBuild: !!allowed };
+    const canBuild = !!allowed;
+    return {
+      conversations: (rows ?? []) as any[],
+      canBuild,
+      tier: (canBuild ? ((access?.tier as BuilderTier) ?? "standard") : null) as BuilderTier,
+    };
   });
 
 /** Full transcript of one remembered thread. */

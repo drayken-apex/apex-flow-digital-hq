@@ -136,6 +136,7 @@ import { Route as AuthenticatedPortalProjectsIndexRouteImport } from './routes/_
 import { Route as AuthenticatedPortalProjectsIdRouteImport } from './routes/_authenticated/portal/projects.$id'
 import { Route as ApiPublicEmailClickRouteImport } from './routes/api/public/email.click'
 import { Route as ApiPublicEmailOpenRouteImport } from './routes/api/public/email.open'
+import { Route as ApiPublicHooksDemandAlertsRouteImport } from './routes/api/public/hooks/demand-alerts'
 import { Route as ApiPublicHooksLeadFollowupRouteImport } from './routes/api/public/hooks/lead-followup'
 import { Route as ApiPublicHooksProspectSignalFollowupsRouteImport } from './routes/api/public/hooks/prospect-signal-followups'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
@@ -849,6 +850,12 @@ const ApiPublicEmailOpenRoute = ApiPublicEmailOpenRouteImport.update({
   path: '/api/public/email/open',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHooksDemandAlertsRoute =
+  ApiPublicHooksDemandAlertsRouteImport.update({
+    id: '/api/public/hooks/demand-alerts',
+    path: '/api/public/hooks/demand-alerts',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksLeadFollowupRoute =
   ApiPublicHooksLeadFollowupRouteImport.update({
     id: '/api/public/hooks/lead-followup',
@@ -1001,6 +1008,7 @@ export interface FileRoutesByFullPath {
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/api/public/email/click': typeof ApiPublicEmailClickRoute
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
+  '/api/public/hooks/demand-alerts': typeof ApiPublicHooksDemandAlertsRoute
   '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
   '/api/public/hooks/prospect-signal-followups': typeof ApiPublicHooksProspectSignalFollowupsRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -1131,6 +1139,7 @@ export interface FileRoutesByTo {
   '/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/api/public/email/click': typeof ApiPublicEmailClickRoute
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
+  '/api/public/hooks/demand-alerts': typeof ApiPublicHooksDemandAlertsRoute
   '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
   '/api/public/hooks/prospect-signal-followups': typeof ApiPublicHooksProspectSignalFollowupsRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -1267,6 +1276,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/projects/$id': typeof AuthenticatedPortalProjectsIdRoute
   '/api/public/email/click': typeof ApiPublicEmailClickRoute
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
+  '/api/public/hooks/demand-alerts': typeof ApiPublicHooksDemandAlertsRoute
   '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
   '/api/public/hooks/prospect-signal-followups': typeof ApiPublicHooksProspectSignalFollowupsRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
@@ -1403,6 +1413,7 @@ export interface FileRouteTypes {
     | '/portal/projects/$id'
     | '/api/public/email/click'
     | '/api/public/email/open'
+    | '/api/public/hooks/demand-alerts'
     | '/api/public/hooks/lead-followup'
     | '/api/public/hooks/prospect-signal-followups'
     | '/lovable/email/queue/process'
@@ -1533,6 +1544,7 @@ export interface FileRouteTypes {
     | '/portal/projects/$id'
     | '/api/public/email/click'
     | '/api/public/email/open'
+    | '/api/public/hooks/demand-alerts'
     | '/api/public/hooks/lead-followup'
     | '/api/public/hooks/prospect-signal-followups'
     | '/lovable/email/queue/process'
@@ -1668,6 +1680,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/projects/$id'
     | '/api/public/email/click'
     | '/api/public/email/open'
+    | '/api/public/hooks/demand-alerts'
     | '/api/public/hooks/lead-followup'
     | '/api/public/hooks/prospect-signal-followups'
     | '/lovable/email/queue/process'
@@ -1744,6 +1757,7 @@ export interface RootRouteChildren {
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
   ApiPublicEmailClickRoute: typeof ApiPublicEmailClickRoute
   ApiPublicEmailOpenRoute: typeof ApiPublicEmailOpenRoute
+  ApiPublicHooksDemandAlertsRoute: typeof ApiPublicHooksDemandAlertsRoute
   ApiPublicHooksLeadFollowupRoute: typeof ApiPublicHooksLeadFollowupRoute
   ApiPublicHooksProspectSignalFollowupsRoute: typeof ApiPublicHooksProspectSignalFollowupsRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
@@ -2642,6 +2656,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicEmailOpenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/demand-alerts': {
+      id: '/api/public/hooks/demand-alerts'
+      path: '/api/public/hooks/demand-alerts'
+      fullPath: '/api/public/hooks/demand-alerts'
+      preLoaderRoute: typeof ApiPublicHooksDemandAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/lead-followup': {
       id: '/api/public/hooks/lead-followup'
       path: '/api/public/hooks/lead-followup'
@@ -2988,6 +3009,7 @@ const rootRouteChildren: RootRouteChildren = {
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,
   ApiPublicEmailClickRoute: ApiPublicEmailClickRoute,
   ApiPublicEmailOpenRoute: ApiPublicEmailOpenRoute,
+  ApiPublicHooksDemandAlertsRoute: ApiPublicHooksDemandAlertsRoute,
   ApiPublicHooksLeadFollowupRoute: ApiPublicHooksLeadFollowupRoute,
   ApiPublicHooksProspectSignalFollowupsRoute:
     ApiPublicHooksProspectSignalFollowupsRoute,

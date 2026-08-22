@@ -968,6 +968,117 @@ export type Database = {
           },
         ]
       }
+      demand_alert_settings: {
+        Row: {
+          email_enabled: boolean
+          email_subject: string
+          id: boolean
+          in_app_enabled: boolean
+          min_confidence: number
+          priority_services: string[]
+          recipients: string[]
+          updated_at: string
+        }
+        Insert: {
+          email_enabled?: boolean
+          email_subject?: string
+          id?: boolean
+          in_app_enabled?: boolean
+          min_confidence?: number
+          priority_services?: string[]
+          recipients?: string[]
+          updated_at?: string
+        }
+        Update: {
+          email_enabled?: boolean
+          email_subject?: string
+          id?: boolean
+          in_app_enabled?: boolean
+          min_confidence?: number
+          priority_services?: string[]
+          recipients?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      demand_alerts: {
+        Row: {
+          acknowledged_at: string | null
+          attempts: number
+          company_name: string
+          confidence: number | null
+          contact_email: string | null
+          contact_phone: string | null
+          created_at: string
+          email_status: string
+          error: string | null
+          id: string
+          in_app_sent: boolean
+          prospect_id: string | null
+          reason: string
+          sent_at: string | null
+          service: string
+          signal_id: string | null
+          summary: string | null
+          updated_at: string
+        }
+        Insert: {
+          acknowledged_at?: string | null
+          attempts?: number
+          company_name: string
+          confidence?: number | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          email_status?: string
+          error?: string | null
+          id?: string
+          in_app_sent?: boolean
+          prospect_id?: string | null
+          reason: string
+          sent_at?: string | null
+          service: string
+          signal_id?: string | null
+          summary?: string | null
+          updated_at?: string
+        }
+        Update: {
+          acknowledged_at?: string | null
+          attempts?: number
+          company_name?: string
+          confidence?: number | null
+          contact_email?: string | null
+          contact_phone?: string | null
+          created_at?: string
+          email_status?: string
+          error?: string | null
+          id?: string
+          in_app_sent?: boolean
+          prospect_id?: string | null
+          reason?: string
+          sent_at?: string | null
+          service?: string
+          signal_id?: string | null
+          summary?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demand_alerts_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "demand_alerts_signal_id_fkey"
+            columns: ["signal_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_demand_signals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       discoveries: {
         Row: {
           areas_of_improvement: string | null
@@ -5333,6 +5444,7 @@ export type Database = {
         | "invoice_paid"
         | "invoice_overdue"
         | "payment_recorded"
+        | "demand_signal_priority"
       organization_type:
         | "home_services"
         | "professional_services"
@@ -5846,6 +5958,7 @@ export const Constants = {
         "invoice_paid",
         "invoice_overdue",
         "payment_recorded",
+        "demand_signal_priority",
       ],
       organization_type: [
         "home_services",

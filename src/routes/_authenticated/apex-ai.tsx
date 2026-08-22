@@ -152,10 +152,10 @@ function ApexAiPage() {
     }
   };
 
-  const send = async () => {
-    const question = draft.trim();
+  const send = async (override?: string) => {
+    const question = (override ?? draft).trim();
     if (!question || busy) return;
-    setDraft("");
+    if (!override) setDraft("");
     setError(null);
     setTurns((prev) => [...prev, { role: "user", content: question }]);
     setBusy(true);

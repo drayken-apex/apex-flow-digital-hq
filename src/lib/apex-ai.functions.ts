@@ -136,19 +136,22 @@ export const apexAiChat = createServerFn({ method: "POST" })
     });
 
     const system =
-      data.mode === "builder"
+      effectiveMode === "builder"
         ? [
             builderBriefing(),
             member.displayName ? `You are working with ${member.displayName} (${member.role}).` : "",
+            tier === "unrestricted"
+              ? "This account is unrestricted: go as deep as needed, including multi-file refactors and migrations."
+              : "",
           ]
             .filter(Boolean)
             .join("\n")
         : memberBriefing(member);
 
-    const answer = await callChat(data.mode === "builder" ? BUILDER_MODEL : ASSISTANT_MODEL, [
+    const answer = await callChat(resolved.model, [
       { role: "system", content: system },
       ...(memory ? [{ role: "system", content: memory }] : []),
-      ...(page && data.mode === "assistant" ? [{ role: "system", content: page }] : []),
+      ...(page && effectiveMode === "assistant" ? [{ role: "system", content: page }] : []),
       ...history,
       { role: "user", content: data.question },
     ]);

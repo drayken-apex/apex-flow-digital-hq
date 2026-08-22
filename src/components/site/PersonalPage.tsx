@@ -26,6 +26,21 @@ const ALWAYS_PUBLIC = [
 ];
 
 /**
+ * Workspace surfaces render their own tools — the marketing lens must never
+ * replace them (owner console, portal, employee desk, Apex AI studio, etc.).
+ */
+const WORKSPACE_PREFIXES = [
+  "/admin",
+  "/portal",
+  "/employee",
+  "/apex-ai",
+  "/welcome",
+  "/account",
+  "/mcp",
+  "/api",
+];
+
+/**
  * PersonalLensLayer — wraps the whole route outlet. For a visitor it renders the
  * public page untouched. For a signed-in person it replaces the entire page body
  * with a version written for their position, with an explicit escape hatch back

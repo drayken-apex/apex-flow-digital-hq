@@ -23,6 +23,7 @@ import {
   memoryFactsBriefing,
   personalityBriefing,
 } from "@/lib/apex-ai-mind.server";
+import { doctrineBriefing, type DoctrineRole } from "@/lib/apex-ai-doctrine.server";
 import {
   runTool,
   toolBriefing,
@@ -31,6 +32,7 @@ import {
   type ToolActivity,
   type ToolRole,
 } from "@/lib/apex-ai-tools.server";
+
 
 type ApexAiMode = "assistant" | "builder";
 
@@ -185,8 +187,17 @@ export const apexAiChat = createServerFn({ method: "POST" })
 
     const convo: RuntimeMessage[] = [
       { role: "system", content: personalityBriefing(personality) },
+      {
+        role: "system",
+        content: doctrineBriefing({
+          role: (role === "owner" || role === "manager" || role === "employee" ? role : "customer") as DoctrineRole,
+          canAct: canAct && data.allowActions,
+          hasTools: tools.length > 0,
+        }),
+      },
       { role: "system", content: system },
       { role: "system", content: toolBriefing(tools, canAct) },
+
       ...(facts ? [{ role: "system" as const, content: facts }] : []),
       ...(recent ? [{ role: "system" as const, content: recent }] : []),
       ...(page && effectiveMode === "assistant"

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Mail, MapPin, Phone, Clock, Send } from "lucide-react";
 import { useState } from "react";
+import { saveVisitorDetails } from "@/lib/visitor-context";
 import { z } from "zod";
 import { PageHero, Section } from "@/components/site/Section";
 import { ConfirmationCard } from "@/components/site/ConfirmationCard";
@@ -69,6 +70,13 @@ function ContactPage() {
         phone: parsed.data.phone,
         business_name: parsed.data.business ?? null,
         message: parsed.data.message,
+      });
+      saveVisitorDetails({
+        name: parsed.data.name,
+        email: parsed.data.email,
+        phone: parsed.data.phone,
+        organization: parsed.data.business ?? "",
+        goal: parsed.data.message,
       });
       setSubmitted(parsed.data);
       setStatus("sent");

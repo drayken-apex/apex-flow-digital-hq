@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  ASSISTANT_MODEL,
-  BUILDER_MODEL,
+  resolveModel,
+  type BuilderTier,
   builderBriefing,
   callChat,
   contextBriefing,

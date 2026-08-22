@@ -182,8 +182,12 @@ function ApexAiPage() {
           Your assistant, with memory of every conversation
         </h1>
         <p className="max-w-2xl text-sm text-silver-dim">
-          Everything you discuss here is remembered against your account, so the next conversation
-          picks up where the last one ended.
+          Everything you discuss here is remembered against your account, and Apex AI reads your live
+          pipeline, prospects, projects, invoices and revenue directly before it answers — no guessed
+          numbers.{" "}
+          {canAct
+            ? "Switch on Let Apex act and it can also move leads, set demand requests, log calls, add initiatives and draft site updates for approval."
+            : ""}
           {canBuild
             ? " Builder mode is unlocked on your account — it can reason about and write Apex platform code."
             : " Builder mode is limited to accounts the owner authorizes."}

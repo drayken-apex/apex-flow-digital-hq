@@ -69,6 +69,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { to: "/admin/leads", label: "Leads", icon: Inbox, audience: "staff", permission: "section.leads" },
       { to: "/admin/prospects", label: "Prospect Finder", icon: Search, audience: "owner" },
+      { to: "/admin/workflows", label: "Signal Workflows", icon: Route, audience: "owner" },
       { to: "/admin/questions", label: "Website AI Questions", icon: Sparkles, audience: "owner" },
       { to: "/admin/niches", label: "Niches", icon: Target, audience: "owner" },
       {

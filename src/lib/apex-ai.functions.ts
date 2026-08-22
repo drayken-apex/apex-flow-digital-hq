@@ -24,6 +24,7 @@ import {
   personalityBriefing,
 } from "@/lib/apex-ai-mind.server";
 import { doctrineBriefing, type DoctrineRole } from "@/lib/apex-ai-doctrine.server";
+import { suggestFollowUps, type FollowUpTurn } from "@/lib/apex-ai-followups.server";
 import {
   runTool,
   toolBriefing,

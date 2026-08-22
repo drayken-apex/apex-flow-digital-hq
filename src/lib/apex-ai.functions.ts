@@ -335,6 +335,7 @@ export const apexAiChat = createServerFn({ method: "POST" })
       runtime: { label: runtime.label, model: runtime.model, isLocal: runtime.isLocal },
       memoriesWritten: remembered,
       assistantName: personality.assistant_name,
+      followUps,
     };
   });
 

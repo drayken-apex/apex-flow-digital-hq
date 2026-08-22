@@ -756,6 +756,15 @@ function ProspectsPage() {
         )}
       </div>
 
+      <SignalBriefPanel
+        signalIds={briefTargets}
+        onSaveSummary={async (signalId, summary) => {
+          const target = allSignals.find((s) => s.id === signalId);
+          if (target) await patchSignal(target, { summary });
+        }}
+        onError={(text) => setMsg({ tone: "err", text })}
+      />
+
       <div className="rounded-2xl surface-card">
         {loading ? (
           <div className="flex items-center gap-2 p-8 text-sm text-silver-dim">

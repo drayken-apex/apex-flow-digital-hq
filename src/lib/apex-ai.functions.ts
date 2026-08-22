@@ -1,19 +1,28 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  resolveModel,
   type BuilderTier,
   builderBriefing,
-  callChat,
-  callChatWithTools,
   contextBriefing,
   memberBriefing,
   memoryBriefing,
   summarizeConversation,
   trimText,
   type ChatTurn,
-  type GatewayMessage,
 } from "@/lib/apex-ai.server";
+import {
+  resolveRuntime,
+  runtimeChat,
+  runtimeText,
+  type RuntimeMessage,
+} from "@/lib/apex-ai-runtime.server";
+import {
+  harvestMemories,
+  loadMemories,
+  loadPersonality,
+  memoryFactsBriefing,
+  personalityBriefing,
+} from "@/lib/apex-ai-mind.server";
 import {
   runTool,
   toolBriefing,

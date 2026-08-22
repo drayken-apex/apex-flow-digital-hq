@@ -4245,6 +4245,9 @@ export type Database = {
           name: string
           niche: string | null
           notes: string | null
+          outcome: string | null
+          outcome_at: string | null
+          outcome_notes: string | null
           owner_email: string | null
           owner_name: string | null
           owner_phone: string | null
@@ -4278,6 +4281,9 @@ export type Database = {
           name: string
           niche?: string | null
           notes?: string | null
+          outcome?: string | null
+          outcome_at?: string | null
+          outcome_notes?: string | null
           owner_email?: string | null
           owner_name?: string | null
           owner_phone?: string | null
@@ -4311,6 +4317,9 @@ export type Database = {
           name?: string
           niche?: string | null
           notes?: string | null
+          outcome?: string | null
+          outcome_at?: string | null
+          outcome_notes?: string | null
           owner_email?: string | null
           owner_name?: string | null
           owner_phone?: string | null
@@ -4373,6 +4382,64 @@ export type Database = {
             columns: ["prospect_id"]
             isOneToOne: false
             referencedRelation: "prospect_companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      prospect_outcomes: {
+        Row: {
+          channel: string
+          created_at: string
+          email_id: string | null
+          id: string
+          labeled_by: string | null
+          notes: string | null
+          outcome: string
+          prospect_id: string
+          signal_id: string | null
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          email_id?: string | null
+          id?: string
+          labeled_by?: string | null
+          notes?: string | null
+          outcome: string
+          prospect_id: string
+          signal_id?: string | null
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          email_id?: string | null
+          id?: string
+          labeled_by?: string | null
+          notes?: string | null
+          outcome?: string
+          prospect_id?: string
+          signal_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "prospect_outcomes_email_id_fkey"
+            columns: ["email_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_signal_emails"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_outcomes_prospect_id_fkey"
+            columns: ["prospect_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "prospect_outcomes_signal_id_fkey"
+            columns: ["signal_id"]
+            isOneToOne: false
+            referencedRelation: "prospect_demand_signals"
             referencedColumns: ["id"]
           },
         ]
@@ -5668,6 +5735,7 @@ export type Database = {
         Returns: undefined
       }
       project_org: { Args: { _project_id: string }; Returns: string }
+      prospect_outcome_learning: { Args: never; Returns: Json }
       purge_demo_data: { Args: never; Returns: Json }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }

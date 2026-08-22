@@ -331,6 +331,45 @@ export type Database = {
           },
         ]
       }
+      ai_activity_log: {
+        Row: {
+          conversation_id: string | null
+          created_at: string
+          detail: string | null
+          id: string
+          model: string | null
+          mutates: boolean
+          ok: boolean
+          runtime_label: string | null
+          tool_name: string | null
+          user_id: string
+        }
+        Insert: {
+          conversation_id?: string | null
+          created_at?: string
+          detail?: string | null
+          id?: string
+          model?: string | null
+          mutates?: boolean
+          ok?: boolean
+          runtime_label?: string | null
+          tool_name?: string | null
+          user_id: string
+        }
+        Update: {
+          conversation_id?: string | null
+          created_at?: string
+          detail?: string | null
+          id?: string
+          model?: string | null
+          mutates?: boolean
+          ok?: boolean
+          runtime_label?: string | null
+          tool_name?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_builder_access: {
         Row: {
           created_at: string
@@ -403,6 +442,54 @@ export type Database = {
         }
         Relationships: []
       }
+      ai_memory: {
+        Row: {
+          content: string
+          conversation_id: string | null
+          created_at: string
+          expires_at: string | null
+          id: string
+          importance: number
+          kind: string
+          pinned: boolean
+          scope: string
+          source: string
+          subject: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          conversation_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          importance?: number
+          kind?: string
+          pinned?: boolean
+          scope?: string
+          source?: string
+          subject: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          conversation_id?: string | null
+          created_at?: string
+          expires_at?: string | null
+          id?: string
+          importance?: number
+          kind?: string
+          pinned?: boolean
+          scope?: string
+          source?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       ai_messages: {
         Row: {
           content: string
@@ -437,6 +524,99 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      ai_personality: {
+        Row: {
+          assistant_name: string
+          depth: string
+          directive: string | null
+          id: string
+          memory_enabled: boolean
+          proactivity: number
+          traits: string[]
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          assistant_name?: string
+          depth?: string
+          directive?: string | null
+          id?: string
+          memory_enabled?: boolean
+          proactivity?: number
+          traits?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          assistant_name?: string
+          depth?: string
+          directive?: string | null
+          id?: string
+          memory_enabled?: boolean
+          proactivity?: number
+          traits?: string[]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ai_runtimes: {
+        Row: {
+          api_key_secret_name: string | null
+          base_url: string | null
+          created_at: string
+          enabled: boolean
+          health: string
+          health_detail: string | null
+          id: string
+          is_local: boolean
+          kind: string
+          label: string
+          last_checked_at: string | null
+          model: string
+          notes: string | null
+          priority: number
+          reasoning_model: string | null
+          updated_at: string
+        }
+        Insert: {
+          api_key_secret_name?: string | null
+          base_url?: string | null
+          created_at?: string
+          enabled?: boolean
+          health?: string
+          health_detail?: string | null
+          id?: string
+          is_local?: boolean
+          kind?: string
+          label: string
+          last_checked_at?: string | null
+          model: string
+          notes?: string | null
+          priority?: number
+          reasoning_model?: string | null
+          updated_at?: string
+        }
+        Update: {
+          api_key_secret_name?: string | null
+          base_url?: string | null
+          created_at?: string
+          enabled?: boolean
+          health?: string
+          health_detail?: string | null
+          id?: string
+          is_local?: boolean
+          kind?: string
+          label?: string
+          last_checked_at?: string | null
+          model?: string
+          notes?: string | null
+          priority?: number
+          reasoning_model?: string | null
+          updated_at?: string
+        }
+        Relationships: []
       }
       automation_actions: {
         Row: {

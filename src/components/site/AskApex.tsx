@@ -403,6 +403,26 @@ export function AskApex() {
               </div>
             )}
 
+            {!busy && followUps.length > 0 && (
+              <div className="space-y-2">
+                <div className="text-[10px] uppercase tracking-[0.18em] text-silver-dim">Ask next</div>
+                <div className="space-y-2">
+                  {followUps.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => void send(q)}
+                      className="w-full rounded-xl border border-white/10 bg-white/[0.02] px-3 py-2 text-left text-xs text-silver-bright transition-colors hover:border-primary/40 hover:text-primary"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+
+
             {!busy && primer.nextSteps.length > 0 && (
               <div className="space-y-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3">
                 <div className="text-[10px] uppercase tracking-[0.18em] text-silver-dim">Your next steps</div>

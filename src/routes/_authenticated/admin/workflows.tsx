@@ -12,6 +12,8 @@ import {
   CheckCircle2,
   XCircle,
   Play,
+  BellRing,
+  Radio,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
@@ -28,7 +30,12 @@ import {
   type SignalWorkflow,
   type WorkflowRun,
 } from "@/lib/prospect-workflows";
-import { runSignalFollowupsNow, resumeSignalFollowups } from "@/lib/admin-prospect-workflows.functions";
+import {
+  runSignalFollowupsNow,
+  resumeSignalFollowups,
+  runDemandAlertsNow,
+  resumeDemandAlerts,
+} from "@/lib/admin-prospect-workflows.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/workflows")({
   ssr: false,
@@ -59,6 +66,34 @@ export const Route = createFileRoute("/_authenticated/admin/workflows")({
 
 type CompanyLite = { id: string; name: string };
 
+type AlertSettings = {
+  in_app_enabled: boolean;
+  email_enabled: boolean;
+  min_confidence: number;
+  priority_services: string[];
+  recipients: string[];
+  email_subject: string;
+};
+
+type DemandAlert = {
+  id: string;
+  signal_id: string | null;
+  prospect_id: string | null;
+  company_name: string;
+  service: string;
+  confidence: number | null;
+  reason: string;
+  summary: string | null;
+  contact_email: string | null;
+  contact_phone: string | null;
+  in_app_sent: boolean;
+  email_status: string;
+  error: string | null;
+  sent_at: string | null;
+  acknowledged_at: string | null;
+  created_at: string;
+};
+
 const field =
   "w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm text-silver-bright placeholder:text-silver-dim/60 focus:border-primary/40 focus:outline-none";
 const chip =
@@ -76,15 +111,21 @@ function WorkflowsPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
-  const [tab, setTab] = useState<"rules" | "tasks" | "emails" | "runs">("rules");
+  const [tab, setTab] = useState<"rules" | "alerts" | "tasks" | "emails" | "runs">("rules");
+  const [alerts, setAlerts] = useState<DemandAlert[]>([]);
+  const [alertSettings, setAlertSettings] = useState<AlertSettings | null>(null);
+  const [alertsPaused, setAlertsPaused] = useState<{ paused: boolean; reason: string | null } | null>(null);
+  const [recipientDraft, setRecipientDraft] = useState("");
   const [taskFilter, setTaskFilter] = useState("open");
 
   const sendNow = useServerFn(runSignalFollowupsNow);
   const resume = useServerFn(resumeSignalFollowups);
+  const sendAlertsNow = useServerFn(runDemandAlertsNow);
+  const resumeAlerts = useServerFn(resumeDemandAlerts);
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const [wf, tk, em, rn, co, jl] = await Promise.all([
+    const [wf, tk, em, rn, co, jl, al, as_, ajl] = await Promise.all([
       (supabase.from("prospect_signal_workflows") as any)
         .select("*")
         .order("sort_order", { ascending: true }),
@@ -105,6 +146,15 @@ function WorkflowsPage() {
         .select("paused, pause_reason")
         .eq("job_name", "prospect_signal_followups")
         .maybeSingle(),
+      (supabase.from("demand_alerts") as any)
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(200),
+      (supabase.from("demand_alert_settings") as any).select("*").eq("id", true).maybeSingle(),
+      (supabase.from("job_leases") as any)
+        .select("paused, pause_reason")
+        .eq("job_name", "demand_priority_alerts")
+        .maybeSingle(),
     ]);
 
     const err = wf.error || tk.error || em.error || rn.error || co.error;
@@ -119,6 +169,11 @@ function WorkflowsPage() {
     );
     setPaused(
       jl.data ? { paused: !!(jl.data as any).paused, reason: (jl.data as any).pause_reason } : null,
+    );
+    setAlerts((al.data ?? []) as DemandAlert[]);
+    if (as_.data) setAlertSettings(as_.data as AlertSettings);
+    setAlertsPaused(
+      ajl.data ? { paused: !!(ajl.data as any).paused, reason: (ajl.data as any).pause_reason } : null,
     );
     setLoading(false);
   }, []);
@@ -207,6 +262,72 @@ function WorkflowsPage() {
     }
   };
 
+  const patchAlertSettings = async (changes: Partial<AlertSettings>) => {
+    setAlertSettings((prev) => (prev ? { ...prev, ...changes } : prev));
+    const { error } = await (supabase.from("demand_alert_settings") as any)
+      .update(changes)
+      .eq("id", true);
+    if (error) setMsg(error.message);
+  };
+
+  const patchAlert = async (id: string, changes: Partial<DemandAlert>) => {
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, ...changes } : a)));
+    const { error } = await (supabase.from("demand_alerts") as any).update(changes).eq("id", id);
+    if (error) setMsg(error.message);
+  };
+
+  const drainAlerts = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await sendAlertsNow({});
+      setMsg(
+        res.ran
+          ? `Alert run finished — ${res.sent} sent, ${res.failed} failed.`
+          : `Nothing sent: ${res.reason ?? "no alerts waiting"}`,
+      );
+      await refresh();
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const unpauseAlerts = async () => {
+    setBusy(true);
+    try {
+      await resumeAlerts({});
+      await refresh();
+    } catch (err) {
+      setMsg(err instanceof Error ? err.message : String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleWatchedService = (value: string) => {
+    if (!alertSettings) return;
+    const next = alertSettings.priority_services.includes(value)
+      ? alertSettings.priority_services.filter((v) => v !== value)
+      : [...alertSettings.priority_services, value];
+    void patchAlertSettings({ priority_services: next });
+  };
+
+  const addRecipient = () => {
+    const email = recipientDraft.trim().toLowerCase();
+    if (!alertSettings || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      setMsg("Enter a valid email address for the alert.");
+      return;
+    }
+    if (alertSettings.recipients.includes(email)) return;
+    setRecipientDraft("");
+    void patchAlertSettings({ recipients: [...alertSettings.recipients, email] });
+  };
+
+  const pendingAlertCount = alerts.filter((a) => a.email_status === "pending").length;
+  const newAlertCount = alerts.filter((a) => !a.acknowledged_at).length;
+
   const visibleTasks = useMemo(
     () => (taskFilter === "all" ? tasks : tasks.filter((t) => t.status === taskFilter)),
     [tasks, taskFilter],
@@ -256,6 +377,7 @@ function WorkflowsPage() {
         {(
           [
             ["rules", `Routing rules (${workflows.length})`],
+            ["alerts", `Priority alerts (${newAlertCount} new)`],
             ["tasks", `Tasks (${openTaskCount} open)`],
             ["emails", `Follow-up emails (${pendingCount} queued)`],
             ["runs", `Activity (${runs.length})`],

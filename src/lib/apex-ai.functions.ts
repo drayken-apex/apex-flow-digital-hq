@@ -126,7 +126,7 @@ export const apexAiChat = createServerFn({ method: "POST" })
       conversationId = created.id as string;
     }
 
-    const [{ data: priorMessages }, { data: otherThreads }, member] = await Promise.all([
+    const [{ data: priorMessages }, { data: otherThreads }, member, personality] = await Promise.all([
       supabase
         .from("ai_messages")
         .select("role, content")
@@ -141,13 +141,21 @@ export const apexAiChat = createServerFn({ method: "POST" })
         .order("last_message_at", { ascending: false })
         .limit(10),
       describeMember(supabase, userId),
+      loadPersonality(supabase),
+    ]);
+
+    // Long-term memory rows and the active runtime, resolved in parallel.
+    const [memories, runtime] = await Promise.all([
+      personality.memory_enabled ? loadMemories(supabase, userId) : Promise.resolve([]),
+      resolveRuntime({ deep: effectiveMode === "builder" || personality.depth === "deep" }),
     ]);
 
     const history: ChatTurn[] = ((priorMessages ?? []) as ChatTurn[])
       .filter((m) => m.content && (m.role === "user" || m.role === "assistant"))
       .slice(-24);
 
-    const memory = memoryBriefing((otherThreads ?? []) as any[]);
+    const recent = memoryBriefing((otherThreads ?? []) as any[]);
+    const facts = memoryFactsBriefing(memories);
     const page = contextBriefing({
       pagePath: data.pagePath,
       pageTitle: data.pageTitle,
@@ -175,21 +183,25 @@ export const apexAiChat = createServerFn({ method: "POST" })
     const schemas = toolSchemas(tools);
     const canAct = role === "owner";
 
-    const convo: GatewayMessage[] = [
+    const convo: RuntimeMessage[] = [
+      { role: "system", content: personalityBriefing(personality) },
       { role: "system", content: system },
       { role: "system", content: toolBriefing(tools, canAct) },
-      ...(memory ? [{ role: "system" as const, content: memory }] : []),
+      ...(facts ? [{ role: "system" as const, content: facts }] : []),
+      ...(recent ? [{ role: "system" as const, content: recent }] : []),
       ...(page && effectiveMode === "assistant"
         ? [{ role: "system" as const, content: page }]
         : []),
-      ...history.map((h) => ({ role: h.role, content: h.content }) as GatewayMessage),
+      ...history.map((h) => ({ role: h.role, content: h.content }) as RuntimeMessage),
       { role: "user", content: data.question },
     ];
 
     const activity: ToolActivity[] = [];
     let answer = "";
-    for (let step = 0; step < 8; step += 1) {
-      const message = await callChatWithTools(resolved.model, convo, schemas);
+    // A persistent intelligence is allowed to work: chain far more tool steps
+    // than a chat widget would before it has to answer.
+    for (let step = 0; step < 16; step += 1) {
+      const message = await runtimeChat(runtime, convo, schemas);
       const calls = message.tool_calls ?? [];
       if (!calls.length) {
         answer = String(message.content ?? "").trim();
@@ -231,8 +243,10 @@ export const apexAiChat = createServerFn({ method: "POST" })
 
     if (!answer) {
       // The model ran out of steps still holding tools — ask it to conclude.
-      answer = await callChat(resolved.model, [
-        ...convo.filter((m) => m.role === "system").map((m) => ({ role: "system", content: String(m.content ?? "") })),
+      answer = await runtimeText(runtime, [
+        ...convo
+          .filter((m) => m.role === "system")
+          .map((m) => ({ role: "system" as const, content: String(m.content ?? "") })),
         {
           role: "user",
           content: `${data.question}\n\nTool results so far:\n${JSON.stringify(activity).slice(0, 4000)}\n\nAnswer now from what you have.`,

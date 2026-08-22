@@ -98,8 +98,8 @@ export const apexAiChat = createServerFn({ method: "POST" })
       canBuild = !!allowed;
       tier = canBuild ? ((row?.tier as BuilderTier) ?? "standard") : null;
     }
-    const resolved = resolveModel(data.mode, { canBuild, tier });
-    const effectiveMode = resolved.mode;
+    const effectiveMode: ApexAiMode = data.mode === "builder" && canBuild ? "builder" : "assistant";
+    const downgraded = data.mode === "builder" && !canBuild;
 
     // Resolve (or open) the thread this message belongs to.
     let conversationId = data.conversationId;

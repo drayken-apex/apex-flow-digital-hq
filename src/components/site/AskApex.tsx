@@ -174,6 +174,7 @@ export function AskApex() {
       if (!text || busy) return;
       setInput("");
       setError(null);
+      setFollowUps([]);
       const history = turns.slice(-8);
       setTurns((prev) => [...prev, { role: "user", content: text }]);
       setBusy(true);
@@ -193,9 +194,11 @@ export function AskApex() {
           });
           setConversationId(result.conversationId);
           setTurns((prev) => [...prev, { role: "assistant", content: result.answer }]);
+          setFollowUps((result.followUps as string[]) ?? []);
         } else {
           const result = await ask({ data: { ...context(), question: text, history } });
           setTurns((prev) => [...prev, { role: "assistant", content: result.answer }]);
+          setFollowUps(result.followUps ?? []);
         }
       } catch (e) {
         setError(e instanceof Error ? e.message : "The assistant could not answer that right now.");

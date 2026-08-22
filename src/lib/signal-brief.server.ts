@@ -60,7 +60,7 @@ export async function briefDemandSignalsHandler({
 
   let query = (supabaseAdmin.from("prospect_demand_signals") as any)
     .select(
-      "id, prospect_id, service, summary, evidence, source_url, confidence, status, detected_at, prospect_companies(name, industry, niche, location, company_size, website, contact_name, contact_email, phone, fit_reason, call_notes, called, call_outcome)",
+      "id, prospect_id, service, summary, evidence, source_url, confidence, status, detected_at, prospect_companies(name, industry, niche, location, company_size, website, contact_name, contact_email, phone, fit_reason, call_notes, call_status, outcome)",
     )
     .limit(data.limit);
 

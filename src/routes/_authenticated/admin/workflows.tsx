@@ -91,6 +91,7 @@ type DemandAlert = {
   error: string | null;
   sent_at: string | null;
   acknowledged_at: string | null;
+  attempts?: number;
   created_at: string;
 };
 

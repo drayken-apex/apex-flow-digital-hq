@@ -171,17 +171,24 @@ export function AskApex() {
   // prospect's own details change while the panel is open.
   useEffect(() => {
     if (!open || hidden) return;
+    // In the consoles she opens as a copilot; no sales primer needed.
+    if (workspace) {
+      setPrimer(WORKSPACE_PRIMER);
+      setPriming(false);
+      return;
+    }
     const key = `${pathname}|${serviceSlug ?? ""}|${visitor.organization ?? ""}|${visitor.orgType ?? ""}|${visitor.goal ?? ""}`;
     if (primedKey.current === key) return;
     primedKey.current = key;
     let cancelled = false;
     setPriming(true);
+
     void (async () => {
       try {
         const result = await primeFn({ data: context() });
         if (!cancelled) setPrimer(result.primer);
       } catch {
-        if (!cancelled) setPrimer(DEFAULT_PRIMER);
+        if (!cancelled) setPrimer(workspace ? WORKSPACE_PRIMER : DEFAULT_PRIMER);
       } finally {
         if (!cancelled) setPriming(false);
       }
@@ -387,7 +394,7 @@ export function AskApex() {
             {turns.length === 0 && (
               <div className="space-y-3">
                 <p className="text-sm text-silver-dim">
-                  {priming ? "Reading this page…" : primer.intro}
+                  {priming ? (workspace ? WORKSPACE_PRIMER.intro : "Reading this page…") : primer.intro}
                 </p>
                 {!hasVisitorDetails(visitor) && (
                   <button
@@ -399,7 +406,7 @@ export function AskApex() {
                   </button>
                 )}
                 <div className="space-y-2">
-                  {(priming ? DEFAULT_PRIMER.questions : primer.questions).map((s) => (
+                  {(priming ? (workspace ? WORKSPACE_PRIMER : DEFAULT_PRIMER).questions : primer.questions).map((s) => (
                     <button
                       key={s}
                       type="button"

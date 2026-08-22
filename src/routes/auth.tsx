@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { Lock, Mail, Loader2, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
+import { signInWithGoogle } from "@/lib/google-signin";
 import { PageHero, Section } from "@/components/site/Section";
 import { workspaceHomeFor, type AppRole } from "@/hooks/use-role";
 
@@ -102,9 +102,7 @@ function AuthPage() {
       const redirectTarget = next
         ? `${window.location.origin}${next}`
         : window.location.origin;
-      const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: redirectTarget,
-      });
+      const result = await signInWithGoogle(redirectTarget);
       if (result.error) {
         setError(result.error.message ?? "Google sign-in failed");
         setOauthLoading(false);

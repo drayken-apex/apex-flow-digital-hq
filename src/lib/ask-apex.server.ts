@@ -114,7 +114,7 @@ export function buildContextBriefing(ctx: AskApexContext): string {
         .map((i) => i.title)
         .join(", ");
       lines.push(
-        `Offering in focus: ${match.item.title} — part of ${match.area.name}. ${match.item.summary ?? ""}`.trim(),
+        `Offering in focus: ${match.item.title} — part of ${match.area.name}. ${match.item.body}`.trim(),
       );
       if (related) lines.push(`Neighbouring modules you can bridge to: ${related}.`);
     } else {

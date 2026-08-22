@@ -5736,6 +5736,7 @@ export type Database = {
       }
       project_org: { Args: { _project_id: string }; Returns: string }
       prospect_outcome_learning: { Args: never; Returns: Json }
+      prospect_outcome_learning_admin: { Args: never; Returns: Json }
       purge_demo_data: { Args: never; Returns: Json }
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }

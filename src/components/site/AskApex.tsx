@@ -31,6 +31,20 @@ const DEFAULT_PRIMER: AskApexPrimer = {
   nextSteps: [],
 };
 
+/** Starters for when Yui is riding along inside a workspace console. */
+const WORKSPACE_PRIMER: AskApexPrimer = {
+  intro:
+    "I'm on the bridge with you. I can read this console, explain what's moving, and tell you the next action worth taking.",
+  questions: [
+    "What needs my attention right now?",
+    "Summarise what's on this screen.",
+    "Which prospects are closest to saying yes?",
+    "What should I do next to bring in revenue?",
+  ],
+  nextSteps: [],
+};
+
+
 function newSessionId() {
   try {
     const existing = window.sessionStorage.getItem("apex.assistant.session");

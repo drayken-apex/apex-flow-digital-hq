@@ -42,10 +42,16 @@ export async function scanProspectDemandHandler({
   context: OwnerContext;
 }): Promise<DemandScanResult> {
   await assertOwner(context);
+  return scanProspectDemand(data);
+}
+
+/** Demand-signal detection core — shared by the owner console and the autopilot. */
+export async function scanProspectDemand(data: DemandScanInput): Promise<DemandScanResult> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) throw new Error("AI research is not configured on this project yet");
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
 
   let query = (supabaseAdmin.from("prospect_companies") as any)
     .select("id, name, website, industry, niche, location, company_size, fit_reason, call_notes")

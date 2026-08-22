@@ -89,6 +89,7 @@ import { Route as AuthenticatedAdminNotificationsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminPermissionsRouteImport } from './routes/_authenticated/admin/permissions'
 import { Route as AuthenticatedAdminPlatformSettingsRouteImport } from './routes/_authenticated/admin/platform-settings'
 import { Route as AuthenticatedAdminPricingRequestsRouteImport } from './routes/_authenticated/admin/pricing-requests'
+import { Route as AuthenticatedAdminProspectAutopilotRouteImport } from './routes/_authenticated/admin/prospect-autopilot'
 import { Route as AuthenticatedAdminProspectsRouteImport } from './routes/_authenticated/admin/prospects'
 import { Route as AuthenticatedAdminQuestionsRouteImport } from './routes/_authenticated/admin/questions'
 import { Route as AuthenticatedAdminRevenueRouteImport } from './routes/_authenticated/admin/revenue'
@@ -144,6 +145,7 @@ import { Route as ApiPublicEmailClickRouteImport } from './routes/api/public/ema
 import { Route as ApiPublicEmailOpenRouteImport } from './routes/api/public/email.open'
 import { Route as ApiPublicHooksDemandAlertsRouteImport } from './routes/api/public/hooks/demand-alerts'
 import { Route as ApiPublicHooksLeadFollowupRouteImport } from './routes/api/public/hooks/lead-followup'
+import { Route as ApiPublicHooksProspectAutopilotRouteImport } from './routes/api/public/hooks/prospect-autopilot'
 import { Route as ApiPublicHooksProspectSignalFollowupsRouteImport } from './routes/api/public/hooks/prospect-signal-followups'
 import { Route as LovableEmailQueueProcessRouteImport } from './routes/lovable/email/queue/process'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
@@ -576,6 +578,12 @@ const AuthenticatedAdminPricingRequestsRoute =
     path: '/pricing-requests',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminProspectAutopilotRoute =
+  AuthenticatedAdminProspectAutopilotRouteImport.update({
+    id: '/prospect-autopilot',
+    path: '/prospect-autopilot',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminProspectsRoute =
   AuthenticatedAdminProspectsRouteImport.update({
     id: '/prospects',
@@ -901,6 +909,12 @@ const ApiPublicHooksLeadFollowupRoute =
     path: '/api/public/hooks/lead-followup',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksProspectAutopilotRoute =
+  ApiPublicHooksProspectAutopilotRouteImport.update({
+    id: '/api/public/hooks/prospect-autopilot',
+    path: '/api/public/hooks/prospect-autopilot',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksProspectSignalFollowupsRoute =
   ApiPublicHooksProspectSignalFollowupsRouteImport.update({
     id: '/api/public/hooks/prospect-signal-followups',
@@ -1011,6 +1025,7 @@ export interface FileRoutesByFullPath {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
+  '/admin/prospect-autopilot': typeof AuthenticatedAdminProspectAutopilotRoute
   '/admin/prospects': typeof AuthenticatedAdminProspectsRoute
   '/admin/questions': typeof AuthenticatedAdminQuestionsRoute
   '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
@@ -1055,6 +1070,7 @@ export interface FileRoutesByFullPath {
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
   '/api/public/hooks/demand-alerts': typeof ApiPublicHooksDemandAlertsRoute
   '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
+  '/api/public/hooks/prospect-autopilot': typeof ApiPublicHooksProspectAutopilotRoute
   '/api/public/hooks/prospect-signal-followups': typeof ApiPublicHooksProspectSignalFollowupsRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1148,6 +1164,7 @@ export interface FileRoutesByTo {
   '/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
+  '/admin/prospect-autopilot': typeof AuthenticatedAdminProspectAutopilotRoute
   '/admin/prospects': typeof AuthenticatedAdminProspectsRoute
   '/admin/questions': typeof AuthenticatedAdminQuestionsRoute
   '/admin/revenue': typeof AuthenticatedAdminRevenueRoute
@@ -1192,6 +1209,7 @@ export interface FileRoutesByTo {
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
   '/api/public/hooks/demand-alerts': typeof ApiPublicHooksDemandAlertsRoute
   '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
+  '/api/public/hooks/prospect-autopilot': typeof ApiPublicHooksProspectAutopilotRoute
   '/api/public/hooks/prospect-signal-followups': typeof ApiPublicHooksProspectSignalFollowupsRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1291,6 +1309,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/permissions': typeof AuthenticatedAdminPermissionsRoute
   '/_authenticated/admin/platform-settings': typeof AuthenticatedAdminPlatformSettingsRoute
   '/_authenticated/admin/pricing-requests': typeof AuthenticatedAdminPricingRequestsRoute
+  '/_authenticated/admin/prospect-autopilot': typeof AuthenticatedAdminProspectAutopilotRoute
   '/_authenticated/admin/prospects': typeof AuthenticatedAdminProspectsRoute
   '/_authenticated/admin/questions': typeof AuthenticatedAdminQuestionsRoute
   '/_authenticated/admin/revenue': typeof AuthenticatedAdminRevenueRoute
@@ -1335,6 +1354,7 @@ export interface FileRoutesById {
   '/api/public/email/open': typeof ApiPublicEmailOpenRoute
   '/api/public/hooks/demand-alerts': typeof ApiPublicHooksDemandAlertsRoute
   '/api/public/hooks/lead-followup': typeof ApiPublicHooksLeadFollowupRoute
+  '/api/public/hooks/prospect-autopilot': typeof ApiPublicHooksProspectAutopilotRoute
   '/api/public/hooks/prospect-signal-followups': typeof ApiPublicHooksProspectSignalFollowupsRoute
   '/lovable/email/queue/process': typeof LovableEmailQueueProcessRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
@@ -1434,6 +1454,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
+    | '/admin/prospect-autopilot'
     | '/admin/prospects'
     | '/admin/questions'
     | '/admin/revenue'
@@ -1478,6 +1499,7 @@ export interface FileRouteTypes {
     | '/api/public/email/open'
     | '/api/public/hooks/demand-alerts'
     | '/api/public/hooks/lead-followup'
+    | '/api/public/hooks/prospect-autopilot'
     | '/api/public/hooks/prospect-signal-followups'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
@@ -1571,6 +1593,7 @@ export interface FileRouteTypes {
     | '/admin/permissions'
     | '/admin/platform-settings'
     | '/admin/pricing-requests'
+    | '/admin/prospect-autopilot'
     | '/admin/prospects'
     | '/admin/questions'
     | '/admin/revenue'
@@ -1615,6 +1638,7 @@ export interface FileRouteTypes {
     | '/api/public/email/open'
     | '/api/public/hooks/demand-alerts'
     | '/api/public/hooks/lead-followup'
+    | '/api/public/hooks/prospect-autopilot'
     | '/api/public/hooks/prospect-signal-followups'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
@@ -1713,6 +1737,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/permissions'
     | '/_authenticated/admin/platform-settings'
     | '/_authenticated/admin/pricing-requests'
+    | '/_authenticated/admin/prospect-autopilot'
     | '/_authenticated/admin/prospects'
     | '/_authenticated/admin/questions'
     | '/_authenticated/admin/revenue'
@@ -1757,6 +1782,7 @@ export interface FileRouteTypes {
     | '/api/public/email/open'
     | '/api/public/hooks/demand-alerts'
     | '/api/public/hooks/lead-followup'
+    | '/api/public/hooks/prospect-autopilot'
     | '/api/public/hooks/prospect-signal-followups'
     | '/lovable/email/queue/process'
     | '/lovable/email/transactional/preview'
@@ -1835,6 +1861,7 @@ export interface RootRouteChildren {
   ApiPublicEmailOpenRoute: typeof ApiPublicEmailOpenRoute
   ApiPublicHooksDemandAlertsRoute: typeof ApiPublicHooksDemandAlertsRoute
   ApiPublicHooksLeadFollowupRoute: typeof ApiPublicHooksLeadFollowupRoute
+  ApiPublicHooksProspectAutopilotRoute: typeof ApiPublicHooksProspectAutopilotRoute
   ApiPublicHooksProspectSignalFollowupsRoute: typeof ApiPublicHooksProspectSignalFollowupsRoute
   LovableEmailQueueProcessRoute: typeof LovableEmailQueueProcessRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
@@ -2403,6 +2430,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPricingRequestsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/prospect-autopilot': {
+      id: '/_authenticated/admin/prospect-autopilot'
+      path: '/prospect-autopilot'
+      fullPath: '/admin/prospect-autopilot'
+      preLoaderRoute: typeof AuthenticatedAdminProspectAutopilotRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/prospects': {
       id: '/_authenticated/admin/prospects'
       path: '/prospects'
@@ -2788,6 +2822,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksLeadFollowupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hooks/prospect-autopilot': {
+      id: '/api/public/hooks/prospect-autopilot'
+      path: '/api/public/hooks/prospect-autopilot'
+      fullPath: '/api/public/hooks/prospect-autopilot'
+      preLoaderRoute: typeof ApiPublicHooksProspectAutopilotRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/prospect-signal-followups': {
       id: '/api/public/hooks/prospect-signal-followups'
       path: '/api/public/hooks/prospect-signal-followups'
@@ -2861,6 +2902,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminPermissionsRoute: typeof AuthenticatedAdminPermissionsRoute
   AuthenticatedAdminPlatformSettingsRoute: typeof AuthenticatedAdminPlatformSettingsRoute
   AuthenticatedAdminPricingRequestsRoute: typeof AuthenticatedAdminPricingRequestsRoute
+  AuthenticatedAdminProspectAutopilotRoute: typeof AuthenticatedAdminProspectAutopilotRoute
   AuthenticatedAdminProspectsRoute: typeof AuthenticatedAdminProspectsRoute
   AuthenticatedAdminQuestionsRoute: typeof AuthenticatedAdminQuestionsRoute
   AuthenticatedAdminRevenueRoute: typeof AuthenticatedAdminRevenueRoute
@@ -2925,6 +2967,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminPlatformSettingsRoute,
     AuthenticatedAdminPricingRequestsRoute:
       AuthenticatedAdminPricingRequestsRoute,
+    AuthenticatedAdminProspectAutopilotRoute:
+      AuthenticatedAdminProspectAutopilotRoute,
     AuthenticatedAdminProspectsRoute: AuthenticatedAdminProspectsRoute,
     AuthenticatedAdminQuestionsRoute: AuthenticatedAdminQuestionsRoute,
     AuthenticatedAdminRevenueRoute: AuthenticatedAdminRevenueRoute,
@@ -3150,6 +3194,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicEmailOpenRoute: ApiPublicEmailOpenRoute,
   ApiPublicHooksDemandAlertsRoute: ApiPublicHooksDemandAlertsRoute,
   ApiPublicHooksLeadFollowupRoute: ApiPublicHooksLeadFollowupRoute,
+  ApiPublicHooksProspectAutopilotRoute: ApiPublicHooksProspectAutopilotRoute,
   ApiPublicHooksProspectSignalFollowupsRoute:
     ApiPublicHooksProspectSignalFollowupsRoute,
   LovableEmailQueueProcessRoute: LovableEmailQueueProcessRoute,

@@ -238,7 +238,13 @@ async function lookupMissingWebsites(rows: LookupRow[], supabaseAdmin: any) {
 export async function enrichProspectContactsHandler({ data, context }: { data: { prospectIds: string[]; limit: number }; context: OwnerContext }) {
   const { data: isOwner } = await context.supabase.rpc("is_platform_owner", { _user_id: context.userId });
   if (!isOwner) throw new Error("Forbidden");
+  return enrichProspectContacts(data);
+}
+
+/** Contact enrichment core — shared by the owner console and the autopilot. */
+export async function enrichProspectContacts(data: { prospectIds: string[]; limit: number }) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
   let query = (supabaseAdmin.from("prospect_companies") as any)
     .select("id, name, website, contact_email, phone, owner_email, owner_phone, location, address")
     .or("contact_email.is.null,phone.is.null")

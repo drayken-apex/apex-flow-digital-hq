@@ -1,12 +1,21 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock, Globe2 } from "lucide-react";
+import { Loader2, Search, Crown, Send, Plus, Trash2, Building2, MapPin, Crosshair, Check, X, Phone, ChevronDown, ChevronRight, PhoneCall, Clock, Globe2, ClipboardList, Radar } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { findProspectCompanies, sendOutreachCampaign } from "@/lib/admin-prospects.functions";
 import { enrichProspectContacts } from "@/lib/admin-prospect-enrichment.functions";
 import { PROSPECT_STATUSES, PROSPECT_STATUS_LABEL, shortDate } from "@/lib/owner-console";
 import { closeLikelihood, likelihoodTone } from "@/lib/prospect-likelihood";
+import { scanProspectDemand } from "@/lib/admin-prospect-demand.functions";
+import {
+  DEMAND_SERVICES,
+  DEMAND_SERVICE_LABEL,
+  DEMAND_SERVICE_SHORT,
+  DEMAND_STATUSES,
+  signalTone,
+  type DemandSignal,
+} from "@/lib/demand-signals";
 
 
 export const Route = createFileRoute("/_authenticated/admin/prospects")({
@@ -93,6 +102,7 @@ function ProspectsPage() {
   const research = useServerFn(findProspectCompanies);
   const sendCampaign = useServerFn(sendOutreachCampaign);
   const enrichContacts = useServerFn(enrichProspectContacts);
+  const scanDemand = useServerFn(scanProspectDemand);
 
   const [rows, setRows] = useState<Prospect[]>([]);
   const [loading, setLoading] = useState(true);
@@ -113,6 +123,9 @@ function ProspectsPage() {
   const [sweeping, setSweeping] = useState(false);
   const [sweepNote, setSweepNote] = useState("");
   const [enriching, setEnriching] = useState(false);
+  const [signals, setSignals] = useState<Record<string, DemandSignal[]>>({});
+  const [signalFilter, setSignalFilter] = useState("all");
+  const [scanning, setScanning] = useState(false);
 
   const [manual, setManual] = useState({ name: "", website: "", contact_email: "", location: "", niche: "" });
 
@@ -132,9 +145,82 @@ function ProspectsPage() {
     setLoading(false);
   }, []);
 
+  const loadSignals = useCallback(async () => {
+    const { data, error } = await (supabase.from("prospect_demand_signals") as any)
+      .select("id, prospect_id, service, summary, evidence, source_url, confidence, status, detected_at, source")
+      .order("detected_at", { ascending: false });
+    if (error) {
+      setMsg({ tone: "err", text: error.message });
+      return;
+    }
+    const grouped: Record<string, DemandSignal[]> = {};
+    for (const row of (data ?? []) as DemandSignal[]) {
+      (grouped[row.prospect_id] ??= []).push(row);
+    }
+    setSignals(grouped);
+  }, []);
+
   useEffect(() => {
     void refresh();
-  }, [refresh]);
+    void loadSignals();
+  }, [refresh, loadSignals]);
+
+  /** Asks the AI which of our services each company is shopping for right now. */
+  const runDemandScan = async () => {
+    setScanning(true);
+    setMsg(null);
+    try {
+      const ids = [...selected];
+      const result = await scanDemand({ data: { prospectIds: ids, limit: ids.length || 12 } });
+      await loadSignals();
+      setMsg({
+        tone: result.added > 0 ? "ok" : "err",
+        text:
+          result.added > 0
+            ? `Logged ${result.added} new request${result.added === 1 ? "" : "s"} across ${result.companies.length} ${result.companies.length === 1 ? "company" : "companies"}. Confirm before you pitch.`
+            : `Scanned ${result.scanned} ${result.scanned === 1 ? "company" : "companies"} — no new requests beyond what is already tracked.`,
+      });
+    } catch (e) {
+      setMsg({ tone: "err", text: e instanceof Error ? e.message : "Request scan failed" });
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const addSignal = async (prospectId: string, service: string) => {
+    const { data, error } = await (supabase.from("prospect_demand_signals") as any)
+      .insert({ prospect_id: prospectId, service, source: "manual", status: "open" })
+      .select("id, prospect_id, service, summary, evidence, source_url, confidence, status, detected_at, source")
+      .single();
+    if (error) {
+      setMsg({ tone: "err", text: error.message });
+      return;
+    }
+    setSignals((prev) => ({ ...prev, [prospectId]: [data as DemandSignal, ...(prev[prospectId] ?? [])] }));
+  };
+
+  const patchSignal = async (signal: DemandSignal, changes: Partial<DemandSignal>) => {
+    setSignals((prev) => ({
+      ...prev,
+      [signal.prospect_id]: (prev[signal.prospect_id] ?? []).map((s) =>
+        s.id === signal.id ? { ...s, ...changes } : s,
+      ),
+    }));
+    const { error } = await (supabase.from("prospect_demand_signals") as any).update(changes).eq("id", signal.id);
+    if (error) setMsg({ tone: "err", text: error.message });
+  };
+
+  const removeSignal = async (signal: DemandSignal) => {
+    const { error } = await (supabase.from("prospect_demand_signals") as any).delete().eq("id", signal.id);
+    if (error) {
+      setMsg({ tone: "err", text: error.message });
+      return;
+    }
+    setSignals((prev) => ({
+      ...prev,
+      [signal.prospect_id]: (prev[signal.prospect_id] ?? []).filter((s) => s.id !== signal.id),
+    }));
+  };
 
   const withDistance = useMemo(
     () =>
@@ -153,6 +239,14 @@ function ProspectsPage() {
     const list = withDistance.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (callFilter !== "all" && (r.call_status || "not_called") !== callFilter) return false;
+      if (signalFilter !== "all") {
+        const list = signals[r.id] ?? [];
+        const hit =
+          signalFilter === "any"
+            ? list.some((s) => s.status === "open" || s.status === "pitched")
+            : list.some((s) => s.service === signalFilter);
+        if (!hit) return false;
+      }
       if (nearOnly && origin) {
         if (r.distance == null || r.distance > radiusMiles) return false;
       }
@@ -168,7 +262,7 @@ function ProspectsPage() {
       list.sort((a, b) => b.odds.percent - a.odds.percent);
     }
     return list;
-  }, [withDistance, q, statusFilter, callFilter, nearOnly, origin, radiusMiles]);
+  }, [withDistance, q, statusFilter, callFilter, signalFilter, signals, nearOnly, origin, radiusMiles]);
 
   const missingContact = useMemo(
     () => rows.filter((r) => !r.phone && !r.contact_email).length,
@@ -524,6 +618,15 @@ function ProspectsPage() {
               {enriching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Globe2 className="h-3.5 w-3.5" />}
               Check company websites
             </button>
+            <button
+              type="button"
+              onClick={() => void runDemandScan()}
+              disabled={scanning || rows.length === 0}
+              className="inline-flex items-center gap-2 rounded-full border border-primary/40 px-4 py-1.5 text-xs text-primary disabled:opacity-50"
+            >
+              {scanning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Radar className="h-3.5 w-3.5" />}
+              {selected.size > 0 ? `Scan ${selected.size} for requests` : "Scan for open requests"}
+            </button>
           </div>
           {sweepNote && <p className="mt-2 text-xs text-primary">{sweepNote}</p>}
           <div className="mt-3 flex flex-wrap items-center gap-4">
@@ -612,6 +715,20 @@ function ProspectsPage() {
             </option>
           ))}
         </select>
+        <select
+          value={signalFilter}
+          onChange={(e) => setSignalFilter(e.target.value)}
+          className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-silver-bright focus:border-primary/40 focus:outline-none"
+          aria-label="Filter by what they are asking for"
+        >
+          <option value="all" className="bg-[#0d1016]">Any request state</option>
+          <option value="any" className="bg-[#0d1016]">Has an open request</option>
+          {DEMAND_SERVICES.map((sv) => (
+            <option key={sv.value} value={sv.value} className="bg-[#0d1016]">
+              Asking for: {sv.label}
+            </option>
+          ))}
+        </select>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-silver-dim" />
           <input
@@ -661,6 +778,7 @@ function ProspectsPage() {
                 <th className="px-4 py-3">Call</th>
                 <th className="px-4 py-3">Likely yes</th>
                 <th className="px-4 py-3">Fit</th>
+                <th className="px-4 py-3">Asking for</th>
 
                 <th className="px-4 py-3">Status</th>
                 <th className="px-4 py-3">Last contacted</th>
@@ -781,6 +899,33 @@ function ProspectsPage() {
                   <td className="px-4 py-3 text-silver-dim" title={r.fit_reason ?? undefined}>
                     {r.fit_score != null ? `${r.fit_score}%` : "—"}
                   </td>
+                  <td className="px-4 py-3">
+                    {(signals[r.id] ?? []).length === 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleExpanded(r.id)}
+                        className="text-xs text-silver-dim hover:text-primary"
+                      >
+                        None tracked
+                      </button>
+                    ) : (
+                      <div className="flex max-w-[220px] flex-wrap gap-1">
+                        {(signals[r.id] ?? []).slice(0, 4).map((sg) => (
+                          <span
+                            key={sg.id}
+                            className={`rounded-full border px-2 py-0.5 text-[11px] ${signalTone(sg.status)}`}
+                            title={`${DEMAND_SERVICE_LABEL[sg.service] ?? sg.service}${sg.summary ? ` — ${sg.summary}` : ""}`}
+                          >
+                            {DEMAND_SERVICE_SHORT[sg.service] ?? sg.service}
+                            {sg.confidence != null ? ` ${sg.confidence}%` : ""}
+                          </span>
+                        ))}
+                        {(signals[r.id] ?? []).length > 4 && (
+                          <span className="text-[11px] text-silver-dim">+{(signals[r.id] ?? []).length - 4}</span>
+                        )}
+                      </div>
+                    )}
+                  </td>
 
                   <td className="px-4 py-3">
                     <select
@@ -809,7 +954,7 @@ function ProspectsPage() {
                 </tr>
                 {expanded.has(r.id) && (
                   <tr className="border-b border-white/[0.04] bg-white/[0.015]">
-                    <td colSpan={11} className="px-6 py-4">
+                    <td colSpan={12} className="px-6 py-4">
                       <div className="grid gap-4 md:grid-cols-3">
                         <div className="space-y-2">
                           <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Where they are</div>
@@ -896,6 +1041,118 @@ function ProspectsPage() {
                             aria-label={`Call notes for ${r.name}`}
                           />
                         </div>
+                      </div>
+
+                      <div className="mt-5 rounded-xl border border-white/[0.07] bg-white/[0.015] p-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-silver-dim">
+                            <ClipboardList className="h-3.5 w-3.5 text-primary" /> What they're asking for
+                          </div>
+                          <select
+                            value=""
+                            onChange={(e) => {
+                              if (e.target.value) void addSignal(r.id, e.target.value);
+                            }}
+                            aria-label={`Add a request for ${r.name}`}
+                            className="rounded-full border border-primary/40 bg-white/[0.03] px-3 py-1.5 text-xs text-primary focus:outline-none"
+                          >
+                            <option value="" className="bg-[#0d1016]">+ Add a request they made</option>
+                            {DEMAND_SERVICES.map((sv) => (
+                              <option key={sv.value} value={sv.value} className="bg-[#0d1016]">
+                                {sv.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        {(signals[r.id] ?? []).length === 0 ? (
+                          <p className="mt-2 text-xs text-silver-dim">
+                            Nothing tracked yet. Log what they're shopping for — a phone or website update, CRM,
+                            scheduling, emailing — or run “Scan for open requests” to have Apex suggest them.
+                          </p>
+                        ) : (
+                          <ul className="mt-3 space-y-2">
+                            {(signals[r.id] ?? []).map((sg) => (
+                              <li key={sg.id} className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className={`rounded-full border px-2 py-0.5 text-[11px] ${signalTone(sg.status)}`}>
+                                    {DEMAND_SERVICE_LABEL[sg.service] ?? sg.service}
+                                  </span>
+                                  <select
+                                    value={sg.status}
+                                    onChange={(e) => void patchSignal(sg, { status: e.target.value })}
+                                    aria-label={`State of this request for ${r.name}`}
+                                    className="rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 text-[11px] text-silver-bright focus:border-primary/40 focus:outline-none"
+                                  >
+                                    {DEMAND_STATUSES.map((st) => (
+                                      <option key={st.value} value={st.value} className="bg-[#0d1016]">
+                                        {st.label}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <span className="text-[11px] text-silver-dim">
+                                    {sg.confidence != null ? `${sg.confidence}% confidence · ` : ""}
+                                    {sg.source === "ai_scan" ? "AI scan" : "Logged by you"} · {shortDate(sg.detected_at)}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => void removeSignal(sg)}
+                                    aria-label="Remove this request"
+                                    className="ml-auto rounded-full p-1.5 text-silver-dim hover:text-red-300"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                                <input
+                                  value={sg.summary ?? ""}
+                                  onChange={(e) =>
+                                    setSignals((prev) => ({
+                                      ...prev,
+                                      [r.id]: (prev[r.id] ?? []).map((x) =>
+                                        x.id === sg.id ? { ...x, summary: e.target.value } : x,
+                                      ),
+                                    }))
+                                  }
+                                  onBlur={(e) => void patchSignal(sg, { summary: e.target.value || null })}
+                                  placeholder="What exactly are they asking for?"
+                                  aria-label="Request summary"
+                                  className={`mt-2 w-full ${inputClass}`}
+                                />
+                                <div className="mt-2 grid gap-2 md:grid-cols-2">
+                                  <input
+                                    value={sg.source_url ?? ""}
+                                    onChange={(e) =>
+                                      setSignals((prev) => ({
+                                        ...prev,
+                                        [r.id]: (prev[r.id] ?? []).map((x) =>
+                                          x.id === sg.id ? { ...x, source_url: e.target.value } : x,
+                                        ),
+                                      }))
+                                    }
+                                    onBlur={(e) => void patchSignal(sg, { source_url: e.target.value || null })}
+                                    placeholder="Where you saw it (post, listing, referral thread)"
+                                    aria-label="Where the request was seen"
+                                    className={`w-full ${inputClass}`}
+                                  />
+                                  <input
+                                    value={sg.evidence ?? ""}
+                                    onChange={(e) =>
+                                      setSignals((prev) => ({
+                                        ...prev,
+                                        [r.id]: (prev[r.id] ?? []).map((x) =>
+                                          x.id === sg.id ? { ...x, evidence: e.target.value } : x,
+                                        ),
+                                      }))
+                                    }
+                                    onBlur={(e) => void patchSignal(sg, { evidence: e.target.value || null })}
+                                    placeholder="Why we believe they're looking"
+                                    aria-label="Evidence for the request"
+                                    className={`w-full ${inputClass}`}
+                                  />
+                                </div>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
                       </div>
                     </td>
                   </tr>

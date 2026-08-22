@@ -8,6 +8,8 @@
 // skipped, and a daily cap limits total sending.
 
 import { DEMAND_SERVICES } from "@/lib/demand-signals";
+import { buildLearningReport, type LearningReport } from "@/lib/prospect-learning.server";
+import { segmentAdjustment } from "@/lib/prospect-outcomes";
 
 const JOB_NAME = "prospect_autopilot";
 const LEASE_SECONDS = 900;
@@ -52,6 +54,7 @@ async function personalize(args: {
   summary: string | null;
   fitReason: string | null;
   fallback: string;
+  learningBrief?: string | null;
 }): Promise<string> {
   const apiKey = process.env["LOVABLE_API_KEY"];
   if (!apiKey) return args.fallback;
@@ -75,6 +78,9 @@ async function personalize(args: {
               `What they appear to be shopping for: ${args.service}`,
               args.summary ? `Detail: ${args.summary}` : "",
               args.fitReason ? `Why they fit us: ${args.fitReason}` : "",
+              args.learningBrief
+                ? `\nWhat our own labeled outreach results show — lean into the shapes that earned replies and avoid the ones that were ignored:\n${args.learningBrief}`
+                : "",
               "",
               "Write the email body. Open by naming what they seem to be working on, say in one line how Apex handles it, and ask for a 15 minute call this week.",
             ]
@@ -194,17 +200,25 @@ export async function runProspectAutopilot(options?: {
         const minConfidence = Number(s["min_confidence"] ?? 60);
         const minFit = Number(s["min_fit_score"] ?? 0);
 
+        // What past labeled outcomes say about which segments actually answer.
+        let learning: LearningReport | null = null;
+        try {
+          learning = await buildLearningReport();
+        } catch {
+          learning = null;
+        }
+
         const { data: signals } = await admin
           .from("prospect_demand_signals")
           .select(
-            "id, prospect_id, service, summary, confidence, status, prospect_companies(id, name, contact_email, contact_name, owner_name, fit_score, fit_reason, last_contacted_at)",
+            "id, prospect_id, service, summary, confidence, status, prospect_companies(id, name, niche, industry, contact_email, contact_name, owner_name, fit_score, fit_reason, last_contacted_at, outcome)",
           )
           .eq("status", "open")
           .gte("confidence", minConfidence)
           .order("confidence", { ascending: false })
           .limit(120);
 
-        const candidates: Array<Record<string, any>> = [];
+        const eligible: Array<{ row: Record<string, any>; rank: number }> = [];
         const usedProspects = new Set<string>();
         for (const row of (signals ?? []) as Array<Record<string, any>>) {
           const company = row["prospect_companies"];
@@ -215,11 +229,28 @@ export async function runProspectAutopilot(options?: {
             continue;
           }
           if (company["last_contacted_at"]) continue;
+          // Never re-approach an address that bounced or opted out.
+          if (["bounced", "unsubscribed", "declined"].includes(String(company["outcome"] ?? ""))) {
+            result.skipped += 1;
+            continue;
+          }
           if (minFit > 0 && Number(company["fit_score"] ?? 0) < minFit) continue;
           usedProspects.add(String(row["prospect_id"]));
-          candidates.push(row);
-          if (candidates.length >= perRun) break;
+
+          // Rank by confidence, fit, and how this segment has answered before.
+          const nudge = learning
+            ? segmentAdjustment(learning, {
+                niche: company["niche"] ?? null,
+                industry: company["industry"] ?? null,
+                services: [String(row["service"] ?? "")],
+              }).points
+            : 0;
+          const rank = Number(row["confidence"] ?? 0) + Number(company["fit_score"] ?? 0) / 4 + nudge * 2;
+          eligible.push({ row, rank });
         }
+
+        eligible.sort((a, b) => b.rank - a.rank);
+        const candidates: Array<Record<string, any>> = eligible.slice(0, perRun).map((e) => e.row);
 
         if (candidates.length) {
           const emails = candidates.map((c) => String(c["prospect_companies"]["contact_email"]).toLowerCase());
@@ -260,6 +291,7 @@ export async function runProspectAutopilot(options?: {
                   summary: c["summary"] ?? null,
                   fitReason: company["fit_reason"] ?? null,
                   fallback,
+                  learningBrief: learning?.brief || null,
                 })
               : fallback;
 

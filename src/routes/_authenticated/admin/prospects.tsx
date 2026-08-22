@@ -18,6 +18,16 @@ import {
   type DemandSignal,
 } from "@/lib/demand-signals";
 import { buildDemandExportRows, downloadDemandCsv, printDemandReport } from "@/lib/demand-export";
+import { OutcomeLearningPanel } from "@/components/admin/OutcomeLearningPanel";
+import { getProspectLearning } from "@/lib/admin-prospect-learning.functions";
+import {
+  EMPTY_LEARNING,
+  OUTCOME_OPTIONS,
+  OUTCOME_LABEL,
+  outcomeTone,
+  segmentAdjustment,
+  type OutcomeLearning,
+} from "@/lib/prospect-outcomes";
 
 
 export const Route = createFileRoute("/_authenticated/admin/prospects")({
@@ -68,6 +78,9 @@ type Prospect = {
   call_status: string;
   called_at: string | null;
   call_notes: string | null;
+  outcome: string | null;
+  outcome_at: string | null;
+  outcome_notes: string | null;
 };
 
 const CALL_OPTIONS = [
@@ -105,6 +118,7 @@ function ProspectsPage() {
   const sendCampaign = useServerFn(sendOutreachCampaign);
   const enrichContacts = useServerFn(enrichProspectContacts);
   const scanDemand = useServerFn(scanProspectDemand);
+  const loadLearningFn = useServerFn(getProspectLearning);
 
   const [rows, setRows] = useState<Prospect[]>([]);
   const [loading, setLoading] = useState(true);
@@ -128,6 +142,9 @@ function ProspectsPage() {
   const [signals, setSignals] = useState<Record<string, DemandSignal[]>>({});
   const [signalFilter, setSignalFilter] = useState("all");
   const [scanning, setScanning] = useState(false);
+  const [learning, setLearning] = useState<OutcomeLearning>(EMPTY_LEARNING);
+  const [learningBusy, setLearningBusy] = useState(false);
+  const [outcomeFilter, setOutcomeFilter] = useState("all");
 
   const [manual, setManual] = useState({ name: "", website: "", contact_email: "", location: "", niche: "" });
 
@@ -138,7 +155,7 @@ function ProspectsPage() {
     setLoading(true);
     const { data, error } = await (supabase.from("prospect_companies") as any)
       .select(
-        "id, name, website, industry, niche, location, company_size, contact_name, contact_email, fit_score, fit_reason, status, source, last_contacted_at, latitude, longitude, distance_miles, phone, address, owner_name, owner_title, owner_email, owner_phone, managers, call_status, called_at, call_notes",
+        "id, name, website, industry, niche, location, company_size, contact_name, contact_email, fit_score, fit_reason, status, source, last_contacted_at, latitude, longitude, distance_miles, phone, address, owner_name, owner_title, owner_email, owner_phone, managers, call_status, called_at, call_notes, outcome, outcome_at, outcome_notes",
       )
       .order("fit_score", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
@@ -224,6 +241,48 @@ function ProspectsPage() {
     }));
   };
 
+  const loadLearning = useCallback(async () => {
+    setLearningBusy(true);
+    try {
+      const report = await loadLearningFn({});
+      setLearning(report as OutcomeLearning);
+    } catch {
+      /* learning is a helper, never block the page on it */
+    } finally {
+      setLearningBusy(false);
+    }
+  }, [loadLearningFn]);
+
+  useEffect(() => {
+    void loadLearning();
+  }, [loadLearning]);
+
+  /** Records what actually happened after outreach and re-learns from it. */
+  const labelOutcome = async (id: string, value: string) => {
+    const current = rows.find((r) => r.id === id)?.outcome ?? null;
+    if (current === value) {
+      setRows((prev) => prev.map((r) => (r.id === id ? { ...r, outcome: null, outcome_at: null } : r)));
+      await (supabase.from("prospect_outcomes") as any).delete().eq("prospect_id", id).eq("outcome", value);
+      await (supabase.from("prospect_companies") as any).update({ outcome: null, outcome_at: null }).eq("id", id);
+      void loadLearning();
+      return;
+    }
+    setRows((prev) =>
+      prev.map((r) => (r.id === id ? { ...r, outcome: value, outcome_at: new Date().toISOString() } : r)),
+    );
+    const { error } = await (supabase.from("prospect_outcomes") as any).insert({
+      prospect_id: id,
+      outcome: value,
+      channel: "email",
+    });
+    if (error) {
+      setMsg({ tone: "err", text: error.message });
+      return;
+    }
+    setMsg({ tone: "ok", text: `Logged "${OUTCOME_LABEL[value] ?? value}" — selection and wording will learn from it.` });
+    void loadLearning();
+  };
+
   const withDistance = useMemo(
     () =>
       rows.map((r) => {
@@ -231,9 +290,23 @@ function ProspectsPage() {
           origin && r.latitude != null && r.longitude != null
             ? milesBetween(origin.lat, origin.lng, r.latitude, r.longitude)
             : r.distance_miles;
-        return { ...r, distance, odds: closeLikelihood({ ...r, distance }) };
+        const nudge = segmentAdjustment(learning, {
+          niche: r.niche,
+          industry: r.industry,
+          services: (signals[r.id] ?? []).map((s) => s.service),
+        });
+        return {
+          ...r,
+          distance,
+          odds: closeLikelihood({
+            ...r,
+            distance,
+            learningPoints: nudge.points,
+            learningReasons: nudge.reasons,
+          }),
+        };
       }),
-    [rows, origin],
+    [rows, origin, learning, signals],
   );
 
   const filtered = useMemo(() => {
@@ -241,6 +314,9 @@ function ProspectsPage() {
     const list = withDistance.filter((r) => {
       if (statusFilter !== "all" && r.status !== statusFilter) return false;
       if (callFilter !== "all" && (r.call_status || "not_called") !== callFilter) return false;
+      if (outcomeFilter !== "all") {
+        if (outcomeFilter === "unlabeled" ? !!r.outcome : r.outcome !== outcomeFilter) return false;
+      }
       if (signalFilter !== "all") {
         const list = signals[r.id] ?? [];
         const hit =
@@ -264,7 +340,7 @@ function ProspectsPage() {
       list.sort((a, b) => b.odds.percent - a.odds.percent);
     }
     return list;
-  }, [withDistance, q, statusFilter, callFilter, signalFilter, signals, nearOnly, origin, radiusMiles]);
+  }, [withDistance, q, statusFilter, callFilter, outcomeFilter, signalFilter, signals, nearOnly, origin, radiusMiles]);
 
   // Export scope: selected companies when any are checked, else the current filtered view.
   const exportRows = useMemo(() => {
@@ -790,6 +866,20 @@ function ProspectsPage() {
           ))}
         </select>
         <select
+          value={outcomeFilter}
+          onChange={(e) => setOutcomeFilter(e.target.value)}
+          className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-silver-bright focus:border-primary/40 focus:outline-none"
+          aria-label="Filter by labeled outreach outcome"
+        >
+          <option value="all" className="bg-[#0d1016]">Any outcome</option>
+          <option value="unlabeled" className="bg-[#0d1016]">Not labeled yet</option>
+          {OUTCOME_OPTIONS.map((o) => (
+            <option key={o.value} value={o.value} className="bg-[#0d1016]">
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <select
           value={signalFilter}
           onChange={(e) => setSignalFilter(e.target.value)}
           className="rounded-full border border-white/10 bg-white/[0.03] px-4 py-2 text-sm text-silver-bright focus:border-primary/40 focus:outline-none"
@@ -839,6 +929,8 @@ function ProspectsPage() {
         onError={(text) => setMsg({ tone: "err", text })}
       />
 
+      <OutcomeLearningPanel learning={learning} onRefresh={() => void loadLearning()} refreshing={learningBusy} />
+
       <div className="rounded-2xl surface-card">
         {loading ? (
           <div className="flex items-center gap-2 p-8 text-sm text-silver-dim">
@@ -859,6 +951,7 @@ function ProspectsPage() {
                 <th className="px-4 py-3">Phone</th>
                 <th className="px-4 py-3">Distance</th>
                 <th className="px-4 py-3">Call</th>
+                <th className="px-4 py-3">Outcome</th>
                 <th className="px-4 py-3">Likely yes</th>
                 <th className="px-4 py-3">Fit</th>
                 <th className="px-4 py-3">Asking for</th>
@@ -972,6 +1065,34 @@ function ProspectsPage() {
                     {r.called_at && <div className="mt-1 text-[11px] text-silver-dim">{shortDate(r.called_at)}</div>}
                   </td>
                   <td className="px-4 py-3">
+                    <div className="flex max-w-[190px] flex-wrap gap-1">
+                      {OUTCOME_OPTIONS.map((o) => {
+                        const active = r.outcome === o.value;
+                        return (
+                          <button
+                            key={o.value}
+                            type="button"
+                            onClick={() => void labelOutcome(r.id, o.value)}
+                            title={`${o.label} — ${o.help}${active ? " (tap to clear)" : ""}`}
+                            aria-label={`Label ${o.label} for ${r.name}`}
+                            aria-pressed={active}
+                            className={`rounded-full border px-2 py-0.5 text-[11px] transition-colors ${
+                              active ? o.tone : "border-white/10 text-silver-dim hover:border-primary/30 hover:text-primary"
+                            }`}
+                          >
+                            {o.short}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {r.outcome && (
+                      <div className={`mt-1 inline-flex rounded-full border px-2 py-0.5 text-[11px] ${outcomeTone(r.outcome)}`}>
+                        {OUTCOME_LABEL[r.outcome] ?? r.outcome}
+                        {r.outcome_at ? ` · ${shortDate(r.outcome_at)}` : ""}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${likelihoodTone(r.odds.percent)}`}
                       title={`Estimated chance they say yes.\n${r.odds.reasons.join("\n")}`}
@@ -1037,7 +1158,7 @@ function ProspectsPage() {
                 </tr>
                 {expanded.has(r.id) && (
                   <tr className="border-b border-white/[0.04] bg-white/[0.015]">
-                    <td colSpan={12} className="px-6 py-4">
+                    <td colSpan={13} className="px-6 py-4">
                       <div className="grid gap-4 md:grid-cols-3">
                         <div className="space-y-2">
                           <div className="text-xs uppercase tracking-[0.14em] text-silver-dim">Where they are</div>

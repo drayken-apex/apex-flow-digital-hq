@@ -16,6 +16,11 @@ export type LikelihoodInput = {
   status?: string | null;
   call_status?: string | null;
   company_size?: string | null;
+  /** Labeled result of past outreach: replied, bounced, ignored, and so on. */
+  outcome?: string | null;
+  /** Points from how this prospect's segments have historically responded. */
+  learningPoints?: number | null;
+  learningReasons?: string[] | null;
 };
 
 export type Likelihood = {
@@ -36,6 +41,21 @@ export function closeLikelihood(r: LikelihoodInput): Likelihood {
   }
   if (call === "declined") {
     return { percent: 5, label: "Long shot", reasons: ["They declined on the call"] };
+  }
+
+  // A labeled outcome from real outreach is the strongest evidence we have.
+  if (r.outcome === "won") {
+    return { percent: 97, label: "Strong", reasons: ["Already won from outreach"] };
+  }
+  if (r.outcome === "meeting") {
+    return { percent: 88, label: "Strong", reasons: ["Meeting booked from outreach"] };
+  }
+  if (r.outcome === "unsubscribed" || r.outcome === "declined") {
+    return {
+      percent: 3,
+      label: "Long shot",
+      reasons: [r.outcome === "unsubscribed" ? "They asked to be removed" : "They said no to outreach"],
+    };
   }
 
   let score = r.fit_score != null ? r.fit_score : 50;
@@ -113,6 +133,26 @@ export function closeLikelihood(r: LikelihoodInput): Likelihood {
   } else if (call === "no_answer") {
     score -= 4;
     reasons.push("No answer so far (−4)");
+  }
+
+  if (r.outcome === "interested") {
+    score += 22;
+    reasons.push("Replied and asked for more (+22)");
+  } else if (r.outcome === "replied") {
+    score += 14;
+    reasons.push("Replied to outreach (+14)");
+  } else if (r.outcome === "ignored") {
+    score -= 12;
+    reasons.push("Outreach went unanswered (−12)");
+  } else if (r.outcome === "bounced") {
+    score -= 16;
+    reasons.push("Email bounced — address needs fixing (−16)");
+  }
+
+  // What your own labeled outcomes say about companies like this one.
+  if (r.learningPoints) {
+    score += r.learningPoints;
+    for (const line of r.learningReasons ?? []) reasons.push(line);
   }
 
   const percent = Math.round(clamp(score, 3, 97));

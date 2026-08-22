@@ -370,6 +370,23 @@ function ApexAiPage() {
                 <Loader2 className="h-4 w-4 animate-spin" /> Thinking…
               </p>
             )}
+            {!busy && !!lastFollowUps.length && (
+              <div className="space-y-2">
+                <p className="text-[10px] uppercase tracking-[0.18em] text-silver-dim">Ask next</p>
+                <div className="flex flex-wrap gap-2">
+                  {lastFollowUps.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={() => void send(q)}
+                      className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-left text-xs text-silver-bright transition hover:border-primary/40 hover:text-primary"
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <div ref={endRef} />
           </div>
 

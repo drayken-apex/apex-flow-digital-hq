@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
-  ASSISTANT_MODEL,
-  BUILDER_MODEL,
+  resolveModel,
+  type BuilderTier,
   builderBriefing,
   callChat,
   contextBriefing,
@@ -65,12 +65,20 @@ export const apexAiChat = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context as { supabase: any; userId: string };
 
+    // Authorization decides the model, not the client. Unauthorized accounts are
+    // quietly served the standard assistant instead of the coding-capable model.
     let canBuild = false;
+    let tier: BuilderTier = null;
     if (data.mode === "builder") {
-      const { data: allowed } = await supabase.rpc("can_i_build");
+      const [{ data: allowed }, { data: row }] = await Promise.all([
+        supabase.rpc("can_i_build"),
+        supabase.from("ai_builder_access").select("tier, enabled").eq("user_id", userId).maybeSingle(),
+      ]);
       canBuild = !!allowed;
-      if (!canBuild) throw new Error("Builder mode is not enabled on your account.");
+      tier = canBuild ? ((row?.tier as BuilderTier) ?? "standard") : null;
     }
+    const resolved = resolveModel(data.mode, { canBuild, tier });
+    const effectiveMode = resolved.mode;
 
     // Resolve (or open) the thread this message belongs to.
     let conversationId = data.conversationId;
@@ -87,7 +95,7 @@ export const apexAiChat = createServerFn({ method: "POST" })
         .from("ai_conversations")
         .insert({
           user_id: userId,
-          mode: data.mode,
+          mode: effectiveMode,
           title: data.question.replace(/\s+/g, " ").slice(0, 70),
           page_path: data.pagePath,
         })
@@ -128,19 +136,22 @@ export const apexAiChat = createServerFn({ method: "POST" })
     });
 
     const system =
-      data.mode === "builder"
+      effectiveMode === "builder"
         ? [
             builderBriefing(),
             member.displayName ? `You are working with ${member.displayName} (${member.role}).` : "",
+            tier === "unrestricted"
+              ? "This account is unrestricted: go as deep as needed, including multi-file refactors and migrations."
+              : "",
           ]
             .filter(Boolean)
             .join("\n")
         : memberBriefing(member);
 
-    const answer = await callChat(data.mode === "builder" ? BUILDER_MODEL : ASSISTANT_MODEL, [
+    const answer = await callChat(resolved.model, [
       { role: "system", content: system },
       ...(memory ? [{ role: "system", content: memory }] : []),
-      ...(page && data.mode === "assistant" ? [{ role: "system", content: page }] : []),
+      ...(page && effectiveMode === "assistant" ? [{ role: "system", content: page }] : []),
       ...history,
       { role: "user", content: data.question },
     ]);
@@ -157,21 +168,28 @@ export const apexAiChat = createServerFn({ method: "POST" })
       .from("ai_conversations")
       .update({
         last_message_at: new Date().toISOString(),
-        mode: data.mode,
+        mode: effectiveMode,
         ...(note.title ? { title: note.title } : {}),
         ...(note.summary ? { summary: note.summary } : {}),
       })
       .eq("id", conversationId);
 
-    return { conversationId, answer, title: note.title, mode: data.mode };
+    return {
+      conversationId,
+      answer,
+      title: note.title,
+      mode: effectiveMode,
+      tier,
+      downgraded: resolved.downgraded,
+    };
   });
 
 /** Thread list for the signed-in person, plus whether builder mode is unlocked. */
 export const listApexConversations = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase } = context as { supabase: any };
-    const [{ data: rows }, { data: allowed }] = await Promise.all([
+    const { supabase, userId } = context as { supabase: any; userId: string };
+    const [{ data: rows }, { data: allowed }, { data: access }] = await Promise.all([
       supabase
         .from("ai_conversations")
         .select("id, mode, title, summary, page_path, last_message_at, created_at")
@@ -179,8 +197,14 @@ export const listApexConversations = createServerFn({ method: "POST" })
         .order("last_message_at", { ascending: false })
         .limit(50),
       supabase.rpc("can_i_build"),
+      supabase.from("ai_builder_access").select("tier").eq("user_id", userId).maybeSingle(),
     ]);
-    return { conversations: (rows ?? []) as any[], canBuild: !!allowed };
+    const canBuild = !!allowed;
+    return {
+      conversations: (rows ?? []) as any[],
+      canBuild,
+      tier: (canBuild ? ((access?.tier as BuilderTier) ?? "standard") : null) as BuilderTier,
+    };
   });
 
 /** Full transcript of one remembered thread. */

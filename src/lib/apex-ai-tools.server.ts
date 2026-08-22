@@ -441,7 +441,127 @@ export const APEX_AI_TOOLS: ToolSpec[] = [
       return data;
     },
   },
+
+  // ---- Memory tools. Apex AI owns its own long-term memory, so these are
+  // always available: they only ever touch the signed-in person's own rows.
+  {
+    name: "remember",
+    description:
+      "Commit something to your permanent memory so you still know it in future conversations. Use for stable facts, preferences, decisions, people, projects, risks, and standing instructions ('always ...'). Do not store things you can look up live.",
+    parameters: {
+      type: "object",
+      properties: {
+        kind: {
+          type: "string",
+          enum: ["fact", "preference", "decision", "instruction", "person", "project", "risk"],
+        },
+        subject: { type: "string", description: "Short label, max 8 words." },
+        content: { type: "string", description: "The detail worth keeping, max 40 words." },
+        importance: { type: "number", description: "1-100." },
+        pinned: { type: "boolean", description: "True only for standing instructions." },
+      },
+      required: ["subject", "content"],
+      additionalProperties: false,
+    },
+    run: async (a, { supabase, userId }) => {
+      const subject = str(a["subject"], 120);
+      const content = str(a["content"], 500);
+      if (!subject || !content) throw new Error("A memory needs a subject and content.");
+      const { data, error } = await supabase
+        .from("ai_memory")
+        .insert({
+          user_id: userId,
+          kind: str(a["kind"], 40) ?? "fact",
+          subject,
+          content,
+          importance: Math.min(Math.max(num(a["importance"]) ?? 60, 1), 100),
+          pinned: a["pinned"] === true,
+          source: "assistant",
+        })
+        .select("id, kind, subject, content, pinned")
+        .single();
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  },
+  {
+    name: "recall_memory",
+    description:
+      "Search your permanent memory by keyword. Use when the person refers to something from an earlier conversation and it is not already in your briefing.",
+    parameters: {
+      type: "object",
+      properties: { query: { type: "string" }, limit: { type: "number" } },
+      additionalProperties: false,
+    },
+    run: async (a, { supabase, userId }) => {
+      const q = str(a["query"], 120);
+      let builder = supabase
+        .from("ai_memory")
+        .select("id, kind, subject, content, importance, pinned, updated_at")
+        .eq("user_id", userId);
+      if (q) builder = builder.or(`subject.ilike.%${q}%,content.ilike.%${q}%`);
+      return rows(
+        await builder
+          .order("pinned", { ascending: false })
+          .order("importance", { ascending: false })
+          .limit(limit(a["limit"], 15)),
+      );
+    },
+  },
+  {
+    name: "update_memory",
+    description:
+      "Correct or replace something in your permanent memory when the person tells you it changed. Look up the id with recall_memory first.",
+    parameters: {
+      type: "object",
+      properties: {
+        id: { type: "string" },
+        content: { type: "string" },
+        importance: { type: "number" },
+        pinned: { type: "boolean" },
+      },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    run: async (a, { supabase, userId }) => {
+      const id = str(a["id"], 60);
+      if (!id) throw new Error("Which memory?");
+      const patch: Record<string, unknown> = {};
+      const content = str(a["content"], 500);
+      if (content) patch["content"] = content;
+      if (num(a["importance"]) !== null) patch["importance"] = Math.min(Math.max(num(a["importance"])!, 1), 100);
+      if (typeof a["pinned"] === "boolean") patch["pinned"] = a["pinned"];
+      if (!Object.keys(patch).length) throw new Error("Nothing to change.");
+      const { data, error } = await supabase
+        .from("ai_memory")
+        .update(patch)
+        .eq("id", id)
+        .eq("user_id", userId)
+        .select("id, subject, content, pinned")
+        .single();
+      if (error) throw new Error(error.message);
+      return data;
+    },
+  },
+  {
+    name: "forget_memory",
+    description: "Delete something from your permanent memory, when asked to forget it or when it is proven wrong.",
+    parameters: {
+      type: "object",
+      properties: { id: { type: "string" } },
+      required: ["id"],
+      additionalProperties: false,
+    },
+    run: async (a, { supabase, userId }) => {
+      const id = str(a["id"], 60);
+      if (!id) throw new Error("Which memory?");
+      const { error } = await supabase.from("ai_memory").delete().eq("id", id).eq("user_id", userId);
+      if (error) throw new Error(error.message);
+      return { forgotten: id };
+    },
+  },
 ];
+
 
 const TOOLS_BY_NAME = new Map(APEX_AI_TOOLS.map((t) => [t.name, t]));
 

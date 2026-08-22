@@ -71,6 +71,7 @@ import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAccountsRouteImport } from './routes/_authenticated/admin/accounts'
 import { Route as AuthenticatedAdminAiAccessRouteImport } from './routes/_authenticated/admin/ai-access'
+import { Route as AuthenticatedAdminAiCoreRouteImport } from './routes/_authenticated/admin/ai-core'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin/audit-logs'
 import { Route as AuthenticatedAdminAutomationRunsRouteImport } from './routes/_authenticated/admin/automation-runs'
 import { Route as AuthenticatedAdminCaseStudiesRouteImport } from './routes/_authenticated/admin/case-studies'
@@ -468,6 +469,12 @@ const AuthenticatedAdminAiAccessRoute =
   AuthenticatedAdminAiAccessRouteImport.update({
     id: '/ai-access',
     path: '/ai-access',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAiCoreRoute =
+  AuthenticatedAdminAiCoreRouteImport.update({
+    id: '/ai-core',
+    path: '/ai-core',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminAuditLogsRoute =
@@ -1007,6 +1014,7 @@ export interface FileRoutesByFullPath {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/accounts': typeof AuthenticatedAdminAccountsRoute
   '/admin/ai-access': typeof AuthenticatedAdminAiAccessRoute
+  '/admin/ai-core': typeof AuthenticatedAdminAiCoreRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -1146,6 +1154,7 @@ export interface FileRoutesByTo {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/accounts': typeof AuthenticatedAdminAccountsRoute
   '/admin/ai-access': typeof AuthenticatedAdminAiAccessRoute
+  '/admin/ai-core': typeof AuthenticatedAdminAiCoreRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -1291,6 +1300,7 @@ export interface FileRoutesById {
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/accounts': typeof AuthenticatedAdminAccountsRoute
   '/_authenticated/admin/ai-access': typeof AuthenticatedAdminAiAccessRoute
+  '/_authenticated/admin/ai-core': typeof AuthenticatedAdminAiCoreRoute
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/automation-runs': typeof AuthenticatedAdminAutomationRunsRoute
   '/_authenticated/admin/case-studies': typeof AuthenticatedAdminCaseStudiesRoute
@@ -1436,6 +1446,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/admin/accounts'
     | '/admin/ai-access'
+    | '/admin/ai-core'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
@@ -1575,6 +1586,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/admin/accounts'
     | '/admin/ai-access'
+    | '/admin/ai-core'
     | '/admin/audit-logs'
     | '/admin/automation-runs'
     | '/admin/case-studies'
@@ -1719,6 +1731,7 @@ export interface FileRouteTypes {
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/accounts'
     | '/_authenticated/admin/ai-access'
+    | '/_authenticated/admin/ai-core'
     | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/automation-runs'
     | '/_authenticated/admin/case-studies'
@@ -2304,6 +2317,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminAiAccessRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/ai-core': {
+      id: '/_authenticated/admin/ai-core'
+      path: '/ai-core'
+      fullPath: '/admin/ai-core'
+      preLoaderRoute: typeof AuthenticatedAdminAiCoreRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/audit-logs': {
       id: '/_authenticated/admin/audit-logs'
       path: '/audit-logs'
@@ -2884,6 +2904,7 @@ const AuthenticatedAdminBillingIdRouteWithChildren =
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAccountsRoute: typeof AuthenticatedAdminAccountsRoute
   AuthenticatedAdminAiAccessRoute: typeof AuthenticatedAdminAiAccessRoute
+  AuthenticatedAdminAiCoreRoute: typeof AuthenticatedAdminAiCoreRoute
   AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
   AuthenticatedAdminAutomationRunsRoute: typeof AuthenticatedAdminAutomationRunsRoute
   AuthenticatedAdminCaseStudiesRoute: typeof AuthenticatedAdminCaseStudiesRoute
@@ -2944,6 +2965,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
   {
     AuthenticatedAdminAccountsRoute: AuthenticatedAdminAccountsRoute,
     AuthenticatedAdminAiAccessRoute: AuthenticatedAdminAiAccessRoute,
+    AuthenticatedAdminAiCoreRoute: AuthenticatedAdminAiCoreRoute,
     AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,
     AuthenticatedAdminAutomationRunsRoute:
       AuthenticatedAdminAutomationRunsRoute,

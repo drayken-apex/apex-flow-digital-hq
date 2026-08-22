@@ -85,6 +85,13 @@ function ApexAiPage() {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Which engine answered and whether it committed anything to long-term memory.
+  const [mind, setMind] = useState<{
+    runtime: string | null;
+    model: string | null;
+    isLocal: boolean;
+    remembered: number;
+  } | null>(null);
   const endRef = useRef<HTMLDivElement | null>(null);
 
   const refresh = useCallback(async () => {
@@ -162,6 +169,12 @@ function ApexAiPage() {
       });
       setActiveId(res.conversationId);
       setCanAct(res.canAct);
+      setMind({
+        runtime: res.runtime?.label ?? null,
+        model: res.runtime?.model ?? null,
+        isLocal: res.runtime?.isLocal ?? false,
+        remembered: res.memoriesWritten ?? 0,
+      });
       setTurns((prev) => [
         ...prev,
         { role: "assistant", content: res.answer, activity: res.activity as Activity[] },
@@ -192,6 +205,14 @@ function ApexAiPage() {
             ? " Builder mode is unlocked on your account — it can reason about and write Apex platform code."
             : " Builder mode is limited to accounts the owner authorizes."}
         </p>
+        {mind ? (
+          <p className="text-[11px] uppercase tracking-[0.18em] text-silver-dim">
+            {mind.isLocal ? "Local core" : "Hosted core"} · {mind.runtime ?? "—"} · {mind.model ?? "—"}
+            {mind.remembered > 0
+              ? ` · ${mind.remembered} new memor${mind.remembered === 1 ? "y" : "ies"} kept`
+              : ""}
+          </p>
+        ) : null}
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[280px_1fr]">

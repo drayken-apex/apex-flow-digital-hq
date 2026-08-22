@@ -137,11 +137,19 @@ export function AskApex() {
     };
   }, [pathname, serviceSlug, sessionId, visitor]);
 
-  // The assistant belongs on the public site, not inside the workspaces.
+  // Yui rides along everywhere inside the product — only the auth screens are
+  // kept clear so nothing floats over sign-in.
   const hidden = useMemo(
-    () => /^\/(admin|portal|employee|partner|auth|login|reset-password|forgot-password)/.test(pathname ?? "/"),
+    () => /^\/(auth|login|reset-password|forgot-password|apex-ai)/.test(pathname ?? "/"),
     [pathname],
   );
+
+  /** Inside a workspace she behaves like an operations copilot, not a sales guide. */
+  const workspace = useMemo(
+    () => /^\/(admin|portal|employee|partner|welcome)/.test(pathname ?? "/"),
+    [pathname],
+  );
+
 
   // Personalised opener: refreshed whenever the page, offering, or the
   // prospect's own details change while the panel is open.

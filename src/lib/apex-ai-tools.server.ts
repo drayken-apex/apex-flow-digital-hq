@@ -4,7 +4,28 @@
 // Read tools are always available. Action tools only run for owners/managers and
 // only when the person explicitly turned on "let Apex act" for that message.
 
+import {
+  WEB_RESEARCH_DESCRIPTION,
+  WEB_RESEARCH_PARAMETERS,
+  webResearch,
+} from "@/lib/web-research.server";
+
 export type ToolRole = "owner" | "manager" | "employee" | "customer";
+
+/**
+ * Where a demand signal actually came from. Anything without hard public
+ * evidence must never be described as a company asking Apex for work.
+ */
+function demandProvenance(r: Record<string, unknown>): string {
+  const url = typeof r["source_url"] === "string" ? r["source_url"].trim() : "";
+  const evidence = typeof r["evidence"] === "string" ? r["evidence"].trim() : "";
+  const confidence = Number(r["confidence"] ?? 0);
+  if (url && /rfp|request|hiring|seeking|looking for|quote|bid/i.test(evidence))
+    return "DIRECT_PUBLIC_REQUEST";
+  if (url) return "EXTERNAL_SIGNAL";
+  if (evidence) return confidence >= 60 ? "INFERRED" : "GENERATED";
+  return "UNKNOWN";
+}
 
 export type ToolSpec = {
   name: string;

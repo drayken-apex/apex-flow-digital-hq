@@ -166,6 +166,58 @@ async function callGateway(messages: Array<{ role: string; content: string }>): 
   return String(payload?.choices?.[0]?.message?.content ?? "").trim();
 }
 
+type LoopMessage = {
+  role: string;
+  content: string | null;
+  tool_calls?: Array<{ id: string; type: "function"; function: { name: string; arguments: string } }>;
+  tool_call_id?: string;
+};
+
+/**
+ * The public assistant gets exactly one tool: read-only live web research.
+ * Everything else stays behind authentication.
+ */
+async function answerWithResearch(messages: LoopMessage[]): Promise<string> {
+  const { webResearch, WEB_RESEARCH_DESCRIPTION, WEB_RESEARCH_PARAMETERS } = await import(
+    "@/lib/web-research.server"
+  );
+  const { callChatWithTools } = await import("@/lib/apex-ai.server");
+  const tools = [
+    {
+      type: "function" as const,
+      function: {
+        name: "web_research",
+        description: WEB_RESEARCH_DESCRIPTION,
+        parameters: WEB_RESEARCH_PARAMETERS as unknown as Record<string, unknown>,
+      },
+    },
+  ];
+
+  const thread = [...messages];
+  for (let step = 0; step < 3; step += 1) {
+    const reply = (await callChatWithTools("google/gemini-2.5-flash", thread as any, tools)) as LoopMessage;
+    const calls = reply.tool_calls ?? [];
+    if (!calls.length) return String(reply.content ?? "").trim();
+    thread.push(reply);
+    for (const call of calls) {
+      let args: Record<string, unknown> = {};
+      try {
+        args = JSON.parse(call.function.arguments || "{}");
+      } catch {
+        args = {};
+      }
+      const result = await webResearch(args as { query: string; focus?: string; max_results?: number });
+      thread.push({
+        role: "tool",
+        tool_call_id: call.id,
+        content: JSON.stringify(result).slice(0, 12000),
+      });
+    }
+  }
+  const final = (await callChatWithTools("google/gemini-2.5-flash", thread as any, [])) as LoopMessage;
+  return String(final.content ?? "").trim();
+}
+
 export async function askApexHandler({
   data,
 }: {
@@ -173,9 +225,16 @@ export async function askApexHandler({
 }): Promise<{ answer: string; followUps: string[] }> {
   const contextBlock = buildContextBriefing(data);
   const { doctrineBriefing } = await import("@/lib/apex-ai-doctrine.server");
-  const answer = await callGateway([
+  const answer = await answerWithResearch([
     { role: "system", content: apexBriefing() },
-    { role: "system", content: doctrineBriefing({ role: "visitor", canAct: false, hasTools: false }) },
+    { role: "system", content: doctrineBriefing({ role: "visitor", canAct: false, hasTools: true }) },
+    {
+      role: "system",
+      content:
+        "Today's date is " +
+        new Date().toISOString().slice(0, 10) +
+        ". You have one tool: web_research (live, read-only, returns real source URLs). Call it for any current or outside-Apex fact; never claim to have researched something you did not call it for.",
+    },
     ...(contextBlock ? [{ role: "system", content: contextBlock }] : []),
     ...data.history,
     { role: "user", content: data.question },

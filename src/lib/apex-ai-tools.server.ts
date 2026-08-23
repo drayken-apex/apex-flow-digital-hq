@@ -108,9 +108,15 @@ export const APEX_AI_TOOLS: ToolSpec[] = [
     },
   },
   {
+    name: "web_research",
+    description: WEB_RESEARCH_DESCRIPTION,
+    parameters: WEB_RESEARCH_PARAMETERS as unknown as Record<string, unknown>,
+    run: async (a) => webResearch(a as { query: string; focus?: string; max_results?: number }),
+  },
+  {
     name: "list_demand_requests",
     description:
-      "Demand requests detected from prospects (companies asking for phone systems, websites, CRM, scheduling, email, automation). Filter by status, service or minimum confidence.",
+      "Prospect demand/intent SIGNALS — inferred or generated indications that a company MIGHT want phone handling, a website, CRM, scheduling, email or automation. These are NOT customers asking Apex for anything. Only treat a signal as a real request when its provenance is DIRECT_PUBLIC_REQUEST with a source_url proving it. Filter by status, service or minimum confidence.",
     parameters: {
       type: "object",
       properties: {
@@ -144,7 +150,13 @@ export const APEX_AI_TOOLS: ToolSpec[] = [
         );
         for (const c of companies) names.set(String(c["id"]), String(c["name"]));
       }
-      return list.map((r) => ({ ...r, company: names.get(String(r["prospect_id"])) ?? null }));
+      return list.map((r) => ({
+        ...r,
+        company: names.get(String(r["prospect_id"])) ?? null,
+        provenance: demandProvenance(r),
+        provenance_note:
+          "Describe this as a demand SIGNAL unless provenance is DIRECT_PUBLIC_REQUEST.",
+      }));
     },
   },
   {

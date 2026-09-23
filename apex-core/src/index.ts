@@ -17,7 +17,13 @@ import { CAPABILITIES } from "./status.js";
 import { HttpError, listTable, notImplemented, requireCaller } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
-import { getProject, listProjects, recentDeveloperActions, registerProject } from "./developer/projects.js";
+import {
+  ensureBootstrapProject,
+  getProject,
+  listProjects,
+  recentDeveloperActions,
+  registerProject,
+} from "./developer/projects.js";
 import { CHANGE_STATUSES, commandRuns, getChange, listChanges, recentCommandRuns } from "./developer/changes.js";
 import { DEVELOPER_PHASES, developerChat } from "./developer/chat.js";
 
@@ -30,11 +36,11 @@ app.use(
   "*",
   cors({
     origin: (origin) => {
-      const allowed = (process.env["APEX_ALLOWED_ORIGINS"] ?? "*")
-        .split(",")
-        .map((o) => o.trim())
-        .filter(Boolean);
-      if (allowed.includes("*")) return origin ?? "*";
+      const allowed = env.allowedOrigins;
+      // Unset means same-origin only. "*" is honoured for local development
+      // only: privileged owner actions are never opened to every origin in a
+      // staging or production tier.
+      if (allowed.includes("*")) return env.tier === "development" ? origin ?? "*" : null;
       return allowed.includes(origin ?? "") ? origin! : null;
     },
     allowHeaders: ["Content-Type", "Authorization"],
@@ -486,8 +492,10 @@ app.post("/yui/deploy", (c) => notImplemented(c, "/yui/deploy"));
 
 app.notFound((c) => c.json({ error: "not_found", path: new URL(c.req.url).pathname }, 404));
 
-serve({ fetch: app.fetch, port: env.port }, (info) => {
+serve({ fetch: app.fetch, port: env.port }, async (info) => {
   console.log(`apex-core-api listening on :${info.port} (tier=${env.tier})`);
+  const bootstrap = await ensureBootstrapProject();
+  console.log(JSON.stringify({ at: new Date().toISOString(), message: "project_registry_bootstrap", ...bootstrap }));
 });
 
 export default app;

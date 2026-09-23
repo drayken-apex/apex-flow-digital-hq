@@ -1,16 +1,54 @@
 // Shared HTTP helpers: honest statuses, caller identity, safe table reads.
 
+import { timingSafeEqual } from "node:crypto";
 import type { Context } from "hono";
 import { authProvider } from "./providers/index.js";
+import { env } from "./env.js";
 import { query } from "./db.js";
 import { CAPABILITIES, type ImplStatus } from "./status.js";
 
 export type Caller = { id: string; email: string | null };
 
+/** Minimum length for the bootstrap owner credential. Shorter = refused. */
+const MIN_BOOTSTRAP_LENGTH = 32;
+
+function constantTimeMatch(a: string, b: string): boolean {
+  const left = Buffer.from(a);
+  const right = Buffer.from(b);
+  if (left.length !== right.length) return false;
+  return timingSafeEqual(left, right);
+}
+
+/**
+ * Bootstrap owner credential: a temporary, server-configured way for the owner
+ * to authorize Builder work while the independent identity system does not yet
+ * exist. It fails closed — no configured token, no configured owner email, or a
+ * token under 32 characters means no bootstrap identity at all. Nothing about
+ * the token is echoed back or logged.
+ */
+function bootstrapOwner(token: string): Caller | null {
+  const expected = env.ownerBootstrapToken;
+  if (!expected || !env.ownerEmail) return null;
+  if (expected.length < MIN_BOOTSTRAP_LENGTH) {
+    console.error(
+      JSON.stringify({
+        level: "error",
+        message: "bootstrap_owner_token_rejected",
+        detail: `APEX_OWNER_BOOTSTRAP_TOKEN must be at least ${MIN_BOOTSTRAP_LENGTH} characters; bootstrap auth is disabled.`,
+      }),
+    );
+    return null;
+  }
+  if (!constantTimeMatch(token, expected)) return null;
+  return { id: "bootstrap-owner", email: env.ownerEmail };
+}
+
 export async function caller(c: Context): Promise<Caller | null> {
   const header = c.req.header("authorization") ?? "";
   const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7) : "";
   if (!token) return null;
+  const bootstrap = bootstrapOwner(token);
+  if (bootstrap) return bootstrap;
   return authProvider().verify(token);
 }
 

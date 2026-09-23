@@ -113,7 +113,16 @@ export async function runDeveloperTool(
   name: string,
   args: Record<string, unknown>,
   actor?: string | null,
+  identity?: AuditIdentity | null,
 ): Promise<ToolResult> {
+  // Identity fields come from the server-side resolution, never from the caller.
+  const audited = {
+    actor: actor ?? null,
+    actorEmail: identity?.email ?? null,
+    actorRole: identity?.role ?? null,
+    organizationId: identity?.organization_id ?? null,
+    authSource: identity?.auth_source ?? null,
+  };
   const spec = DEVELOPER_TOOLS.find((t) => t.name === name);
   if (!spec) return fail(name, `unknown developer tool: ${name}`);
   const observedAt = new Date().toISOString();
@@ -129,7 +138,7 @@ export async function runDeveloperTool(
       ok: result.ok,
       grade: result.grade,
       failure: result.failure,
-      actor: actor ?? null,
+      ...audited,
     });
     return result;
   }
@@ -232,7 +241,7 @@ export async function runDeveloperTool(
     ok: result.ok,
     grade: result.grade,
     failure: result.failure,
-    actor: actor ?? null,
+    ...audited,
   });
 
   return result;

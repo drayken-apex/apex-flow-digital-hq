@@ -164,12 +164,17 @@ export async function recordDeveloperAction(input: {
   grade: string;
   failure?: string;
   actor?: string | null;
+  actorEmail?: string | null;
+  actorRole?: string | null;
+  organizationId?: string | null;
+  authSource?: string | null;
 }): Promise<void> {
   try {
     await query(
       `insert into public.apex_developer_actions
-         (project_id, tool_name, permission, arguments, ok, grade, failure, actor)
-       values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+         (project_id, tool_name, permission, arguments, ok, grade, failure, actor,
+          actor_email, actor_role, organization_id, auth_source)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
       [
         input.projectId ?? null,
         input.toolName,
@@ -179,6 +184,10 @@ export async function recordDeveloperAction(input: {
         input.grade,
         input.failure ?? null,
         input.actor ?? null,
+        input.actorEmail ?? null,
+        input.actorRole ?? null,
+        input.organizationId ?? null,
+        input.authSource ?? null,
       ],
     );
   } catch (err) {

@@ -169,3 +169,21 @@ Common causes:
 No merge into the main branch, no deployment, no production database mutation,
 no rollback of a live service, no secret reading, no free-form terminal, no
 container control. These are backlog items, not hidden features.
+
+## Owner sign-in (added)
+
+When you are already signed into Apex, the Developer Console sends that session
+credential to Apex Core automatically. Apex Core validates it against the
+configured auth issuer (`APEX_AUTH_URL` + `APEX_AUTH_PUBLISHABLE_KEY`), then
+resolves your role itself from `public.user_roles`. A `platform_owner` role
+grants owner-level Builder approval; anything else is denied. You normally do
+not paste a token.
+
+The bootstrap owner credential (`APEX_OWNER_BOOTSTRAP_TOKEN`) remains as the
+emergency recovery path and is still validated server-side on every privileged
+action.
+
+TRANSITIONAL AUTH DEPENDENCY: session validation still calls the hosted
+Gotrue-compatible auth issuer. It does not involve Lovable, but it is not
+sovereign yet. Replacing it with a self-hosted identity service is the first
+item in `docs/YUI_BACKLOG.md`.

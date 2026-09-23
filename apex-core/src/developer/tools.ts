@@ -6,6 +6,10 @@
 // permission ladder and one audit trail. Nothing here deploys anything.
 
 import type { ToolResult, ToolSpec } from "../yui/contracts.js";
+import type { Identity } from "../auth/identity.js";
+
+/** The verified identity fields that end up in the audit log. */
+type AuditIdentity = Pick<Identity, "email" | "role" | "organization_id" | "auth_source">;
 import { BUILDER_TOOLS, runBuilderTool } from "./builder-tools.js";
 import { getProject, listProjects, recordDeveloperAction, registerProject } from "./projects.js";
 import {

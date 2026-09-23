@@ -231,7 +231,7 @@ export async function ensureBootstrapProject(): Promise<{
     allowedWritePaths: env.projectWritePaths,
     protectedPaths: env.projectProtectedPaths,
     commands,
-    authorizationPolicy: "WRITE_WITH_APPROVAL",
+    authorizationPolicy: "HIGH_IMPACT_APPROVAL_REQUIRED",
     projectKnowledge:
       "Registered from Apex Core configuration at startup. Secret-bearing and generated paths are protected.",
   });

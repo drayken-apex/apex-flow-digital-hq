@@ -28,6 +28,20 @@ async function git(cwd: string, args: string[], timeoutMs = 60_000): Promise<str
   return stdout;
 }
 
+/**
+ * Some git commands report "there is a difference" with a non-zero exit code.
+ * That is data, not an error, so those calls use this tolerant variant.
+ */
+async function gitAllowDiff(cwd: string, args: string[], timeoutMs = 60_000): Promise<string> {
+  try {
+    return await git(cwd, args, timeoutMs);
+  } catch (err) {
+    const stdout = (err as { stdout?: string }).stdout;
+    if (typeof stdout === "string") return stdout;
+    throw err;
+  }
+}
+
 export function branchNameFor(change: ChangeRecord): string {
   const slug = change.request_text
     .toLowerCase()

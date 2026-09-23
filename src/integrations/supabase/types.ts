@@ -618,6 +618,181 @@ export type Database = {
         }
         Relationships: []
       }
+      apex_change_commands: {
+        Row: {
+          actor: string | null
+          change_id: string
+          command: string
+          created_at: string
+          cwd: string
+          duration_ms: number
+          exit_code: number | null
+          finished_at: string
+          id: string
+          not_configured: boolean
+          ok: boolean
+          operation: string
+          started_at: string
+          stderr: string | null
+          stdout: string | null
+          timed_out: boolean
+        }
+        Insert: {
+          actor?: string | null
+          change_id: string
+          command: string
+          created_at?: string
+          cwd: string
+          duration_ms?: number
+          exit_code?: number | null
+          finished_at: string
+          id?: string
+          not_configured?: boolean
+          ok?: boolean
+          operation: string
+          started_at: string
+          stderr?: string | null
+          stdout?: string | null
+          timed_out?: boolean
+        }
+        Update: {
+          actor?: string | null
+          change_id?: string
+          command?: string
+          created_at?: string
+          cwd?: string
+          duration_ms?: number
+          exit_code?: number | null
+          finished_at?: string
+          id?: string
+          not_configured?: boolean
+          ok?: boolean
+          operation?: string
+          started_at?: string
+          stderr?: string | null
+          stdout?: string | null
+          timed_out?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apex_change_commands_change_id_fkey"
+            columns: ["change_id"]
+            isOneToOne: false
+            referencedRelation: "apex_changes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      apex_changes: {
+        Row: {
+          approval_required: boolean
+          approval_status: string
+          approved_at: string | null
+          approved_by: string | null
+          base_commit: string | null
+          branch: string | null
+          build_result: Json
+          change_key: string | null
+          change_number: number
+          change_summary: Json
+          commands_run: Json
+          created_at: string
+          dependency_changes: Json
+          diff_summary: Json
+          failure_reason: string | null
+          files_changed: string[]
+          files_created: string[]
+          files_deleted: string[]
+          id: string
+          iterations: number
+          last_safe_step: string | null
+          plan: Json
+          project_id: string
+          request_text: string
+          requested_by: string | null
+          risk_level: string
+          status: string
+          test_results: Json
+          tests_run: Json
+          updated_at: string
+          workspace_path: string | null
+        }
+        Insert: {
+          approval_required?: boolean
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          base_commit?: string | null
+          branch?: string | null
+          build_result?: Json
+          change_key?: string | null
+          change_number?: number
+          change_summary?: Json
+          commands_run?: Json
+          created_at?: string
+          dependency_changes?: Json
+          diff_summary?: Json
+          failure_reason?: string | null
+          files_changed?: string[]
+          files_created?: string[]
+          files_deleted?: string[]
+          id?: string
+          iterations?: number
+          last_safe_step?: string | null
+          plan?: Json
+          project_id: string
+          request_text: string
+          requested_by?: string | null
+          risk_level?: string
+          status?: string
+          test_results?: Json
+          tests_run?: Json
+          updated_at?: string
+          workspace_path?: string | null
+        }
+        Update: {
+          approval_required?: boolean
+          approval_status?: string
+          approved_at?: string | null
+          approved_by?: string | null
+          base_commit?: string | null
+          branch?: string | null
+          build_result?: Json
+          change_key?: string | null
+          change_number?: number
+          change_summary?: Json
+          commands_run?: Json
+          created_at?: string
+          dependency_changes?: Json
+          diff_summary?: Json
+          failure_reason?: string | null
+          files_changed?: string[]
+          files_created?: string[]
+          files_deleted?: string[]
+          id?: string
+          iterations?: number
+          last_safe_step?: string | null
+          plan?: Json
+          project_id?: string
+          request_text?: string
+          requested_by?: string | null
+          risk_level?: string
+          status?: string
+          test_results?: Json
+          tests_run?: Json
+          updated_at?: string
+          workspace_path?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apex_changes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "apex_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       apex_developer_actions: {
         Row: {
           actor: string | null
@@ -670,6 +845,7 @@ export type Database = {
           allowed_write_paths: string[]
           authorization_policy: string
           build_commands: string[]
+          commands: Json
           created_at: string
           database_type: string | null
           default_branch: string
@@ -695,6 +871,7 @@ export type Database = {
           allowed_write_paths?: string[]
           authorization_policy?: string
           build_commands?: string[]
+          commands?: Json
           created_at?: string
           database_type?: string | null
           default_branch?: string
@@ -720,6 +897,7 @@ export type Database = {
           allowed_write_paths?: string[]
           authorization_policy?: string
           build_commands?: string[]
+          commands?: Json
           created_at?: string
           database_type?: string | null
           default_branch?: string

@@ -8,44 +8,20 @@
 import { query, one } from "../db.js";
 import { inferenceProvider, searchProvider } from "../providers/index.js";
 import type { ChatMessage } from "../providers/types.js";
+import { DEVELOPER_TOOLS, runDeveloperTool } from "../developer/tools.js";
 
-// --- Permission ladder -----------------------------------------------------
+// Permission ladder, evidence grading and the tool shape live in contracts.ts
+// so the developer subsystem can share them without a circular import.
+export {
+  EVIDENCE_GRADES,
+  PERMISSION_LEVELS,
+  type EvidenceGrade,
+  type PermissionLevel,
+  type ToolResult,
+  type ToolSpec,
+} from "./contracts.js";
 
-export const PERMISSION_LEVELS = [
-  "READ",
-  "ANALYZE",
-  "DRAFT",
-  "SANDBOX_EXECUTE",
-  "LOW_RISK_EXECUTE",
-  "HIGH_IMPACT_APPROVAL_REQUIRED",
-  "OWNER_ONLY",
-] as const;
-export type PermissionLevel = (typeof PERMISSION_LEVELS)[number];
-
-// --- Evidence grading ------------------------------------------------------
-// Yui must never promote UNKNOWN to FACT. Every tool result is graded.
-
-export const EVIDENCE_GRADES = [
-  "VERIFIED_DATABASE_FACT",
-  "VERIFIED_EXTERNAL_FACT",
-  "OBSERVATION",
-  "INFERENCE",
-  "ESTIMATE",
-  "STALE_DATA",
-  "UNKNOWN",
-  "TOOL_FAILURE",
-] as const;
-export type EvidenceGrade = (typeof EVIDENCE_GRADES)[number];
-
-export type ToolResult = {
-  ok: boolean;
-  grade: EvidenceGrade;
-  data: unknown;
-  /** Where the claim came from, so the answer can cite it. */
-  source: string;
-  observedAt: string;
-  failure?: string;
-};
+import type { PermissionLevel, ToolResult, ToolSpec } from "./contracts.js";
 
 // --- Memory ----------------------------------------------------------------
 

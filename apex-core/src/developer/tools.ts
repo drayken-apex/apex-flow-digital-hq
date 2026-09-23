@@ -93,6 +93,9 @@ const READ_TOOLS: ToolSpec[] = [
   },
 ];
 
+/** One catalogue: read tools plus the builder tools. */
+export const DEVELOPER_TOOLS: ToolSpec[] = [...READ_TOOLS, ...BUILDER_TOOLS];
+
 function fail(name: string, failure: string, grade: ToolResult["grade"] = "TOOL_FAILURE"): ToolResult {
   return { ok: false, grade, data: null, source: name, observedAt: new Date().toISOString(), failure };
 }
@@ -114,6 +117,22 @@ export async function runDeveloperTool(
   const spec = DEVELOPER_TOOLS.find((t) => t.name === name);
   if (!spec) return fail(name, `unknown developer tool: ${name}`);
   const observedAt = new Date().toISOString();
+
+  // Builder tools own their own routing; they still land in the shared audit log.
+  if (BUILDER_TOOLS.some((t) => t.name === name)) {
+    const { result, projectId } = await runBuilderTool(name, args, actor);
+    await recordDeveloperAction({
+      projectId,
+      toolName: name,
+      permission: spec.permission,
+      args,
+      ok: result.ok,
+      grade: result.grade,
+      failure: result.failure,
+      actor: actor ?? null,
+    });
+    return result;
+  }
 
   let result: ToolResult;
   let projectId: string | null = null;

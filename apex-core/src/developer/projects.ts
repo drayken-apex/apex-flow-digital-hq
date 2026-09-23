@@ -24,6 +24,8 @@ export type ProjectRecord = {
   development_commands: string[];
   test_commands: string[];
   build_commands: string[];
+  /** Approved command per operation: install, format, lint, typecheck, test, test_file, build, dev. */
+  commands: Record<string, string | undefined>;
   preview_configuration: Record<string, unknown>;
   deployment_configuration: Record<string, unknown>;
   authorization_policy: PermissionLevel;
@@ -48,6 +50,7 @@ export type RegisterProjectInput = {
   developmentCommands?: string[];
   testCommands?: string[];
   buildCommands?: string[];
+  commands?: Record<string, string>;
   previewConfiguration?: Record<string, unknown>;
   deploymentConfiguration?: Record<string, unknown>;
   authorizationPolicy?: PermissionLevel;
@@ -84,10 +87,10 @@ export async function registerProject(
     `insert into public.apex_projects
        (slug, name, repository_path, git_remote, default_branch, languages, frameworks,
         package_manager, database_type, allowed_write_paths, protected_paths,
-        development_commands, test_commands, build_commands,
+        development_commands, test_commands, build_commands, commands,
         preview_configuration, deployment_configuration, authorization_policy,
         infrastructure_relationships, project_knowledge, registered_by)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)
+     values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15::jsonb,$16,$17,$18,$19,$20,$21)
      on conflict (slug) do update set
        name = excluded.name,
        repository_path = excluded.repository_path,
@@ -102,6 +105,7 @@ export async function registerProject(
        development_commands = excluded.development_commands,
        test_commands = excluded.test_commands,
        build_commands = excluded.build_commands,
+       commands = excluded.commands,
        preview_configuration = excluded.preview_configuration,
        deployment_configuration = excluded.deployment_configuration,
        authorization_policy = excluded.authorization_policy,
@@ -124,6 +128,7 @@ export async function registerProject(
       input.developmentCommands ?? [],
       input.testCommands ?? [],
       input.buildCommands ?? [],
+      JSON.stringify(input.commands ?? {}),
       JSON.stringify(input.previewConfiguration ?? {}),
       JSON.stringify(input.deploymentConfiguration ?? {}),
       input.authorizationPolicy ?? "READ",

@@ -38,6 +38,7 @@ const project: ProjectRecord = {
   development_commands: ["npm run dev"],
   test_commands: ["npm test"],
   build_commands: ["npm run typecheck"],
+  commands: { test: "npm test", typecheck: "npx tsc --noEmit" },
   preview_configuration: {},
   deployment_configuration: {},
   authorization_policy: "READ",

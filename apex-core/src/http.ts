@@ -12,6 +12,13 @@ export type Caller = { id: string; email: string | null };
 /** Minimum length for the bootstrap owner credential. Shorter = refused. */
 const MIN_BOOTSTRAP_LENGTH = 32;
 
+/**
+ * Stable identifier for the bootstrap owner. Audit, change and approval rows
+ * store actors as UUIDs, so the bootstrap identity needs a real UUID rather than
+ * a label; this one is reserved and never issued to a human account.
+ */
+export const BOOTSTRAP_OWNER_ID = "00000000-0000-4000-8000-000000000001";
+
 function constantTimeMatch(a: string, b: string): boolean {
   const left = Buffer.from(a);
   const right = Buffer.from(b);
@@ -40,7 +47,7 @@ function bootstrapOwner(token: string): Caller | null {
     return null;
   }
   if (!constantTimeMatch(token, expected)) return null;
-  return { id: "bootstrap-owner", email: env.ownerEmail };
+  return { id: BOOTSTRAP_OWNER_ID, email: env.ownerEmail };
 }
 
 export async function caller(c: Context): Promise<Caller | null> {

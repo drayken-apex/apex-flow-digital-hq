@@ -5,6 +5,7 @@
 
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { cors } from "hono/cors";
 
 import { env } from "./env.js";
 import { databaseHealth, one } from "./db.js";
@@ -21,6 +22,26 @@ import { CHANGE_STATUSES, commandRuns, getChange, listChanges, recentCommandRuns
 import { DEVELOPER_PHASES, developerChat } from "./developer/chat.js";
 
 const app = new Hono();
+
+// The Developer Console runs in a browser on a different origin, so the API
+// declares its own allowed origins. APEX_ALLOWED_ORIGINS is a comma-separated
+// list; "*" is accepted for local development only.
+app.use(
+  "*",
+  cors({
+    origin: (origin) => {
+      const allowed = (process.env["APEX_ALLOWED_ORIGINS"] ?? "*")
+        .split(",")
+        .map((o) => o.trim())
+        .filter(Boolean);
+      if (allowed.includes("*")) return origin ?? "*";
+      return allowed.includes(origin ?? "") ? origin! : null;
+    },
+    allowHeaders: ["Content-Type", "Authorization"],
+    allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
+    maxAge: 600,
+  }),
+);
 
 app.use("*", async (c, next) => {
   const started = Date.now();

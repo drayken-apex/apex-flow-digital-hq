@@ -94,13 +94,11 @@ function CareersPage() {
 
     // Fire-and-forget admin notification email to drayken@apexflowsolutions.org
     try {
-      void fetch("/lovable/email/transactional/send", {
+      void fetch("/api/public/notify-admin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         keepalive: true,
         body: JSON.stringify({
-          templateName: "admin-notification",
-          recipientEmail: "drayken@apexflowsolutions.org",
           idempotencyKey: `career-${d.email}-${Date.now()}`,
           templateData: {
             source: "career_application",

@@ -49,7 +49,9 @@ test("unconfigured providers throw rather than pretend to work", async () => {
 });
 
 test("capability registry never marks an unbuilt group as implemented", () => {
-  const placeholderGroups = ["/media/images", "/media/video", "/yui/builder"];
+  // Groups with no adapter behind them. /yui/builder graduated to IMPLEMENTED
+  // once the change/workspace/edit/command/diff loop was verified end to end.
+  const placeholderGroups = ["/media/images", "/media/video", "/preview", "/browser"];
   for (const group of placeholderGroups) {
     const entry = CAPABILITIES.find((g) => g.group === group);
     assert.ok(entry, `${group} missing from the registry`);

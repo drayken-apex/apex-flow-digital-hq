@@ -6,8 +6,9 @@ import { authProvider } from "./providers/index.js";
 import { env } from "./env.js";
 import { query } from "./db.js";
 import { CAPABILITIES, type ImplStatus } from "./status.js";
+import { resolveIdentity, type AuthSource, type Identity } from "./auth/identity.js";
 
-export type Caller = { id: string; email: string | null };
+export type Caller = { id: string; email: string | null; authSource: AuthSource };
 
 /** Minimum length for the bootstrap owner credential. Shorter = refused. */
 const MIN_BOOTSTRAP_LENGTH = 32;
@@ -47,7 +48,7 @@ function bootstrapOwner(token: string): Caller | null {
     return null;
   }
   if (!constantTimeMatch(token, expected)) return null;
-  return { id: BOOTSTRAP_OWNER_ID, email: env.ownerEmail };
+  return { id: BOOTSTRAP_OWNER_ID, email: env.ownerEmail, authSource: "bootstrap_token" };
 }
 
 export async function caller(c: Context): Promise<Caller | null> {
@@ -56,7 +57,10 @@ export async function caller(c: Context): Promise<Caller | null> {
   if (!token) return null;
   const bootstrap = bootstrapOwner(token);
   if (bootstrap) return bootstrap;
-  return authProvider().verify(token);
+  // Existing Apex login: the session access token is validated by AuthProvider
+  // against the configured issuer. An expired or forged token returns null.
+  const verified = await authProvider().verify(token);
+  return verified ? { ...verified, authSource: "apex_session" } : null;
 }
 
 export async function requireCaller(c: Context): Promise<Caller> {
@@ -65,6 +69,25 @@ export async function requireCaller(c: Context): Promise<Caller> {
     throw new HttpError(401, "Unauthorized", "A valid bearer token is required.");
   }
   return user;
+}
+
+/** Verified caller plus the authorization Builder actually enforces. */
+export async function requireIdentity(c: Context): Promise<Identity> {
+  const user = await requireCaller(c);
+  return resolveIdentity(user.id, user.email, user.authSource);
+}
+
+/**
+ * Owner gate for privileged Builder actions. Authorization is decided here,
+ * server-side, from the verified credential and authoritative role data. The
+ * console can only display the outcome.
+ */
+export async function requireOwnerIdentity(c: Context, action: string): Promise<Identity> {
+  const identity = await requireIdentity(c);
+  if (!identity.owner || identity.builder_approval !== "allowed") {
+    throw new HttpError(403, "owner_only", `${action} requires a verified owner. ${identity.detail}`);
+  }
+  return identity;
 }
 
 export class HttpError extends Error {

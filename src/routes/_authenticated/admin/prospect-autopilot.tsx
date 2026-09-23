@@ -242,7 +242,7 @@ function ProspectAutopilotPage() {
         ))}
       </div>
 
-      <div className="rounded-2xl surface-card p-5 space-y-5">
+      <div className={tab === "control" ? "rounded-2xl surface-card p-5 space-y-5" : "hidden"}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg text-silver-bright">What to look for</h2>
           <label className="inline-flex items-center gap-2 text-sm text-silver-dim">
@@ -432,7 +432,7 @@ function ProspectAutopilotPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl surface-card overflow-hidden">
+      <div className={tab === "control" ? "rounded-2xl surface-card overflow-hidden" : "hidden"}>
         <div className="border-b border-white/[0.06] p-5">
           <h2 className="font-display text-lg text-silver-bright">Run history</h2>
           <p className="text-sm text-silver-dim">Each automatic cycle and what it produced.</p>

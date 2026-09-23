@@ -10,14 +10,15 @@ import { env } from "./env.js";
 import { databaseHealth, one } from "./db.js";
 import { providerReport, searchProvider, storageProvider } from "./providers/index.js";
 import { NotConfiguredError } from "./providers/types.js";
-import { serviceHealth } from "./health.js";
+import { independenceReport, serviceHealth } from "./health.js";
 import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
 import { HttpError, listTable, notImplemented, requireCaller } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
 import { getProject, listProjects, recentDeveloperActions, registerProject } from "./developer/projects.js";
-import { CHANGE_STATUSES, commandRuns, getChange, listChanges } from "./developer/changes.js";
+import { CHANGE_STATUSES, commandRuns, getChange, listChanges, recentCommandRuns } from "./developer/changes.js";
+import { DEVELOPER_PHASES, developerChat } from "./developer/chat.js";
 
 const app = new Hono();
 
@@ -73,6 +74,9 @@ app.get("/health/providers", async (c) => c.json({ providers: await providerRepo
  */
 app.get("/health/services", async (c) => c.json(await serviceHealth()));
 app.get("/capabilities-status", (c) => c.json({ groups: CAPABILITIES }));
+
+/** What still runs on someone else's platform. Derived from live state only. */
+app.get("/health/independence", async (c) => c.json(await independenceReport()));
 
 // --- identity --------------------------------------------------------------
 
@@ -393,6 +397,54 @@ app.get("/yui/changes/:change", async (c) => {
   const change = await getChange(c.req.param("change"));
   if (!change) throw new HttpError(404, "change_not_found", c.req.param("change"));
   return c.json({ change, commandRuns: await commandRuns(change.id, 50) });
+});
+
+// --- Yui Developer Console --------------------------------------------------
+// The console is a client of this API. It gets one aggregate read for its
+// initial paint, and a chat endpoint that reasons with the authorized developer
+// tools. Registered before /yui/developer/:tool so the literal paths win.
+
+app.get("/yui/developer/console", async (c) => {
+  const user = await requireCaller(c);
+  const isOwner = Boolean(env.ownerEmail && user.email === env.ownerEmail);
+  const [projects, changes, services, independence, actions, runs] = await Promise.all([
+    listProjects().catch(() => []),
+    listChanges({ limit: 30 }).catch(() => []),
+    serviceHealth().catch((e) => ({ tier: env.tier, sovereign: false, services: [], error: String(e) })),
+    independenceReport().catch(() => null),
+    recentDeveloperActions(40).catch(() => []),
+    recentCommandRuns(20).catch(() => []),
+  ]);
+  return c.json({
+    identity: { user, isOwner, ownerEmailConfigured: Boolean(env.ownerEmail) },
+    projects,
+    changes,
+    health: services,
+    independence,
+    activity: actions,
+    commandRuns: runs,
+    phases: DEVELOPER_PHASES,
+    tools: DEVELOPER_TOOLS,
+    capabilities: CAPABILITIES,
+    deployment: "NOT IMPLEMENTED — approval and deployment are separate operations.",
+  });
+});
+
+app.post("/yui/developer/chat", async (c) => {
+  const user = await requireCaller(c);
+  const body = (await c.req.json().catch(() => ({}))) as {
+    messages?: Array<{ role: string; content: string }>;
+    project?: string;
+    change?: string;
+  };
+  if (!body.messages?.length) throw new HttpError(400, "messages is required");
+  const result = await developerChat({
+    messages: body.messages as never,
+    actor: user.id,
+    projectSlug: body.project ?? null,
+    changeRef: body.change ?? null,
+  });
+  return c.json(result);
 });
 
 app.post("/yui/developer/:tool", async (c) => {

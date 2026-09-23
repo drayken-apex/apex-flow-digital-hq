@@ -1,11 +1,12 @@
 // Developer tool surface.
 //
-// Typed, permissioned, audited, read-only for now. Nothing here writes to a
-// repository: writing, branching, test execution and deployment are separate
-// tools that will be added behind SANDBOX_EXECUTE and approval gates. A tool
-// that does not exist yet must not appear here as if it worked.
+// Typed, permissioned, audited. Read tools live here; planning, isolated
+// workspaces, file modification, the command runner, diffs and approval live in
+// builder-tools.ts and are dispatched from the same place so they share one
+// permission ladder and one audit trail. Nothing here deploys anything.
 
 import type { ToolResult, ToolSpec } from "../yui/contracts.js";
+import { BUILDER_TOOLS, runBuilderTool } from "./builder-tools.js";
 import { getProject, listProjects, recordDeveloperAction, registerProject } from "./projects.js";
 import {
   RepoAccessError,
@@ -17,7 +18,7 @@ import {
   repoTree,
 } from "./repo.js";
 
-export const DEVELOPER_TOOLS: ToolSpec[] = [
+const READ_TOOLS: ToolSpec[] = [
   {
     name: "repo_register",
     version: "1.0.0",

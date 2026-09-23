@@ -28,6 +28,20 @@ async function git(cwd: string, args: string[], timeoutMs = 60_000): Promise<str
   return stdout;
 }
 
+/**
+ * Some git commands report "there is a difference" with a non-zero exit code.
+ * That is data, not an error, so those calls use this tolerant variant.
+ */
+async function gitAllowDiff(cwd: string, args: string[], timeoutMs = 60_000): Promise<string> {
+  try {
+    return await git(cwd, args, timeoutMs);
+  } catch (err) {
+    const stdout = (err as { stdout?: string }).stdout;
+    if (typeof stdout === "string") return stdout;
+    throw err;
+  }
+}
+
 export function branchNameFor(change: ChangeRecord): string {
   const slug = change.request_text
     .toLowerCase()
@@ -137,12 +151,25 @@ export async function diffWorkspace(change: ChangeRecord): Promise<DiffSummary> 
     throw new RepoAccessError(`change ${change.change_key} has no workspace to diff`);
   }
   const cwd = change.workspace_path;
-  // Stage everything so new files appear in the diff, without committing.
-  await git(cwd, ["add", "-A"], 60_000);
+  // The git index is never touched: tracked changes are read straight from the
+  // working tree against the recorded base commit, and brand-new files are
+  // diffed against /dev/null. Nothing is staged and nothing is committed.
+  const nameStatus = await gitAllowDiff(cwd, ["diff", "--name-status", change.base_commit]);
+  const numstat = await gitAllowDiff(cwd, ["diff", "--numstat", change.base_commit]);
+  let patchRaw = await gitAllowDiff(cwd, ["diff", change.base_commit]);
 
-  const nameStatus = await git(cwd, ["diff", "--cached", "--name-status", change.base_commit]);
-  const numstat = await git(cwd, ["diff", "--cached", "--numstat", change.base_commit]);
-  const patchRaw = await git(cwd, ["diff", "--cached", change.base_commit]);
+  const untracked = (await git(cwd, ["ls-files", "--others", "--exclude-standard"]))
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const untrackedNumstat: string[] = [];
+  for (const file of untracked) {
+    const stat = await gitAllowDiff(cwd, ["diff", "--no-index", "--numstat", "/dev/null", file]);
+    // git reports the new-file path as the second column here.
+    const added = stat.split("\t")[0];
+    untrackedNumstat.push(`${added === "-" || !added ? "0" : added}\t0\t${file}`);
+    patchRaw += await gitAllowDiff(cwd, ["diff", "--no-index", "/dev/null", file]);
+  }
 
   const statusByPath = new Map<string, string>();
   for (const line of nameStatus.split("\n").filter(Boolean)) {
@@ -150,11 +177,13 @@ export async function diffWorkspace(change: ChangeRecord): Promise<DiffSummary> 
     const file = rest[rest.length - 1];
     if (status && file) statusByPath.set(file, status[0]!);
   }
+  // Untracked files are additions by definition.
+  for (const file of untracked) statusByPath.set(file, "A");
 
   const perFile: DiffSummary["perFile"] = [];
   let additions = 0;
   let deletions = 0;
-  for (const line of numstat.split("\n").filter(Boolean)) {
+  for (const line of [...numstat.split("\n"), ...untrackedNumstat].filter(Boolean)) {
     const [add, del, file] = line.split("\t");
     if (!file) continue;
     const a = add === "-" ? 0 : Number(add ?? 0);

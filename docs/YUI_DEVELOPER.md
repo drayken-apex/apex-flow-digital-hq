@@ -124,3 +124,40 @@ with status `PLACEHOLDER` until the sandbox runner exists.
 `cd apex-core && npm test` — 16 tests pass, including the escape-refusal,
 protected-path, bounded-search and unknown-tool cases above. `npx tsc --noEmit`
 is clean.
+
+## Phase 2 — write, test, build, review
+
+Yui can now prepare code changes and cannot deploy them. The loop:
+
+1. `change_create` / `change_plan` — a persistent change record (`YUI-0001`, ...) holding
+   the request, the plan, risk level and every later result.
+2. `workspace_create` — a git worktree on a `yui/<change>-<slug>` branch, cut from a
+   recorded base commit. The main working tree is never edited.
+3. `repo_create_file` / `repo_patch_file` / `repo_write_file` / `repo_move_file` /
+   `repo_delete_file` / `repo_restore_file` — hashed edits, refused outside the
+   project's allowed write paths, on protected paths, and once a change is approved.
+4. `run_dev_command` — only operations the owner configured on the project
+   (`install`, `format`, `lint`, `typecheck`, `test`, `test_file`, `build`, `script`),
+   only allowlisted executables, no shell, timeouts, captured output, every run stored
+   in `apex_change_commands`. An unconfigured operation reports NOT CONFIGURED; it is
+   never guessed.
+5. `change_diff` — a real git diff computed without touching the git index, plus flags
+   for dependency, migration and configuration files.
+6. `change_request_approval` → `change_approve` / `change_reject` / `change_revise` /
+   `change_discard`. Approval and discard are OWNER_ONLY.
+
+Recovery: `workspace_inspect` reports whether the worktree still exists and the next
+safe step, so a restart resumes instead of restarting the work.
+
+Not implemented on purpose: merging to a protected branch, deployment, rollback of a
+live service, production database mutation, secret reading, unrestricted shell,
+package installation outside a workspace, and Docker control.
+
+### Verification
+
+`npm run verify-developer-loop -- /path/to/repo` runs the whole loop against a real
+repository on a self-hosted Postgres and prints PASS / FAIL per step from real results.
+Last run: 32 steps, 0 failed, on the Apex repository with a test-only change, including
+a change to Yui's own test suite. `npm test` covers the refusals without a database
+(29 tests). `sql/000_roles.sql` creates the anon / authenticated / service_role roles so
+the same schema files apply to a self-hosted database.

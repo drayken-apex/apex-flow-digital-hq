@@ -205,17 +205,7 @@ export async function worldSnapshot(): Promise<WorldSnapshot> {
 
 // --- Tool registry ---------------------------------------------------------
 
-export type ToolSpec = {
-  name: string;
-  version: string;
-  purpose: string;
-  permission: PermissionLevel;
-  input: Record<string, string>;
-  reversible: boolean;
-  failures: string[];
-};
-
-export const TOOL_REGISTRY: ToolSpec[] = [
+export const CORE_TOOLS: ToolSpec[] = [
   {
     name: "recall_memory",
     version: "1.0.0",

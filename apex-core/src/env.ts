@@ -54,6 +54,41 @@ export const env = {
 
   /** Owner identity for owner-only routes (matched against the verified token). */
   ownerEmail: opt("APEX_OWNER_EMAIL"),
+
+  /**
+   * TEMPORARY bootstrap owner credential. Lets the owner authorize Builder work
+   * when no independent identity system is running yet. Server-side only: it is
+   * read here, compared in constant time in http.ts, and never returned by any
+   * endpoint or written to a log. Replaced by the full identity system Yui
+   * builds (see docs/YUI_BACKLOG.md, task 1).
+   */
+  ownerBootstrapToken: opt("APEX_OWNER_BOOTSTRAP_TOKEN"),
+  allowLovableGateway: (process.env["APEX_ALLOW_LOVABLE_GATEWAY"] ?? "").toLowerCase() === "true",
+
+  /** Browser origins allowed to call this API. Comma-separated; empty = same-origin only. */
+  allowedOrigins: (opt("APEX_ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean),
+
+  /**
+   * Repository this Apex Core instance may develop. Set to the absolute path on
+   * the machine where Apex Core runs; nothing is guessed when it is unset.
+   */
+  projectPath: opt("APEX_PROJECT_PATH"),
+  projectSlug: opt("APEX_PROJECT_SLUG") ?? "apex-flow-solutions",
+  projectName: opt("APEX_PROJECT_NAME") ?? "Apex Flow Solutions",
+  projectBranch: opt("APEX_PROJECT_BRANCH") ?? "main",
+  projectWritePaths: (opt("APEX_PROJECT_WRITE_PATHS") ?? "src,apex-core/src,apex-core/test,apex-core/sql,docs")
+    .split(",").map((p) => p.trim()).filter(Boolean),
+  projectProtectedPaths: (
+    opt("APEX_PROJECT_PROTECTED_PATHS") ??
+    ".env,.env.local,.env.production,.env.example,src/integrations,supabase/config.toml,node_modules,.git,deploy,docker-compose.yml"
+  ).split(",").map((p) => p.trim()).filter(Boolean),
+  projectCommands: {
+    install: opt("APEX_PROJECT_CMD_INSTALL"),
+    test: opt("APEX_PROJECT_CMD_TEST"),
+    typecheck: opt("APEX_PROJECT_CMD_TYPECHECK"),
+    lint: opt("APEX_PROJECT_CMD_LINT"),
+    build: opt("APEX_PROJECT_CMD_BUILD"),
+  },
 } as const;
 
 export function requireDatabaseUrl(): string {

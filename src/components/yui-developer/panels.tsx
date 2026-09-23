@@ -441,7 +441,7 @@ export function ChangePanel({
         subtitle="Configured project commands only — no shell access from this browser"
         actions={
           <>
-            {(["typecheck", "test", "lint", "build"] as const).map((op) => (
+            {(["install", "typecheck", "test", "lint", "build"] as const).map((op) => (
               <Button
                 key={op}
                 onClick={() => void act("run_dev_command", { operation: op }, op)}
@@ -454,7 +454,7 @@ export function ChangePanel({
         }
       >
         <div className="grid gap-2 sm:grid-cols-4">
-          {(["typecheck", "test", "lint", "build"] as const).map((op) => (
+          {(["install", "typecheck", "test", "lint", "build"] as const).map((op) => (
             <Field key={op} label={op} value={<StatusPill state={runState(op)} />} />
           ))}
         </div>

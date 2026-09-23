@@ -21,7 +21,7 @@ export interface RawSendArgs {
   from: string
   subject: string
   html: string
-  text?: string
+  text: string
   /** Short identifier for this kind of email, used in delivery logs. */
   label: string
   idempotencyKey: string

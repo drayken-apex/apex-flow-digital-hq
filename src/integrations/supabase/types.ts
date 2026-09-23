@@ -618,6 +618,131 @@ export type Database = {
         }
         Relationships: []
       }
+      apex_developer_actions: {
+        Row: {
+          actor: string | null
+          arguments: Json
+          created_at: string
+          failure: string | null
+          grade: string
+          id: string
+          ok: boolean
+          permission: string
+          project_id: string | null
+          tool_name: string
+        }
+        Insert: {
+          actor?: string | null
+          arguments?: Json
+          created_at?: string
+          failure?: string | null
+          grade: string
+          id?: string
+          ok: boolean
+          permission: string
+          project_id?: string | null
+          tool_name: string
+        }
+        Update: {
+          actor?: string | null
+          arguments?: Json
+          created_at?: string
+          failure?: string | null
+          grade?: string
+          id?: string
+          ok?: boolean
+          permission?: string
+          project_id?: string | null
+          tool_name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apex_developer_actions_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "apex_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      apex_projects: {
+        Row: {
+          allowed_write_paths: string[]
+          authorization_policy: string
+          build_commands: string[]
+          created_at: string
+          database_type: string | null
+          default_branch: string
+          deployment_configuration: Json
+          development_commands: string[]
+          frameworks: string[]
+          git_remote: string | null
+          id: string
+          infrastructure_relationships: Json
+          languages: string[]
+          name: string
+          package_manager: string | null
+          preview_configuration: Json
+          project_knowledge: string | null
+          protected_paths: string[]
+          registered_by: string | null
+          repository_path: string
+          slug: string
+          test_commands: string[]
+          updated_at: string
+        }
+        Insert: {
+          allowed_write_paths?: string[]
+          authorization_policy?: string
+          build_commands?: string[]
+          created_at?: string
+          database_type?: string | null
+          default_branch?: string
+          deployment_configuration?: Json
+          development_commands?: string[]
+          frameworks?: string[]
+          git_remote?: string | null
+          id?: string
+          infrastructure_relationships?: Json
+          languages?: string[]
+          name: string
+          package_manager?: string | null
+          preview_configuration?: Json
+          project_knowledge?: string | null
+          protected_paths?: string[]
+          registered_by?: string | null
+          repository_path: string
+          slug: string
+          test_commands?: string[]
+          updated_at?: string
+        }
+        Update: {
+          allowed_write_paths?: string[]
+          authorization_policy?: string
+          build_commands?: string[]
+          created_at?: string
+          database_type?: string | null
+          default_branch?: string
+          deployment_configuration?: Json
+          development_commands?: string[]
+          frameworks?: string[]
+          git_remote?: string | null
+          id?: string
+          infrastructure_relationships?: Json
+          languages?: string[]
+          name?: string
+          package_manager?: string | null
+          preview_configuration?: Json
+          project_knowledge?: string | null
+          protected_paths?: string[]
+          registered_by?: string | null
+          repository_path?: string
+          slug?: string
+          test_commands?: string[]
+          updated_at?: string
+        }
+        Relationships: []
+      }
       automation_actions: {
         Row: {
           action_type: Database["public"]["Enums"]["automation_action_type"]

@@ -6,8 +6,7 @@
 // all travel with the project.
 
 import { one, query } from "../db.js";
-import type { PermissionLevel } from "../yui/runtime.js";
-import { PERMISSION_LEVELS } from "../yui/runtime.js";
+import { PERMISSION_LEVELS, type PermissionLevel } from "../yui/contracts.js";
 
 export type ProjectRecord = {
   id: string;

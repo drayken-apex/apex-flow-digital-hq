@@ -60,5 +60,15 @@ export const CAPABILITIES: GroupStatus[] = [
     note: "Background jobs run in the independent worker process against the same queue; verified end to end on real Postgres.",
   },
   { group: "/yui/builder", status: "PLACEHOLDER", note: "Self-repair loop requires the sandbox runner." },
+  {
+    group: "/projects",
+    status: "IMPLEMENTED",
+    note: "Repository registry: any authorized repository, with its own commands, sandbox paths and authorization policy. Not Apex-specific.",
+  },
+  {
+    group: "/yui/developer",
+    status: "IMPLEMENTED",
+    note: "Read-only repository intelligence (status, tree, search, read, read range, find definition), sandboxed to registered paths and audited. Writing, branching, tests, builds and deployment are NOT implemented yet.",
+  },
   { group: "/yui/system", status: "IMPLEMENTED", note: "Runtime + provider self-report." },
 ];

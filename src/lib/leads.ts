@@ -47,12 +47,11 @@ export async function submitLead(input: LeadInput) {
 
   // Fire-and-forget admin notification email. Never block the user flow on this.
   try {
-    void fetch("/lovable/email/transactional/send", {
+    void fetch("/api/public/notify-admin", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       keepalive: true,
       body: JSON.stringify({
-        templateName: "admin-notification",
         recipientEmail: "drayken@apexflowsolutions.org",
         idempotencyKey: `lead-${input.source}-${input.email}-${Date.now()}`,
         templateData: {

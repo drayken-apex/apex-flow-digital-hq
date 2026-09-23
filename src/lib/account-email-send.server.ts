@@ -1,5 +1,6 @@
 import { loadAccountEmailCopyForRole, renderAccountEmail } from "./account-email-copy.server";
 import { instrumentTrackedEmail } from "./email-tracking.server";
+import { FROM_DOMAIN, SITE_NAME, sendRawEmail } from "./email-raw-send.server";
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Administrator",
@@ -9,13 +10,34 @@ const ROLE_LABELS: Record<string, string> = {
   customer: "Client",
 };
 
-const SITE_NAME = "Apex Flow Solutions";
-const SENDER_DOMAIN = "notify.apexflowsolutions.org";
-const FROM_DOMAIN = "apexflowsolutions.org";
+const FROM_ADDRESS = `${SITE_NAME} <noreply@${FROM_DOMAIN}>`;
+
+async function logSend(args: {
+  messageId: string;
+  template: string;
+  recipient: string;
+  status: "sent" | "suppressed" | "failed";
+  errorMessage?: string;
+}) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error } = await (supabaseAdmin.from("email_send_log") as any).insert({
+    message_id: args.messageId,
+    template_name: args.template,
+    recipient_email: args.recipient,
+    status: args.status,
+    error_message: args.errorMessage ?? null,
+  });
+  if (error) {
+    console.error("Failed to record account email history", {
+      code: error.code,
+      message: error.message,
+    });
+  }
+}
 
 /**
- * Delivers the branded password setup email through the app email queue using
- * the owner-editable copy — the same render the owner previews before sending.
+ * Delivers the branded password setup email using the owner-editable copy —
+ * the same render the owner previews before sending.
  */
 export async function sendAccountSetupEmail(args: {
   email: string;
@@ -24,14 +46,7 @@ export async function sendAccountSetupEmail(args: {
   position?: string | null;
   actionUrl: string;
 }): Promise<{ queued: boolean; reason?: string }> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const recipient = args.email.toLowerCase();
-
-  const { data: suppressed } = await (supabaseAdmin.from("suppressed_emails") as any)
-    .select("id")
-    .eq("email", recipient)
-    .maybeSingle();
-  if (suppressed) return { queued: false, reason: "email_suppressed" };
 
   const copy = await loadAccountEmailCopyForRole(args.role);
   const { subject, html, text } = await renderAccountEmail({
@@ -45,41 +60,41 @@ export async function sendAccountSetupEmail(args: {
   });
 
   const messageId = crypto.randomUUID();
-  await (supabaseAdmin.from("email_send_log") as any).insert({
-    message_id: messageId,
-    template_name: "password-setup",
-    recipient_email: recipient,
-    status: "pending",
-  });
 
-  const { error } = await supabaseAdmin.rpc("enqueue_email" as any, {
-    queue_name: "transactional_emails",
-    payload: {
-      message_id: messageId,
+  try {
+    const result = await sendRawEmail({
       to: recipient,
-      from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-      sender_domain: SENDER_DOMAIN,
+      from: FROM_ADDRESS,
       subject,
       html: instrumentTrackedEmail(html, messageId),
       text,
-      purpose: "transactional",
       label: "password-setup",
-      idempotency_key: messageId,
-      queued_at: new Date().toISOString(),
-    },
-  } as any);
-
-  if (error) {
-    await (supabaseAdmin.from("email_send_log") as any).insert({
-      message_id: messageId,
-      template_name: "password-setup",
-      recipient_email: recipient,
-      status: "failed",
-      error_message: "Failed to enqueue account setup email",
+      idempotencyKey: messageId,
     });
-    return { queued: false, reason: "enqueue_failed" };
+
+    if (!result.sent) {
+      await logSend({
+        messageId,
+        template: "password-setup",
+        recipient,
+        status: "suppressed",
+      });
+      return { queued: false, reason: "email_suppressed" };
+    }
+
+    await logSend({ messageId, template: "password-setup", recipient, status: "sent" });
+    return { queued: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await logSend({
+      messageId,
+      template: "password-setup",
+      recipient,
+      status: "failed",
+      errorMessage: message.slice(0, 1000),
+    });
+    return { queued: false, reason: "send_failed" };
   }
-  return { queued: true };
 }
 
 /**
@@ -94,49 +109,41 @@ export async function sendTestAccountEmail(args: {
   html: string;
   text: string;
 }): Promise<{ queued: boolean; reason?: string }> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const recipient = args.email.toLowerCase();
-
-  const { data: suppressed } = await (supabaseAdmin.from("suppressed_emails") as any)
-    .select("id")
-    .eq("email", recipient)
-    .maybeSingle();
-  if (suppressed) return { queued: false, reason: "email_suppressed" };
-
   const messageId = crypto.randomUUID();
-  await (supabaseAdmin.from("email_send_log") as any).insert({
-    message_id: messageId,
-    template_name: "password-setup-test",
-    recipient_email: recipient,
-    status: "pending",
-  });
 
-  const { error } = await supabaseAdmin.rpc("enqueue_email" as any, {
-    queue_name: "transactional_emails",
-    payload: {
-      message_id: messageId,
+  try {
+    const result = await sendRawEmail({
       to: recipient,
-      from: `${SITE_NAME} <noreply@${FROM_DOMAIN}>`,
-      sender_domain: SENDER_DOMAIN,
+      from: FROM_ADDRESS,
       subject: args.subject,
       html: instrumentTrackedEmail(args.html, messageId),
       text: args.text,
-      purpose: "transactional",
       label: "password-setup-test",
-      idempotency_key: messageId,
-      queued_at: new Date().toISOString(),
-    },
-  } as any);
-
-  if (error) {
-    await (supabaseAdmin.from("email_send_log") as any).insert({
-      message_id: messageId,
-      template_name: "password-setup-test",
-      recipient_email: recipient,
-      status: "failed",
-      error_message: "Failed to enqueue test account setup email",
+      idempotencyKey: messageId,
     });
-    return { queued: false, reason: "enqueue_failed" };
+
+    if (!result.sent) {
+      await logSend({
+        messageId,
+        template: "password-setup-test",
+        recipient,
+        status: "suppressed",
+      });
+      return { queued: false, reason: "email_suppressed" };
+    }
+
+    await logSend({ messageId, template: "password-setup-test", recipient, status: "sent" });
+    return { queued: true };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await logSend({
+      messageId,
+      template: "password-setup-test",
+      recipient,
+      status: "failed",
+      errorMessage: message.slice(0, 1000),
+    });
+    return { queued: false, reason: "send_failed" };
   }
-  return { queued: true };
 }

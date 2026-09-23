@@ -50,6 +50,7 @@ export type RegisterProjectInput = {
   developmentCommands?: string[];
   testCommands?: string[];
   buildCommands?: string[];
+  commands?: Record<string, string>;
   previewConfiguration?: Record<string, unknown>;
   deploymentConfiguration?: Record<string, unknown>;
   authorizationPolicy?: PermissionLevel;

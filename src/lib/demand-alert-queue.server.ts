@@ -1,6 +1,8 @@
 // Sends the internal team alert for open, high-priority demand requests.
 // Server-only: service-role client plus the verified sending domain.
 
+import { sendRawEmail } from "./email-raw-send.server";
+
 const SITE_NAME = "Apex Flow Solutions";
 const SENDER_DOMAIN = "notify.apexflowsolutions.org";
 const FROM_ADDRESS = `Apex Alerts <alerts@${SENDER_DOMAIN}>`;
@@ -147,30 +149,39 @@ export async function runDemandAlertQueue(options?: {
 
     for (const recipient of recipients) {
       const messageId = crypto.randomUUID();
-      await admin.from("email_send_log").insert({
-        message_id: messageId,
-        template_name: "demand-priority-alert",
-        recipient_email: recipient,
-        status: "pending",
-      });
 
-      const { error: queueErr } = await admin.rpc("enqueue_email", {
-        queue_name: "transactional_emails",
-        payload: {
+      const logSend = async (status: string, errorMessage?: string) => {
+        const { error: logErr } = await admin.from("email_send_log").insert({
           message_id: messageId,
+          template_name: "demand-priority-alert",
+          recipient_email: recipient,
+          status,
+          error_message: errorMessage ?? null,
+        });
+        if (logErr) {
+          console.error("Failed to record alert email history", {
+            code: logErr.code,
+            message: logErr.message,
+          });
+        }
+      };
+
+      try {
+        const result = await sendRawEmail({
           to: recipient,
           from: FROM_ADDRESS,
-          sender_domain: SENDER_DOMAIN,
           subject,
           html,
           text,
-          purpose: "transactional",
           label: "demand-priority-alert",
-          idempotency_key: `demand-alert-${row.id}-${recipient}`,
-          queued_at: new Date().toISOString(),
-        },
-      });
-      if (queueErr) rowFailed = queueErr.message;
+          idempotencyKey: `demand-alert-${row.id}-${recipient}`,
+        });
+        await logSend(result.sent ? "sent" : "suppressed", result.sent ? undefined : "Recipient previously unsubscribed or bounced");
+      } catch (err) {
+        const message = err instanceof Error ? err.message : String(err);
+        rowFailed = message;
+        await logSend("failed", message.slice(0, 1000));
+      }
     }
 
     if (rowFailed) {

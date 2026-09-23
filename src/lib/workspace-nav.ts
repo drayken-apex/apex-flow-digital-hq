@@ -66,6 +66,7 @@ export const ADMIN_NAV_GROUPS: NavGroup[] = [
       { to: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true, audience: "staff" },
       { to: "/admin/executive", label: "Executive", icon: Gauge, audience: "staff", permission: "section.executive" },
       { to: "/apex-ai", label: "Apex AI", icon: Bot, audience: "staff" },
+      { to: "/admin/yui-developer", label: "Yui Developer", icon: Code2, audience: "owner" },
       { to: "/admin/funnel", label: "Funnel Analytics", icon: TrendingUp, audience: "owner" },
       { to: "/admin/revenue", label: "Revenue", icon: DollarSign, audience: "owner" },
     ],

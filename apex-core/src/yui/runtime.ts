@@ -93,6 +93,19 @@ export async function remember(input: {
   userId?: string | null;
   staleAfter?: string | null;
 }): Promise<{ stored: boolean; reason: string }> {
+  // Malformed memory is refused, not stored. An empty or sourceless "fact"
+  // would be indistinguishable from knowledge later, which is exactly the
+  // failure mode the memory store exists to prevent.
+  const subject = input.subject?.trim() ?? "";
+  const content = input.content?.trim() ?? "";
+  const source = input.source?.trim() ?? "";
+  if (!content) return { stored: false, reason: "rejected: empty content" };
+  if (!subject) return { stored: false, reason: "rejected: memory needs a subject" };
+  if (!source) return { stored: false, reason: "rejected: memory needs a source (provenance is mandatory)" };
+  if (content.length > 20000) return { stored: false, reason: "rejected: content exceeds 20000 characters" };
+  if (!MEMORY_KINDS.includes(input.kind)) return { stored: false, reason: `rejected: unknown memory kind ${input.kind}` };
+
+  input = { ...input, subject: subject.slice(0, 500), content, source: source.slice(0, 500) };
   const digest = digestOf(input.content);
   const existing = await one<{ id: string }>(
     `select id from public.yui_memory

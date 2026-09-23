@@ -17,6 +17,7 @@ import { HttpError, listTable, notImplemented, requireCaller } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
 import { getProject, listProjects, recentDeveloperActions, registerProject } from "./developer/projects.js";
+import { CHANGE_STATUSES, commandRuns, getChange, listChanges } from "./developer/changes.js";
 
 const app = new Hono();
 

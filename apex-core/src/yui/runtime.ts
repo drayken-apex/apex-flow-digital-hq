@@ -253,12 +253,26 @@ export const CORE_TOOLS: ToolSpec[] = [
   },
 ];
 
+/**
+ * One registry. Business tools and developer tools are the same kind of object
+ * with the same permission ladder and the same graded results.
+ */
+export const TOOL_REGISTRY: ToolSpec[] = [...CORE_TOOLS, ...DEVELOPER_TOOLS];
+
 /** Executes a registered tool and always returns a graded result. */
-export async function runTool(name: string, args: Record<string, unknown>): Promise<ToolResult> {
+export async function runTool(
+  name: string,
+  args: Record<string, unknown>,
+  actor?: string | null,
+): Promise<ToolResult> {
   const spec = TOOL_REGISTRY.find((t) => t.name === name);
   const observedAt = new Date().toISOString();
   if (!spec) {
     return { ok: false, grade: "TOOL_FAILURE", data: null, source: "registry", observedAt, failure: `unknown tool: ${name}` };
+  }
+  // Developer tools carry their own audit trail and sandbox checks.
+  if (DEVELOPER_TOOLS.some((t) => t.name === name)) {
+    return runDeveloperTool(name, args, actor);
   }
   try {
     switch (name) {

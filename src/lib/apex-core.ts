@@ -213,8 +213,30 @@ export type DeveloperChatResult = {
   inferenceFailed?: string;
 };
 
+/**
+ * Authorization resolved by Apex Core, server-side. The console only displays
+ * it — the backend decides and re-checks on every privileged action.
+ */
+export type CoreAuthorization = {
+  authenticated: boolean;
+  owner: boolean;
+  builder_approval: "allowed" | "denied";
+  role: string | null;
+  roles: string[];
+  permissions: string[];
+  organization_id: string | null;
+  auth_source: "apex_session" | "bootstrap_token";
+  role_source: string;
+  detail: string;
+};
+
 export type ConsoleSnapshot = {
-  identity: { user: { id: string; email: string | null }; isOwner: boolean; ownerEmailConfigured: boolean };
+  identity: {
+    user: { id: string; email: string | null };
+    isOwner: boolean;
+    ownerEmailConfigured: boolean;
+    authorization?: CoreAuthorization;
+  };
   projects: ProjectRow[];
   changes: ChangeRow[];
   health: { tier: string; sovereign: boolean; services: ServiceHealthRow[] };

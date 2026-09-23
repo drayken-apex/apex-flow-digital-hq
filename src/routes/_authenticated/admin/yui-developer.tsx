@@ -69,6 +69,15 @@ function YuiDeveloperConsole() {
   }, [load]);
 
   const isOwner = Boolean(snapshot?.identity.isOwner);
+  const auth = snapshot?.identity.authorization;
+  const viaSession = auth?.auth_source === "apex_session";
+  const authLabel = !snapshot
+    ? "authorization unknown"
+    : isOwner
+      ? viaSession
+        ? "owner verified through Apex session"
+        : "owner verified through bootstrap credential"
+      : "owner authorization unavailable";
   const modifiedPaths = snapshot?.changes.find((c) => c.change_key === changeKey)?.files_changed ?? [];
 
   return (
@@ -80,7 +89,7 @@ function YuiDeveloperConsole() {
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <StatusPill state={snapshot ? "OPERATIONAL" : loading ? "PENDING" : "FAILED"} label={snapshot ? "core connected" : loading ? "connecting" : "core unreachable"} />
-          {snapshot ? <StatusPill state={isOwner ? "VERIFIED" : "PENDING"} label={isOwner ? "owner verified" : "not owner"} /> : null}
+          {snapshot ? <StatusPill state={isOwner ? "VERIFIED" : "PENDING"} label={authLabel} /> : null}
           <Button onClick={() => void load()}>Refresh</Button>
         </div>
       </header>
@@ -99,9 +108,9 @@ function YuiDeveloperConsole() {
               className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-1.5 text-xs text-silver-bright outline-none"
             />
           </label>
-          <label className="min-w-64 flex-1">
+          <label className={`min-w-64 flex-1 ${isOwner ? "opacity-60" : ""}`}>
             <div className="text-[10px] uppercase tracking-[0.16em] text-silver-dim">
-              Access token (optional — used when no sign-in session is available)
+              Bootstrap owner credential — emergency fallback only
             </div>
             <input
               value={tokenInput}
@@ -131,9 +140,22 @@ function YuiDeveloperConsole() {
         {snapshot ? (
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Field label="Signed in as" value={snapshot.identity.user.email ?? snapshot.identity.user.id} />
-            <Field label="Owner account configured" value={snapshot.identity.ownerEmailConfigured ? "yes" : "no"} />
+            <Field
+              label="Authorization"
+              value={<StatusPill state={isOwner ? "VERIFIED" : "DENIED"} label={authLabel} />}
+            />
             <Field label="Deployment" value={<StatusPill state={snapshot.deployment} />} />
+            <Field label="Detail" value={auth?.detail ?? "—"} />
             <Field label="Developer tools available" value={String(snapshot.tools.length)} />
+            <Field
+              label="Verified by Apex Core"
+              value={
+                auth
+                  ? `${viaSession ? "your Apex login" : "bootstrap credential"}${auth.role ? ` · ${auth.role}` : ""}`
+                  : "unknown"
+              }
+            />
+            <Field label="Approval permission" value={auth?.builder_approval ?? "denied"} />
           </div>
         ) : null}
       </Panel>

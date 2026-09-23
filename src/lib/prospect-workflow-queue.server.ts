@@ -1,6 +1,8 @@
 // Sends the follow-up emails that demand-signal workflows queued up.
 // Server-only: uses the service-role client and the verified sending domain.
 
+import { sendRawEmail } from "./email-raw-send.server";
+
 const SITE_NAME = "Apex Flow Solutions";
 const SENDER_DOMAIN = "notify.apexflowsolutions.org";
 const FROM_ADDRESS = `Drayken at ${SITE_NAME} <drayken@${SENDER_DOMAIN}>`;
@@ -79,31 +81,12 @@ export async function runSignalEmailQueue(options?: { ignoreLease?: boolean }): 
   const rows = (pending ?? []) as Array<Record<string, any>>;
   if (!rows.length) return { ...empty, ran: true };
 
-  const { data: blockedRows } = await admin
-    .from("suppressed_emails")
-    .select("email")
-    .in(
-      "email",
-      rows.map((r) => String(r.to_email).toLowerCase()),
-    );
-  const blocked = new Set(((blockedRows ?? []) as Array<any>).map((s) => String(s.email).toLowerCase()));
-
   let sent = 0;
   let failed = 0;
   let suppressed = 0;
 
   for (const row of rows) {
     const recipient = String(row.to_email).toLowerCase();
-
-    if (blocked.has(recipient)) {
-      suppressed += 1;
-      await admin
-        .from("prospect_signal_emails")
-        .update({ status: "cancelled", error: "Recipient previously unsubscribed or bounced" })
-        .eq("id", row.id);
-      continue;
-    }
-
     const messageId = crypto.randomUUID();
 
     // Claim the row first so a crash mid-send can never double-deliver.
@@ -114,44 +97,64 @@ export async function runSignalEmailQueue(options?: { ignoreLease?: boolean }): 
       .eq("status", "pending");
     if (claimErr) continue;
 
-    await admin.from("email_send_log").insert({
-      message_id: messageId,
-      template_name: "prospect-signal-followup",
-      recipient_email: recipient,
-      status: "pending",
-    });
-
-    const { error: queueErr } = await admin.rpc("enqueue_email", {
-      queue_name: "transactional_emails",
-      payload: {
+    const logSend = async (status: string, errorMessage?: string) => {
+      const { error: logErr } = await admin.from("email_send_log").insert({
         message_id: messageId,
+        template_name: "prospect-signal-followup",
+        recipient_email: recipient,
+        status,
+        error_message: errorMessage ?? null,
+      });
+      if (logErr) {
+        console.error("Failed to record follow-up email history", {
+          code: logErr.code,
+          message: logErr.message,
+        });
+      }
+    };
+
+    let result: { sent: boolean } | null = null;
+    let sendError: string | null = null;
+    try {
+      result = await sendRawEmail({
         to: recipient,
         from: FROM_ADDRESS,
-        sender_domain: SENDER_DOMAIN,
-        subject: row.subject,
+        subject: String(row.subject),
         html: renderHtml(String(row.body)),
-        text: row.body,
-        purpose: "transactional",
+        text: String(row.body),
         label: "prospect-signal-followup",
-        idempotency_key: `signal-followup-${row.id}`,
-        queued_at: new Date().toISOString(),
-      },
-    });
+        idempotencyKey: `signal-followup-${row.id}`,
+      });
+    } catch (err) {
+      sendError = err instanceof Error ? err.message : String(err);
+    }
 
-    if (queueErr) {
+    if (sendError || !result) {
       failed += 1;
+      await logSend("failed", (sendError ?? "Send failed").slice(0, 1000));
       const attempts = (row.attempts ?? 0) + 1;
       await admin
         .from("prospect_signal_emails")
         .update({
           status: attempts >= MAX_ATTEMPTS ? "failed" : "pending",
-          error: queueErr.message.slice(0, 400),
+          error: (sendError ?? "Send failed").slice(0, 400),
         })
         .eq("id", row.id);
       continue;
     }
 
+    if (!result.sent) {
+      suppressed += 1;
+      await logSend("suppressed", "Recipient previously unsubscribed or bounced");
+      await admin
+        .from("prospect_signal_emails")
+        .update({ status: "cancelled", error: "Recipient previously unsubscribed or bounced" })
+        .eq("id", row.id);
+      continue;
+    }
+
     sent += 1;
+    await logSend("sent");
     await admin
       .from("prospect_signal_emails")
       .update({ status: "sent", sent_at: new Date().toISOString(), error: null })

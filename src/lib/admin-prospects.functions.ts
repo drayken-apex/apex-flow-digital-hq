@@ -108,18 +108,6 @@ export const sendOutreachCampaign = createServerFn({ method: "POST" })
     let failed = 0;
     for (const t of targets) {
       const recipient = String(t.contact_email).toLowerCase();
-      if (blocked.has(recipient)) {
-        failed++;
-        await (supabaseAdmin.from("outreach_sends") as any).insert({
-          campaign_id: campaignId,
-          prospect_id: t.id,
-          recipient_email: recipient,
-          status: "suppressed",
-          error_message: "Recipient previously unsubscribed or bounced",
-        });
-        continue;
-      }
-
       const greeting = t.contact_name ? `Hi ${t.contact_name},` : `Hi ${t.name} team,`;
       const body = `${greeting}\n\n${data.body}`;
       const html = renderOutreachHtml({
@@ -130,51 +118,85 @@ export const sendOutreachCampaign = createServerFn({ method: "POST" })
       });
       const messageId = crypto.randomUUID();
 
-      await (supabaseAdmin.from("email_send_log") as any).insert({
-        message_id: messageId,
-        template_name: "outreach",
-        recipient_email: recipient,
-        status: "pending",
-      });
-
-      const { error } = await supabaseAdmin.rpc("enqueue_email" as any, {
-        queue_name: "transactional_emails",
-        payload: {
+      const logSend = async (status: string, errorMessage?: string) => {
+        const { error: logErr } = await (supabaseAdmin.from("email_send_log") as any).insert({
           message_id: messageId,
-          to: recipient,
-          from: FROM_ADDRESS,
-          sender_domain: SENDER_DOMAIN,
-          subject: data.subject,
-          html,
-          text: body,
-          purpose: "transactional",
-          label: "outreach",
-          idempotency_key: `${campaignId}-${t.id}`,
-          queued_at: new Date().toISOString(),
-        },
-      } as any);
+          template_name: "outreach",
+          recipient_email: recipient,
+          status,
+          error_message: errorMessage ?? null,
+        });
+        if (logErr) {
+          console.error("Failed to record outreach email history", {
+            code: logErr.code,
+            message: logErr.message,
+          });
+        }
+      };
 
-      if (error) {
+      let result: { sent: boolean; reason?: string } | null = null;
+      let sendError: string | null = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          result = await sendRawEmail({
+            to: recipient,
+            from: FROM_ADDRESS,
+            subject: data.subject,
+            html,
+            text: body,
+            label: "outreach",
+            idempotencyKey: `${campaignId}-${t.id}`,
+          });
+          sendError = null;
+          break;
+        } catch (err) {
+          sendError = err instanceof Error ? err.message : String(err);
+          // Rate limited: wait the interval the API asks for, then retry once.
+          if (err instanceof EmailAPIError && err.status === 429 && attempt === 0) {
+            await new Promise((r) => setTimeout(r, (err.retryAfterSeconds ?? 60) * 1000));
+            continue;
+          }
+          break;
+        }
+      }
+
+      if (sendError || !result) {
         failed++;
+        await logSend("failed", sendError?.slice(0, 1000) ?? "Send failed");
         await (supabaseAdmin.from("outreach_sends") as any).insert({
           campaign_id: campaignId,
           prospect_id: t.id,
           recipient_email: recipient,
           status: "failed",
-          error_message: "Could not queue this email",
+          error_message: "Could not send this email",
         });
-      } else {
-        sent++;
+        continue;
+      }
+
+      if (!result.sent) {
+        failed++;
+        await logSend("suppressed", "Recipient previously unsubscribed or bounced");
         await (supabaseAdmin.from("outreach_sends") as any).insert({
           campaign_id: campaignId,
           prospect_id: t.id,
           recipient_email: recipient,
-          status: "queued",
+          status: "suppressed",
+          error_message: "Recipient previously unsubscribed or bounced",
         });
-        await (supabaseAdmin.from("prospect_companies") as any)
-          .update({ status: "contacted", last_contacted_at: new Date().toISOString() })
-          .eq("id", t.id);
+        continue;
       }
+
+      sent++;
+      await logSend("sent");
+      await (supabaseAdmin.from("outreach_sends") as any).insert({
+        campaign_id: campaignId,
+        prospect_id: t.id,
+        recipient_email: recipient,
+        status: "queued",
+      });
+      await (supabaseAdmin.from("prospect_companies") as any)
+        .update({ status: "contacted", last_contacted_at: new Date().toISOString() })
+        .eq("id", t.id);
     }
 
     await (supabaseAdmin.from("outreach_campaigns") as any)

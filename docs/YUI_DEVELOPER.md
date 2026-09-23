@@ -121,6 +121,6 @@ with status `PLACEHOLDER` until the sandbox runner exists.
 
 ## 6. Verification
 
-`cd apex-core && npm test` — 26 tests pass, including the escape-refusal,
+`cd apex-core && npm test` — 16 tests pass, including the escape-refusal,
 protected-path, bounded-search and unknown-tool cases above. `npx tsc --noEmit`
 is clean.

@@ -33,7 +33,16 @@ export const CAPABILITIES: GroupStatus[] = [
   { group: "/invoices", status: "IMPLEMENTED", note: "Invoices and line items over Postgres." },
   { group: "/pricing", status: "IMPLEMENTED", note: "Capability pricing over Postgres." },
   { group: "/capabilities", status: "IMPLEMENTED", note: "Capability catalog over Postgres." },
-  { group: "/files", status: "NOT_IMPLEMENTED", note: "StorageProvider interface defined; no adapter wired." },
+  {
+    group: "/files",
+    status: "IMPLEMENTED",
+    note: "Object metadata in Postgres, bytes in S3-compatible storage via signed URLs. Answers 503 UNCONFIGURED when no storage endpoint is set — never a fake upload.",
+  },
+  {
+    group: "/queue",
+    status: "IMPLEMENTED",
+    note: "Postgres-backed job queue (apex_jobs) with exclusive claims, retries, terminal failures and real job status.",
+  },
   { group: "/events", status: "IMPLEMENTED", note: "Structured event log write/read." },
   { group: "/notifications", status: "IMPLEMENTED", note: "Notifications over Postgres." },
   { group: "/research", status: "MIGRATION_ADAPTER", note: "SearchProvider: Perplexity today, self-hosted later." },
@@ -45,7 +54,11 @@ export const CAPABILITIES: GroupStatus[] = [
   { group: "/yui/tools", status: "IMPLEMENTED", note: "Typed tool registry with permission levels." },
   { group: "/yui/skills", status: "IMPLEMENTED", note: "Skill registry read model." },
   { group: "/yui/world", status: "IMPLEMENTED", note: "World-state snapshot over Postgres." },
-  { group: "/yui/tasks", status: "NOT_IMPLEMENTED", note: "Worker queue lives in the app tier today." },
+  {
+    group: "/yui/tasks",
+    status: "IMPLEMENTED",
+    note: "Background jobs run in the independent worker process against the same queue; verified end to end on real Postgres.",
+  },
   { group: "/yui/builder", status: "PLACEHOLDER", note: "Self-repair loop requires the sandbox runner." },
   { group: "/yui/system", status: "IMPLEMENTED", note: "Runtime + provider self-report." },
 ];

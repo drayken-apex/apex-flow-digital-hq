@@ -78,6 +78,8 @@ export const sendOutreachCampaign = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertOwner(context as any);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { sendRawEmail } = await import("./email-raw-send.server");
+    const { EmailAPIError } = await import("@lovable.dev/email-js");
 
     const { data: prospects, error: loadErr } = await (supabaseAdmin.from("prospect_companies") as any)
       .select("id, name, contact_email, contact_name")

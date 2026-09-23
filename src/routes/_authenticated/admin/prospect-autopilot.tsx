@@ -26,6 +26,7 @@ import {
   type AutopilotSettings,
 } from "@/lib/prospect-autopilot";
 import { shortDate } from "@/lib/owner-console";
+import { AutopilotHarvest } from "@/components/admin/AutopilotHarvest";
 
 export const Route = createFileRoute("/_authenticated/admin/prospect-autopilot")({
   ssr: false,
@@ -77,6 +78,7 @@ function ProspectAutopilotPage() {
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<"control" | "harvest">("control");
 
   const refresh = useCallback(async () => {
     try {
@@ -202,7 +204,28 @@ function ProspectAutopilotPage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="flex flex-wrap gap-2">
+        {([
+          { id: "control", label: "Controls & run history" },
+          { id: "harvest", label: "Everything gathered" },
+        ] as const).map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`rounded-full border px-4 py-1.5 text-sm transition ${
+              tab === t.id
+                ? "border-primary/50 bg-primary/10 text-silver-bright"
+                : "border-white/10 text-silver-dim hover:text-silver-bright"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === "harvest" && <AutopilotHarvest />}
+
+      <div className={tab === "control" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4" : "hidden"}>
         {[
           { label: "Autopilot", value: form.enabled ? "Running hourly" : "Switched off", icon: Bot },
           { label: "Last run", value: whenLabel(state.settings?.last_run_at ?? null), icon: Radar },
@@ -219,7 +242,7 @@ function ProspectAutopilotPage() {
         ))}
       </div>
 
-      <div className="rounded-2xl surface-card p-5 space-y-5">
+      <div className={tab === "control" ? "rounded-2xl surface-card p-5 space-y-5" : "hidden"}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg text-silver-bright">What to look for</h2>
           <label className="inline-flex items-center gap-2 text-sm text-silver-dim">
@@ -320,7 +343,7 @@ function ProspectAutopilotPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl surface-card p-5 space-y-5">
+      <div className={tab === "control" ? "rounded-2xl surface-card p-5 space-y-5" : "hidden"}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg text-silver-bright">Automatic first contact</h2>
           <div className="flex flex-wrap items-center gap-4 text-sm text-silver-dim">
@@ -409,7 +432,7 @@ function ProspectAutopilotPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl surface-card overflow-hidden">
+      <div className={tab === "control" ? "rounded-2xl surface-card overflow-hidden" : "hidden"}>
         <div className="border-b border-white/[0.06] p-5">
           <h2 className="font-display text-lg text-silver-bright">Run history</h2>
           <p className="text-sm text-silver-dim">Each automatic cycle and what it produced.</p>

@@ -19,6 +19,8 @@ import {
   type VideoGenerationProvider,
   unconfigured,
 } from "./types.js";
+import { s3StorageProvider } from "./storage-s3.js";
+import { smtpMailProvider } from "./mail-smtp.js";
 
 const LOVABLE_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
@@ -124,12 +126,13 @@ export function authProvider(): AuthProvider {
   };
 }
 
-export const storageProvider = (): StorageProvider =>
-  unconfigured<StorageProvider>("StorageProvider", "put(key, body, contentType) / signedUrl(key, ttl)");
+/** Object storage on our own S3-compatible service (MinIO in the container stack). */
+export const storageProvider = (): StorageProvider => s3StorageProvider();
+/** Outbound mail over SMTP — our own relay, or any relay we choose. */
+export const mailProvider = (): MailProvider => smtpMailProvider();
+
 export const embeddingProvider = (): EmbeddingProvider =>
   unconfigured<EmbeddingProvider>("EmbeddingProvider", "embed(texts) -> number[][]");
-export const mailProvider = (): MailProvider =>
-  unconfigured<MailProvider>("MailProvider", "send({to, subject, html, from})");
 export const imageGenerationProvider = (): ImageGenerationProvider =>
   unconfigured<ImageGenerationProvider>("ImageGenerationProvider", "generate({prompt, width, height})");
 export const imageAnalysisProvider = (): ImageAnalysisProvider =>

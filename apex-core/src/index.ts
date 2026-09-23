@@ -8,7 +8,10 @@ import { Hono } from "hono";
 
 import { env } from "./env.js";
 import { databaseHealth, one } from "./db.js";
-import { providerReport, searchProvider } from "./providers/index.js";
+import { providerReport, searchProvider, storageProvider } from "./providers/index.js";
+import { NotConfiguredError } from "./providers/types.js";
+import { serviceHealth } from "./health.js";
+import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
 import { HttpError, listTable, notImplemented, requireCaller } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
@@ -59,6 +62,13 @@ app.get("/health", async (c) => {
 });
 
 app.get("/health/providers", async (c) => c.json({ providers: await providerReport() }));
+
+/**
+ * The health dashboard. States are OPERATIONAL | DEGRADED | UNCONFIGURED |
+ * FAILED | MIGRATION, and a dependency that still lives on someone else's
+ * infrastructure reports MIGRATION rather than pretending to be ours.
+ */
+app.get("/health/services", async (c) => c.json(await serviceHealth()));
 app.get("/capabilities-status", (c) => c.json({ groups: CAPABILITIES }));
 
 // --- identity --------------------------------------------------------------
@@ -130,7 +140,99 @@ app.get("/notifications", async (c) => {
   return c.json(await listTable("notifications", { where: "user_id = $1", params: [user.id], limit: 50 }));
 });
 
-app.get("/files", (c) => notImplemented(c, "/files"));
+// --- files -----------------------------------------------------------------
+// Object bytes live in our own object storage; the frontend never sees storage
+// credentials, only short-lived presigned links this route hands out.
+
+app.get("/files", async (c) => {
+  const user = await requireCaller(c);
+  return c.json(
+    await listTable("apex_files", {
+      where: "deleted_at is null and (owner_id = $1 or visibility = 'public')",
+      params: [user.id],
+      limit: Number(c.req.query("limit") ?? 50),
+    }),
+  );
+});
+
+app.post("/files", async (c) => {
+  const user = await requireCaller(c);
+  const form = await c.req.formData().catch(() => null);
+  const file = form?.get("file");
+  if (!(file instanceof File)) throw new HttpError(400, "multipart form field 'file' is required");
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const key = `${user.id}/${Date.now()}-${file.name.replace(/[^\w.\-]/g, "_")}`;
+  const contentType = file.type || "application/octet-stream";
+
+  try {
+    await storageProvider().put(key, bytes, contentType);
+  } catch (err) {
+    if (err instanceof NotConfiguredError) {
+      return c.json({ error: "storage_unconfigured", detail: err.message, stored: false }, 501);
+    }
+    throw err;
+  }
+
+  const row = await one<{ id: string }>(
+    `insert into public.apex_files (object_key, bucket, content_type, byte_size, owner_id, visibility)
+     values ($1, $2, $3, $4, $5, 'private')
+     on conflict (object_key) do update set content_type = excluded.content_type
+     returning id`,
+    [key, env.storageBucket ?? "apex", contentType, bytes.byteLength, user.id],
+  );
+  return c.json({ id: row?.id ?? null, objectKey: key, bytes: bytes.byteLength });
+});
+
+app.get("/files/:id/url", async (c) => {
+  const user = await requireCaller(c);
+  const row = await one<{ object_key: string; owner_id: string | null; visibility: string }>(
+    `select object_key, owner_id, visibility from public.apex_files where id = $1 and deleted_at is null`,
+    [c.req.param("id")],
+  );
+  if (!row) throw new HttpError(404, "file not found");
+  if (row.visibility !== "public" && row.owner_id !== user.id) throw new HttpError(403, "not your file");
+  try {
+    return c.json({ url: await storageProvider().signedUrl(row.object_key, 300), expiresInSeconds: 300 });
+  } catch (err) {
+    if (err instanceof NotConfiguredError) {
+      return c.json({ error: "storage_unconfigured", detail: err.message }, 501);
+    }
+    throw err;
+  }
+});
+
+app.delete("/files/:id", async (c) => {
+  const user = await requireCaller(c);
+  const row = await one<{ id: string }>(
+    `update public.apex_files set deleted_at = now()
+      where id = $1 and owner_id = $2 and deleted_at is null returning id`,
+    [c.req.param("id"), user.id],
+  );
+  if (!row) throw new HttpError(404, "file not found or not yours");
+  return c.json({ deleted: true, id: row.id });
+});
+
+// --- queue and worker ------------------------------------------------------
+
+app.get("/queue", async (c) => {
+  await requireCaller(c);
+  return c.json({
+    health: await postgresQueue().health(),
+    kinds: JOB_KINDS,
+    jobs: (await listTable("apex_jobs", { limit: Number(c.req.query("limit") ?? 50) })).rows,
+  });
+});
+
+app.post("/queue", async (c) => {
+  await requireCaller(c);
+  const body = (await c.req.json().catch(() => ({}))) as { kind?: string; payload?: unknown; runAt?: string };
+  if (!body.kind || !(JOB_KINDS as readonly string[]).includes(body.kind)) {
+    throw new HttpError(400, `kind must be one of: ${JOB_KINDS.join(", ")}`);
+  }
+  const job = await postgresQueue().enqueue(body.kind, body.payload ?? {}, body.runAt ? new Date(body.runAt) : undefined);
+  return c.json({ queued: true, ...job });
+});
 
 app.get("/events", async (c) => {
   await requireCaller(c);

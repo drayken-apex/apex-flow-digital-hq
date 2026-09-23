@@ -1,0 +1,15 @@
+# TLS and routing for the self-hosted stack.
+# Caddy obtains certificates automatically once DNS points at this machine.
+
+{$SITE_DOMAIN:localhost} {
+	# Apex Core API — the independent backend.
+	handle /api/core/* {
+		uri strip_prefix /api/core
+		reverse_proxy apex-core-api:8787
+	}
+
+	# The Apex website, Owner Console, portals and employee platform.
+	handle {
+		reverse_proxy apex-frontend:3000
+	}
+}

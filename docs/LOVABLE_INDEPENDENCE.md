@@ -51,3 +51,25 @@ but the live production site still routes through Lovable-hosted services.
 6. `POST /yui/chat` → grounded answer; `GET /yui/memory` → persists.
 7. Block all Lovable domains at the firewall and repeat steps 3–6.
 8. Only then may this file say independence is achieved.
+
+## Phase 2 update
+
+Removed from the dependency list (now running on our own code, verified against a real Postgres):
+
+- Job queue and background execution — `public.apex_jobs` + independent worker process.
+- Yui memory persistence — verified across a full process restart, with duplicate suppression, staleness flags and rejection of malformed memory.
+- File storage — S3-compatible adapter with our own SigV4 signing, no vendor SDK.
+- Outbound mail — raw SMTP adapter; relays are reported as not self-hosted.
+- Service health reporting — truthful states, never OPERATIONAL for an unconfigured service.
+
+Still required from the hosted runtime:
+
+- Production database (data not yet restored into a self-hosted instance).
+- Authentication (no independent auth service stood up; owner login not yet verified off-platform).
+- Frontend data access (`*.functions.ts` still call the hosted backend).
+- AI inference, unless `APEX_INFERENCE_URL` points at a local model.
+- Web research (external Perplexity API).
+- The three `pg_cron` schedules, which still POST to the hosted app host.
+- Image generation, video generation, speech, embeddings — interfaces only.
+
+Independence test result: **NO** — Apex cannot yet operate with Lovable unavailable.

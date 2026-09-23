@@ -343,7 +343,7 @@ function ProspectAutopilotPage() {
         </div>
       </div>
 
-      <div className="rounded-2xl surface-card p-5 space-y-5">
+      <div className={tab === "control" ? "rounded-2xl surface-card p-5 space-y-5" : "hidden"}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-lg text-silver-bright">Automatic first contact</h2>
           <div className="flex flex-wrap items-center gap-4 text-sm text-silver-dim">

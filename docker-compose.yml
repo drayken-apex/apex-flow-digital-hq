@@ -1,0 +1,115 @@
+# Apex Flow Solutions — self-hosted production stack.
+#
+#   docker compose up -d --build
+#
+# Logical separation is kept even though the first machine runs everything on one
+# host: each service can move to its own box later without code changes.
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-apex}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-apex}
+    volumes:
+      - apex-db:/var/lib/postgresql/data
+      - ./supabase/migrations:/migrations:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-apex}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - apex-cache:/data
+
+  storage:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-apex}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD}
+    volumes:
+      - apex-files:/data
+
+  apex-core-api:
+    build: ./apex-core
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APEX_ENV: production
+      APEX_CORE_PORT: 8787
+      DATABASE_URL: ${DATABASE_URL:-postgres://apex:${POSTGRES_PASSWORD}@postgres:5432/apex}
+      APEX_DB_SSL: disable
+      APEX_AUTH_URL: ${APEX_AUTH_URL}
+      APEX_AUTH_PUBLISHABLE_KEY: ${APEX_AUTH_PUBLISHABLE_KEY}
+      APEX_INFERENCE_URL: ${APEX_INFERENCE_URL:-}
+      APEX_INFERENCE_API_KEY: ${APEX_INFERENCE_API_KEY:-}
+      APEX_INFERENCE_MODEL: ${APEX_INFERENCE_MODEL:-}
+      LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
+      PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY:-}
+      APEX_OWNER_EMAIL: ${APEX_OWNER_EMAIL:-}
+    ports:
+      - "8787:8787"
+
+  # Background workers: autopilot, listing verification, memory consolidation,
+  # monitoring. Long-running work must never depend on a web request lifetime.
+  apex-worker:
+    build: ./apex-core
+    restart: unless-stopped
+    depends_on:
+      - apex-core-api
+    command: ["npm", "run", "start"]
+    environment:
+      APEX_ENV: production
+      APEX_ROLE: worker
+      APEX_CORE_PORT: 8788
+      DATABASE_URL: ${DATABASE_URL:-postgres://apex:${POSTGRES_PASSWORD}@postgres:5432/apex}
+      APEX_DB_SSL: disable
+      APEX_INFERENCE_URL: ${APEX_INFERENCE_URL:-}
+      APEX_INFERENCE_API_KEY: ${APEX_INFERENCE_API_KEY:-}
+      LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
+
+  # The existing TanStack app, built as a plain Node server (npm run build:node).
+  apex-frontend:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      - apex-core-api
+    environment:
+      PORT: 3000
+      SITE_URL: ${SITE_URL}
+      VITE_SELF_HOSTED: "true"
+      VITE_APEX_CORE_URL: ${VITE_APEX_CORE_URL:-http://apex-core-api:8787}
+      VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+      VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
+      DATABASE_URL: ${DATABASE_URL:-postgres://apex:${POSTGRES_PASSWORD}@postgres:5432/apex}
+    ports:
+      - "3000:3000"
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - apex-frontend
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - apex-caddy:/data
+
+volumes:
+  apex-db:
+  apex-cache:
+  apex-files:
+  apex-caddy:

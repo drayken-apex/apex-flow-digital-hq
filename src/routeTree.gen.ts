@@ -115,6 +115,7 @@ import { Route as AuthenticatedPortalDiscoveryRouteImport } from './routes/_auth
 import { Route as AuthenticatedPortalIntegrationsRouteImport } from './routes/_authenticated/portal/integrations'
 import { Route as AuthenticatedPortalMessagesRouteImport } from './routes/_authenticated/portal/messages'
 import { Route as AuthenticatedPortalNotificationsRouteImport } from './routes/_authenticated/portal/notifications'
+import { Route as ApiPublicNotifyAdminRouteImport } from './routes/api/public/notify-admin'
 import { Route as ApiPublicVoicePreviewRouteImport } from './routes/api/public/voice-preview'
 import { Route as LovableEmailEventsRouteImport } from './routes/lovable/email/events'
 import { Route as LovableEmailSuppressionRouteImport } from './routes/lovable/email/suppression'
@@ -735,6 +736,11 @@ const AuthenticatedPortalNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedPortalRouteRoute,
   } as any)
+const ApiPublicNotifyAdminRoute = ApiPublicNotifyAdminRouteImport.update({
+  id: '/api/public/notify-admin',
+  path: '/api/public/notify-admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicVoicePreviewRoute = ApiPublicVoicePreviewRouteImport.update({
   id: '/api/public/voice-preview',
   path: '/api/public/voice-preview',
@@ -1061,6 +1067,7 @@ export interface FileRoutesByFullPath {
   '/portal/integrations': typeof AuthenticatedPortalIntegrationsRoute
   '/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
+  '/api/public/notify-admin': typeof ApiPublicNotifyAdminRoute
   '/api/public/voice-preview': typeof ApiPublicVoicePreviewRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -1202,6 +1209,7 @@ export interface FileRoutesByTo {
   '/portal/integrations': typeof AuthenticatedPortalIntegrationsRoute
   '/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
+  '/api/public/notify-admin': typeof ApiPublicNotifyAdminRoute
   '/api/public/voice-preview': typeof ApiPublicVoicePreviewRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -1349,6 +1357,7 @@ export interface FileRoutesById {
   '/_authenticated/portal/integrations': typeof AuthenticatedPortalIntegrationsRoute
   '/_authenticated/portal/messages': typeof AuthenticatedPortalMessagesRoute
   '/_authenticated/portal/notifications': typeof AuthenticatedPortalNotificationsRoute
+  '/api/public/notify-admin': typeof ApiPublicNotifyAdminRoute
   '/api/public/voice-preview': typeof ApiPublicVoicePreviewRoute
   '/lovable/email/events': typeof LovableEmailEventsRoute
   '/lovable/email/suppression': typeof LovableEmailSuppressionRoute
@@ -1496,6 +1505,7 @@ export interface FileRouteTypes {
     | '/portal/integrations'
     | '/portal/messages'
     | '/portal/notifications'
+    | '/api/public/notify-admin'
     | '/api/public/voice-preview'
     | '/lovable/email/events'
     | '/lovable/email/suppression'
@@ -1637,6 +1647,7 @@ export interface FileRouteTypes {
     | '/portal/integrations'
     | '/portal/messages'
     | '/portal/notifications'
+    | '/api/public/notify-admin'
     | '/api/public/voice-preview'
     | '/lovable/email/events'
     | '/lovable/email/suppression'
@@ -1783,6 +1794,7 @@ export interface FileRouteTypes {
     | '/_authenticated/portal/integrations'
     | '/_authenticated/portal/messages'
     | '/_authenticated/portal/notifications'
+    | '/api/public/notify-admin'
     | '/api/public/voice-preview'
     | '/lovable/email/events'
     | '/lovable/email/suppression'
@@ -1880,6 +1892,7 @@ export interface RootRouteChildren {
   ServicesIndexRoute: typeof ServicesIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
   Char91DotmcpChar93InvokeToolToolRoute: typeof Char91DotmcpChar93InvokeToolToolRoute
+  ApiPublicNotifyAdminRoute: typeof ApiPublicNotifyAdminRoute
   ApiPublicVoicePreviewRoute: typeof ApiPublicVoicePreviewRoute
   LovableEmailEventsRoute: typeof LovableEmailEventsRoute
   LovableEmailSuppressionRoute: typeof LovableEmailSuppressionRoute
@@ -2638,6 +2651,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPortalNotificationsRouteImport
       parentRoute: typeof AuthenticatedPortalRouteRoute
     }
+    '/api/public/notify-admin': {
+      id: '/api/public/notify-admin'
+      path: '/api/public/notify-admin'
+      fullPath: '/api/public/notify-admin'
+      preLoaderRoute: typeof ApiPublicNotifyAdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/voice-preview': {
       id: '/api/public/voice-preview'
       path: '/api/public/voice-preview'
@@ -3230,6 +3250,7 @@ const rootRouteChildren: RootRouteChildren = {
   ServicesIndexRoute: ServicesIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
   Char91DotmcpChar93InvokeToolToolRoute: Char91DotmcpChar93InvokeToolToolRoute,
+  ApiPublicNotifyAdminRoute: ApiPublicNotifyAdminRoute,
   ApiPublicVoicePreviewRoute: ApiPublicVoicePreviewRoute,
   LovableEmailEventsRoute: LovableEmailEventsRoute,
   LovableEmailSuppressionRoute: LovableEmailSuppressionRoute,

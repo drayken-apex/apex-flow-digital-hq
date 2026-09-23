@@ -21,7 +21,7 @@ export {
   type ToolSpec,
 } from "./contracts.js";
 
-import type { PermissionLevel, ToolResult, ToolSpec } from "./contracts.js";
+import type { EvidenceGrade, PermissionLevel, ToolResult, ToolSpec } from "./contracts.js";
 
 // --- Memory ----------------------------------------------------------------
 

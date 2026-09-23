@@ -24,6 +24,8 @@ export type ProjectRecord = {
   development_commands: string[];
   test_commands: string[];
   build_commands: string[];
+  /** Approved command per operation: install, format, lint, typecheck, test, test_file, build, dev. */
+  commands: Record<string, string | undefined>;
   preview_configuration: Record<string, unknown>;
   deployment_configuration: Record<string, unknown>;
   authorization_policy: PermissionLevel;

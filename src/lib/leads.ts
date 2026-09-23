@@ -52,7 +52,6 @@ export async function submitLead(input: LeadInput) {
       headers: { "Content-Type": "application/json" },
       keepalive: true,
       body: JSON.stringify({
-        recipientEmail: "drayken@apexflowsolutions.org",
         idempotencyKey: `lead-${input.source}-${input.email}-${Date.now()}`,
         templateData: {
           source: input.source,

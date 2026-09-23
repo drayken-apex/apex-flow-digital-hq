@@ -58,22 +58,22 @@ export type CommandOutcome = {
 /** Resolves the approved command for an operation, or reports it unconfigured. */
 export function configuredCommand(project: ProjectRecord, operation: Operation, extra?: string): string | null {
   const configured = (project.commands ?? {}) as Record<string, string | undefined>;
-  const direct = configured[operation];
-  if (direct && direct.trim()) {
-    return operation === "test_file" && extra ? `${direct.trim()} ${extra.trim()}` : direct.trim();
+  // A named script must be configured explicitly; it is never derived.
+  if (operation === "script") {
+    return extra ? (configured[`script:${extra}`]?.trim() ?? null) : null;
   }
   // Fall back to the older array columns, which hold owner-approved commands too.
   const fromArrays: Record<string, string[] | undefined> = {
     test: project.test_commands,
     build: project.build_commands,
   };
-  const candidate = fromArrays[operation]?.[0];
-  if (candidate && candidate.trim()) return candidate.trim();
-  if (operation === "script" && extra) {
-    const scripts = (project.commands ?? {}) as Record<string, string | undefined>;
-    return scripts[`script:${extra}`]?.trim() ?? null;
-  }
-  return null;
+  const base =
+    configured[operation]?.trim() ||
+    // Running one test file uses the approved test command with that file appended.
+    (operation === "test_file" ? (configured["test"]?.trim() ?? project.test_commands?.[0]?.trim()) : undefined) ||
+    fromArrays[operation]?.[0]?.trim();
+  if (!base) return null;
+  return operation === "test_file" && extra ? `${base} ${extra.trim()}` : base;
 }
 
 function parseCommand(command: string): { file: string; args: string[] } {

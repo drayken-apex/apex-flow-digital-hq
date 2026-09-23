@@ -195,3 +195,52 @@ export async function recentDeveloperActions(limit = 50) {
     [Math.min(Math.max(limit, 1), 200)],
   );
 }
+
+/**
+ * Registers the repository this Apex Core instance is configured to develop.
+ *
+ * Nothing is guessed: with APEX_PROJECT_PATH unset, the registry stays empty and
+ * the console says so. With it set, the row is created (or refreshed) at startup
+ * so the owner does not have to register the repository by hand after a restart.
+ * Only commands that are actually configured are approved — an unset build
+ * command stays unset and is reported NOT_CONFIGURED rather than invented.
+ */
+export async function ensureBootstrapProject(): Promise<{
+  registered: boolean;
+  slug?: string;
+  detail: string;
+}> {
+  const { env } = await import("../env.js");
+  if (!env.projectPath) {
+    return {
+      registered: false,
+      detail:
+        "APEX_PROJECT_PATH is not set, so no repository was registered. Set it to the absolute repository path on this machine.",
+    };
+  }
+  const commands: Record<string, string> = {};
+  for (const [op, value] of Object.entries(env.projectCommands)) {
+    if (value) commands[op] = value;
+  }
+  const outcome = await registerProject({
+    slug: env.projectSlug,
+    name: env.projectName,
+    repositoryPath: env.projectPath,
+    defaultBranch: env.projectBranch,
+    packageManager: env.projectCommands.install?.split(/\s+/)[0] ?? null,
+    allowedWritePaths: env.projectWritePaths,
+    protectedPaths: env.projectProtectedPaths,
+    commands,
+    authorizationPolicy: "WRITE_WITH_APPROVAL",
+    projectKnowledge:
+      "Registered from Apex Core configuration at startup. Secret-bearing and generated paths are protected.",
+  });
+  if (!outcome.registered) {
+    return { registered: false, detail: `registration refused: ${(outcome.problems ?? []).join("; ")}` };
+  }
+  return {
+    registered: true,
+    slug: env.projectSlug,
+    detail: `registered ${env.projectPath} with commands: ${Object.keys(commands).join(", ") || "none configured"}`,
+  };
+}

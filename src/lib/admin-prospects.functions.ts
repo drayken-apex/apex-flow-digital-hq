@@ -87,10 +87,8 @@ export const sendOutreachCampaign = createServerFn({ method: "POST" })
     const targets = ((prospects ?? []) as any[]).filter((p) => p.contact_email);
     if (!targets.length) throw new Error("None of the selected companies have an email address yet");
 
-    const { data: suppressed } = await (supabaseAdmin.from("suppressed_emails") as any)
-      .select("email")
-      .in("email", targets.map((t) => String(t.contact_email).toLowerCase()));
-    const blocked = new Set(((suppressed ?? []) as any[]).map((s) => String(s.email).toLowerCase()));
+    // Recipients who bounced, complained or unsubscribed are refused at send
+    // time, so there is no local list to pre-check.
 
     const { data: campaign, error: campErr } = await (supabaseAdmin.from("outreach_campaigns") as any)
       .insert({

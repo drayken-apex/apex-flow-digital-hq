@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { sendTemplateEmail } from "@/lib/email-templates/send-email";
 
 /**
  * Scheduled lead follow-up.

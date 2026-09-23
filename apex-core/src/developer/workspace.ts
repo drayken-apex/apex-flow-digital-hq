@@ -151,12 +151,25 @@ export async function diffWorkspace(change: ChangeRecord): Promise<DiffSummary> 
     throw new RepoAccessError(`change ${change.change_key} has no workspace to diff`);
   }
   const cwd = change.workspace_path;
-  // Stage everything so new files appear in the diff, without committing.
-  await git(cwd, ["add", "-A"], 60_000);
+  // The git index is never touched: tracked changes are read straight from the
+  // working tree against the recorded base commit, and brand-new files are
+  // diffed against /dev/null. Nothing is staged and nothing is committed.
+  const nameStatus = await gitAllowDiff(cwd, ["diff", "--name-status", change.base_commit]);
+  const numstat = await gitAllowDiff(cwd, ["diff", "--numstat", change.base_commit]);
+  let patchRaw = await gitAllowDiff(cwd, ["diff", change.base_commit]);
 
-  const nameStatus = await git(cwd, ["diff", "--cached", "--name-status", change.base_commit]);
-  const numstat = await git(cwd, ["diff", "--cached", "--numstat", change.base_commit]);
-  const patchRaw = await git(cwd, ["diff", "--cached", change.base_commit]);
+  const untracked = (await git(cwd, ["ls-files", "--others", "--exclude-standard"]))
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const untrackedNumstat: string[] = [];
+  for (const file of untracked) {
+    const stat = await gitAllowDiff(cwd, ["diff", "--no-index", "--numstat", "/dev/null", file]);
+    // git reports the new-file path as the second column here.
+    const added = stat.split("\t")[0];
+    untrackedNumstat.push(`${added === "-" || !added ? "0" : added}\t0\t${file}`);
+    patchRaw += await gitAllowDiff(cwd, ["diff", "--no-index", "/dev/null", file]);
+  }
 
   const statusByPath = new Map<string, string>();
   for (const line of nameStatus.split("\n").filter(Boolean)) {

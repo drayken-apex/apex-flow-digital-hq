@@ -365,13 +365,33 @@ app.get("/yui/developer", async (c) => {
   return c.json({
     tools: DEVELOPER_TOOLS,
     projects: (await listProjects()).map((p) => ({ slug: p.slug, name: p.name, policy: p.authorization_policy })),
-    note: "Read-only repository intelligence. Writing, branching, tests, builds and deployment are not implemented yet.",
+    note: "Read, plan, isolate, edit, run approved checks, diff and request approval. Deployment and rollback are NOT implemented.",
   });
 });
 
 app.get("/yui/developer/actions", async (c) => {
   await requireCaller(c);
   return c.json({ actions: await recentDeveloperActions(Number(c.req.query("limit") ?? 50)) });
+});
+
+// --- engineering changes ----------------------------------------------------
+
+app.get("/yui/changes", async (c) => {
+  await requireCaller(c);
+  const status = (c.req.query("status") ?? "").toUpperCase();
+  return c.json({
+    changes: await listChanges({
+      status: CHANGE_STATUSES.includes(status as never) ? (status as never) : undefined,
+      limit: Number(c.req.query("limit") ?? 50),
+    }),
+  });
+});
+
+app.get("/yui/changes/:change", async (c) => {
+  await requireCaller(c);
+  const change = await getChange(c.req.param("change"));
+  if (!change) throw new HttpError(404, "change_not_found", c.req.param("change"));
+  return c.json({ change, commandRuns: await commandRuns(change.id, 50) });
 });
 
 app.post("/yui/developer/:tool", async (c) => {
@@ -386,7 +406,9 @@ app.post("/yui/developer/:tool", async (c) => {
   return c.json(await runDeveloperTool(tool, args, user.id));
 });
 
+// Deployment stays deliberately unimplemented in this phase.
 app.post("/yui/builder", (c) => notImplemented(c, "/yui/builder"));
+app.post("/yui/deploy", (c) => notImplemented(c, "/yui/deploy"));
 
 app.notFound((c) => c.json({ error: "not_found", path: new URL(c.req.url).pathname }, 404));
 

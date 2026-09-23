@@ -7,6 +7,7 @@ import {
   Brain,
   Megaphone,
   Building2,
+  Code2,
   Compass,
   DollarSign,
   FileSignature,

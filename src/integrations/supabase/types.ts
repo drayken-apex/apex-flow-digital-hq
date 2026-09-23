@@ -5988,15 +5988,6 @@ export type Database = {
         Args: { _item_id: string }
         Returns: string
       }
-      delete_email: {
-        Args: { message_id: number; queue_name: string }
-        Returns: boolean
-      }
-      email_queue_dispatch: { Args: never; Returns: undefined }
-      enqueue_email: {
-        Args: { payload: Json; queue_name: string }
-        Returns: number
-      }
       grant_admin_role: { Args: { _email: string }; Returns: string }
       has_builder_access: { Args: { _user_id: string }; Returns: boolean }
       has_permission: {
@@ -6041,15 +6032,6 @@ export type Database = {
           _target_type?: string
         }
         Returns: undefined
-      }
-      move_to_dlq: {
-        Args: {
-          dlq_name: string
-          message_id: number
-          payload: Json
-          source_queue: string
-        }
-        Returns: number
       }
       my_permissions: { Args: never; Returns: string[] }
       notify_admins: {
@@ -6100,14 +6082,6 @@ export type Database = {
       prospect_outcome_learning: { Args: never; Returns: Json }
       prospect_outcome_learning_admin: { Args: never; Returns: Json }
       purge_demo_data: { Args: never; Returns: Json }
-      read_email_batch: {
-        Args: { batch_size: number; queue_name: string; vt: number }
-        Returns: {
-          message: Json
-          msg_id: number
-          read_ct: number
-        }[]
-      }
       retry_automation_run: { Args: { _run_id: string }; Returns: string }
       run_automations_for_event: {
         Args: {

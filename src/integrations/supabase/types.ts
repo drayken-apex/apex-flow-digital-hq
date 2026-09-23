@@ -5364,6 +5364,65 @@ export type Database = {
         }
         Relationships: []
       }
+      yui_memory: {
+        Row: {
+          confidence: number
+          content: string
+          content_digest: string
+          created_at: string
+          id: string
+          importance: number
+          kind: string
+          observed_at: string
+          source: string
+          stale_after: string | null
+          subject: string
+          superseded_by: string | null
+          times_seen: number
+          user_id: string | null
+        }
+        Insert: {
+          confidence?: number
+          content: string
+          content_digest: string
+          created_at?: string
+          id?: string
+          importance?: number
+          kind: string
+          observed_at?: string
+          source: string
+          stale_after?: string | null
+          subject: string
+          superseded_by?: string | null
+          times_seen?: number
+          user_id?: string | null
+        }
+        Update: {
+          confidence?: number
+          content?: string
+          content_digest?: string
+          created_at?: string
+          id?: string
+          importance?: number
+          kind?: string
+          observed_at?: string
+          source?: string
+          stale_after?: string | null
+          subject?: string
+          superseded_by?: string | null
+          times_seen?: number
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "yui_memory_superseded_by_fkey"
+            columns: ["superseded_by"]
+            isOneToOne: false
+            referencedRelation: "yui_memory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       agreement_metrics_v: {

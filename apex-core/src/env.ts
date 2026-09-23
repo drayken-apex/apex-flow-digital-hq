@@ -63,6 +63,7 @@ export const env = {
    * builds (see docs/YUI_BACKLOG.md, task 1).
    */
   ownerBootstrapToken: opt("APEX_OWNER_BOOTSTRAP_TOKEN"),
+  allowLovableGateway: (process.env["APEX_ALLOW_LOVABLE_GATEWAY"] ?? "").toLowerCase() === "true",
 
   /** Browser origins allowed to call this API. Comma-separated; empty = same-origin only. */
   allowedOrigins: (opt("APEX_ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean),

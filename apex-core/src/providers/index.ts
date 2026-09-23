@@ -26,9 +26,19 @@ import { smtpMailProvider } from "./mail-smtp.js";
 
 const LOVABLE_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
 
-/** OpenAI-compatible inference. Points at our own runtime when APEX_INFERENCE_URL is set. */
+/**
+ * OpenAI-compatible inference.
+ *
+ * Independence rule: the Lovable gateway is NEVER a silent default. Yui points at
+ * her own runtime (or any OpenAI-compatible endpoint) through APEX_INFERENCE_URL.
+ * The Lovable gateway is only used when the owner explicitly opts in with
+ * APEX_ALLOW_LOVABLE_GATEWAY=true, and it is reported as a transitional
+ * dependency. With nothing configured, inference fails honestly and every
+ * deterministic Developer tool keeps working.
+ */
 export function inferenceProvider(): InferenceProvider {
   const selfHosted = Boolean(env.inferenceBaseUrl);
+  const lovableFallback = !selfHosted && env.allowLovableGateway && Boolean(env.lovableApiKey);
   const endpoint = selfHosted
     ? `${env.inferenceBaseUrl!.replace(/\/+$/, "")}${
         env.inferenceBaseUrl!.endsWith("/chat/completions") ? "" : "/chat/completions"
@@ -38,13 +48,27 @@ export function inferenceProvider(): InferenceProvider {
 
   return {
     name: "InferenceProvider",
-    implementation: selfHosted ? `openai-compatible (${env.inferenceBaseUrl})` : "lovable-gateway (temporary)",
+    implementation: selfHosted
+      ? `openai-compatible (${env.inferenceBaseUrl})`
+      : lovableFallback
+        ? "lovable-gateway (transitional, explicitly enabled)"
+        : "none",
     selfHosted,
     async health() {
-      if (!selfHosted && !env.lovableApiKey) return { ok: false, detail: "no inference endpoint or key configured" };
-      return { ok: true, detail: endpoint };
+      if (selfHosted) return { ok: true, detail: endpoint };
+      if (lovableFallback) return { ok: true, detail: "lovable gateway (transitional)" };
+      return {
+        ok: false,
+        detail:
+          "APEX_INFERENCE_URL is not set. Point it at a local or third-party OpenAI-compatible endpoint; deterministic Developer tools work without it.",
+      };
     },
     async chat(messages, options) {
+      if (!selfHosted && !lovableFallback) {
+        throw new Error(
+          "inference is not configured: set APEX_INFERENCE_URL (recommended) or APEX_ALLOW_LOVABLE_GATEWAY=true with LOVABLE_API_KEY",
+        );
+      }
       const body: Record<string, unknown> = {
         model: options?.model ?? env.inferenceModel,
         messages,

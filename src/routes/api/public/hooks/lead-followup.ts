@@ -55,7 +55,6 @@ export const Route = createFileRoute("/api/public/hooks/lead-followup")({
           });
         }
 
-        const origin = new URL(request.url).origin;
         let sent = 0;
         const failures: string[] = [];
 
@@ -63,35 +62,23 @@ export const Route = createFileRoute("/api/public/hooks/lead-followup")({
           if (!lead.email) continue;
           const firstName = (lead.full_name ?? "").trim().split(/\s+/)[0] || "there";
           try {
-            const res = await fetch(`${origin}/lovable/email/transactional/send`, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-internal-service-key": process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "",
+            const result = await sendTemplateEmail("lead-followup", lead.email, {
+              templateData: {
+                firstName,
+                source: lead.source,
+                bookingUrl: "https://www.apexflowsolutions.org/consultation",
               },
-              body: JSON.stringify({
-                templateName: "lead-followup",
-                recipientEmail: lead.email,
-                idempotencyKey: `lead-followup-${lead.id}`,
-                templateData: {
-                  firstName,
-                  source: lead.source,
-                  bookingUrl: "https://www.apexflowsolutions.org/consultation",
-                },
-              }),
+              idempotencyKey: `lead-followup-${lead.id}`,
             });
-            if (!res.ok) {
-              const text = await res.text();
-              failures.push(`${lead.id}: ${res.status} ${text}`);
-              continue;
-            }
+
+            // A suppressed recipient is final — stamp the lead so we never retry.
             await supabaseAdmin
               .from("leads")
               .update({ followed_up_at: new Date().toISOString() })
               .eq("id", lead.id);
-            sent += 1;
+            if (result.sent) sent += 1;
           } catch (err) {
-            failures.push(`${lead.id}: ${String(err)}`);
+            failures.push(`${lead.id}: ${err instanceof Error ? err.message : String(err)}`);
           }
         }
 

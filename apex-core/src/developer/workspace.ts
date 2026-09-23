@@ -177,11 +177,13 @@ export async function diffWorkspace(change: ChangeRecord): Promise<DiffSummary> 
     const file = rest[rest.length - 1];
     if (status && file) statusByPath.set(file, status[0]!);
   }
+  // Untracked files are additions by definition.
+  for (const file of untracked) statusByPath.set(file, "A");
 
   const perFile: DiffSummary["perFile"] = [];
   let additions = 0;
   let deletions = 0;
-  for (const line of numstat.split("\n").filter(Boolean)) {
+  for (const line of [...numstat.split("\n"), ...untrackedNumstat].filter(Boolean)) {
     const [add, del, file] = line.split("\t");
     if (!file) continue;
     const a = add === "-" ? 0 : Number(add ?? 0);

@@ -9,6 +9,8 @@ import { env } from "./env.js";
 import { postgresQueue } from "./queue.js";
 import {
   authProvider,
+  browserProvider,
+  previewProvider,
   embeddingProvider,
   imageGenerationProvider,
   inferenceProvider,
@@ -92,6 +94,8 @@ export async function serviceHealth(): Promise<{
     await describe(imageGenerationProvider(), "image_generation"),
     await describe(videoGenerationProvider(), "video_generation"),
     await describe(embeddingProvider(), "embeddings"),
+    await describe(previewProvider(), "preview"),
+    await describe(browserProvider(), "browser"),
   ];
 
   // The worker reports through its own heartbeat rather than being assumed up.
@@ -154,4 +158,59 @@ function safeHost(url: string): string | null {
   } catch {
     return null;
   }
+}
+
+
+// --- Independence report -----------------------------------------------------
+// One truthful answer to "what still depends on someone else's platform?".
+// Every row is derived from configuration and live provider state, never from a
+// hopeful assumption.
+
+export type DependencyRow = {
+  dependency: string;
+  required: "NOT REQUIRED" | "STILL REQUIRED" | "UNCONFIGURED";
+  implementation: string;
+  detail: string;
+};
+
+export async function independenceReport(): Promise<{
+  at: string;
+  sovereign: boolean;
+  blockers: string[];
+  dependencies: DependencyRow[];
+}> {
+  const health = await serviceHealth();
+  const find = (name: string) => health.services.find((s) => s.service === name);
+
+  const row = (dependency: string, service: string): DependencyRow => {
+    const s = find(service);
+    if (!s) return { dependency, required: "UNCONFIGURED", implementation: "none", detail: "no such service" };
+    const required: DependencyRow["required"] =
+      s.state === "UNCONFIGURED" ? "UNCONFIGURED" : s.selfHosted ? "NOT REQUIRED" : "STILL REQUIRED";
+    return { dependency, implementation: s.implementation, detail: `${s.state} — ${s.detail}`, required };
+  };
+
+  const dependencies: DependencyRow[] = [
+    {
+      dependency: "Lovable build/deploy agent",
+      required: "STILL REQUIRED",
+      implementation: "lovable (editor + hosting of the web tier)",
+      detail:
+        "The web tier is still built and hosted by Lovable. The Apex Core API, Yui runtime and Builder do not use it at runtime.",
+    },
+    row("Hosted database", "database"),
+    row("Hosted authentication", "authentication"),
+    row("Hosted inference", "inference"),
+    row("Hosted research/search", "search"),
+    row("Hosted mail", "email"),
+    row("Object storage", "storage"),
+    row("Image generation", "image_generation"),
+    row("Video generation", "video_generation"),
+    row("Embeddings", "embeddings"),
+    row("Preview runtime", "preview"),
+    row("Browser automation", "browser"),
+  ];
+
+  const blockers = dependencies.filter((d) => d.required === "STILL REQUIRED").map((d) => d.dependency);
+  return { at: new Date().toISOString(), sovereign: blockers.length === 0, blockers, dependencies };
 }

@@ -101,6 +101,7 @@ import { Route as AuthenticatedAdminUpdateApprovalsRouteImport } from './routes/
 import { Route as AuthenticatedAdminUpdatesRouteImport } from './routes/_authenticated/admin/updates'
 import { Route as AuthenticatedAdminWorkflowsRouteImport } from './routes/_authenticated/admin/workflows'
 import { Route as AuthenticatedAdminWorkforceRouteImport } from './routes/_authenticated/admin/workforce'
+import { Route as AuthenticatedAdminYuiDeveloperRouteImport } from './routes/_authenticated/admin/yui-developer'
 import { Route as AuthenticatedEmployeeIndexRouteImport } from './routes/_authenticated/employee/index'
 import { Route as AuthenticatedEmployeeMessagesRouteImport } from './routes/_authenticated/employee/messages'
 import { Route as AuthenticatedEmployeeNotificationsRouteImport } from './routes/_authenticated/employee/notifications'
@@ -649,6 +650,12 @@ const AuthenticatedAdminWorkforceRoute =
     path: '/workforce',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminYuiDeveloperRoute =
+  AuthenticatedAdminYuiDeveloperRouteImport.update({
+    id: '/yui-developer',
+    path: '/yui-developer',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedEmployeeIndexRoute =
   AuthenticatedEmployeeIndexRouteImport.update({
     id: '/',
@@ -1030,6 +1037,7 @@ export interface FileRoutesByFullPath {
   '/admin/updates': typeof AuthenticatedAdminUpdatesRoute
   '/admin/workflows': typeof AuthenticatedAdminWorkflowsRoute
   '/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
+  '/admin/yui-developer': typeof AuthenticatedAdminYuiDeveloperRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
   '/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
@@ -1168,6 +1176,7 @@ export interface FileRoutesByTo {
   '/admin/updates': typeof AuthenticatedAdminUpdatesRoute
   '/admin/workflows': typeof AuthenticatedAdminWorkflowsRoute
   '/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
+  '/admin/yui-developer': typeof AuthenticatedAdminYuiDeveloperRoute
   '/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
   '/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
   '/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
@@ -1312,6 +1321,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/updates': typeof AuthenticatedAdminUpdatesRoute
   '/_authenticated/admin/workflows': typeof AuthenticatedAdminWorkflowsRoute
   '/_authenticated/admin/workforce': typeof AuthenticatedAdminWorkforceRoute
+  '/_authenticated/admin/yui-developer': typeof AuthenticatedAdminYuiDeveloperRoute
   '/_authenticated/employee/messages': typeof AuthenticatedEmployeeMessagesRoute
   '/_authenticated/employee/notifications': typeof AuthenticatedEmployeeNotificationsRoute
   '/_authenticated/employee/projects': typeof AuthenticatedEmployeeProjectsRoute
@@ -1456,6 +1466,7 @@ export interface FileRouteTypes {
     | '/admin/updates'
     | '/admin/workflows'
     | '/admin/workforce'
+    | '/admin/yui-developer'
     | '/employee/messages'
     | '/employee/notifications'
     | '/employee/projects'
@@ -1594,6 +1605,7 @@ export interface FileRouteTypes {
     | '/admin/updates'
     | '/admin/workflows'
     | '/admin/workforce'
+    | '/admin/yui-developer'
     | '/employee/messages'
     | '/employee/notifications'
     | '/employee/projects'
@@ -1737,6 +1749,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/updates'
     | '/_authenticated/admin/workflows'
     | '/_authenticated/admin/workforce'
+    | '/_authenticated/admin/yui-developer'
     | '/_authenticated/employee/messages'
     | '/_authenticated/employee/notifications'
     | '/_authenticated/employee/projects'
@@ -2499,6 +2512,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminWorkforceRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/yui-developer': {
+      id: '/_authenticated/admin/yui-developer'
+      path: '/yui-developer'
+      fullPath: '/admin/yui-developer'
+      preLoaderRoute: typeof AuthenticatedAdminYuiDeveloperRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/employee/': {
       id: '/_authenticated/employee/'
       path: '/'
@@ -2893,6 +2913,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminUpdatesRoute: typeof AuthenticatedAdminUpdatesRoute
   AuthenticatedAdminWorkflowsRoute: typeof AuthenticatedAdminWorkflowsRoute
   AuthenticatedAdminWorkforceRoute: typeof AuthenticatedAdminWorkforceRoute
+  AuthenticatedAdminYuiDeveloperRoute: typeof AuthenticatedAdminYuiDeveloperRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminAgreementsIdRoute: typeof AuthenticatedAdminAgreementsIdRoute
   AuthenticatedAdminAutomationsIdRoute: typeof AuthenticatedAdminAutomationsIdRoute
@@ -2962,6 +2983,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminUpdatesRoute: AuthenticatedAdminUpdatesRoute,
     AuthenticatedAdminWorkflowsRoute: AuthenticatedAdminWorkflowsRoute,
     AuthenticatedAdminWorkforceRoute: AuthenticatedAdminWorkforceRoute,
+    AuthenticatedAdminYuiDeveloperRoute: AuthenticatedAdminYuiDeveloperRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
     AuthenticatedAdminAgreementsIdRoute: AuthenticatedAdminAgreementsIdRoute,
     AuthenticatedAdminAutomationsIdRoute: AuthenticatedAdminAutomationsIdRoute,

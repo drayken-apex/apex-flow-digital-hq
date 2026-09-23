@@ -114,3 +114,26 @@ export function unconfigured<T extends Provider>(name: string, contract: string)
     },
   }) as T;
 }
+
+// --- Preview and browser surfaces -------------------------------------------
+// Declared as contracts now so the Developer Console has a real boundary to
+// talk to. Until an adapter exists these report "none" / UNCONFIGURED; the
+// console shows that state rather than pretending a preview or browser exists.
+
+export interface PreviewProvider extends Provider {
+  /** Starts an isolated preview for a change workspace and returns its URL. */
+  start(input: { changeKey: string; workspacePath: string }): Promise<{ url: string; sessionId: string }>;
+  stop(sessionId: string): Promise<void>;
+  status(sessionId: string): Promise<{ running: boolean; url: string | null; detail: string }>;
+}
+
+export interface BrowserProvider extends Provider {
+  /** Opens a URL, returns observable page facts: console errors, network errors, screenshot key. */
+  visit(input: { url: string; actions?: string[] }): Promise<{
+    url: string;
+    title: string;
+    consoleErrors: string[];
+    networkErrors: string[];
+    screenshotKey: string | null;
+  }>;
+}

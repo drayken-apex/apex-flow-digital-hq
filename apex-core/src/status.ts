@@ -59,7 +59,11 @@ export const CAPABILITIES: GroupStatus[] = [
     status: "IMPLEMENTED",
     note: "Background jobs run in the independent worker process against the same queue; verified end to end on real Postgres.",
   },
-  { group: "/yui/builder", status: "PLACEHOLDER", note: "Self-repair loop requires the sandbox runner." },
+  {
+    group: "/yui/builder",
+    status: "IMPLEMENTED",
+    note: "Plan, isolate, edit, run approved checks, diff, request approval — all sandboxed and audited. Deploy/rollback remain unimplemented on purpose.",
+  },
   {
     group: "/projects",
     status: "IMPLEMENTED",
@@ -68,7 +72,27 @@ export const CAPABILITIES: GroupStatus[] = [
   {
     group: "/yui/developer",
     status: "IMPLEMENTED",
-    note: "Read-only repository intelligence (status, tree, search, read, read range, find definition), sandboxed to registered paths and audited. Writing, branching, tests, builds and deployment are NOT implemented yet.",
+    note: "Repository intelligence plus the write/test/review loop: change records, isolated git worktrees, sandboxed edits, configured command runs, real diffs, approval states. Deployment and merge are NOT implemented.",
+  },
+  {
+    group: "/yui/developer/console",
+    status: "IMPLEMENTED",
+    note: "Aggregate read for the Yui Developer Console: projects, changes, health, independence, audit trail, command runs.",
+  },
+  {
+    group: "/yui/developer/chat",
+    status: "MIGRATION_ADAPTER",
+    note: "Developer Yui reasoning turn. Tools, permissions and audit are ours; the reasoning model is called through InferenceProvider and is still a hosted gateway unless APEX_INFERENCE_URL is set.",
+  },
+  {
+    group: "/preview",
+    status: "NOT_IMPLEMENTED",
+    note: "PreviewProvider contract exists; no preview runtime adapter. Reports UNCONFIGURED.",
+  },
+  {
+    group: "/browser",
+    status: "NOT_IMPLEMENTED",
+    note: "BrowserProvider contract exists; no browser automation adapter. Reports UNCONFIGURED.",
   },
   { group: "/yui/system", status: "IMPLEMENTED", note: "Runtime + provider self-report." },
 ];

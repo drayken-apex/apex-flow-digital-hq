@@ -12,6 +12,8 @@ import {
   type ImageGenerationProvider,
   type InferenceProvider,
   type MailProvider,
+  type BrowserProvider,
+  type PreviewProvider,
   type SearchProvider,
   type SpeechRecognitionProvider,
   type SpeechSynthesisProvider,
@@ -144,8 +146,15 @@ export const speechRecognitionProvider = (): SpeechRecognitionProvider =>
 export const speechSynthesisProvider = (): SpeechSynthesisProvider =>
   unconfigured<SpeechSynthesisProvider>("SpeechSynthesisProvider", "speak({text, voice})");
 
+/** Isolated preview runtime for a change workspace. No adapter yet — reports UNCONFIGURED. */
+export const previewProvider = (): PreviewProvider =>
+  unconfigured<PreviewProvider>("PreviewProvider", "start({changeKey, workspacePath}) -> {url}");
+/** Headless browser used to test a preview. No adapter yet — reports UNCONFIGURED. */
+export const browserProvider = (): BrowserProvider =>
+  unconfigured<BrowserProvider>("BrowserProvider", "visit({url, actions}) -> {consoleErrors, networkErrors, screenshotKey}");
+
 export async function providerReport() {
-  const list = [inferenceProvider(), searchProvider(), authProvider(), storageProvider(), mailProvider(), imageGenerationProvider(), videoGenerationProvider(), speechRecognitionProvider(), speechSynthesisProvider(), embeddingProvider(), imageAnalysisProvider()];
+  const list = [inferenceProvider(), searchProvider(), authProvider(), storageProvider(), mailProvider(), imageGenerationProvider(), videoGenerationProvider(), speechRecognitionProvider(), speechSynthesisProvider(), embeddingProvider(), imageAnalysisProvider(), previewProvider(), browserProvider()];
   return Promise.all(
     list.map(async (p) => ({
       provider: p.name,

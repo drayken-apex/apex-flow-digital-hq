@@ -15,6 +15,8 @@ import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
 import { HttpError, listTable, notImplemented, requireCaller } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
+import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
+import { getProject, listProjects, recentDeveloperActions, registerProject } from "./developer/projects.js";
 
 const app = new Hono();
 
@@ -330,6 +332,60 @@ app.get("/yui/system", async (c) => {
 });
 
 app.get("/yui/tasks", (c) => notImplemented(c, "/yui/tasks"));
+
+// --- projects / repositories (Yui Developer) --------------------------------
+// Yui Developer is not hard-coded to Apex. Apex is simply the first authorized
+// repository; everything else is registry data.
+
+app.get("/projects", async (c) => {
+  await requireCaller(c);
+  return c.json({ projects: await listProjects() });
+});
+
+app.get("/projects/:slug", async (c) => {
+  await requireCaller(c);
+  const project = await getProject(c.req.param("slug"));
+  if (!project) throw new HttpError(404, "project not registered");
+  return c.json({ project });
+});
+
+app.post("/projects", async (c) => {
+  const user = await requireCaller(c);
+  if (!env.ownerEmail || user.email !== env.ownerEmail) {
+    throw new HttpError(403, "owner_only", "Registering a repository is an OWNER_ONLY action.");
+  }
+  const body = (await c.req.json().catch(() => ({}))) as Record<string, never>;
+  const outcome = await registerProject({ ...(body as object), registeredBy: user.id } as never);
+  if (!outcome.registered) throw new HttpError(400, "validation_failed", (outcome.problems ?? []).join("; "));
+  return c.json({ registered: true, project: outcome.project });
+});
+
+app.get("/yui/developer", async (c) => {
+  await requireCaller(c);
+  return c.json({
+    tools: DEVELOPER_TOOLS,
+    projects: (await listProjects()).map((p) => ({ slug: p.slug, name: p.name, policy: p.authorization_policy })),
+    note: "Read-only repository intelligence. Writing, branching, tests, builds and deployment are not implemented yet.",
+  });
+});
+
+app.get("/yui/developer/actions", async (c) => {
+  await requireCaller(c);
+  return c.json({ actions: await recentDeveloperActions(Number(c.req.query("limit") ?? 50)) });
+});
+
+app.post("/yui/developer/:tool", async (c) => {
+  const user = await requireCaller(c);
+  const tool = c.req.param("tool");
+  const spec = DEVELOPER_TOOLS.find((t) => t.name === tool);
+  if (!spec) throw new HttpError(404, "unknown_developer_tool", tool);
+  if (spec.permission === "OWNER_ONLY" && (!env.ownerEmail || user.email !== env.ownerEmail)) {
+    throw new HttpError(403, "owner_only", `${tool} requires the owner account.`);
+  }
+  const args = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  return c.json(await runDeveloperTool(tool, args, user.id));
+});
+
 app.post("/yui/builder", (c) => notImplemented(c, "/yui/builder"));
 
 app.notFound((c) => c.json({ error: "not_found", path: new URL(c.req.url).pathname }, 404));

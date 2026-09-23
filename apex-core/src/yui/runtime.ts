@@ -8,44 +8,20 @@
 import { query, one } from "../db.js";
 import { inferenceProvider, searchProvider } from "../providers/index.js";
 import type { ChatMessage } from "../providers/types.js";
+import { DEVELOPER_TOOLS, runDeveloperTool } from "../developer/tools.js";
 
-// --- Permission ladder -----------------------------------------------------
+// Permission ladder, evidence grading and the tool shape live in contracts.ts
+// so the developer subsystem can share them without a circular import.
+export {
+  EVIDENCE_GRADES,
+  PERMISSION_LEVELS,
+  type EvidenceGrade,
+  type PermissionLevel,
+  type ToolResult,
+  type ToolSpec,
+} from "./contracts.js";
 
-export const PERMISSION_LEVELS = [
-  "READ",
-  "ANALYZE",
-  "DRAFT",
-  "SANDBOX_EXECUTE",
-  "LOW_RISK_EXECUTE",
-  "HIGH_IMPACT_APPROVAL_REQUIRED",
-  "OWNER_ONLY",
-] as const;
-export type PermissionLevel = (typeof PERMISSION_LEVELS)[number];
-
-// --- Evidence grading ------------------------------------------------------
-// Yui must never promote UNKNOWN to FACT. Every tool result is graded.
-
-export const EVIDENCE_GRADES = [
-  "VERIFIED_DATABASE_FACT",
-  "VERIFIED_EXTERNAL_FACT",
-  "OBSERVATION",
-  "INFERENCE",
-  "ESTIMATE",
-  "STALE_DATA",
-  "UNKNOWN",
-  "TOOL_FAILURE",
-] as const;
-export type EvidenceGrade = (typeof EVIDENCE_GRADES)[number];
-
-export type ToolResult = {
-  ok: boolean;
-  grade: EvidenceGrade;
-  data: unknown;
-  /** Where the claim came from, so the answer can cite it. */
-  source: string;
-  observedAt: string;
-  failure?: string;
-};
+import type { EvidenceGrade, PermissionLevel, ToolResult, ToolSpec } from "./contracts.js";
 
 // --- Memory ----------------------------------------------------------------
 
@@ -229,17 +205,7 @@ export async function worldSnapshot(): Promise<WorldSnapshot> {
 
 // --- Tool registry ---------------------------------------------------------
 
-export type ToolSpec = {
-  name: string;
-  version: string;
-  purpose: string;
-  permission: PermissionLevel;
-  input: Record<string, string>;
-  reversible: boolean;
-  failures: string[];
-};
-
-export const TOOL_REGISTRY: ToolSpec[] = [
+export const CORE_TOOLS: ToolSpec[] = [
   {
     name: "recall_memory",
     version: "1.0.0",
@@ -287,12 +253,26 @@ export const TOOL_REGISTRY: ToolSpec[] = [
   },
 ];
 
+/**
+ * One registry. Business tools and developer tools are the same kind of object
+ * with the same permission ladder and the same graded results.
+ */
+export const TOOL_REGISTRY: ToolSpec[] = [...CORE_TOOLS, ...DEVELOPER_TOOLS];
+
 /** Executes a registered tool and always returns a graded result. */
-export async function runTool(name: string, args: Record<string, unknown>): Promise<ToolResult> {
+export async function runTool(
+  name: string,
+  args: Record<string, unknown>,
+  actor?: string | null,
+): Promise<ToolResult> {
   const spec = TOOL_REGISTRY.find((t) => t.name === name);
   const observedAt = new Date().toISOString();
   if (!spec) {
     return { ok: false, grade: "TOOL_FAILURE", data: null, source: "registry", observedAt, failure: `unknown tool: ${name}` };
+  }
+  // Developer tools carry their own audit trail and sandbox checks.
+  if (DEVELOPER_TOOLS.some((t) => t.name === name)) {
+    return runDeveloperTool(name, args, actor);
   }
   try {
     switch (name) {

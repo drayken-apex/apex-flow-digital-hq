@@ -1,0 +1,51 @@
+// Honest capability registry.
+//
+// Every route group declares what it actually is. Nothing in this service
+// returns invented success for work that has not been built: unfinished
+// endpoints answer 501 with their real status, so the frontend and Yui can
+// never mistake a placeholder for a working system.
+
+export type ImplStatus =
+  | "IMPLEMENTED" // real logic, real data, tested
+  | "MIGRATION_ADAPTER" // works, but still calls a provider we intend to replace
+  | "PLACEHOLDER" // route exists, returns 501 with this status
+  | "NOT_IMPLEMENTED"; // not built at all
+
+export type GroupStatus = {
+  group: string;
+  status: ImplStatus;
+  note: string;
+};
+
+export const CAPABILITIES: GroupStatus[] = [
+  { group: "/health", status: "IMPLEMENTED", note: "Process, database and provider reachability." },
+  { group: "/auth", status: "MIGRATION_ADAPTER", note: "Token verification via the Supabase-compatible auth provider." },
+  { group: "/users", status: "IMPLEMENTED", note: "Reads profiles directly over Postgres." },
+  { group: "/organizations", status: "IMPLEMENTED", note: "Reads organizations directly over Postgres." },
+  { group: "/permissions", status: "IMPLEMENTED", note: "Roles and effective permissions over Postgres." },
+  { group: "/crm/leads", status: "IMPLEMENTED", note: "List/read leads over Postgres." },
+  { group: "/crm/prospects", status: "IMPLEMENTED", note: "List/read prospects over Postgres." },
+  { group: "/crm/demand", status: "IMPLEMENTED", note: "Demand signals with evidence fields." },
+  { group: "/crm/projects", status: "IMPLEMENTED", note: "Organization projects over Postgres." },
+  { group: "/crm/tasks", status: "NOT_IMPLEMENTED", note: "Task model still lives in the app tier." },
+  { group: "/crm/initiatives", status: "IMPLEMENTED", note: "Owner initiatives over Postgres." },
+  { group: "/quotes", status: "NOT_IMPLEMENTED", note: "Physical-service quoting model not built yet." },
+  { group: "/invoices", status: "IMPLEMENTED", note: "Invoices and line items over Postgres." },
+  { group: "/pricing", status: "IMPLEMENTED", note: "Capability pricing over Postgres." },
+  { group: "/capabilities", status: "IMPLEMENTED", note: "Capability catalog over Postgres." },
+  { group: "/files", status: "NOT_IMPLEMENTED", note: "StorageProvider interface defined; no adapter wired." },
+  { group: "/events", status: "IMPLEMENTED", note: "Structured event log write/read." },
+  { group: "/notifications", status: "IMPLEMENTED", note: "Notifications over Postgres." },
+  { group: "/research", status: "MIGRATION_ADAPTER", note: "SearchProvider: Perplexity today, self-hosted later." },
+  { group: "/media/images", status: "PLACEHOLDER", note: "ImageGenerationProvider interface only." },
+  { group: "/media/video", status: "PLACEHOLDER", note: "VideoGenerationProvider interface only." },
+  { group: "/media/audio", status: "PLACEHOLDER", note: "Speech providers interface only." },
+  { group: "/yui/chat", status: "MIGRATION_ADAPTER", note: "Runs through InferenceProvider; local endpoint supported." },
+  { group: "/yui/memory", status: "IMPLEMENTED", note: "Typed memory store over Postgres." },
+  { group: "/yui/tools", status: "IMPLEMENTED", note: "Typed tool registry with permission levels." },
+  { group: "/yui/skills", status: "IMPLEMENTED", note: "Skill registry read model." },
+  { group: "/yui/world", status: "IMPLEMENTED", note: "World-state snapshot over Postgres." },
+  { group: "/yui/tasks", status: "NOT_IMPLEMENTED", note: "Worker queue lives in the app tier today." },
+  { group: "/yui/builder", status: "PLACEHOLDER", note: "Self-repair loop requires the sandbox runner." },
+  { group: "/yui/system", status: "IMPLEMENTED", note: "Runtime + provider self-report." },
+];

@@ -14,7 +14,7 @@ import { NotConfiguredError } from "./providers/types.js";
 import { independenceReport, serviceHealth } from "./health.js";
 import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
-import { HttpError, listTable, notImplemented, requireCaller } from "./http.js";
+import { HttpError, listTable, notImplemented, requireCaller , requireIdentity, requireOwnerIdentity } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
 import {
@@ -108,9 +108,14 @@ app.get("/health/independence", async (c) => c.json(await independenceReport()))
 // --- identity --------------------------------------------------------------
 
 app.get("/auth/whoami", async (c) => {
-  const user = await requireCaller(c);
-  const profile = await one(`select * from public.profiles where id = $1`, [user.id]).catch(() => null);
-  return c.json({ user, profile, isOwner: Boolean(env.ownerEmail && user.email === env.ownerEmail) });
+  const identity = await requireIdentity(c);
+  const profile = await one(`select * from public.profiles where id = $1`, [identity.user_id]).catch(() => null);
+  return c.json({
+    user: { id: identity.user_id, email: identity.email },
+    profile,
+    isOwner: identity.owner,
+    identity,
+  });
 });
 
 app.get("/users", async (c) => {
@@ -382,12 +387,9 @@ app.get("/projects/:slug", async (c) => {
 });
 
 app.post("/projects", async (c) => {
-  const user = await requireCaller(c);
-  if (!env.ownerEmail || user.email !== env.ownerEmail) {
-    throw new HttpError(403, "owner_only", "Registering a repository is an OWNER_ONLY action.");
-  }
+  const identity = await requireOwnerIdentity(c, "Registering a repository");
   const body = (await c.req.json().catch(() => ({}))) as Record<string, never>;
-  const outcome = await registerProject({ ...(body as object), registeredBy: user.id } as never);
+  const outcome = await registerProject({ ...(body as object), registeredBy: identity.user_id } as never);
   if (!outcome.registered) throw new HttpError(400, "validation_failed", (outcome.problems ?? []).join("; "));
   return c.json({ registered: true, project: outcome.project });
 });
@@ -432,8 +434,7 @@ app.get("/yui/changes/:change", async (c) => {
 // tools. Registered before /yui/developer/:tool so the literal paths win.
 
 app.get("/yui/developer/console", async (c) => {
-  const user = await requireCaller(c);
-  const isOwner = Boolean(env.ownerEmail && user.email === env.ownerEmail);
+  const identity = await requireIdentity(c);
   const [projects, changes, services, independence, actions, runs] = await Promise.all([
     listProjects().catch(() => []),
     listChanges({ limit: 30 }).catch(() => []),
@@ -443,7 +444,12 @@ app.get("/yui/developer/console", async (c) => {
     recentCommandRuns(20).catch(() => []),
   ]);
   return c.json({
-    identity: { user, isOwner, ownerEmailConfigured: Boolean(env.ownerEmail) },
+    identity: {
+      user: { id: identity.user_id, email: identity.email },
+      isOwner: identity.owner,
+      ownerEmailConfigured: Boolean(env.ownerEmail),
+      authorization: identity,
+    },
     projects,
     changes,
     health: services,
@@ -458,7 +464,7 @@ app.get("/yui/developer/console", async (c) => {
 });
 
 app.post("/yui/developer/chat", async (c) => {
-  const user = await requireCaller(c);
+  const identity = await requireIdentity(c);
   const body = (await c.req.json().catch(() => ({}))) as {
     messages?: Array<{ role: string; content: string }>;
     project?: string;
@@ -467,7 +473,7 @@ app.post("/yui/developer/chat", async (c) => {
   if (!body.messages?.length) throw new HttpError(400, "messages is required");
   const result = await developerChat({
     messages: body.messages as never,
-    actor: user.id,
+    actor: identity.user_id,
     projectSlug: body.project ?? null,
     changeRef: body.change ?? null,
   });
@@ -475,15 +481,13 @@ app.post("/yui/developer/chat", async (c) => {
 });
 
 app.post("/yui/developer/:tool", async (c) => {
-  const user = await requireCaller(c);
   const tool = c.req.param("tool");
   const spec = DEVELOPER_TOOLS.find((t) => t.name === tool);
   if (!spec) throw new HttpError(404, "unknown_developer_tool", tool);
-  if (spec.permission === "OWNER_ONLY" && (!env.ownerEmail || user.email !== env.ownerEmail)) {
-    throw new HttpError(403, "owner_only", `${tool} requires the owner account.`);
-  }
+  const identity =
+    spec.permission === "OWNER_ONLY" ? await requireOwnerIdentity(c, tool) : await requireIdentity(c);
   const args = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
-  return c.json(await runDeveloperTool(tool, args, user.id));
+  return c.json(await runDeveloperTool(tool, args, identity.user_id, identity));
 });
 
 // Deployment stays deliberately unimplemented in this phase.

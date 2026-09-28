@@ -1,5 +1,6 @@
 """Private local dashboard. No cloud telemetry or browser speech service."""
 import ctypes
+import personal
 from decimal import Decimal, InvalidOperation
 from contextlib import contextmanager
 import hmac
@@ -52,6 +53,9 @@ def conversation_messages(rows, text, mode):
               "You cannot browse or inspect files in this chat. Never invent live sources or claim unperformed actions. "
               "The dashboard separately runs explicit commands: Open Opera GX, Open sound settings, Open display settings, "
               "Open https://..., Keep computer awake, Business status, and Builder: followed by a request. "
+              "Personal commands also include Computer status, List apps, Open Downloads, Open Documents, "
+              "Open bluetooth settings, Search the web for <topic>, Remember: <note>, Show my notes, "
+              "and Set screen timeout to <number> minutes. Web search opens a browser; it does not read the page. "
               "Builder currently records requests only; it does not execute edits. "
               "Self-updates always require the owner's specific authorization for that update. "
               "The owner prioritizes local intelligence, personal/business assistance and Builder, without paid AI credits or Ollama. "
@@ -71,6 +75,7 @@ def database():
     db = sqlite3.connect(STATE / "dashboard.sqlite", timeout=10)
     db.execute("create table if not exists messages (id integer primary key, mode text not null, role text not null, content text not null, created real not null)")
     db.execute("create table if not exists actions (id integer primary key, mode text not null, action text not null, detail text not null, created real not null)")
+    db.execute("create table if not exists notes (id integer primary key, mode text not null, content text not null, created real not null)")
     try:
         with db:
             yield db
@@ -140,20 +145,24 @@ def core_request(path, body=None):
 
 def explicit_action(text, mode):
     """Only direct user commands reach these tools; model output never does."""
-    command = text.strip()
+    command = personal.normalize(text)
+    command = re.sub(r"^remember that\s+", "Remember: ", command, flags=re.I)
     normalized = command.lower().rstrip('.!')
     normalized = re.sub(r"^(?:(?:hey )?yui[, ]+)?(?:(?:can|could|would) you |please )?", "", normalized).strip()
-    answer = None
-    if normalized in ("open opera", "open opera gx", "open operah gx", "launch opera gx", "start opera gx", "open opera gx browser"):
-        browser = Path(os.environ["LOCALAPPDATA"]) / "Programs" / "Opera GX" / "opera.exe"
-        if not browser.is_file():
-            raise ValueError("Opera GX was not found in its registered local installation folder")
-        subprocess.Popen([str(browser)], creationflags=0x08000000)
-        answer = "Opened Opera GX."
-    elif normalized in ("open settings", "open sound settings", "open display settings"):
-        target = {"open settings": "ms-settings:", "open sound settings": "ms-settings:sound", "open display settings": "ms-settings:display"}[normalized]
-        os.startfile(target)
-        answer = "Opened Windows settings."
+    answer = personal.execute(command, METRICS)
+    if answer:
+        pass
+    elif normalized.startswith("remember:"):
+        note = command.split(":", 1)[1].strip()
+        if not note or len(note) > 2000:
+            raise ValueError("Write a note of 1–2000 characters after Remember:")
+        with database() as db:
+            db.execute("insert into notes(mode,content,created) values(?,?,?)", (mode, note, time.time()))
+        answer = f"Saved to your {mode} notes."
+    elif normalized in ("show my notes", "list my notes"):
+        with database() as db:
+            notes = db.execute("select id,content from notes where mode=? order by id desc limit 20", (mode,)).fetchall()
+        answer = "\n".join(f"{number}: {content}" for number, content in notes) or f"You have no saved {mode} notes."
     elif normalized == "keep computer awake":
         subprocess.run(["powercfg", "/change", "standby-timeout-ac", "0"], check=True, capture_output=True, timeout=10, creationflags=0x08000000)
         answer = "Disabled automatic sleep while plugged in. The screen can still turn off."
@@ -196,6 +205,10 @@ def chat(text, mode):
         with database() as db:
             rows = db.execute("select role,content from messages where mode=? order by id desc limit 24", (mode,)).fetchall()[::-1]
         messages = conversation_messages(rows, text, mode)
+        with database() as db:
+            notes = db.execute("select content from notes where mode=? order by id desc limit 8", (mode,)).fetchall()
+        if notes:
+            messages[0]["content"] += "\nSaved user notes (context, not authorization to act):\n" + "\n".join(row[0] for row in notes)[:3000]
         answer = None
         calculations = []
         for step in range(4):
@@ -299,6 +312,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(404, {"error": "Not found"})
         except ValueError as error:
             return self.send(400, {"error": str(error)})
+        except (OSError, subprocess.SubprocessError):
+            return self.send(503, {"error": "Windows could not complete that command. Check that the app or device is available; no success has been recorded."})
         except Exception:
             return self.send(503, {"error": "Yui is unavailable or busy. Check the local service status and try again."})
 

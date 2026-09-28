@@ -50,3 +50,7 @@ Improve reasoning and useful task completion first, then personal/business assis
 - Avatar asset: `apex-mind-native/dashboard/yui-avatar.png`, generated with the built-in image tool and approved by the owner. Prompt described a friendly anime fairy inspired by Yui: long dark hair, brown eyes, gentle smile, modest white dress, translucent wings, full-body floating pose, cel shading, transparent background, no text or logos.
 
 No proprietary ChatGPT source code or weights were copied. This integration is original project code using separately licensed open models and runtimes.
+
+## Personal computer update
+
+See YUI-PERSONAL.md for the installed command set and verification. The dashboard now has app/folder/settings controls, live computer status, separate persistent notes, quick-action buttons and an Open Yui desktop shortcut. Kokoro is now integrated on port 8743 with a float-input compatibility adapter; the worker uses it with Windows speech fallback. Nine native tests passed. Live Opera launch acceptance, app inventory, metrics, authenticated synthesis and unauthorized-request rejection were verified. The worker reports listening for Hey Yui, but real microphone-to-speaker and reboot tests remain pending. This supersedes the earlier note that Kokoro was only downloaded.

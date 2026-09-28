@@ -8,6 +8,23 @@ $speaker = [System.Speech.Synthesis.SpeechSynthesizer]::new()
 $speaker.SelectVoice('Microsoft Zira Desktop')
 $speaker.Rate = 1
 $recognizer = $null
+function Speak-Yui([string]$text) {
+    if ($config.SpeechPython) {
+        $audioPath = Join-Path $config.StateDirectory 'voice-response.wav'
+        try {
+            # Bound spoken replies; the full response remains in dashboard history.
+            $spoken = $text -replace '```[\s\S]*?```', ' Code is shown in the dashboard. '
+            if ($spoken.Length -gt 900) { $spoken = $spoken.Substring(0, 850) + '. The rest is in your dashboard.' }
+            $payload = [Text.Encoding]::UTF8.GetBytes((@{text=$spoken} | ConvertTo-Json))
+            Invoke-WebRequest 'http://127.0.0.1:8743/speak' -UseBasicParsing -Method Post -Headers $headers -ContentType 'application/json; charset=utf-8' -Body $payload -OutFile $audioPath -TimeoutSec 60 | Out-Null
+            $player = [Media.SoundPlayer]::new($audioPath)
+            try { $player.PlaySync() } finally { $player.Dispose() }
+            return
+        } catch { Set-VoiceStatus 'Local voice unavailable; using Windows voice' }
+        finally { if (Test-Path -LiteralPath $audioPath) { Remove-Item -LiteralPath $audioPath -Force } }
+    }
+    $speaker.Speak($text)
+}
 function Set-VoiceStatus([string]$status) {
     @{status=$status;updated=[DateTimeOffset]::UtcNow.ToUnixTimeSeconds()} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $config.StateDirectory 'voice-status.json') -Encoding UTF8
 }
@@ -34,7 +51,7 @@ try {
             # Recheck the toggle after recognition, before opening dictation.
             $state = Invoke-RestMethod 'http://127.0.0.1:8742/api/status' -Headers $headers -TimeoutSec 5
             if (-not $state.preferences.voice) { continue }
-            $speaker.Speak("I'm listening.")
+            Speak-Yui "I'm listening."
             Set-VoiceStatus 'Listening for your request'
             $recognizer.UnloadAllGrammars()
             $recognizer.LoadGrammar([System.Speech.Recognition.DictationGrammar]::new())
@@ -43,7 +60,7 @@ try {
             $body = @{text=$command.Text;mode=$state.preferences.mode} | ConvertTo-Json
             Set-VoiceStatus 'Processing your request'
             $response = Invoke-RestMethod 'http://127.0.0.1:8742/api/chat' -Method Post -Headers $headers -ContentType 'application/json' -Body $body -TimeoutSec 130
-            $speaker.Speak([string]$response.answer)
+            Speak-Yui ([string]$response.answer)
         } catch {
             Set-VoiceStatus 'Voice unavailable: check your microphone and Windows speech settings'
             # No audio or transcript is written to process logs.

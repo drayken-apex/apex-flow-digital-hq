@@ -27,12 +27,16 @@ try {
             Move-Item -LiteralPath $log -Destination ($log + '.previous') -Force
         }
         $services = @('yui','dashboard','voice')
+        if ($config.SpeechPython) { $services = @('speech') + $services }
         if ($config.ProtectedCoreEnvironment) { $services = @('wsl') + $services + @('core') }
         foreach ($service in $services) {
             if (-not $children[$service] -or $children[$service].HasExited) {
                 if ($service -eq 'yui' -and $config.LlamaExecutable) {
                     $exe = $config.LlamaExecutable
                     $args = "-m `"$($config.ReasoningModel)`" --host 127.0.0.1 --port 8741 --alias yui-apex-mind-gen2 -c 8192 -np 1 -ngl 99 -ctk q8_0 -ctv q8_0 -fa on --jinja --no-webui"
+                } elseif ($service -eq 'speech') {
+                    $exe = $config.SpeechPython
+                    $args = '-u speech.py'
                 } elseif ($service -eq 'wsl') {
                     $exe = Join-Path $env:SystemRoot 'System32\wsl.exe'
                     $args = '-d Ubuntu --exec sleep infinity'

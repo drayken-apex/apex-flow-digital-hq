@@ -17,8 +17,11 @@ New-Item -ItemType Directory -Path $runtime -Force | Out-Null
 Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\apex_mind') -Destination $runtime -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\dashboard') -Destination $runtime -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\dashboard.py') -Destination $runtime -Force
+Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\personal.py') -Destination $runtime -Force
+Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\speech.py') -Destination $runtime -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Yui-Voice.ps1') -Destination $state -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Start-YuiCore.ps1') -Destination $state -Force
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Open-Yui.ps1') -Destination $state -Force
 $launcher = Join-Path $state 'Start-Yui.ps1'
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Start-Yui.ps1') -Destination $launcher -Force
 $configPath = Join-Path $state 'config.json'
@@ -51,5 +54,13 @@ $arguments = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy By
 $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 New-Item -Path $runKey -Force | Out-Null
 New-ItemProperty -Path $runKey -Name 'ApexYui' -Value "`"$powershell`" $arguments" -PropertyType String -Force | Out-Null
+$shell = New-Object -ComObject WScript.Shell
+$shortcut = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Open Yui.lnk'))
+$shortcut.TargetPath = $powershell
+$openScript = Join-Path $state 'Open-Yui.ps1'
+$shortcut.Arguments = "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$openScript`" -ConfigPath `"$configPath`""
+$shortcut.WorkingDirectory = $state
+$shortcut.Description = 'Open your private local Yui dashboard'
+$shortcut.Save()
 if (-not $NoStart) { Start-Process -FilePath $powershell -ArgumentList $arguments -WindowStyle Hidden }
 Write-Output "Yui installed for automatic startup at Windows sign-in. State: $state"

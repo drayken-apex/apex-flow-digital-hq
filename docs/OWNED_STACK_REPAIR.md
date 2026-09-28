@@ -49,3 +49,9 @@ Do not describe this branch as a complete migration or claim that Apex is alread
 Web: `npm ci`, `npm run typecheck`, `npm run test:production`, `npm run build:node`. Core: `npm ci`, `npm run typecheck`, `npm test`.
 
 The reliability test executes queue/memory SQL against embedded PostgreSQL (PGlite). It covers interrupted claims, fencing, exhausted retries and private memory isolation. It does not replace a live multi-process test or restore rehearsal. SMTP tests use a fake transport and ledger and send no email.
+
+## Existing native Yui recovered
+
+The owner's custom PyTorch runtime was found in a separate modified local checkout and imported as `apex-mind-native` without altering that checkout. No Ollama dependency was added. Model checkpoints remain outside Git. Native HTTP guards pass, and the imported runtime loads the existing checkpoint successfully. The checkpoint fails three basic raw-model capability samples; see its README for measured limits. Do not treat successful startup as validated autonomous reasoning.
+
+Google sign-in now uses the configured backend directly; the Lovable auth broker and preview session bridge were removed. Configure the Google provider and allowed redirect URLs on the replacement auth backend before cutover. The production web build, typecheck and four web tests pass after this change. Live Google OAuth has not been tested against a replacement backend.

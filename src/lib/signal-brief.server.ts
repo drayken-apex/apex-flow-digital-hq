@@ -1,3 +1,4 @@
+import { inferenceFetch } from "@/lib/inference.server";
 // Turns open demand signals into an owner-facing brief: a plain summary of what
 // the company is asking for, the Apex offering that best fits it, and a ready
 // outreach message. Server-only: reads the AI gateway key and uses admin reads.
@@ -53,8 +54,6 @@ export async function briefDemandSignalsHandler({
   context: OwnerContext;
 }): Promise<SignalBriefResult> {
   await assertOwner(context);
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("AI briefing is not configured on this project yet");
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -121,10 +120,7 @@ export async function briefDemandSignalsHandler({
     "Never invent a claim you cannot support from the details given.",
   ].join("\n");
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
+  const res = await inferenceFetch({
       model: "google/gemini-3.7-flash",
       response_format: { type: "json_object" },
       messages: [
@@ -135,13 +131,12 @@ export async function briefDemandSignalsHandler({
         },
         { role: "user", content: prompt },
       ],
-    }),
-  });
+    });
 
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     if (res.status === 429) throw new Error("AI briefing is rate limited — try again in a minute");
-    if (res.status === 402) throw new Error("AI credits are exhausted — add credits in Lovable to keep briefing requests");
+    if (res.status === 402) throw new Error("The configured AI provider quota is exhausted");
     if (res.status === 403) throw new Error("AI access is blocked for this workspace — check the workspace AI settings");
     throw new Error(`Briefing failed: ${detail.slice(0, 200)}`);
   }

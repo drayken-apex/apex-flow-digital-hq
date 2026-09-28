@@ -67,7 +67,7 @@ export const Route = createFileRoute("/services/$slug")({
   errorComponent: ({ error }) => (
     <Section className="py-32 text-center">
       <h1 className="font-display text-3xl text-silver-bright">This page couldn't load</h1>
-      <p className="mt-3 text-silver-dim">{error.message}</p>
+      <p className="mt-3 text-silver-dim">{(error instanceof Error ? error.message : String(error))}</p>
       <div className="mt-8"><CTAButton to="/capabilities">Back to services</CTAButton></div>
     </Section>
   ),

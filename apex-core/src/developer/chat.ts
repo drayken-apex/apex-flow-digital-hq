@@ -12,7 +12,8 @@ import { inferenceProvider } from "../providers/index.js";
 import type { ChatMessage } from "../providers/types.js";
 import type { ToolResult, ToolSpec } from "../yui/contracts.js";
 import { CORE_TOOLS, runTool } from "../yui/runtime.js";
-import { DEVELOPER_TOOLS } from "./tools.js";
+import { DEVELOPER_TOOLS, runDeveloperTool } from "./tools.js";
+import type { Identity } from "../auth/identity.js";
 import { getChange, listChanges } from "./changes.js";
 import { listProjects } from "./projects.js";
 
@@ -159,6 +160,7 @@ async function contextBlock(projectSlug?: string | null, changeRef?: string | nu
 export async function developerChat(input: {
   messages: ChatMessage[];
   actor: string;
+  identity: Identity;
   projectSlug?: string | null;
   changeRef?: string | null;
   maxSteps?: number;
@@ -187,7 +189,7 @@ export async function developerChat(input: {
       // already performed stays visible in `steps`.
       return {
         reply:
-          "The inference provider is unavailable, so I could not reason about this turn. Nothing was changed. " +
+          "The inference provider is unavailable, so I could not finish this turn. " +
           "Every tool action already recorded is listed below.",
         phase: steps.length ? phase : "FAILED",
         steps,
@@ -213,7 +215,9 @@ export async function developerChat(input: {
       const name = call.function.name;
       const allowed = specs.some((t) => t.name === name);
       const result: ToolResult = allowed
-        ? await runTool(name, args, input.actor)
+        ? DEVELOPER_TOOLS.some((tool) => tool.name === name)
+          ? await runDeveloperTool(name, args, input.actor, input.identity)
+          : await runTool(name, args, input.actor, input.identity.owner)
         : {
             ok: false,
             grade: "TOOL_FAILURE",

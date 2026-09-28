@@ -41,7 +41,11 @@ export const getAutopilotState = createServerFn({ method: "POST" })
       .eq("trigger_status", "autopilot")
       .eq("status", "sent");
 
+    const { inferenceConfig } = await import("./inference.server");
+    let inferenceConfigured = false;
+    try { inferenceConfig(); inferenceConfigured = true; } catch { /* configuration is incomplete */ }
     return {
+      connections: { source: Boolean(process.env.APEX_PROSPECT_SOURCE_URL), inference: inferenceConfigured, mail: Boolean(process.env.APEX_SMTP_HOST && process.env.APEX_MAIL_FROM), schedulerCredential: (process.env.APEX_SCHEDULER_SECRET?.length ?? 0) >= 32 },
       settings: settings ?? null,
       runs: runs ?? [],
       lease: lease ?? null,
@@ -70,7 +74,7 @@ export const runAutopilotNow = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertOwner(context as any);
     const { runProspectAutopilot } = await import("@/lib/prospect-autopilot.server");
-    return runProspectAutopilot({ ignoreLease: true, triggerSource: "manual" });
+    return runProspectAutopilot({ triggerSource: "manual" });
   });
 
 /** Owner-only: clears a paused autopilot so the hourly schedule resumes. */

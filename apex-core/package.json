@@ -9,7 +9,7 @@
     "worker": "tsx src/worker.ts",
     "verify-migration": "tsx scripts/verify-migration.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --import tsx test/runtime.test.ts test/developer.test.ts test/builder.test.ts",
+    "test": "node --test --import tsx test/*.test.ts",
     "verify-developer-loop": "tsx scripts/verify-developer-loop.ts"
   },
   "dependencies": {
@@ -20,6 +20,7 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.5.8",
     "@types/node": "^22.10.2",
     "@types/pg": "^8.11.10",
     "typescript": "^5.7.2"

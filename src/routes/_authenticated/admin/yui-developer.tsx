@@ -96,7 +96,7 @@ function YuiDeveloperConsole() {
 
       <Panel
         title="Apex Core connection"
-        subtitle="Where your independent backend runs. Stored in this browser only."
+        subtitle={import.meta.env.DEV ? "Development backend override, stored in this browser." : "Production uses the backend configured for this deployment."}
       >
         <div className="flex flex-wrap items-end gap-3">
           <label className="min-w-64 flex-1">
@@ -104,7 +104,8 @@ function YuiDeveloperConsole() {
             <input
               value={urlInput}
               onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="http://localhost:8787"
+              placeholder="/api/core"
+              disabled={!import.meta.env.DEV}
               className="mt-1 w-full rounded-lg border border-white/10 bg-black/30 px-3 py-1.5 text-xs text-silver-bright outline-none"
             />
           </label>

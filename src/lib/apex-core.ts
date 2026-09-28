@@ -20,9 +20,9 @@ function ls(): Storage | null {
 /** Configured Apex Core base URL, or null when the owner has not set one. */
 export function coreUrl(): string | null {
   const stored = ls()?.getItem(URL_KEY)?.trim();
-  if (stored) return stored.replace(/\/+$/, "");
+  if (stored && import.meta.env.DEV) return stored.replace(/\/+$/, "");
   const fromEnv = (import.meta.env.VITE_APEX_CORE_URL as string | undefined)?.trim();
-  return fromEnv ? fromEnv.replace(/\/+$/, "") : null;
+  return fromEnv ? fromEnv.replace(/\/+$/, "") : "/api/core";
 }
 
 export function setCoreUrl(value: string) {

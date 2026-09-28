@@ -1,3 +1,4 @@
+import { inferenceFetch } from "@/lib/inference.server";
 // Signed-in Apex AI: remembers past conversations and, for people the owner
 // authorizes, unlocks the builder mode that can reason about and write code.
 import { apexBriefing, buildContextBriefing, type AskApexContext } from "@/lib/ask-apex.server";
@@ -55,19 +56,13 @@ export async function callChat(
   model: string,
   messages: Array<{ role: string; content: string }>,
 ): Promise<string> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("Apex AI is not configured yet.");
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model, messages }),
-  });
+  const res = await inferenceFetch({ model, messages });
 
   if (!res.ok) {
     if (res.status === 429) throw new Error("Apex AI is rate limited right now — try again in a moment.");
     if (res.status === 402)
-      throw new Error("Apex AI is out of credits. Add credits in Lovable to keep it running.");
+      throw new Error("The configured AI provider rejected the request because its quota is exhausted.");
     if (res.status === 403) throw new Error("Apex AI is blocked by a workspace policy or credit limit.");
     const detail = await res.text().catch(() => "");
     throw new Error(`Apex AI could not answer that. ${detail.slice(0, 160)}`);
@@ -95,19 +90,13 @@ export async function callChatWithTools(
   messages: GatewayMessage[],
   tools: Array<{ type: "function"; function: Record<string, unknown> }>,
 ): Promise<GatewayMessage> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("Apex AI is not configured yet.");
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify(tools.length ? { model, messages, tools } : { model, messages }),
-  });
+  const res = await inferenceFetch(tools.length ? { model, messages, tools } : { model, messages });
 
   if (!res.ok) {
     if (res.status === 429) throw new Error("Apex AI is rate limited right now — try again in a moment.");
     if (res.status === 402)
-      throw new Error("Apex AI is out of credits. Add credits in Lovable to keep it running.");
+      throw new Error("The configured AI provider rejected the request because its quota is exhausted.");
     if (res.status === 403) throw new Error("Apex AI is blocked by a workspace policy or credit limit.");
     const detail = await res.text().catch(() => "");
     throw new Error(`Apex AI could not answer that. ${detail.slice(0, 200)}`);

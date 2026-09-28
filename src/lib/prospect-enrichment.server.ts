@@ -1,3 +1,4 @@
+import { inferenceFetch } from "@/lib/inference.server";
 type OwnerContext = { supabase: any; userId: string };
 
 type ProspectRow = {
@@ -165,9 +166,8 @@ type LookupRow = ProspectRow & { location: string | null; address: string | null
  * knows) and save that before the website scan runs.
  */
 async function lookupMissingWebsites(rows: LookupRow[], supabaseAdmin: any) {
-  const apiKey = process.env["LOVABLE_API_KEY"];
   const needing = rows.filter((row) => !row.website);
-  if (!apiKey || !needing.length) return { rows, resolved: 0 };
+  if (!needing.length) return { rows, resolved: 0 };
 
   let resolved = 0;
   for (let index = 0; index < needing.length; index += 12) {
@@ -180,10 +180,7 @@ async function lookupMissingWebsites(rows: LookupRow[], supabaseAdmin: any) {
       ...batch.map((row) => `- ${row.name}${row.address || row.location ? ` (${row.address ?? row.location})` : ""}`),
     ].join("\n");
 
-    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const response = await inferenceFetch({
         model: "google/gemini-2.5-flash",
         response_format: { type: "json_object" },
         messages: [
@@ -194,8 +191,7 @@ async function lookupMissingWebsites(rows: LookupRow[], supabaseAdmin: any) {
           },
           { role: "user", content: prompt },
         ],
-      }),
-    }).catch(() => null);
+      }).catch(() => null);
     if (!response?.ok) continue;
 
     let found: Array<Record<string, unknown>> = [];

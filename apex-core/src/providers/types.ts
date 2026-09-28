@@ -82,9 +82,10 @@ export interface SpeechSynthesisProvider extends Provider {
 
 export interface QueueProvider extends Provider {
   enqueue(kind: string, payload: unknown, runAt?: Date): Promise<{ id: string }>;
-  claim(kind: string, limit: number): Promise<Array<{ id: string; payload: unknown }>>;
-  complete(id: string, result: unknown): Promise<void>;
-  fail(id: string, error: string): Promise<void>;
+  claim(kind: string, limit: number): Promise<Array<{ id: string; payload: unknown; leaseToken: string }>>;
+  complete(id: string, result: unknown, leaseToken: string): Promise<void>;
+  renew(id: string, leaseToken: string): Promise<boolean>;
+  fail(id: string, error: string, leaseToken: string): Promise<void>;
 }
 
 export class NotConfiguredError extends Error {

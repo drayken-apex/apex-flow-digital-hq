@@ -119,12 +119,12 @@ app.get("/auth/whoami", async (c) => {
 });
 
 app.get("/users", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read business records");
   return c.json(await listTable("profiles", { limit: Number(c.req.query("limit") ?? 50) }));
 });
 
 app.get("/organizations", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read business records");
   return c.json(await listTable("organizations", { limit: Number(c.req.query("limit") ?? 50) }));
 });
 
@@ -139,7 +139,7 @@ app.get("/permissions", async (c) => {
 
 const crmTables: Record<string, string> = {
   leads: "leads",
-  prospects: "prospects",
+  prospects: "prospect_companies",
   demand: "prospect_demand_signals",
   projects: "organization_projects",
   initiatives: "owner_initiatives",
@@ -147,7 +147,7 @@ const crmTables: Record<string, string> = {
 
 for (const [segment, table] of Object.entries(crmTables)) {
   app.get(`/crm/${segment}`, async (c) => {
-    await requireCaller(c);
+    await requireOwnerIdentity(c, "Read business records");
     return c.json(
       await listTable(table, {
         limit: Number(c.req.query("limit") ?? 50),
@@ -162,11 +162,11 @@ app.get("/crm/tasks", (c) => notImplemented(c, "/crm/tasks"));
 // --- money and catalogue ---------------------------------------------------
 
 app.get("/invoices", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read business records");
   return c.json(await listTable("invoices", { limit: Number(c.req.query("limit") ?? 50) }));
 });
 app.get("/pricing", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read business records");
   return c.json(await listTable("capability_pricing", { limit: 200 }));
 });
 app.get("/capabilities", async (c) => c.json(await listTable("capabilities", { limit: 200 })));
@@ -255,7 +255,7 @@ app.delete("/files/:id", async (c) => {
 // --- queue and worker ------------------------------------------------------
 
 app.get("/queue", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read administrative state");
   return c.json({
     health: await postgresQueue().health(),
     kinds: JOB_KINDS,
@@ -264,7 +264,7 @@ app.get("/queue", async (c) => {
 });
 
 app.post("/queue", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Queue background work");
   const body = (await c.req.json().catch(() => ({}))) as { kind?: string; payload?: unknown; runAt?: string };
   if (!body.kind || !(JOB_KINDS as readonly string[]).includes(body.kind)) {
     throw new HttpError(400, `kind must be one of: ${JOB_KINDS.join(", ")}`);
@@ -274,7 +274,7 @@ app.post("/queue", async (c) => {
 });
 
 app.get("/events", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read business records");
   return c.json(await listTable("funnel_events", { limit: Number(c.req.query("limit") ?? 100) }));
 });
 
@@ -308,9 +308,11 @@ app.post("/yui/chat", async (c) => {
   const user = await requireCaller(c);
   const body = (await c.req.json().catch(() => ({}))) as { messages?: Array<{ role: string; content: string }> };
   if (!body.messages?.length) throw new HttpError(400, "messages is required");
+  const identity = await requireIdentity(c);
   const result = await yuiChat({
     messages: body.messages as never,
     userId: user.id,
+    owner: identity.owner,
   });
   return c.json(result);
 });
@@ -346,13 +348,14 @@ app.get("/yui/tools", (c) => c.json({ tools: TOOL_REGISTRY }));
 app.post("/yui/tools/:name", async (c) => {
   await requireCaller(c);
   const args = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
-  return c.json(await runTool(c.req.param("name"), args));
+  const identity = await requireIdentity(c);
+  return c.json(await runTool(c.req.param("name"), args, identity.user_id, identity.owner));
 });
 
 app.get("/yui/skills", (c) => c.json({ skills: SKILLS }));
 
 app.get("/yui/world", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read business snapshot");
   return c.json(await worldSnapshot());
 });
 
@@ -375,12 +378,12 @@ app.get("/yui/tasks", (c) => notImplemented(c, "/yui/tasks"));
 // repository; everything else is registry data.
 
 app.get("/projects", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read administrative state");
   return c.json({ projects: await listProjects() });
 });
 
 app.get("/projects/:slug", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read administrative state");
   const project = await getProject(c.req.param("slug"));
   if (!project) throw new HttpError(404, "project not registered");
   return c.json({ project });
@@ -395,7 +398,7 @@ app.post("/projects", async (c) => {
 });
 
 app.get("/yui/developer", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read administrative state");
   return c.json({
     tools: DEVELOPER_TOOLS,
     projects: (await listProjects()).map((p) => ({ slug: p.slug, name: p.name, policy: p.authorization_policy })),
@@ -404,14 +407,14 @@ app.get("/yui/developer", async (c) => {
 });
 
 app.get("/yui/developer/actions", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read administrative state");
   return c.json({ actions: await recentDeveloperActions(Number(c.req.query("limit") ?? 50)) });
 });
 
 // --- engineering changes ----------------------------------------------------
 
 app.get("/yui/changes", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read administrative state");
   const status = (c.req.query("status") ?? "").toUpperCase();
   return c.json({
     changes: await listChanges({
@@ -422,7 +425,7 @@ app.get("/yui/changes", async (c) => {
 });
 
 app.get("/yui/changes/:change", async (c) => {
-  await requireCaller(c);
+  await requireOwnerIdentity(c, "Read administrative state");
   const change = await getChange(c.req.param("change"));
   if (!change) throw new HttpError(404, "change_not_found", c.req.param("change"));
   return c.json({ change, commandRuns: await commandRuns(change.id, 50) });
@@ -434,7 +437,7 @@ app.get("/yui/changes/:change", async (c) => {
 // tools. Registered before /yui/developer/:tool so the literal paths win.
 
 app.get("/yui/developer/console", async (c) => {
-  const identity = await requireIdentity(c);
+  const identity = await requireOwnerIdentity(c, "Use Yui Developer");
   const [projects, changes, services, independence, actions, runs] = await Promise.all([
     listProjects().catch(() => []),
     listChanges({ limit: 30 }).catch(() => []),
@@ -464,7 +467,7 @@ app.get("/yui/developer/console", async (c) => {
 });
 
 app.post("/yui/developer/chat", async (c) => {
-  const identity = await requireIdentity(c);
+  const identity = await requireOwnerIdentity(c, "Use Yui Developer");
   const body = (await c.req.json().catch(() => ({}))) as {
     messages?: Array<{ role: string; content: string }>;
     project?: string;
@@ -474,6 +477,7 @@ app.post("/yui/developer/chat", async (c) => {
   const result = await developerChat({
     messages: body.messages as never,
     actor: identity.user_id,
+    identity,
     projectSlug: body.project ?? null,
     changeRef: body.change ?? null,
   });
@@ -485,7 +489,7 @@ app.post("/yui/developer/:tool", async (c) => {
   const spec = DEVELOPER_TOOLS.find((t) => t.name === tool);
   if (!spec) throw new HttpError(404, "unknown_developer_tool", tool);
   const identity =
-    spec.permission === "OWNER_ONLY" ? await requireOwnerIdentity(c, tool) : await requireIdentity(c);
+    spec.permission === "OWNER_ONLY" ? await requireOwnerIdentity(c, tool) : await requireOwnerIdentity(c, tool);
   const args = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
   return c.json(await runDeveloperTool(tool, args, identity.user_id, identity));
 });

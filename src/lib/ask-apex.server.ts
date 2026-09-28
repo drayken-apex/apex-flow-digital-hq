@@ -1,3 +1,4 @@
+import { inferenceFetch } from "@/lib/inference.server";
 // Answers visitor questions about Apex Flow Solutions and logs each exchange so
 // the owner can review, reply, and tune the wording later.
 import { capabilityAreas, getCapabilityBySlug } from "@/lib/capabilities-catalog";
@@ -145,14 +146,8 @@ export function buildContextBriefing(ctx: AskApexContext): string {
 }
 
 async function callGateway(messages: Array<{ role: string; content: string }>): Promise<string> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("The assistant is not configured yet — reach out through the contact page.");
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: "google/gemini-2.5-flash", messages }),
-  });
+  const res = await inferenceFetch({ model: "google/gemini-2.5-flash", messages });
 
   if (!res.ok) {
     if (res.status === 429) throw new Error("A lot of people are asking at once — try again in a moment.");

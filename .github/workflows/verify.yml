@@ -1,0 +1,32 @@
+name: Verify Apex
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            apex-core/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm run test:production
+      - run: npm ci --no-audit --no-fund
+        working-directory: apex-core
+      - run: npm run typecheck && npm test
+        working-directory: apex-core
+      - run: npm run build:node
+        env:
+          VITE_SELF_HOSTED: 'true'
+          VITE_APEX_CORE_URL: /api/core
+          VITE_SUPABASE_URL: https://backend.example.invalid
+          VITE_SUPABASE_PUBLISHABLE_KEY: build-only-placeholder

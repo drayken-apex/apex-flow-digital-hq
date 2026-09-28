@@ -55,6 +55,7 @@ export const Route = createFileRoute("/_authenticated/admin/prospect-autopilot")
 });
 
 type State = {
+  connections?: { source: boolean; inference: boolean; mail: boolean; schedulerCredential: boolean };
   settings: AutopilotSettings | null;
   runs: AutopilotRun[];
   lease: { paused: boolean; pause_reason: string | null; locked_until: string } | null;
@@ -119,6 +120,7 @@ function ProspectAutopilotPage() {
     setMessage(null);
     try {
       const result = (await runNow({ data: {} } as any)) as any;
+      if (result.note || (result.ran && result.reason)) setError(result.note || result.reason);
       setMessage(
         result?.reason && !result?.ran
           ? result.reason
@@ -155,7 +157,7 @@ function ProspectAutopilotPage() {
   if (!form || !state) {
     return (
       <div className="flex items-center gap-2 p-10 text-silver-dim">
-        <Loader2 className="h-4 w-4 animate-spin" /> Loading autopilot…
+        {error ? <span role="alert">{error}</span> : <><Loader2 className="h-4 w-4 animate-spin" /> Loading autopilot…</>}
       </div>
     );
   }
@@ -183,6 +185,10 @@ function ProspectAutopilotPage() {
         </div>
       </div>
 
+      {state.connections && <div className="rounded-xl border border-white/10 px-4 py-3 text-sm text-silver-dim">
+        Collection: {state.connections.source ? "source configured" : "source not configured; AI required"} · Yui reasoning: {state.connections.inference ? "configured" : "not configured"} · Email: {state.connections.mail ? "configured" : "not configured"}.
+        <p className="mt-1">These are connection settings. Run history shows what actually completed. Automatic outreach skips AI-only demand guesses.</p>
+      </div>}
       {error && (
         <div className="rounded-xl border border-rose-400/40 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{error}</div>
       )}
@@ -227,7 +233,7 @@ function ProspectAutopilotPage() {
 
       <div className={tab === "control" ? "grid gap-4 sm:grid-cols-2 lg:grid-cols-4" : "hidden"}>
         {[
-          { label: "Autopilot", value: form.enabled ? "Running hourly" : "Switched off", icon: Bot },
+          { label: "Autopilot", value: form.enabled ? "Enabled" : "Switched off", icon: Bot },
           { label: "Last run", value: whenLabel(state.settings?.last_run_at ?? null), icon: Radar },
           { label: "Outreach waiting to send", value: String(state.queuedOutreach), icon: Send },
           { label: "Outreach delivered", value: String(state.sentOutreach), icon: ShieldCheck },

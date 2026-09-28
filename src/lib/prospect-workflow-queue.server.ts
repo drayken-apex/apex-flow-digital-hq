@@ -90,12 +90,12 @@ export async function runSignalEmailQueue(options?: { ignoreLease?: boolean }): 
     const messageId = crypto.randomUUID();
 
     // Claim the row first so a crash mid-send can never double-deliver.
-    const { error: claimErr } = await admin
+    const { data: claimed, error: claimErr } = await admin
       .from("prospect_signal_emails")
       .update({ status: "sending", attempts: (row.attempts ?? 0) + 1 })
       .eq("id", row.id)
-      .eq("status", "pending");
-    if (claimErr) continue;
+      .eq("status", "pending").select("id").maybeSingle();
+    if (claimErr || !claimed) continue;
 
     const logSend = async (status: string, errorMessage?: string) => {
       const { error: logErr } = await admin.from("email_send_log").insert({

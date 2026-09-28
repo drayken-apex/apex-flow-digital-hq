@@ -1,3 +1,4 @@
+import { inferenceConfig } from "@/lib/inference.server";
 // Apex AI runtime layer.
 //
 // Apex AI is not tied to one AI provider. Every answer is produced by whichever
@@ -60,7 +61,7 @@ const FALLBACK: Omit<ResolvedRuntime, "fellBack"> = {
 function endpointFor(row: RuntimeRow): string {
   if (row.kind === "lovable_gateway") return GATEWAY;
   const base = (row.base_url ?? "").replace(/\/+$/, "");
-  if (!base) return GATEWAY;
+  if (!base) throw new Error("Runtime endpoint is not configured");
   return base.endsWith("/chat/completions") ? base : `${base}/chat/completions`;
 }
 
@@ -87,6 +88,10 @@ export async function listRuntimes(): Promise<RuntimeRow[]> {
  * dead local core never takes the assistant down with it.
  */
 export async function resolveRuntime(options?: { deep?: boolean }): Promise<ResolvedRuntime> {
+  if (process.env.APEX_INFERENCE_URL || process.env.AI_GATEWAY_URL) {
+    const config = inferenceConfig();
+    return { id: null, label: "Apex production inference", kind: config.lovable ? "lovable_gateway" : "openai_compatible", endpoint: config.endpoint, model: (options?.deep ? process.env.APEX_INFERENCE_REASONING_MODEL : undefined) || config.model || FALLBACK.model, apiKey: config.apiKey ?? null, isLocal: !config.lovable, fellBack: false };
+  }
   let rows: RuntimeRow[] = [];
   try {
     rows = (await listRuntimes()).filter((r) => r.enabled);
@@ -95,12 +100,12 @@ export async function resolveRuntime(options?: { deep?: boolean }): Promise<Reso
   }
 
   const usable = rows.filter((r) => {
-    if (r.kind === "lovable_gateway") return !!process.env["LOVABLE_API_KEY"];
+    if (r.kind === "lovable_gateway") return process.env.APEX_ALLOW_LOVABLE_GATEWAY === "true" && !!process.env.LOVABLE_API_KEY;
     return !!r.base_url;
   });
 
   const chosen = usable[0];
-  if (!chosen) return { ...FALLBACK, apiKey: process.env["LOVABLE_API_KEY"] ?? null, fellBack: false };
+  if (!chosen) { const config = inferenceConfig(); return { ...FALLBACK, endpoint: config.endpoint, model: config.model || FALLBACK.model, apiKey: config.apiKey ?? null, fellBack: false }; }
 
   const model = options?.deep ? (chosen.reasoning_model ?? chosen.model) : chosen.model;
   return {
@@ -117,7 +122,7 @@ export async function resolveRuntime(options?: { deep?: boolean }): Promise<Reso
 
 function describeFailure(status: number, detail: string, label: string): string {
   if (status === 429) return "Apex AI is rate limited right now — try again in a moment.";
-  if (status === 402) return "Apex AI is out of credits. Add credits in Lovable to keep it running.";
+  if (status === 402) return "The configured AI provider quota is exhausted.";
   if (status === 403) return "Apex AI is blocked by a workspace policy or credit limit.";
   if (status === 401) return `The ${label} runtime rejected our credentials. Check its key in Apex AI Core.`;
   return `Apex AI could not answer that. ${detail.slice(0, 200)}`;
@@ -138,7 +143,9 @@ export async function runtimeChat(
 
   let res: Response;
   try {
+    if (new URL(runtime.endpoint).hostname === "ai.gateway.lovable.dev" && process.env.APEX_ALLOW_LOVABLE_GATEWAY !== "true") throw new Error("Lovable inference is disabled");
     res = await fetch(runtime.endpoint, {
+      signal: AbortSignal.timeout(120_000),
       method: "POST",
       headers: {
         "Content-Type": "application/json",

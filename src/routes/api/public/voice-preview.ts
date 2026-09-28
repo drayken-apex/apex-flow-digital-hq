@@ -17,8 +17,9 @@ export const Route = createFileRoute("/api/public/voice-preview")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const apiKey = process.env.LOVABLE_API_KEY;
-        if (!apiKey) {
+        const apiKey = process.env.APEX_SPEECH_API_KEY;
+        const speechUrl = process.env.APEX_SPEECH_URL;
+        if (!speechUrl || !process.env.APEX_SPEECH_MODEL) {
           return new Response("Voice preview not configured", { status: 503 });
         }
 
@@ -36,15 +37,16 @@ export const Route = createFileRoute("/api/public/voice-preview")({
         }
 
         const upstream = await fetch(
-          "https://ai.gateway.lovable.dev/v1/audio/speech",
+          speechUrl,
           {
             method: "POST",
+            signal: AbortSignal.timeout(60_000),
             headers: {
-              Authorization: `Bearer ${apiKey}`,
+              ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              model: "openai/gpt-4o-mini-tts",
+              model: process.env.APEX_SPEECH_MODEL,
               input,
               voice: "alloy",
               response_format: "mp3",

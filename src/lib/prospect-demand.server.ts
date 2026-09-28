@@ -1,3 +1,4 @@
+import { inferenceFetch } from "@/lib/inference.server";
 // Detects which of Apex's services a prospect appears to be shopping for, and
 // records each one as a demand signal on that company.
 import { DEMAND_SERVICES, type DemandServiceKey } from "@/lib/demand-signals";
@@ -47,8 +48,6 @@ export async function scanProspectDemandHandler({
 
 /** Demand-signal detection core — shared by the owner console and the autopilot. */
 export async function scanProspectDemand(data: DemandScanInput): Promise<DemandScanResult> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("AI research is not configured on this project yet");
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -84,10 +83,7 @@ export async function scanProspectDemand(data: DemandScanInput): Promise<DemandS
     "confidence is 0-100. Return at most 4 signals per organization and skip anything you are not reasonably confident about.",
   ].join("\n");
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
+  const res = await inferenceFetch({
       model: "google/gemini-2.5-flash",
       response_format: { type: "json_object" },
       messages: [
@@ -98,12 +94,11 @@ export async function scanProspectDemand(data: DemandScanInput): Promise<DemandS
         },
         { role: "user", content: prompt },
       ],
-    }),
-  });
+    });
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     if (res.status === 429) throw new Error("AI research is rate limited — try again in a minute");
-    if (res.status === 402) throw new Error("AI credits are exhausted — add credits in Lovable to keep scanning");
+    if (res.status === 402) throw new Error("The configured AI provider quota is exhausted");
     throw new Error(`Request scan failed: ${detail.slice(0, 200)}`);
   }
 

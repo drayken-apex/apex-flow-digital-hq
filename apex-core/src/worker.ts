@@ -75,17 +75,22 @@ const HANDLERS: Record<JobKind, Handler> = {
 async function runOnce(): Promise<number> {
   let handled = 0;
   for (const kind of JOB_KINDS) {
-    const jobs = await queue.claim(kind, env.workerBatchSize);
+    const jobs = await queue.claim(kind, 1);
     for (const job of jobs) {
       const started = Date.now();
+      const heartbeat = setInterval(() => {
+        void queue.renew(job.id, job.leaseToken).catch(error => log({ level: "error", message: "lease renewal failed", job: job.id, detail: String(error) }));
+      }, 60_000);
       try {
         const result = await HANDLERS[kind](((job.payload ?? {}) as Record<string, unknown>) ?? {});
-        await queue.complete(job.id, result);
+        await queue.complete(job.id, result, job.leaseToken);
         log({ level: "info", job: job.id, kind, status: "done", ms: Date.now() - started });
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        await queue.fail(job.id, message);
+        await queue.fail(job.id, message, job.leaseToken);
         log({ level: "error", job: job.id, kind, status: "failed", error: message.slice(0, 300) });
+      } finally {
+        clearInterval(heartbeat);
       }
       handled += 1;
     }

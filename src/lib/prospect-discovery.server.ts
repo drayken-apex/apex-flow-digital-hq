@@ -1,3 +1,5 @@
+import { collectSourcedProspects } from "@/lib/prospect-source.server";
+import { inferenceFetch } from "@/lib/inference.server";
 // Prospect research core: builds a shortlist of real organizations that match a
 // described profile and saves them to the prospect list. Server-only so both the
 // owner console and the scheduled autopilot can run the exact same sweep.
@@ -151,8 +153,6 @@ export type DiscoveryResult = {
  * are research leads to verify — never treated as confirmed contact data.
  */
 export async function discoverProspects(data: DiscoveryInput): Promise<DiscoveryResult> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) throw new Error("AI research is not configured on this project yet");
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -161,6 +161,11 @@ export async function discoverProspects(data: DiscoveryInput): Promise<Discovery
   const existingRows = (existing ?? []) as Array<{ name: string; website: string | null }>;
   const seen = new Set(existingRows.map((e) => normalizeKey(e.name, e.website)));
 
+  let suggestions: ProspectSuggestion[] = [];
+  const sourced = Boolean(process.env.APEX_PROSPECT_SOURCE_URL);
+  if (sourced) {
+    suggestions = await collectSourcedProspects(data);
+  } else {
   const place =
     data.originLat !== null && data.originLng !== null
       ? await placeNameFor(data.originLat, data.originLng)
@@ -201,10 +206,7 @@ export async function discoverProspects(data: DiscoveryInput): Promise<Discovery
     .filter(Boolean)
     .join("\n");
 
-  const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
+  const res = await inferenceFetch({
       model: "google/gemini-2.5-flash",
       response_format: { type: "json_object" },
       messages: [
@@ -215,8 +217,7 @@ export async function discoverProspects(data: DiscoveryInput): Promise<Discovery
         },
         { role: "user", content: prompt },
       ],
-    }),
-  });
+    });
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     throw new Error(
@@ -227,7 +228,7 @@ export async function discoverProspects(data: DiscoveryInput): Promise<Discovery
   }
   const payload = (await res.json()) as any;
   const cleaned = String(payload?.choices?.[0]?.message?.content ?? "").replace(/```json|```/g, "").trim();
-  let suggestions: ProspectSuggestion[] = [];
+
   try {
     const parsed = JSON.parse(cleaned);
     suggestions = Array.isArray(parsed?.companies) ? parsed.companies : [];
@@ -235,6 +236,8 @@ export async function discoverProspects(data: DiscoveryInput): Promise<Discovery
     throw new Error(
       `The research result came back unreadable — try again or reword the description. (${cleaned.slice(0, 120)})`,
     );
+  }
+
   }
 
   const rows = suggestions
@@ -278,7 +281,8 @@ export async function discoverProspects(data: DiscoveryInput): Promise<Discovery
             : null,
         search_origin_miles: data.radiusMiles,
         call_status: "not_called",
-        source: "ai_research",
+        source: sourced ? "source_collection" : "ai_research",
+        notes: sourced ? `Source: ${(s as any).source_url} · Retrieved: ${(s as any).retrieved_at}. Collection is not proof of buying intent.` : null,
         status: "new",
       };
     });

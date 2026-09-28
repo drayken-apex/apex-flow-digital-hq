@@ -76,6 +76,7 @@ export function inferenceProvider(): InferenceProvider {
       if (options?.tools?.length) body["tools"] = options.tools;
 
       const res = await fetch(endpoint, {
+        signal: AbortSignal.timeout(120_000),
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -106,6 +107,7 @@ export function searchProvider(): SearchProvider {
     async research(question) {
       if (!key) throw new Error("research is not configured");
       const res = await fetch("https://api.perplexity.ai/chat/completions", {
+        signal: AbortSignal.timeout(60_000),
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
         body: JSON.stringify({
@@ -143,6 +145,7 @@ export function authProvider(): AuthProvider {
     async verify(token) {
       if (!issuer || !key) return null;
       const res = await fetch(`${issuer.replace(/\/+$/, "")}/auth/v1/user`, {
+        signal: AbortSignal.timeout(10_000),
         headers: { apikey: key, Authorization: `Bearer ${token}` },
       });
       if (!res.ok) return null;

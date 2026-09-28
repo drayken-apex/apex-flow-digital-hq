@@ -62,7 +62,7 @@ class SmtpSession {
     return new Promise((resolve, reject) => {
       const plain = this.socket as Socket;
       plain.removeAllListeners("data");
-      const secure = tlsConnect({ socket: plain, servername: host, rejectUnauthorized: false }, () => {
+      const secure = tlsConnect({ socket: plain, servername: host, rejectUnauthorized: true }, () => {
         this.socket = secure;
         this.buffer = "";
         this.attach();
@@ -85,7 +85,7 @@ class SmtpSession {
 function connectSocket(host: string, port: number, secure: boolean): Promise<AnySocket> {
   return new Promise((resolve, reject) => {
     const socket = secure
-      ? tlsConnect({ host, port, servername: host, rejectUnauthorized: false }, () => resolve(socket))
+      ? tlsConnect({ host, port, servername: host, rejectUnauthorized: true }, () => resolve(socket))
       : createConnection({ host, port }, () => resolve(socket));
     socket.once("error", reject);
   });
@@ -138,7 +138,10 @@ export function smtpMailProvider(): MailProvider {
         await session.read(); // greeting
         const ehlo = await session.send("EHLO apex-core", 250);
 
-        if (!env.smtpSecure && /STARTTLS/i.test(ehlo)) {
+        if (!env.smtpSecure && !/STARTTLS/i.test(ehlo)) {
+          throw new Error("SMTP relay must support STARTTLS or implicit TLS");
+        }
+        if (!env.smtpSecure) {
           await session.send("STARTTLS", 220);
           await session.upgrade(host);
           await session.send("EHLO apex-core", 250);

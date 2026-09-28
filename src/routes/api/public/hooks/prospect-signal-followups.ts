@@ -1,3 +1,4 @@
+import { authorizeScheduler } from "@/lib/scheduler-auth.server";
 import { createFileRoute } from "@tanstack/react-router";
 
 /**
@@ -11,16 +12,7 @@ export const Route = createFileRoute("/api/public/hooks/prospect-signal-followup
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const accepted = [
-          process.env["SUPABASE_PUBLISHABLE_KEY"],
-          process.env["VITE_SUPABASE_ANON_KEY"],
-          process.env["VITE_SUPABASE_PUBLISHABLE_KEY"],
-        ].filter((v): v is string => !!v);
-        const provided =
-          request.headers.get("apikey") ??
-          request.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ??
-          "";
-        if (accepted.length === 0 || !accepted.includes(provided)) {
+        if (!authorizeScheduler(request)) {
           return new Response(JSON.stringify({ error: "Unauthorized" }), {
             status: 401,
             headers: { "Content-Type": "application/json" },

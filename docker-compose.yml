@@ -55,7 +55,7 @@ services:
       APEX_INFERENCE_URL: ${APEX_INFERENCE_URL:-}
       APEX_INFERENCE_API_KEY: ${APEX_INFERENCE_API_KEY:-}
       APEX_INFERENCE_MODEL: ${APEX_INFERENCE_MODEL:-}
-      LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
+      APEX_ALLOW_LOVABLE_GATEWAY: "false"
       PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY:-}
       APEX_OWNER_EMAIL: ${APEX_OWNER_EMAIL:-}
       APEX_STORAGE_ENDPOINT: ${APEX_STORAGE_ENDPOINT:-http://storage:9000}
@@ -70,10 +70,9 @@ services:
       APEX_SMTP_PASSWORD: ${APEX_SMTP_PASSWORD:-}
       APEX_MAIL_FROM: ${APEX_MAIL_FROM:-}
     ports:
-      - "8787:8787"
+      - "127.0.0.1:8787:8787"
 
-  # Background workers: autopilot, listing verification, memory consolidation,
-  # monitoring. Long-running work must never depend on a web request lifetime.
+  # Core queue worker. Web Autopilot is invoked by the separate scheduler below.
   apex-worker:
     build: ./apex-core
     restart: unless-stopped
@@ -89,6 +88,7 @@ services:
       APEX_WORKER_BATCH: ${APEX_WORKER_BATCH:-5}
       APEX_WORKER_MAX_ATTEMPTS: ${APEX_WORKER_MAX_ATTEMPTS:-5}
       APEX_INFERENCE_URL: ${APEX_INFERENCE_URL:-}
+      APEX_INFERENCE_MODEL: ${APEX_INFERENCE_MODEL:-}
       APEX_INFERENCE_API_KEY: ${APEX_INFERENCE_API_KEY:-}
       PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY:-}
       APEX_SMTP_HOST: ${APEX_SMTP_HOST:-}
@@ -96,27 +96,73 @@ services:
       APEX_SMTP_USER: ${APEX_SMTP_USER:-}
       APEX_SMTP_PASSWORD: ${APEX_SMTP_PASSWORD:-}
       APEX_MAIL_FROM: ${APEX_MAIL_FROM:-}
-      LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
+      APEX_ALLOW_LOVABLE_GATEWAY: "false"
 
   # The existing TanStack app, built as a plain Node server (npm run build:node).
   apex-frontend:
-    build: .
+    build: &web-build
+      context: .
+      args:
+        VITE_SELF_HOSTED: "true"
+        VITE_APEX_CORE_URL: /api/core
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL:?set VITE_SUPABASE_URL}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY:?set VITE_SUPABASE_PUBLISHABLE_KEY}
+        VITE_SUPABASE_PROJECT_ID: ${VITE_SUPABASE_PROJECT_ID:-}
     restart: unless-stopped
     depends_on:
       - apex-core-api
     environment:
       PORT: 3000
       SITE_URL: ${SITE_URL}
+      SUPABASE_URL: ${SUPABASE_URL:?set SUPABASE_URL}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY:?set SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?set SUPABASE_SERVICE_ROLE_KEY}
+      APEX_INFERENCE_URL: ${APEX_INFERENCE_URL:-}
+      APEX_INFERENCE_MODEL: ${APEX_INFERENCE_MODEL:-}
+      APEX_INFERENCE_REASONING_MODEL: ${APEX_INFERENCE_REASONING_MODEL:-}
+      APEX_INFERENCE_API_KEY: ${APEX_INFERENCE_API_KEY:-}
+      APEX_ALLOW_LOVABLE_GATEWAY: "false"
+      APEX_SCHEDULER_SECRET: ${APEX_SCHEDULER_SECRET:?set APEX_SCHEDULER_SECRET}
+      APEX_PROSPECT_SOURCE_URL: ${APEX_PROSPECT_SOURCE_URL:-}
+      APEX_PROSPECT_SOURCE_KEY: ${APEX_PROSPECT_SOURCE_KEY:-}
+      PERPLEXITY_API_KEY: ${PERPLEXITY_API_KEY:-}
+      SQUARE_ACCESS_TOKEN: ${SQUARE_ACCESS_TOKEN:-}
+      SQUARE_LOCATION_ID: ${SQUARE_LOCATION_ID:-}
+      SQUARE_ENVIRONMENT: ${SQUARE_ENVIRONMENT:-production}
+      APEX_SMTP_HOST: ${APEX_SMTP_HOST:-}
+      APEX_SMTP_PORT: ${APEX_SMTP_PORT:-587}
+      APEX_SMTP_USER: ${APEX_SMTP_USER:-}
+      APEX_SMTP_PASSWORD: ${APEX_SMTP_PASSWORD:-}
+      APEX_SMTP_SECURE: ${APEX_SMTP_SECURE:-false}
+      APEX_MAIL_FROM: ${APEX_MAIL_FROM:-}
+      APEX_SPEECH_URL: ${APEX_SPEECH_URL:-}
+      APEX_SPEECH_API_KEY: ${APEX_SPEECH_API_KEY:-}
+      APEX_SPEECH_MODEL: ${APEX_SPEECH_MODEL:-}
       VITE_SELF_HOSTED: "true"
-      VITE_APEX_CORE_URL: ${VITE_APEX_CORE_URL:-http://apex-core-api:8787}
+      VITE_APEX_CORE_URL: /api/core
       VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
       VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
       DATABASE_URL: ${DATABASE_URL:-postgres://apex:${POSTGRES_PASSWORD}@postgres:5432/apex}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
+
+  scheduler:
+    build: *web-build
+    profiles: [automation]
+    restart: unless-stopped
+    command: ["node", "scripts/scheduler.mjs"]
+    depends_on:
+      - apex-frontend
+    environment:
+      APEX_WEB_INTERNAL_URL: http://apex-frontend:3000
+      APEX_SCHEDULER_SECRET: ${APEX_SCHEDULER_SECRET:?set APEX_SCHEDULER_SECRET}
+    volumes:
+      - apex-scheduler:/state
 
   proxy:
     image: caddy:2-alpine
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN}
     restart: unless-stopped
     depends_on:
       - apex-frontend
@@ -131,4 +177,5 @@ volumes:
   apex-db:
   apex-cache:
   apex-files:
+  apex-scheduler:
   apex-caddy:

@@ -1,3 +1,5 @@
+import { withOwnedJobLease } from "@/lib/owned-job-lease.server";
+import { inferenceFetch } from "@/lib/inference.server";
 // The prospect autopilot: one bounded run that researches new organizations,
 // fills in their published contact details, detects which of our services they
 // appear to be shopping for, and queues the first personal outreach email from
@@ -12,7 +14,6 @@ import { buildLearningReport, type LearningReport } from "@/lib/prospect-learnin
 import { segmentAdjustment } from "@/lib/prospect-outcomes";
 
 const JOB_NAME = "prospect_autopilot";
-const LEASE_SECONDS = 900;
 
 const SERVICE_LABEL: Record<string, string> = Object.fromEntries(
   DEMAND_SERVICES.map((s) => [s.value as string, s.label]),
@@ -56,13 +57,8 @@ async function personalize(args: {
   fallback: string;
   learningBrief?: string | null;
 }): Promise<string> {
-  const apiKey = process.env["LOVABLE_API_KEY"];
-  if (!apiKey) return args.fallback;
   try {
-    const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const res = await inferenceFetch({
         model: "google/gemini-2.5-flash",
         messages: [
           {
@@ -88,8 +84,7 @@ async function personalize(args: {
               .join("\n"),
           },
         ],
-      }),
-    });
+      });
     if (!res.ok) return args.fallback;
     const payload = (await res.json()) as any;
     const body = String(payload?.choices?.[0]?.message?.content ?? "").trim();
@@ -99,10 +94,13 @@ async function personalize(args: {
   }
 }
 
-export async function runProspectAutopilot(options?: {
-  ignoreLease?: boolean;
-  triggerSource?: string;
-}): Promise<AutopilotRunResult> {
+export async function runProspectAutopilot(options?: { triggerSource?: string }): Promise<AutopilotRunResult> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const result = await withOwnedJobLease(supabaseAdmin, JOB_NAME, (assertActive) => runAutopilotCycle(options, assertActive));
+  return result ?? { ...EMPTY, reason: "Another run is in progress, or autopilot is paused" };
+}
+
+async function runAutopilotCycle(options: { triggerSource?: string } | undefined, assertActive: () => void): Promise<AutopilotRunResult> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const admin = supabaseAdmin as any;
 
@@ -119,15 +117,6 @@ export async function runProspectAutopilot(options?: {
     return { ...EMPTY, reason: "Add a description of the organizations to look for first" };
   }
 
-  if (!options?.ignoreLease) {
-    const { data: lease, error: leaseErr } = await admin.rpc("acquire_job_lease", {
-      _job: JOB_NAME,
-      _seconds: LEASE_SECONDS,
-    });
-    if (leaseErr) return { ...EMPTY, reason: leaseErr.message };
-    if (!lease) return { ...EMPTY, reason: "Another run is in progress, or autopilot is paused" };
-  }
-
   const { data: runRow } = await admin
     .from("prospect_autopilot_runs")
     .insert({ trigger_source: options?.triggerSource ?? "schedule" })
@@ -139,8 +128,10 @@ export async function runProspectAutopilot(options?: {
   const notes: string[] = [];
 
   try {
+    assertActive();
     // 1. Research new organizations that match the profile.
     try {
+      if (Number(s["discover_count"] ?? 12) > 0) {
       const { discoverProspects } = await import("@/lib/prospect-discovery.server");
       const found = await discoverProspects({
         description: profile,
@@ -153,12 +144,15 @@ export async function runProspectAutopilot(options?: {
       });
       result.discovered = found.saved;
       result.duplicatesRemoved = found.removedDuplicates;
+      }
     } catch (err) {
       notes.push(`Research: ${String(err instanceof Error ? err.message : err).slice(0, 200)}`);
     }
 
+    assertActive();
     // 2. Fill in published phone numbers and inboxes.
     try {
+      if (Number(s["enrich_limit"] ?? 25) > 0) {
       const { enrichProspectContacts } = await import("@/lib/prospect-enrichment.server");
       const enriched = await enrichProspectContacts({
         prospectIds: [],
@@ -166,22 +160,27 @@ export async function runProspectAutopilot(options?: {
       });
       result.enriched = enriched.updated;
       result.emailsFound = enriched.emailsFound;
+      }
     } catch (err) {
       notes.push(`Contacts: ${String(err instanceof Error ? err.message : err).slice(0, 200)}`);
     }
 
+    assertActive();
     // 3. Detect what the newest organizations are shopping for.
     try {
+      if (Number(s["scan_limit"] ?? 12) > 0) {
       const { scanProspectDemand } = await import("@/lib/prospect-demand.server");
       const scanned = await scanProspectDemand({
         prospectIds: [],
         limit: Number(s["scan_limit"] ?? 12),
       });
       result.signalsAdded = scanned.added;
+      }
     } catch (err) {
       notes.push(`Requests: ${String(err instanceof Error ? err.message : err).slice(0, 200)}`);
     }
 
+    assertActive();
     // 4. Queue the first outreach email for qualified, never-contacted companies.
     if (s["outreach_enabled"]) {
       const dayStart = new Date(Date.now() - 24 * 3600_000).toISOString();
@@ -211,7 +210,7 @@ export async function runProspectAutopilot(options?: {
         const { data: signals } = await admin
           .from("prospect_demand_signals")
           .select(
-            "id, prospect_id, service, summary, confidence, status, prospect_companies(id, name, niche, industry, contact_email, contact_name, owner_name, fit_score, fit_reason, last_contacted_at, outcome)",
+            "id, prospect_id, service, summary, confidence, status, source, source_url, prospect_companies(id, name, niche, industry, contact_email, contact_name, owner_name, fit_score, fit_reason, last_contacted_at, outcome)",
           )
           .eq("status", "open")
           .gte("confidence", minConfidence)
@@ -223,6 +222,8 @@ export async function runProspectAutopilot(options?: {
         for (const row of (signals ?? []) as Array<Record<string, any>>) {
           const company = row["prospect_companies"];
           if (!company) continue;
+          // Model guesses are opportunities to review, not verified buyer requests.
+          if (row["source"] === "ai_scan" || !/^https?:\/\//.test(String(row["source_url"] ?? ""))) { result.skipped += 1; continue; }
           if (usedProspects.has(String(row["prospect_id"]))) continue;
           if (!company["contact_email"]) {
             result.skipped += 1;
@@ -295,6 +296,7 @@ export async function runProspectAutopilot(options?: {
                 })
               : fallback;
 
+            assertActive();
             const { error: insertErr } = await admin.from("prospect_signal_emails").insert({
               prospect_id: c["prospect_id"],
               signal_id: c["id"],
@@ -339,10 +341,7 @@ export async function runProspectAutopilot(options?: {
         .eq("id", runId);
     }
 
-    await admin
-      .from("job_leases")
-      .update({ locked_until: new Date().toISOString() })
-      .eq("job_name", JOB_NAME);
+
 
     if (notes.length) result.note = notes.join(" · ");
     return result;
@@ -354,10 +353,7 @@ export async function runProspectAutopilot(options?: {
         .update({ finished_at: new Date().toISOString(), ok: false, error: message })
         .eq("id", runId);
     }
-    await admin
-      .from("job_leases")
-      .update({ locked_until: new Date().toISOString() })
-      .eq("job_name", JOB_NAME);
+
     return { ...result, reason: message };
   }
 }

@@ -6,9 +6,10 @@
 
 FROM node:22-alpine
 WORKDIR /app
+RUN apk add --no-cache git
 
 COPY package.json package-lock.json* ./
-RUN npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 
 COPY . .
 

@@ -34,6 +34,11 @@ export interface RawSendArgs {
  * .code, .status and .retryAfterSeconds).
  */
 export async function sendRawEmail(args: RawSendArgs): Promise<RawSendResult> {
+  if (process.env.APEX_SMTP_HOST) {
+    const { sendSmtpEmail } = await import("./smtp-send.server");
+    return sendSmtpEmail(args);
+  }
+  if (process.env.APEX_ALLOW_LOVABLE_EMAIL !== "true") throw new Error("Email is unavailable: configure APEX_SMTP_HOST and APEX_MAIL_FROM");
   const apiKey = process.env['LOVABLE_API_KEY']
   if (!apiKey) {
     throw new Error('LOVABLE_API_KEY is not configured')

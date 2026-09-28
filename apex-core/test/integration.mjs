@@ -36,7 +36,7 @@ await check("enqueue + claim + complete", async () => {
   const { id } = await queue.enqueue("system.health_probe", { probe: true });
   const claimed = await queue.claim("system.health_probe", 5);
   assert.ok(claimed.some((j) => j.id === id), "claimed job not returned");
-  await queue.complete(id, { ok: true });
+  await queue.complete(id, { ok: true }, claimed.find(j => j.id === id).leaseToken);
   const [row] = await query(`select status, attempts, result from public.apex_jobs where id = $1`, [id]);
   assert.equal(row.status, "done");
   assert.equal(row.attempts, 1);
@@ -51,20 +51,20 @@ await check("claim is exclusive (no double-run across workers)", async () => {
   ]);
   const takes = [...first, ...second].filter((j) => j.id === id).length;
   assert.equal(takes, 1, `job claimed ${takes} times`);
-  await queue.complete(id, {});
+  await queue.complete(id, {}, [...first, ...second].find(j => j.id === id).leaseToken);
   return "claimed exactly once";
 });
 
 await check("failure is retried with backoff, then stays failed", async () => {
   const { id } = await queue.enqueue("system.health_probe", {});
   await query(`update public.apex_jobs set max_attempts = 2 where id = $1`, [id]);
-  await queue.claim("system.health_probe", 1);
-  await queue.fail(id, "first failure");
+  const [firstAttempt] = await queue.claim("system.health_probe", 1);
+  await queue.fail(id, "first failure", firstAttempt.leaseToken);
   let [row] = await query(`select status, last_error from public.apex_jobs where id = $1`, [id]);
   assert.equal(row.status, "queued", "first failure should retry");
   await query(`update public.apex_jobs set run_at = now() where id = $1`, [id]);
-  await queue.claim("system.health_probe", 1);
-  await queue.fail(id, "second failure");
+  const [secondAttempt] = await queue.claim("system.health_probe", 1);
+  await queue.fail(id, "second failure", secondAttempt.leaseToken);
   [row] = await query(`select status, last_error from public.apex_jobs where id = $1`, [id]);
   assert.equal(row.status, "failed", "attempt budget spent, should stay failed");
   assert.match(row.last_error, /second failure/);

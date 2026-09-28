@@ -136,12 +136,12 @@ export async function runDemandAlertQueue(options?: {
 
   for (const row of rows) {
     // Claim first so a crash mid-send can never double-deliver.
-    const { error: claimErr } = await admin
+    const { data: claimed, error: claimErr } = await admin
       .from("demand_alerts")
       .update({ email_status: "sending", attempts: (row.attempts ?? 0) + 1 })
       .eq("id", row.id)
-      .eq("email_status", "pending");
-    if (claimErr) continue;
+      .eq("email_status", "pending").select("id").maybeSingle();
+    if (claimErr || !claimed) continue;
 
     const subject = fill(subjectTemplate, row);
     const { html, text } = renderAlert(row, origin);

@@ -48,6 +48,7 @@ services:
     environment:
       APEX_ENV: production
       APEX_CORE_PORT: 8787
+      APEX_CORE_HOST: 0.0.0.0
       DATABASE_URL: ${DATABASE_URL:-postgres://apex:${POSTGRES_PASSWORD}@postgres:5432/apex}
       APEX_DB_SSL: disable
       APEX_AUTH_URL: ${APEX_AUTH_URL}

@@ -69,6 +69,8 @@ test("developer tools are part of the single Yui tool registry", () => {
 
 test("registration refuses relative roots, bad slugs and absolute sandbox paths", () => {
   assert.deepEqual(validateRegistration({ slug: "apex", name: "Apex", repositoryPath: "/srv/apex" }), []);
+  assert.deepEqual(validateRegistration({ slug: "apex", name: "Apex", repositoryPath: "C:\\Apex\\repo" }), []);
+  assert.ok(validateRegistration({ slug: "apex", name: "Apex", repositoryPath: "C:\\Apex\\repo", allowedWritePaths: ["C:\\Windows"] }).length > 0);
   const problems = validateRegistration({
     slug: "Bad Slug",
     name: "",

@@ -9,6 +9,7 @@ function opt(name: string): string | undefined {
 
 export const env = {
   port: Number(opt("APEX_CORE_PORT") ?? 8787),
+  host: opt("APEX_CORE_HOST") ?? "127.0.0.1",
   nodeEnv: opt("NODE_ENV") ?? "development",
   /** Environment tier: development | test | staging | production. */
   tier: (opt("APEX_ENV") ?? "development") as "development" | "test" | "staging" | "production",

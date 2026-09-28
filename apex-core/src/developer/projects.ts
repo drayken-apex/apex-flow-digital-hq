@@ -6,6 +6,7 @@
 // all travel with the project.
 
 import { one, query } from "../db.js";
+import path from "node:path";
 import { PERMISSION_LEVELS, type PermissionLevel } from "../yui/contracts.js";
 
 export type ProjectRecord = {
@@ -66,13 +67,13 @@ export function validateRegistration(input: RegisterProjectInput): string[] {
   const problems: string[] = [];
   if (!SLUG.test(input.slug ?? "")) problems.push("slug must be lowercase letters, digits and hyphens");
   if (!input.name?.trim()) problems.push("name is required");
-  if (!input.repositoryPath?.startsWith("/")) problems.push("repositoryPath must be an absolute path");
+  if (!input.repositoryPath || !(path.posix.isAbsolute(input.repositoryPath) || path.win32.isAbsolute(input.repositoryPath))) problems.push("repositoryPath must be an absolute path");
   if (input.repositoryPath?.includes("..")) problems.push("repositoryPath must not contain ..");
   if (input.authorizationPolicy && !PERMISSION_LEVELS.includes(input.authorizationPolicy)) {
     problems.push(`authorizationPolicy must be one of: ${PERMISSION_LEVELS.join(", ")}`);
   }
   for (const p of [...(input.allowedWritePaths ?? []), ...(input.protectedPaths ?? [])]) {
-    if (p.startsWith("/") || p.includes("..")) problems.push(`sandbox path must be repository-relative: ${p}`);
+    if (path.posix.isAbsolute(p) || path.win32.isAbsolute(p) || p.includes("..")) problems.push(`sandbox path must be repository-relative: ${p}`);
   }
   return problems;
 }

@@ -179,6 +179,15 @@ export async function runOperation(input: {
   }
 
   const timeout = Math.min(Math.max(input.timeoutMs ?? DEFAULT_TIMEOUT_MS, 5_000), MAX_TIMEOUT_MS);
+  // Windows cannot execute npm.cmd/npx.cmd through execFile without a shell.
+  // Invoke the installed package-manager JS entry point with Node instead.
+  if (process.platform === "win32" && (parsed.file === "npm" || parsed.file === "npx")) {
+    const cli = path.join(path.dirname(process.execPath), "node_modules", "npm", "bin", `${parsed.file}-cli.js`);
+    if (!(await fs.stat(cli).then(s => s.isFile()).catch(() => false))) {
+      return finish({ ok: false, status: "REFUSED", configured: true, command, cwd, detail: "Node's npm CLI could not be located" });
+    }
+    parsed = { file: process.execPath, args: [cli, ...parsed.args] };
+  }
 
   const executed = await new Promise<{ code: number | null; stdout: string; stderr: string; timedOut: boolean }>(
     (resolve) => {
@@ -189,6 +198,7 @@ export async function runOperation(input: {
           cwd,
           timeout,
           maxBuffer: 8_000_000,
+          windowsHide: true,
           // No shell, and a deliberately narrow environment: secrets are not
           // handed to development commands.
           env: {
@@ -196,6 +206,13 @@ export async function runOperation(input: {
             HOME: process.env["HOME"] ?? cwd,
             NODE_ENV: "test",
             CI: "1",
+            ...(process.platform === "win32" ? {
+              SystemRoot: process.env["SystemRoot"] ?? "C:\\Windows",
+              ComSpec: process.env["ComSpec"] ?? "C:\\Windows\\System32\\cmd.exe",
+              TEMP: process.env["TEMP"] ?? cwd,
+              TMP: process.env["TMP"] ?? cwd,
+              USERPROFILE: cwd,
+            } : {}),
           },
         },
         (err, stdout, stderr) => {

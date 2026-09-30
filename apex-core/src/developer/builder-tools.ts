@@ -43,6 +43,19 @@ import {
 /** Hard stop on the iterate-until-green loop. A blocked change is reported, not retried forever. */
 export const MAX_ITERATIONS = 8;
 
+export function parsePlan(value: unknown): ChangePlan {
+  if (value === undefined || value === null || value === "") return {};
+  if (typeof value === "string") {
+    try { value = JSON.parse(value); }
+    catch {
+      if (/^[\s]*[\[{]/.test(value as string)) throw new Error("invalid_plan_json");
+      return { intent: String(value) };
+    }
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("invalid_plan_json");
+  return value as ChangePlan;
+}
+
 export const BUILDER_TOOLS: ToolSpec[] = [
   {
     name: "change_create",
@@ -362,7 +375,7 @@ export async function runBuilderTool(
         let plan: ChangePlan | undefined;
         if (str(args, "plan")) {
           try {
-            plan = JSON.parse(str(args, "plan")) as ChangePlan;
+            plan = parsePlan(args["plan"]);
           } catch {
             return { result: bad(name, "invalid_plan_json"), projectId };
           }
@@ -372,7 +385,7 @@ export async function runBuilderTool(
           requestedBy: actor ?? null,
           requestText: str(args, "request"),
           plan,
-          riskLevel: (str(args, "risk") || undefined) as never,
+          riskLevel: (str(args, "risk").toUpperCase() || undefined) as never,
         });
         return {
           result: outcome.created
@@ -525,7 +538,7 @@ export async function runBuilderTool(
       case "change_plan": {
         let plan: ChangePlan;
         try {
-          plan = JSON.parse(str(args, "plan")) as ChangePlan;
+          plan = parsePlan(args["plan"]);
         } catch {
           return { result: bad(name, "invalid_plan_json"), projectId };
         }

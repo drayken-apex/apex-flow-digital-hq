@@ -10,6 +10,41 @@ import dashboard
 
 
 class ComputerTools(unittest.TestCase):
+    def test_ordinary_settings_and_owned_website(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(dashboard, "STATE", Path(temp)), patch.object(dashboard.personal, "app_path", return_value=Path("opera.exe")), patch.object(dashboard.os, "startfile") as settings, patch.object(dashboard.subprocess, "Popen") as launch:
+            dashboard.explicit_action("Open the settings", "personal")
+            settings.assert_called_once_with("ms-settings:")
+            dashboard.explicit_action("Open Opera GX and then open my website", "personal")
+            self.assertEqual(launch.call_count, 2)
+            self.assertEqual(launch.call_args.args[0], ["opera.exe", "https://www.apexflowsolutions.org"])
+
+    def test_apex_developer_routes_to_real_tools_and_resumes(self):
+        with tempfile.TemporaryDirectory() as temp, patch.object(dashboard, "STATE", Path(temp)), patch.object(dashboard, "core_request", return_value={"reply": "inspected", "phase": "READING FILES", "changeKey": "YUI-TEST", "steps": [{"tool": "repo_status", "ok": True}]}) as core:
+            answer = dashboard.explicit_action("Apex Developer inspect the repository", "personal")
+            self.assertIn("repo_status: OK", answer)
+            self.assertEqual(core.call_args.args[0], "/yui/developer/chat")
+            dashboard.explicit_action("Apex Developer continue", "personal")
+            self.assertEqual(core.call_args.args[1]["change"], "YUI-TEST")
+
+    def test_volume_uses_verified_system_result(self):
+        with patch.object(dashboard.personal, "computer_request", return_value={"volume": 42, "muted": False}) as computer:
+            answer = dashboard.personal.execute("Set volume to 42 percent", {})
+            computer.assert_called_once_with("volume", 42)
+            self.assertIn("Windows confirms volume 42%", answer)
+
+    def test_learning_ignores_credentials_and_retrieves_source(self):
+        import learning
+        with self.assertRaises(ValueError): learning.read_file("project-notes.md")
+        self.assertFalse(learning.safe_file(Path("passwords.txt")))
+        self.assertNotIn("sensitive-value", learning.redact("api_key = sensitive-value"))
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "project-notes.md"
+            source.write_text("The unique orange project uses local inference.")
+            db = learning.connect(temp)
+            with db: db.execute("insert into files values(?,?)", (str(source), source.read_text()))
+            db.close()
+            self.assertEqual(learning.search(temp, "orange project")[0]["path"], str(source))
+
     def test_calculator_decimal_and_invalid_inputs(self):
         self.assertEqual(dashboard.calculate({"a": "0.1", "b": "0.2", "operation": "add"}), {"result": "0.3"})
         for a, b, operation in [("1", "0", "divide"), ("NaN", "1", "add"), ("1e999999", "1", "add"), ("__import__('os')", "1", "add")]:

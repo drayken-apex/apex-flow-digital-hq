@@ -1,5 +1,6 @@
 """Explicit local user commands. Never execute generated code or shell strings."""
 import os
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -11,6 +12,7 @@ APPS = {"opera gx": "opera.exe", "chrome": "chrome.exe", "edge": "msedge.exe",
         "task manager": "Taskmgr.exe", "file explorer": "explorer.exe",
         "visual studio code": "code.exe", "snipping tool": "SnippingTool.exe"}
 ALIASES = {"opera": "opera gx", "operah gx": "opera gx", "opera gx browser": "opera gx",
+           "operetta": "opera gx", "operetta gx": "opera gx", "operate gx": "opera gx", "opera g x": "opera gx",
            "browser": "opera gx", "explorer": "file explorer", "vs code": "visual studio code"}
 SETTINGS = {"settings": "", "sound settings": "sound", "display settings": "display",
             "bluetooth settings": "bluetooth", "network settings": "network-status",
@@ -60,13 +62,46 @@ def open_url(target):
     return "Requested your browser to open " + target
 
 
+def computer_request(action, value=None):
+    executable = Path(os.environ.get("APEX_YUI_COMPUTER_PYTHON", r"C:\Apex\YuiRuntime\computer-venv\Scripts\python.exe"))
+    if not executable.is_file(): raise ValueError("The local computer reader is not installed.")
+    if action not in ("screen", "inventory", "volume", "mute", "unmute", "audio-status"):
+        raise ValueError("Unsupported computer operation")
+    args = [str(executable), str(Path(__file__).with_name("computer.py")), action]
+    if value is not None: args.append(str(value))
+    result = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", timeout=75, creationflags=0x08000000)
+    try: payload = json.loads(result.stdout)
+    except ValueError: raise ValueError("The computer reader did not return a valid result.") from None
+    if not payload.get("ok"): raise ValueError("Computer tool failed: " + payload.get("error", "unknown error"))
+    return payload["data"]
+
+
 def execute(text, metrics):
     command = normalize(text)
     lowered = command.lower().rstrip(".!")
+    if lowered in ("open my website", "open at my website", "open the website", "open apex website", "open my website in opera gx", "open apex"):
+        browser = app_path("opera gx")
+        if not browser: raise ValueError("Opera GX was not found; the website was not opened.")
+        subprocess.Popen([str(browser), "https://www.apexflowsolutions.org"], creationflags=0x08000000)
+        return "Sent https://www.apexflowsolutions.org to Opera GX."
+    if lowered == "open builder":
+        return "Apex Developer is available in this chat. Say 'Apex Developer: <what you want built or fixed>' or 'Apex Developer status'."
+    if lowered in ("mute", "mute audio", "mute my computer", "unmute", "unmute audio", "unmute my computer", "audio status") or re.fullmatch(r"(?:set |turn )?(?:the |my )?volume (?:to )?\d+\s*(?:percent|%)?", lowered):
+        number = re.search(r"\d+", lowered)
+        value = int(number[0]) if number else None
+        if value is not None and not 0 <= value <= 100: raise ValueError("Choose a volume from 0 to 100 percent.")
+        action = "volume" if number else "audio-status" if lowered == "audio status" else "unmute" if lowered.startswith("unmute") else "mute"
+        data = computer_request(action, value)
+        return f"Windows confirms volume {data['volume']}%; sound is {'muted' if data['muted'] else 'unmuted'}."
+    if lowered in ("what is running", "what's running", "list running apps", "computer inventory"):
+        data = computer_request("inventory")
+        return "Open windows:\n" + "\n".join(w["title"] for w in data["windows"]) + "\n\nLargest processes:\n" + "\n".join(f"{p['name']}: {p['ram_mb']} MB" for p in data["largest_processes"])
     if lowered in ("computer help", "personal help", "what can you do on my computer"):
         return ("Try: Open Opera GX; Open Downloads; Open sound settings; Computer status; "
                 "List apps; Search the web for <topic>; Keep computer awake; "
-                "Set screen timeout to 10 minutes; Remember: <note>; Show my notes. "
+                  "Set screen timeout to 10 minutes; Set volume to 42 percent; Mute audio; "
+                  "Look at my screen; What is running; Learning status; "
+                  "Apex Developer: <what you want built or fixed>; Remember: <note>; Show my notes. "
                 "App launches report that Windows accepted the launch, not that a window was visually verified. "
                 "Self-updates still require your specific authorization.")
     if lowered in ("computer status", "system status", "how is my computer doing"):
@@ -81,6 +116,7 @@ def execute(text, metrics):
     if match:
         target = match[1]
         name = target.lower().rstrip(".!")
+        if name.startswith("the "): name = name[4:]
         if name.startswith("my "): name = name[3:]
         if name.endswith(" folder"): name = name[:-7]
         name = ALIASES.get(name, name)

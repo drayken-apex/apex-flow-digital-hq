@@ -24,8 +24,6 @@ import {
 import { s3StorageProvider } from "./storage-s3.js";
 import { smtpMailProvider } from "./mail-smtp.js";
 
-const LOVABLE_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
-
 /**
  * OpenAI-compatible inference.
  *
@@ -38,25 +36,21 @@ const LOVABLE_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
  */
 export function inferenceProvider(): InferenceProvider {
   const selfHosted = Boolean(env.inferenceBaseUrl);
-  const lovableFallback = !selfHosted && env.allowLovableGateway && Boolean(env.lovableApiKey);
   const endpoint = selfHosted
     ? `${env.inferenceBaseUrl!.replace(/\/+$/, "")}${
         env.inferenceBaseUrl!.endsWith("/chat/completions") ? "" : "/chat/completions"
       }`
-    : LOVABLE_GATEWAY;
-  const apiKey = selfHosted ? env.inferenceApiKey : env.lovableApiKey;
+    : "";
+  const apiKey = env.inferenceApiKey;
 
   return {
     name: "InferenceProvider",
     implementation: selfHosted
       ? `openai-compatible (${env.inferenceBaseUrl})`
-      : lovableFallback
-        ? "lovable-gateway (transitional, explicitly enabled)"
-        : "none",
+      : "none",
     selfHosted,
     async health() {
-      if (selfHosted) return { ok: true, detail: endpoint };
-      if (lovableFallback) return { ok: true, detail: "lovable gateway (transitional)" };
+      if (selfHosted && new URL(endpoint).hostname !== "ai.gateway.lovable.dev") return { ok: true, detail: endpoint };
       return {
         ok: false,
         detail:
@@ -64,14 +58,16 @@ export function inferenceProvider(): InferenceProvider {
       };
     },
     async chat(messages, options) {
-      if (!selfHosted && !lovableFallback) {
+      if (!selfHosted || new URL(endpoint).hostname === "ai.gateway.lovable.dev") {
         throw new Error(
-          "inference is not configured: set APEX_INFERENCE_URL (recommended) or APEX_ALLOW_LOVABLE_GATEWAY=true with LOVABLE_API_KEY",
+          "Owned inference is unavailable: set APEX_INFERENCE_URL. Lovable credits are not used.",
         );
       }
       const body: Record<string, unknown> = {
         model: options?.model ?? env.inferenceModel,
         messages,
+        max_tokens: 1200,
+        temperature: 0.15,
       };
       if (options?.tools?.length) body["tools"] = options.tools;
 

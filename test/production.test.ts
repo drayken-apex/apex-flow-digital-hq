@@ -25,6 +25,8 @@ test("inference uses the owned model and never silently consumes Lovable credits
     assert.equal((await inferenceFetch({ model: "old-vendor-model", messages: [] })).status, 200);
     process.env.APEX_INFERENCE_URL = "https://ai.gateway.lovable.dev/v1";
     assert.throws(inferenceConfig, /disabled/);
+    process.env.APEX_ALLOW_LOVABLE_GATEWAY = "true";
+    assert.throws(inferenceConfig, /disabled/);
   } finally {
     globalThis.fetch = originalFetch;
     for (const key of keys) saved[key] === undefined ? delete process.env[key] : process.env[key] = saved[key];

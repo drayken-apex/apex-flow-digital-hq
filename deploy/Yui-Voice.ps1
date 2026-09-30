@@ -55,11 +55,16 @@ try {
             Set-VoiceStatus 'Listening for your request'
             $recognizer.UnloadAllGrammars()
             $recognizer.LoadGrammar([System.Speech.Recognition.DictationGrammar]::new())
+            $commands = [System.Speech.Recognition.Choices]::new()
+            $commands.Add([string[]]@('open Opera GX','open my website','open the settings','open sound settings','open Downloads','computer status','look at my screen','mute audio','unmute audio','Apex Developer status','Apex Developer continue','learning status'))
+            $commandGrammar = [System.Speech.Recognition.Grammar]::new([System.Speech.Recognition.GrammarBuilder]::new($commands))
+            $commandGrammar.Weight = 1.0
+            $recognizer.LoadGrammar($commandGrammar)
             $command = $recognizer.Recognize([TimeSpan]::FromSeconds(12))
             if (-not $command) { continue }
             $body = @{text=$command.Text;mode=$state.preferences.mode} | ConvertTo-Json
             Set-VoiceStatus 'Processing your request'
-            $response = Invoke-RestMethod 'http://127.0.0.1:8742/api/chat' -Method Post -Headers $headers -ContentType 'application/json' -Body $body -TimeoutSec 130
+            $response = Invoke-RestMethod 'http://127.0.0.1:8742/api/chat' -Method Post -Headers $headers -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes($body)) -TimeoutSec 260
             Speak-Yui ([string]$response.answer)
         } catch {
             Set-VoiceStatus 'Voice unavailable: check your microphone and Windows speech settings'

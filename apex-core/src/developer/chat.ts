@@ -116,7 +116,10 @@ export type DeveloperChatResult = {
 
 /** The tools Developer Yui may use. Owner-only tools are deliberately excluded. */
 export function developerChatTools(): ToolSpec[] {
-  return [...DEVELOPER_TOOLS.filter((t) => t.permission !== "OWNER_ONLY"), ...CORE_TOOLS];
+  const names = new Set(["repo_status", "repo_tree", "repo_search", "repo_read_range", "change_create", "change_plan",
+    "change_get", "workspace_create", "workspace_inspect", "repo_create_file", "repo_patch_file", "repo_write_file",
+    "run_dev_command", "change_diff", "change_request_approval"]);
+  return DEVELOPER_TOOLS.filter(t => names.has(t.name) && t.permission !== "OWNER_ONLY");
 }
 
 async function contextBlock(projectSlug?: string | null, changeRef?: string | null): Promise<string> {
@@ -168,19 +171,28 @@ export async function developerChat(input: {
   const provider = inferenceProvider();
   const specs = developerChatTools();
   const tools = specs.map(toolSchema);
-  const maxSteps = Math.min(Math.max(input.maxSteps ?? 10, 1), 16);
+  const maxSteps = Math.min(Math.max(input.maxSteps ?? 6, 1), 16);
 
   const conversation: ChatMessage[] = [
     { role: "system", content: DEVELOPER_IDENTITY },
     { role: "system", content: await contextBlock(input.projectSlug, input.changeRef) },
-    ...input.messages,
+    ...input.messages.filter(m => m.role === "user" || m.role === "assistant").slice(-4).map(m => ({ ...m, content: String(m.content ?? "").slice(0, 4000) })),
   ];
 
   const steps: DeveloperStep[] = [];
+  const initialCount = conversation.length;
+  const originalContext = String(conversation[1]!.content ?? "");
   let changeKey: string | null = null;
   let phase: DeveloperPhase = "IDLE";
 
   for (let step = 0; step < maxSteps; step++) {
+    conversation[1]!.content = originalContext + (changeKey ? `\nContinue focused change ${changeKey}.` : "") +
+      "\nActions this turn: " + steps.slice(-10).map(s => `${s.tool}: ${s.ok ? "OK" : s.failure}`).join("; ");
+    while (JSON.stringify(conversation).length > 15000) {
+      const next = conversation.findIndex((m, i) => i > initialCount && m.role === "assistant");
+      if (next < 0) break;
+      conversation.splice(initialCount, next - initialCount);
+    }
     let message: ChatMessage;
     try {
       message = await provider.chat(conversation, { tools });
@@ -202,6 +214,14 @@ export async function developerChat(input: {
 
     const calls = message.tool_calls ?? [];
     if (!calls.length) {
+      const edited = steps.some(s => s.ok && /^repo_(create|write|patch|move|delete|restore)_file$/.test(s.tool));
+      if (edited && !steps.some(s => s.ok && s.tool === "change_diff")) {
+        if (step + 1 < maxSteps) {
+          conversation.push({ role: "system", content: "You edited a file but have not inspected its diff. Call change_diff for the active change before concluding. Do not claim checks or approval that have not run." });
+          continue;
+        }
+        return { reply: "Files were edited in the isolated workspace, but diff review was not completed. The change is unfinished. No test or approval result should be inferred from these edits.", phase: "BLOCKED", steps, runtime: provider.implementation, changeKey };
+      }
       return { reply: String(message.content ?? ""), phase, steps, runtime: provider.implementation, changeKey };
     }
 
@@ -253,7 +273,7 @@ export async function developerChat(input: {
           grade: result.grade,
           failure: result.failure ?? null,
           data: result.data,
-        }).slice(0, 14000),
+        }).slice(0, 4500),
       });
     }
   }

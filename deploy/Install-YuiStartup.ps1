@@ -18,6 +18,8 @@ Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\apex_mind') -Destinati
 Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\dashboard') -Destination $runtime -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\dashboard.py') -Destination $runtime -Force
 Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\personal.py') -Destination $runtime -Force
+Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\computer.py') -Destination $runtime -Force
+Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\learning.py') -Destination $runtime -Force
 Copy-Item -LiteralPath (Join-Path $repo 'apex-mind-native\speech.py') -Destination $runtime -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Yui-Voice.ps1') -Destination $state -Force
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Start-YuiCore.ps1') -Destination $state -Force

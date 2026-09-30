@@ -45,28 +45,26 @@ export type RuntimeMessage = {
   tool_call_id?: string;
 };
 
-const GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
-
-/** Hard fallback so Apex AI still answers before any runtime row is configured. */
+/** Metadata for the explicitly configured owned runtime. No paid fallback. */
 const FALLBACK: Omit<ResolvedRuntime, "fellBack"> = {
   id: null,
-  label: "Apex hosted intelligence",
-  kind: "lovable_gateway",
-  endpoint: GATEWAY,
-  model: "google/gemini-3.7-flash",
+  label: "Apex owned intelligence",
+  kind: "openai_compatible",
+  endpoint: "",
+  model: "",
   apiKey: null,
-  isLocal: false,
+  isLocal: true,
 };
 
 function endpointFor(row: RuntimeRow): string {
-  if (row.kind === "lovable_gateway") return GATEWAY;
+  if (row.kind === "lovable_gateway") throw new Error("Lovable inference is disabled");
   const base = (row.base_url ?? "").replace(/\/+$/, "");
   if (!base) throw new Error("Runtime endpoint is not configured");
   return base.endsWith("/chat/completions") ? base : `${base}/chat/completions`;
 }
 
 function keyFor(row: RuntimeRow): string | null {
-  if (row.kind === "lovable_gateway") return process.env["LOVABLE_API_KEY"] ?? null;
+  if (row.kind === "lovable_gateway") return null;
   if (row.api_key_secret_name) return process.env[row.api_key_secret_name] ?? null;
   return null;
 }
@@ -100,7 +98,8 @@ export async function resolveRuntime(options?: { deep?: boolean }): Promise<Reso
   }
 
   const usable = rows.filter((r) => {
-    if (r.kind === "lovable_gateway") return process.env.APEX_ALLOW_LOVABLE_GATEWAY === "true" && !!process.env.LOVABLE_API_KEY;
+    if (r.kind === "lovable_gateway") return false;
+    try { if (new URL(r.base_url ?? "").hostname === "ai.gateway.lovable.dev") return false; } catch { return false; }
     return !!r.base_url;
   });
 
@@ -123,7 +122,7 @@ export async function resolveRuntime(options?: { deep?: boolean }): Promise<Reso
 function describeFailure(status: number, detail: string, label: string): string {
   if (status === 429) return "Apex AI is rate limited right now — try again in a moment.";
   if (status === 402) return "The configured AI provider quota is exhausted.";
-  if (status === 403) return "Apex AI is blocked by a workspace policy or credit limit.";
+  if (status === 403) return "The owned inference server refused access. Check its authorization settings.";
   if (status === 401) return `The ${label} runtime rejected our credentials. Check its key in Apex AI Core.`;
   return `Apex AI could not answer that. ${detail.slice(0, 200)}`;
 }
@@ -137,13 +136,13 @@ export async function runtimeChat(
   messages: RuntimeMessage[],
   tools?: Array<{ type: "function"; function: Record<string, unknown> }>,
 ): Promise<RuntimeMessage> {
-  if (runtime.kind === "lovable_gateway" && !runtime.apiKey) {
-    throw new Error("Apex AI is not configured yet.");
+  if (runtime.kind === "lovable_gateway") {
+    throw new Error("Lovable AI is disabled. Connect the owned Apex inference runtime.");
   }
 
   let res: Response;
   try {
-    if (new URL(runtime.endpoint).hostname === "ai.gateway.lovable.dev" && process.env.APEX_ALLOW_LOVABLE_GATEWAY !== "true") throw new Error("Lovable inference is disabled");
+    if (new URL(runtime.endpoint).hostname === "ai.gateway.lovable.dev") throw new Error("Lovable inference is disabled");
     res = await fetch(runtime.endpoint, {
       signal: AbortSignal.timeout(120_000),
       method: "POST",
@@ -186,6 +185,7 @@ export async function probeRuntimeRow(rowId: string): Promise<{ ok: boolean; det
   const admin = supabaseAdmin as any;
   const { data: row } = await admin.from("ai_runtimes").select("*").eq("id", rowId).maybeSingle();
   if (!row) return { ok: false, detail: "Runtime not found" };
+  if (row.kind === "lovable_gateway") return { ok: false, detail: "Lovable AI is disabled. Configure the owned runtime." };
 
   const runtime: ResolvedRuntime = {
     id: row.id,

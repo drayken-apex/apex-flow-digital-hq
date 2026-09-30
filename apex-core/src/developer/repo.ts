@@ -8,6 +8,7 @@
 
 import { execFile } from "node:child_process";
 import { promises as fs } from "node:fs";
+import { existsSync, realpathSync } from "node:fs";
 import path from "node:path";
 import { promisify } from "node:util";
 
@@ -40,14 +41,26 @@ export class RepoAccessError extends Error {}
 export function resolveInside(project: ProjectRecord, relative: string): string {
   const root = path.resolve(project.repository_path);
   const target = path.resolve(root, relative || ".");
-  if (target !== root && !target.startsWith(root + path.sep)) {
+  const normalized = (value: string) => process.platform === "win32" ? value.toLowerCase() : value;
+  const inside = (base: string, value: string) => normalized(value) === normalized(base) || normalized(value).startsWith(normalized(base) + path.sep);
+  if (!inside(root, target)) {
     throw new RepoAccessError(`path escapes the repository: ${relative}`);
   }
-  const rel = path.relative(root, target);
-  for (const guarded of project.protected_paths ?? []) {
-    const g = guarded.replace(/\/+$/, "");
-    if (rel === g || rel.startsWith(g + path.sep)) {
-      throw new RepoAccessError(`path is protected for this project: ${guarded}`);
+  let ancestor = target;
+  while (!existsSync(ancestor) && ancestor !== path.dirname(ancestor)) ancestor = path.dirname(ancestor);
+  const realRoot = existsSync(root) ? realpathSync(root) : root;
+  const realTarget = existsSync(root) ? path.resolve(realpathSync(ancestor), path.relative(ancestor, target)) : target;
+  if (!inside(realRoot, realTarget)) throw new RepoAccessError("path escapes the repository through a link");
+  for (const rel of [path.relative(root, target), path.relative(realRoot, realTarget)]) {
+    const parts = rel.toLowerCase().split(/[\\/]/);
+    if (parts.some(p => p === ".git" || (p.startsWith(".env") && p !== ".env.example"))) {
+      throw new RepoAccessError("path is protected: repository metadata or environment secrets");
+    }
+    for (const guarded of project.protected_paths ?? []) {
+      const g = normalized(path.normalize(guarded).replace(/[\\/]+$/, ""));
+      if (normalized(rel) === g || normalized(rel).startsWith(g + path.sep)) {
+        throw new RepoAccessError(`path is protected for this project: ${guarded}`);
+      }
     }
   }
   return target;
@@ -56,8 +69,8 @@ export function resolveInside(project: ProjectRecord, relative: string): string 
 export function isWritable(project: ProjectRecord, relative: string): boolean {
   const rel = path.relative(path.resolve(project.repository_path), resolveInside(project, relative));
   return (project.allowed_write_paths ?? []).some((allowed) => {
-    const a = allowed.replace(/\/+$/, "");
-    return rel === a || rel.startsWith(a + path.sep);
+    const a = path.normalize(allowed).replace(/[\\/]+$/, "");
+    return process.platform === "win32" ? rel.toLowerCase() === a.toLowerCase() || rel.toLowerCase().startsWith(a.toLowerCase() + path.sep) : rel === a || rel.startsWith(a + path.sep);
   });
 }
 
@@ -94,7 +107,9 @@ export async function repoStatus(project: ProjectRecord): Promise<RepoStatus> {
       .map((l) => l.trim())
       .filter(Boolean)
       .slice(0, 200);
-    return { reachable: true, isGitRepository: true, branch, head, dirtyFiles, remote: project.git_remote };
+    let remote = project.git_remote;
+    try { remote = (await git(project, ["remote", "get-url", "origin"])).trim() || remote; } catch { /* No origin configured. */ }
+    return { reachable: true, isGitRepository: true, branch, head, dirtyFiles, remote };
   } catch (err) {
     return {
       reachable: true,

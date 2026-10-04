@@ -19,8 +19,12 @@ export function inferenceConfig() {
   const apiKey = process.env.APEX_INFERENCE_API_KEY?.trim() || undefined;
   const accessClientId = process.env.CF_ACCESS_CLIENT_ID?.trim() || undefined;
   const accessClientSecret = process.env.CF_ACCESS_CLIENT_SECRET?.trim() || undefined;
+  const accessHostname = process.env.CF_ACCESS_HOSTNAME?.trim().toLowerCase() || undefined;
   if (Boolean(accessClientId) !== Boolean(accessClientSecret)) {
     throw new Error("Configure both CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET for the protected Yui tunnel.");
+  }
+  if (accessClientId && (!accessHostname || url.protocol !== "https:" || url.hostname.toLowerCase() !== accessHostname)) {
+    throw new Error("CF_ACCESS_HOSTNAME must match the HTTPS Yui endpoint before Access credentials can be sent.");
   }
   return { endpoint, apiKey, model, accessClientId, accessClientSecret };
 }

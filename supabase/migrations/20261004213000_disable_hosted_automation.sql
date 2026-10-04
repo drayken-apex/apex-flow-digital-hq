@@ -22,5 +22,5 @@ BEGIN
   LOOP
     EXECUTE 'SELECT cron.unschedule($1)' USING scheduled_job.jobid;
   END LOOP;
-END
+END;
 $$;

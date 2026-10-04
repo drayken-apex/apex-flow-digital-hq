@@ -33,16 +33,32 @@ test("inference uses the owned model and never silently consumes Lovable credits
   }
 });
 
-test("scheduler rejects public keys, missing configuration and incorrect credentials", () => {
-  const previous = process.env.APEX_SCHEDULER_SECRET;
+test("scheduler hooks stay off by default and require explicit opt-in plus a private secret", () => {
+  const previousSecret = process.env.APEX_SCHEDULER_SECRET;
+  const previousEnabled = process.env.APEX_SCHEDULED_JOBS_ENABLED;
+  const validRequest = () => new Request("http://test", {
+    headers: { Authorization: "Bearer a-private-test-secret-at-least-32-characters" },
+  });
   try {
+    delete process.env.APEX_SCHEDULED_JOBS_ENABLED;
+    process.env.APEX_SCHEDULER_SECRET = "a-private-test-secret-at-least-32-characters";
+    assert.equal(authorizeScheduler(validRequest()), false, "missing opt-in must keep schedules disabled");
+
+    process.env.APEX_SCHEDULED_JOBS_ENABLED = "false";
+    assert.equal(authorizeScheduler(validRequest()), false, "false opt-in must keep schedules disabled");
+
+    process.env.APEX_SCHEDULED_JOBS_ENABLED = "true";
     delete process.env.APEX_SCHEDULER_SECRET;
-    assert.equal(authorizeScheduler(new Request("http://test")), false);
+    assert.equal(authorizeScheduler(validRequest()), false, "missing secret must still deny schedules");
+
     process.env.APEX_SCHEDULER_SECRET = "a-private-test-secret-at-least-32-characters";
     assert.equal(authorizeScheduler(new Request("http://test", { headers: { apikey: "public-key" } })), false);
     assert.equal(authorizeScheduler(new Request("http://test", { headers: { Authorization: "Bearer wrong" } })), false);
-    assert.equal(authorizeScheduler(new Request("http://test", { headers: { Authorization: `Bearer ${process.env.APEX_SCHEDULER_SECRET}` } })), true);
-  } finally { previous === undefined ? delete process.env.APEX_SCHEDULER_SECRET : process.env.APEX_SCHEDULER_SECRET = previous; }
+    assert.equal(authorizeScheduler(validRequest()), true, "only explicit opt-in and the matching secret enable schedules");
+  } finally {
+    previousSecret === undefined ? delete process.env.APEX_SCHEDULER_SECRET : process.env.APEX_SCHEDULER_SECRET = previousSecret;
+    previousEnabled === undefined ? delete process.env.APEX_SCHEDULED_JOBS_ENABLED : process.env.APEX_SCHEDULED_JOBS_ENABLED = previousEnabled;
+  }
 });
 
 test("prospects can be normalized without inference and ungrounded records are rejected", () => {

@@ -15,7 +15,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
-    "test:production": "node --import tsx --test test/production.test.ts"
+    "test:production": "node --import tsx --test test/*.test.ts && node scripts/run-native-tests.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

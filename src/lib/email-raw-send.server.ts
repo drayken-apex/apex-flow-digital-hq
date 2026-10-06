@@ -4,7 +4,6 @@
 //
 // The owned SMTP adapter handles suppression, idempotency, delivery state and
 // ambiguous outcomes. Missing SMTP configuration fails closed.
-import type { RawSendArgs, RawSendResult } from "./smtp-send.server";
 
 export const SITE_NAME = "Apex Flow Solutions";
 export const SENDER_DOMAIN = "notify.apexflowsolutions.org";

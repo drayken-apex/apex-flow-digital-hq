@@ -85,8 +85,8 @@ test("duplicate event identifiers do not replay suppression or history writes", 
       type: "email.bounced",
       data: { recipient: "customer@example.test", message_id: "message-123" },
     };
-    const runQuery = async <T = Record<string, unknown>>(sql: string, params: unknown[] = []) => {
-      const result = await db.query<T>(sql, params);
+    const runQuery = async (sql: string, params: unknown[]) => {
+      const result = await db.query<{ processed: boolean }>(sql, params);
       return result.rows;
     };
 

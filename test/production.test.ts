@@ -5,14 +5,16 @@ import { authorizeScheduler } from "../src/lib/scheduler-auth.server.ts";
 import { normalizeSourcedProspects } from "../src/lib/prospect-source.server.ts";
 import { sendSmtpEmail } from "../src/lib/smtp-send.server.ts";
 
-test("inference uses the owned model and never silently consumes Lovable credits", async () => {
+test("web inference uses the configured model and has no provider fallback", async () => {
   const keys = ["APEX_INFERENCE_URL", "APEX_INFERENCE_MODEL", "APEX_INFERENCE_API_KEY", "AI_GATEWAY_URL", "APEX_ALLOW_LOVABLE_GATEWAY", "LOVABLE_API_KEY"];
   const saved = Object.fromEntries(keys.map(k => [k, process.env[k]]));
   const originalFetch = globalThis.fetch;
   try {
     for (const key of keys) delete process.env[key];
     process.env.LOVABLE_API_KEY = "must-not-be-used";
+    process.env.AI_GATEWAY_URL = "https://legacy-gateway.example/v1";
     assert.throws(inferenceConfig, /unavailable/);
+    delete process.env.AI_GATEWAY_URL;
     process.env.APEX_INFERENCE_URL = "http://inference:8000/v1/";
     assert.throws(inferenceConfig, /APEX_INFERENCE_MODEL/);
     process.env.APEX_INFERENCE_MODEL = "owned-model";

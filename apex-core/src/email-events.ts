@@ -28,6 +28,10 @@ export type EmailEvent = {
   data: { recipient: string; message_id: string | null };
 };
 export type EmailEventRecorder = (event: EmailEvent) => Promise<boolean>;
+type EmailEventQuery = (sql: string, params: unknown[]) => Promise<Array<{ processed: boolean }>>;
+
+const defaultEmailEventQuery: EmailEventQuery = (sql, params) =>
+  query<{ processed: boolean }>(sql, params);
 
 type RouterOptions = { secret?: string; record?: EmailEventRecorder };
 
@@ -61,10 +65,10 @@ function parseEmailEvent(value: unknown): EmailEvent | null {
 /** One SQL statement makes dedupe, suppression, and history updates atomic. */
 export async function recordEmailEvent(
   event: EmailEvent,
-  runQuery: typeof query = query,
+  runQuery: EmailEventQuery = defaultEmailEventQuery,
 ): Promise<boolean> {
   const outcome = EMAIL_EVENT_OUTCOMES[event.type];
-  const rows = await runQuery<{ processed: boolean }>(
+  const rows = await runQuery(
     `with new_event as (
        insert into public.apex_email_events (event_id, event_type, recipient_email, message_id)
        values ($1, $2, $3, $4)

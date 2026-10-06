@@ -42,7 +42,8 @@ function parseEmailEvent(value: unknown): EmailEvent | null {
   const input = value as Record<string, unknown>;
   const eventId = typeof input["event_id"] === "string" ? input["event_id"].trim() : "";
   const typeValue = input["type"] ?? input["event"] ?? input["event_type"];
-  if (!eventId || eventId.length > 200 || typeof typeValue !== "string" || !(typeValue in EMAIL_EVENT_OUTCOMES)) return null;
+  const supportedType = typeof typeValue === "string" && Object.prototype.hasOwnProperty.call(EMAIL_EVENT_OUTCOMES, typeValue);
+  if (!eventId || eventId.length > 200 || !supportedType) return null;
   const data = input["data"];
   if (!data || typeof data !== "object" || Array.isArray(data)) return null;
   const fields = data as Record<string, unknown>;

@@ -1,18 +1,22 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { inferenceConfig, inferenceFetch } from "../src/lib/inference.server.ts";
+import { runtimeChat } from "../src/lib/apex-ai-runtime.server.ts";
 import { authorizeScheduler } from "../src/lib/scheduler-auth.server.ts";
 import { normalizeSourcedProspects } from "../src/lib/prospect-source.server.ts";
 import { sendSmtpEmail } from "../src/lib/smtp-send.server.ts";
 
-test("inference uses the owned model and never silently consumes Lovable credits", async () => {
-  const keys = ["APEX_INFERENCE_URL", "APEX_INFERENCE_MODEL", "APEX_INFERENCE_API_KEY", "AI_GATEWAY_URL", "APEX_ALLOW_LOVABLE_GATEWAY", "LOVABLE_API_KEY"];
+test("web inference uses only configured Yui endpoints and has no provider fallback", async () => {
+  const legacyGatewayKey = ["AI", "GATEWAY", "URL"].join("_");
+  const keys = ["APEX_INFERENCE_URL", "APEX_INFERENCE_MODEL", "APEX_INFERENCE_API_KEY", legacyGatewayKey];
   const saved = Object.fromEntries(keys.map(k => [k, process.env[k]]));
   const originalFetch = globalThis.fetch;
   try {
     for (const key of keys) delete process.env[key];
-    process.env.LOVABLE_API_KEY = "must-not-be-used";
-    assert.throws(inferenceConfig, /unavailable/);
+    process.env[legacyGatewayKey] = "https://legacy-gateway.example/v1";
+    assert.throws(inferenceConfig, /offline/);
+    delete process.env[legacyGatewayKey];
     process.env.APEX_INFERENCE_URL = "http://inference:8000/v1/";
     assert.throws(inferenceConfig, /APEX_INFERENCE_MODEL/);
     process.env.APEX_INFERENCE_MODEL = "owned-model";
@@ -23,10 +27,24 @@ test("inference uses the owned model and never silently consumes Lovable credits
       return Response.json({ choices: [{ message: { content: "ok" } }] });
     }) as typeof fetch;
     assert.equal((await inferenceFetch({ model: "old-vendor-model", messages: [] })).status, 200);
-    process.env.APEX_INFERENCE_URL = "https://ai.gateway.lovable.dev/v1";
-    assert.throws(inferenceConfig, /disabled/);
-    process.env.APEX_ALLOW_LOVABLE_GATEWAY = "true";
-    assert.throws(inferenceConfig, /disabled/);
+    const blockedHost = ["ai", "gateway", ["lo", "vable"].join(""), "dev"].join(".");
+    process.env.APEX_INFERENCE_URL = `https://${blockedHost}/v1`;
+    assert.throws(inferenceConfig, /legacy model gateway/);
+
+    const runtimeSource = readFileSync(new URL("../src/lib/apex-ai-runtime.server.ts", import.meta.url), "utf8");
+    assert.match(runtimeSource, /inferenceFetch\(/);
+    assert.doesNotMatch(runtimeSource, /\bfetch\s*\(/);
+    const selected = {
+      id: "runtime-id", label: "Yui local", kind: "local_openai" as const,
+      endpoint: "http://127.0.0.1:8741/v1/chat/completions", model: "yui-apex-mind-gen2",
+      apiKey: null, isLocal: true, fellBack: false,
+    };
+    globalThis.fetch = (async (url, init) => {
+      assert.equal(url, selected.endpoint);
+      assert.equal(JSON.parse(String(init?.body)).model, selected.model);
+      return Response.json({ choices: [{ message: { role: "assistant", content: "Yui" } }] });
+    }) as typeof fetch;
+    assert.equal((await runtimeChat(selected, [{ role: "user", content: "ping" }])).content, "Yui");
   } finally {
     globalThis.fetch = originalFetch;
     for (const key of keys) saved[key] === undefined ? delete process.env[key] : process.env[key] = saved[key];

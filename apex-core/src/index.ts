@@ -14,9 +14,10 @@ import { NotConfiguredError } from "./providers/types.js";
 import { independenceReport, serviceHealth } from "./health.js";
 import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
-import { HttpError, listTable, notImplemented, requireCaller , requireIdentity, requireOwnerIdentity } from "./http.js";
+import { HttpError, listTable, notImplemented, requireCaller, requireIdentity, requireOwnerIdentity } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
+import { emailEventsRouter } from "./email-events.js";
 import {
   ensureBootstrapProject,
   getProject,
@@ -277,6 +278,11 @@ app.get("/events", async (c) => {
   await requireOwnerIdentity(c, "Read business records");
   return c.json(await listTable("funnel_events", { limit: Number(c.req.query("limit") ?? 100) }));
 });
+
+// --- mail relay callbacks --------------------------------------------------
+// A selected relay can POST authenticated outcome events here. The route stays
+// inert until APEX_EMAIL_EVENTS_SECRET is configured in Core.
+app.route("/webhooks/email", emailEventsRouter);
 
 // --- research --------------------------------------------------------------
 

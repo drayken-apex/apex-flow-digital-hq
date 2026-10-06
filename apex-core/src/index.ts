@@ -15,6 +15,7 @@ import { independenceReport, serviceHealth } from "./health.js";
 import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
 import { HttpError, listTable, notImplemented, requireCaller , requireIdentity, requireOwnerIdentity } from "./http.js";
+import { mountCoreMcp } from "./mcp.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
 import {
@@ -43,8 +44,9 @@ app.use(
       if (allowed.includes("*")) return env.tier === "development" ? origin ?? "*" : null;
       return allowed.includes(origin ?? "") ? origin! : null;
     },
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", "Mcp-Protocol-Version", "Mcp-Session-Id"],
     allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
+    exposeHeaders: ["Mcp-Session-Id"],
     maxAge: 600,
   }),
 );
@@ -75,6 +77,10 @@ app.onError((err, c) => {
   return c.json({ error: "internal_error", detail: String(err).slice(0, 300) }, 500);
 });
 
+// The MCP resource and protected-resource metadata are inert until both public
+// URLs are configured. Its tools execute only through verified Core sessions.
+mountCoreMcp(app);
+
 // --- /health ---------------------------------------------------------------
 
 app.get("/health", async (c) => {
@@ -95,9 +101,7 @@ app.get("/health", async (c) => {
 app.get("/health/providers", async (c) => c.json({ providers: await providerReport() }));
 
 /**
- * The health dashboard. States are OPERATIONAL | DEGRADED | UNCONFIGURED |
- * FAILED | MIGRATION, and a dependency that still lives on someone else's
- * infrastructure reports MIGRATION rather than pretending to be ours.
+ * The health dashboard. States are OPERATIONAL | DEGRADED | UNCONFIGURED | FAILED | MIGRATION, and a dependency that still lives on someone else's infrastructure reports MIGRATION rather than pretending to be ours.
  */
 app.get("/health/services", async (c) => c.json(await serviceHealth()));
 app.get("/capabilities-status", (c) => c.json({ groups: CAPABILITIES }));

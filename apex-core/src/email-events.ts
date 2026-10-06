@@ -59,9 +59,12 @@ function parseEmailEvent(value: unknown): EmailEvent | null {
 }
 
 /** One SQL statement makes dedupe, suppression, and history updates atomic. */
-export async function recordEmailEvent(event: EmailEvent): Promise<boolean> {
+export async function recordEmailEvent(
+  event: EmailEvent,
+  runQuery: typeof query = query,
+): Promise<boolean> {
   const outcome = EMAIL_EVENT_OUTCOMES[event.type];
-  const rows = await query<{ processed: boolean }>(
+  const rows = await runQuery<{ processed: boolean }>(
     `with new_event as (
        insert into public.apex_email_events (event_id, event_type, recipient_email, message_id)
        values ($1, $2, $3, $4)

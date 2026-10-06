@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 
-test("Postgres leases recover interrupted jobs and fence stale workers; memories stay isolated", async () => {
+ test("Postgres leases recover interrupted jobs and fence stale workers; memories stay isolated", async () => {
   // Execute production SQL against embedded PostgreSQL, without any live data.
   const db = new PGlite();
   process.env.DATABASE_URL = "postgres://unused/isolated_test";
@@ -12,12 +12,79 @@ test("Postgres leases recover interrupted jobs and fence stale workers; memories
   const original = pool.query;
   pool.query = ((sql: string, params: unknown[]) => db.query(sql, params)) as typeof pool.query;
   try {
-    for (const name of ["001_apex_core.sql", "002_yui_memory_portable.sql", "006_memory_ownership.sql", "007_job_leases.sql"]) {
+    for (const name of ["001_apex_core.sql", "002_yui_memory_portable.sql", "006_memory_ownership.sql", "007_job_leases.sql", "008_owned_scheduler.sql"]) {
       const sql = (await readFile(new URL(`../sql/${name}`, import.meta.url), "utf8")).replace(/^CREATE EXTENSION.*;\s*$/gmi, "");
       await db.exec(sql);
     }
+
+    const { dispatchAutomationJob, AUTOMATION_SCHEDULES } = await import("../src/automation.js");
     const { postgresQueue } = await import("../src/queue.js");
     const queue = postgresQueue();
+
+    const defaultSchedules = await db.query<{ schedule_key: string; enabled: boolean }>(
+      "select schedule_key, enabled from public.apex_schedules order by schedule_key",
+    );
+    assert.deepEqual(defaultSchedules.rows, [
+      { schedule_key: "demand-alerts", enabled: false },
+      { schedule_key: "prospect-autopilot", enabled: false },
+    ]);
+    assert.deepEqual((await db.query("select * from public.enqueue_due_apex_schedules(false, 5)")).rows, []);
+    assert.deepEqual((await db.query("select * from public.enqueue_due_apex_schedules(true, 5)")).rows, [], "disabled rows must not enqueue");
+
+    await db.query("update public.apex_schedules set enabled = true, next_run_at = now() - interval '1 second' where schedule_key = 'demand-alerts'");
+    const tickResults = await Promise.all(Array.from({ length: 4 }, () =>
+      db.query("select * from public.enqueue_due_apex_schedules(true, 5)"),
+    ));
+    assert.equal(tickResults.reduce((count, result) => count + result.rows.length, 0), 1, "concurrent ticks enqueue a due schedule once");
+    assert.equal((await db.query<{ count: string }>("select count(*)::text as count from public.apex_jobs where kind = 'automation.dispatch'")).rows[0].count, "1");
+
+    let fetchCalls = 0;
+    const disabledByFeature = await dispatchAutomationJob({ schedule_key: "demand-alerts" }, {
+      featureEnabled: false,
+      scheduleEnabled: async () => { throw new Error("must not check DB when feature is off"); },
+      baseUrl: "http://apex-frontend:3000",
+      fetcher: async () => { fetchCalls += 1; return Response.json({ success: true }); },
+    });
+    assert.deepEqual(disabledByFeature, { status: "skipped", reason: "scheduler-disabled" });
+
+    const pendingJob = await queue.enqueue("automation.dispatch", { schedule_key: "demand-alerts" });
+    const disabledByRow = await dispatchAutomationJob({ schedule_key: "demand-alerts" }, {
+      featureEnabled: true,
+      scheduleEnabled: async () => false,
+      baseUrl: "http://apex-frontend:3000",
+      secret: "a-private-test-secret-at-least-32-characters",
+      fetcher: async () => { fetchCalls += 1; return Response.json({ success: true }); },
+    });
+    assert.deepEqual(disabledByRow, { status: "skipped", reason: "schedule-disabled", schedule: "demand-alerts" });
+    assert.equal(fetchCalls, 0, "disabled pending automation jobs do not call a hook");
+    assert.ok(pendingJob.id);
+
+    await assert.rejects(dispatchAutomationJob({ schedule_key: "https://attacker.example/" }, {
+      featureEnabled: true,
+      scheduleEnabled: async () => true,
+      baseUrl: "http://apex-frontend:3000",
+      secret: "a-private-test-secret-at-least-32-characters",
+    }), /not allowlisted/);
+
+    let calledUrl = "";
+    let calledAuthorization = "";
+    const sent = await dispatchAutomationJob({ schedule_key: "prospect-autopilot" }, {
+      featureEnabled: true,
+      scheduleEnabled: async () => true,
+      baseUrl: "http://apex-frontend:3000",
+      secret: "a-private-test-secret-at-least-32-characters",
+      fetcher: async (input, init) => {
+        fetchCalls += 1;
+        calledUrl = String(input);
+        calledAuthorization = new Headers(init?.headers).get("authorization") ?? "";
+        return Response.json({ success: true, ran: true });
+      },
+    });
+    assert.deepEqual(sent, { status: "dispatched", schedule: "prospect-autopilot", result: { success: true, ran: true } });
+    assert.equal(calledUrl, "http://apex-frontend:3000/api/public/hooks/prospect-autopilot");
+    assert.equal(calledAuthorization, "Bearer a-private-test-secret-at-least-32-characters");
+    assert.deepEqual(Object.keys(AUTOMATION_SCHEDULES).sort(), ["demand-alerts", "prospect-autopilot"]);
+
     const { id } = await queue.enqueue("system.health_probe", {});
     const [first] = await queue.claim("system.health_probe", 1);
     assert.equal(first.id, id);

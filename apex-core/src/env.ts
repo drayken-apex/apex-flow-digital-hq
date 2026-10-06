@@ -53,6 +53,11 @@ export const env = {
   workerIntervalMs: Number(opt("APEX_WORKER_INTERVAL_MS") ?? 5000),
   workerMaxAttempts: Number(opt("APEX_WORKER_MAX_ATTEMPTS") ?? 5),
 
+  /** Scheduled automation stays off unless explicitly enabled by the owner. */
+  scheduledJobsEnabled: (opt("APEX_SCHEDULED_JOBS_ENABLED") ?? "false").toLowerCase() === "true",
+  schedulerSecret: opt("APEX_SCHEDULER_SECRET"),
+  webInternalUrl: opt("APEX_WEB_INTERNAL_URL") ?? "http://apex-frontend:3000",
+
   /** Owner identity for owner-only routes (matched against the verified token). */
   ownerEmail: opt("APEX_OWNER_EMAIL"),
 

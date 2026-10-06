@@ -124,6 +124,7 @@ export const JOB_KINDS = [
   "yui.memory.consolidate",
   "research.question",
   "system.health_probe",
+  "automation.dispatch",
 ] as const;
 
 export type JobKind = (typeof JOB_KINDS)[number];

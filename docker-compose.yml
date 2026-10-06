@@ -73,7 +73,7 @@ services:
     ports:
       - "127.0.0.1:8787:8787"
 
-  # Core queue worker. Web Autopilot is invoked by the separate scheduler below.
+  # Core queue worker. Hosted workflows are opt-in Core schedules below.
   apex-worker:
     build: ./apex-core
     restart: unless-stopped
@@ -88,6 +88,9 @@ services:
       APEX_WORKER_INTERVAL_MS: ${APEX_WORKER_INTERVAL_MS:-5000}
       APEX_WORKER_BATCH: ${APEX_WORKER_BATCH:-5}
       APEX_WORKER_MAX_ATTEMPTS: ${APEX_WORKER_MAX_ATTEMPTS:-5}
+      APEX_SCHEDULED_JOBS_ENABLED: ${APEX_SCHEDULED_JOBS_ENABLED:-false}
+      APEX_WEB_INTERNAL_URL: http://apex-frontend:3000
+      APEX_SCHEDULER_SECRET: ${APEX_SCHEDULER_SECRET:-}
       APEX_INFERENCE_URL: ${APEX_INFERENCE_URL:-}
       APEX_INFERENCE_MODEL: ${APEX_INFERENCE_MODEL:-}
       APEX_INFERENCE_API_KEY: ${APEX_INFERENCE_API_KEY:-}
@@ -147,19 +150,6 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
 
-  scheduler:
-    build: *web-build
-    profiles: [automation]
-    restart: unless-stopped
-    command: ["node", "scripts/scheduler.mjs"]
-    depends_on:
-      - apex-frontend
-    environment:
-      APEX_WEB_INTERNAL_URL: http://apex-frontend:3000
-      APEX_SCHEDULER_SECRET: ${APEX_SCHEDULER_SECRET:?set APEX_SCHEDULER_SECRET}
-    volumes:
-      - apex-scheduler:/state
-
   proxy:
     image: caddy:2-alpine
     environment:
@@ -178,5 +168,4 @@ volumes:
   apex-db:
   apex-cache:
   apex-files:
-  apex-scheduler:
   apex-caddy:

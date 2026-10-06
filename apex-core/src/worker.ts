@@ -8,6 +8,7 @@
 
 import { query } from "./db.js";
 import { env } from "./env.js";
+import { dispatchAutomationJob } from "./automation.js";
 import { JOB_KINDS, postgresQueue, type JobKind } from "./queue.js";
 import { mailProvider, searchProvider } from "./providers/index.js";
 import { remember } from "./yui/runtime.js";
@@ -30,6 +31,19 @@ const HANDLERS: Record<JobKind, Handler> = {
     if (!to || !subject) throw new Error("mail.send requires 'to' and 'subject'");
     return mailProvider().send({ to, subject, html, from: payload["from"] as string | undefined });
   },
+
+  "automation.dispatch": async (payload) => dispatchAutomationJob(payload, {
+    featureEnabled: env.scheduledJobsEnabled,
+    scheduleEnabled: async (key) => {
+      const rows = await query<{ enabled: boolean }>(
+        `select enabled from public.apex_schedules where schedule_key = $1`,
+        [key],
+      );
+      return rows[0]?.enabled === true;
+    },
+    baseUrl: env.webInternalUrl,
+    secret: env.schedulerSecret,
+  }),
 
   /**
    * Memory hygiene: collapses repeat observations and retires anything past its
@@ -98,7 +112,7 @@ async function runOnce(): Promise<number> {
   return handled;
 }
 
-/** Periodic work, expressed as jobs so it shares retries, logging and status. */
+/** Existing periodic Core maintenance remains independent of hosted workflows. */
 async function scheduleRecurring() {
   const due = await query<{ count: string }>(
     `select count(*)::text as count from public.apex_jobs
@@ -107,6 +121,17 @@ async function scheduleRecurring() {
   if (Number(due[0]?.count ?? 0) === 0) {
     await queue.enqueue("yui.memory.consolidate", {}, new Date(Date.now() + 60 * 60 * 1000));
   }
+}
+
+/** Due schedules are enqueued transactionally by the database only when enabled. */
+async function scheduleAutomation() {
+  if (!env.scheduledJobsEnabled) return;
+  const due = await query<{ schedule_key: string; job_id: string }>(
+    `select schedule_key, job_id
+       from public.enqueue_due_apex_schedules($1, $2)`,
+    [true, env.workerMaxAttempts],
+  );
+  if (due.length > 0) log({ level: "info", message: "automation schedules enqueued", count: due.length, schedules: due.map(row => row.schedule_key) });
 }
 
 async function main() {
@@ -131,6 +156,7 @@ async function main() {
     try {
       const handled = await runOnce();
       if (tick % 60 === 0) await scheduleRecurring();
+      await scheduleAutomation();
       if (handled === 0) await new Promise((r) => setTimeout(r, env.workerIntervalMs));
     } catch (err) {
       log({ level: "error", message: "worker loop error", detail: String(err).slice(0, 300) });

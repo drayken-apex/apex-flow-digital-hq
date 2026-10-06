@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFile } from "node:fs/promises";
 import { inferenceConfig, inferenceFetch } from "../src/lib/inference.server.ts";
 import { authorizeScheduler } from "../src/lib/scheduler-auth.server.ts";
 import { normalizeSourcedProspects } from "../src/lib/prospect-source.server.ts";
 import { sendSmtpEmail } from "../src/lib/smtp-send.server.ts";
 
-test("inference uses the owned model and never silently consumes Lovable credits", async () => {
+ test("inference uses the owned model and never silently consumes Lovable credits", async () => {
   const keys = ["APEX_INFERENCE_URL", "APEX_INFERENCE_MODEL", "APEX_INFERENCE_API_KEY", "AI_GATEWAY_URL", "APEX_ALLOW_LOVABLE_GATEWAY", "LOVABLE_API_KEY"];
   const saved = Object.fromEntries(keys.map(k => [k, process.env[k]]));
   const originalFetch = globalThis.fetch;
@@ -92,4 +93,15 @@ test("SMTP honors suppression, idempotency and ambiguous delivery failures", asy
     saved.host === undefined ? delete process.env.APEX_SMTP_HOST : process.env.APEX_SMTP_HOST = saved.host;
     saved.from === undefined ? delete process.env.APEX_MAIL_FROM : process.env.APEX_MAIL_FROM = saved.from;
   }
+});
+
+test("Core Compose scheduler is opt-in and hosted cron cleanup excludes parked email paths", async () => {
+  const compose = await readFile(new URL("../docker-compose.yml", import.meta.url), "utf8");
+  const migration = await readFile(new URL("../supabase/migrations/20261006190000_core_owned_scheduler.sql", import.meta.url), "utf8");
+  assert.doesNotMatch(compose, /^  scheduler:/m, "the standalone frontend scheduler must be removed");
+  assert.match(compose, /APEX_SCHEDULED_JOBS_ENABLED: \$\{APEX_SCHEDULED_JOBS_ENABLED:-false\}/);
+  assert.match(migration, /to_regclass\('cron\.job'\)/);
+  assert.match(migration, /prospect-autopilot/);
+  assert.match(migration, /demand-alerts/);
+  assert.doesNotMatch(migration, /prospect-signal-followups|lead-followup/);
 });

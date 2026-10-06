@@ -211,10 +211,13 @@ export function createCoreMcpRouter(options: McpOptions = {}): Hono {
     return session;
   }
 
-  router.get("/", () => new Response(null, { status: 405, headers: { Allow: "GET, POST" } }));
-  router.delete("/", (c) => {
+  router.get("/", () => new Response(null, { status: 405, headers: { Allow: "POST, DELETE" } }));
+  router.delete("/", async (c) => {
+    const user = await resolveCaller(c);
+    if (!user || user.authSource !== "apex_session") return unauthorized();
     const id = c.req.header("mcp-session-id");
-    if (id) sessions.delete(id);
+    const session = id ? sessions.get(id) : undefined;
+    if (session?.callerId === user.id) sessions.delete(id!);
     return new Response(null, { status: 204 });
   });
 
@@ -327,4 +330,16 @@ export function createCoreMcpRouter(options: McpOptions = {}): Hono {
   });
 
   return router;
+}
+
+/** Attach the verified-user Core MCP transport and protected-resource metadata to an app. */
+export function mountCoreMcp(app: Hono, options: McpOptions = {}): void {
+  const metadata = () => {
+    const value = coreMcpMetadata({ resourceUrl: options.resourceUrl, authIssuerUrl: options.authIssuerUrl });
+    return value ? Response.json(value) : Response.json({ error: "mcp_unconfigured" }, { status: 503 });
+  };
+  const router = createCoreMcpRouter(options);
+  app.get("/.well-known/oauth-protected-resource", metadata);
+  app.route("/mcp", router);
+  app.route("/mcp/", router);
 }

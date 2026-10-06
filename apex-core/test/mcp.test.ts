@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Hono, type Context } from "hono";
 import type { Caller } from "../src/http.js";
-import { coreMcpMetadata, createCoreMcpRouter, type CoreMcpReadTool } from "../src/mcp.js";
+import { coreMcpMetadata, createCoreMcpRouter, mountCoreMcp, type CoreMcpReadTool } from "../src/mcp.js";
 
 const resourceUrl = "https://core.example.test/mcp";
 const issuerUrl = "https://auth.example.test";
@@ -33,8 +33,9 @@ function post(
   app: Hono,
   body: unknown,
   options: { token?: string; session?: string; protocol?: string } = {},
+  path = "/",
 ) {
-  return app.request("/", {
+  return app.request(path, {
     method: "POST",
     headers: {
       accept: "application/json, text/event-stream",
@@ -47,20 +48,27 @@ function post(
   });
 }
 
-async function initialize(app: Hono, token = "Bearer user-a") {
+async function initialize(app: Hono, token = "Bearer user-a", path = "/") {
   const response = await post(app, {
     jsonrpc: "2.0",
     id: 1,
     method: "initialize",
     params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } },
-  }, { token });
+  }, { token }, path);
   assert.equal(response.status, 200);
   return { session: response.headers.get("mcp-session-id")!, protocol: "2025-06-18" };
 }
 
-async function markInitialized(app: Hono, token: string, session: string, protocol: string) {
-  const response = await post(app, { jsonrpc: "2.0", method: "notifications/initialized" }, { token, session, protocol });
+async function markInitialized(app: Hono, token: string, session: string, protocol: string, path = "/") {
+  const response = await post(app, { jsonrpc: "2.0", method: "notifications/initialized" }, { token, session, protocol }, path);
   assert.equal(response.status, 202);
+}
+
+function resolver(c: Context): Promise<Caller | null> {
+  const token = c.req.header("authorization");
+  if (token === "Bearer user-a") return Promise.resolve(userA);
+  if (token === "Bearer user-b") return Promise.resolve(userB);
+  return Promise.resolve(null);
 }
 
 test("Core publishes protected-resource metadata from explicit configuration", () => {
@@ -69,6 +77,26 @@ test("Core publishes protected-resource metadata from explicit configuration", (
     authorization_servers: [issuerUrl],
   });
   assert.equal(coreMcpMetadata({ resourceUrl: "not-a-url", authIssuerUrl: issuerUrl }), null);
+});
+
+test("Core mounts MCP at the advertised path and publishes its metadata", async () => {
+  const app = new Hono();
+  mountCoreMcp(app, {
+    resourceUrl,
+    authIssuerUrl: issuerUrl,
+    resolveCaller: resolver,
+    runReadTool: async () => ({}),
+  });
+  const metadataResponse = await app.request("/.well-known/oauth-protected-resource");
+  assert.equal(metadataResponse.status, 200);
+  assert.deepEqual(await metadataResponse.json(), {
+    resource: resourceUrl,
+    authorization_servers: [issuerUrl],
+  });
+  const { session, protocol } = await initialize(app, "Bearer user-a", "/mcp");
+  await markInitialized(app, "Bearer user-a", session, protocol, "/mcp");
+  const tools = await post(app, { jsonrpc: "2.0", id: 2, method: "tools/list" }, { token: "Bearer user-a", session, protocol }, "/mcp");
+  assert.equal(tools.status, 200);
 });
 
 test("MCP rejects missing, invalid, and bootstrap credentials before dispatch", async () => {
@@ -122,6 +150,17 @@ test("MCP refuses caller-supplied identity/business scope and binds sessions to 
   }, { token: "Bearer user-b", session, protocol });
   assert.equal(crossUser.status, 404);
   assert.equal(calls.length, 0);
+});
+
+test("MCP session deletion requires its authenticated owner", async () => {
+  const { app } = makeRouter();
+  const { session } = await initialize(app);
+  assert.equal((await app.request("/", { method: "DELETE", headers: { "mcp-session-id": session } })).status, 401);
+  assert.equal((await app.request("/", { method: "DELETE", headers: { authorization: "Bearer user-b", "mcp-session-id": session } })).status, 204);
+  const stillValid = await post(app, { jsonrpc: "2.0", id: 2, method: "tools/list" }, {
+    token: "Bearer user-a", session, protocol: "2025-06-18",
+  });
+  assert.equal(stillValid.status, 400);
 });
 
 test("MCP rejects protocol/accept mismatches and does not offer server-sent events", async () => {

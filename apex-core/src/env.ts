@@ -20,6 +20,8 @@ export const env = {
   /** Auth provider. Supabase-compatible today, replaceable later. */
   authIssuerUrl: opt("APEX_AUTH_URL") ?? opt("SUPABASE_URL"),
   authPublishableKey: opt("APEX_AUTH_PUBLISHABLE_KEY") ?? opt("SUPABASE_PUBLISHABLE_KEY"),
+  /** Public URL of the Core MCP resource; unset keeps MCP fail-closed. */
+  mcpResourceUrl: opt("APEX_MCP_RESOURCE_URL"),
 
   /** Inference. Either an OpenAI-compatible endpoint we run, or a hosted gateway. */
   inferenceBaseUrl: opt("APEX_INFERENCE_URL"),
@@ -66,7 +68,7 @@ export const env = {
   ownerBootstrapToken: opt("APEX_OWNER_BOOTSTRAP_TOKEN"),
   allowLovableGateway: (process.env["APEX_ALLOW_LOVABLE_GATEWAY"] ?? "").toLowerCase() === "true",
 
-  /** Browser origins allowed to call this API. Comma-separated; empty = same-origin only. */
+  /** Browser origins allowed to call Apex Core from a browser. Comma-separated; empty = same-origin only. */
   allowedOrigins: (opt("APEX_ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean),
 
   /**

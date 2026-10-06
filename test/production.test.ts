@@ -5,65 +5,33 @@ import { authorizeScheduler } from "../src/lib/scheduler-auth.server.ts";
 import { normalizeSourcedProspects } from "../src/lib/prospect-source.server.ts";
 import { sendSmtpEmail } from "../src/lib/smtp-send.server.ts";
 
-test("web inference fails closed without the configured Yui endpoint", async () => {
-  const keys = ["APEX_INFERENCE_URL", "APEX_INFERENCE_MODEL", "APEX_INFERENCE_API_KEY", "AI_GATEWAY_URL", "APEX_ALLOW_LOVABLE_GATEWAY", "LOVABLE_API_KEY", "CF_ACCESS_HOSTNAME", "CF_ACCESS_CLIENT_ID", "CF_ACCESS_CLIENT_SECRET"];
-  const saved = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+test("web inference uses the configured model and has no provider fallback", async () => {
+  const keys = ["APEX_INFERENCE_URL", "APEX_INFERENCE_MODEL", "APEX_INFERENCE_API_KEY", "AI_GATEWAY_URL", "APEX_ALLOW_LOVABLE_GATEWAY", "LOVABLE_API_KEY"];
+  const saved = Object.fromEntries(keys.map(k => [k, process.env[k]]));
   const originalFetch = globalThis.fetch;
   try {
     for (const key of keys) delete process.env[key];
     process.env.LOVABLE_API_KEY = "must-not-be-used";
     process.env.AI_GATEWAY_URL = "https://legacy-gateway.example/v1";
-    assert.throws(inferenceConfig, /Yui is offline/);
-
-    process.env.APEX_INFERENCE_URL = "https://inference.example/v1/";
+    assert.throws(inferenceConfig, /unavailable/);
+    delete process.env.AI_GATEWAY_URL;
+    process.env.APEX_INFERENCE_URL = "http://inference:8000/v1/";
     assert.throws(inferenceConfig, /APEX_INFERENCE_MODEL/);
-    process.env.APEX_INFERENCE_MODEL = "yui-apex-mind-gen2";
-    process.env.APEX_INFERENCE_API_KEY = "yui-test-bearer";
-    process.env.CF_ACCESS_HOSTNAME = "inference.example";
-    process.env.CF_ACCESS_CLIENT_ID = "worker-client-id";
-    process.env.CF_ACCESS_CLIENT_SECRET = "worker-client-secret";
-
+    process.env.APEX_INFERENCE_MODEL = "owned-model";
     globalThis.fetch = (async (url, init) => {
-      assert.equal(url, "https://inference.example/v1/chat/completions");
-      const headers = new Headers(init?.headers);
-      assert.equal(headers.get("authorization"), "Bearer yui-test-bearer");
-      assert.equal(headers.get("cf-access-client-id"), "worker-client-id");
-      assert.equal(headers.get("cf-access-client-secret"), "worker-client-secret");
-      assert.equal(JSON.parse(String(init?.body)).model, "yui-apex-mind-gen2");
+      assert.equal(url, "http://inference:8000/v1/chat/completions");
+      assert.equal(new Headers(init?.headers).has("authorization"), false);
+      assert.equal(JSON.parse(String(init?.body)).model, "owned-model");
       return Response.json({ choices: [{ message: { content: "ok" } }] });
     }) as typeof fetch;
     assert.equal((await inferenceFetch({ model: "old-vendor-model", messages: [] })).status, 200);
-
-    process.env.CF_ACCESS_HOSTNAME = "other.example";
-    assert.throws(inferenceConfig, /CF_ACCESS_HOSTNAME must match/);
     process.env.APEX_INFERENCE_URL = "https://ai.gateway.lovable.dev/v1";
-    assert.throws(inferenceConfig, /Lovable inference is disabled/);
+    assert.throws(inferenceConfig, /disabled/);
+    process.env.APEX_ALLOW_LOVABLE_GATEWAY = "true";
+    assert.throws(inferenceConfig, /disabled/);
   } finally {
     globalThis.fetch = originalFetch;
-    for (const key of keys) saved[key] === undefined ? delete process.env[key] : (process.env[key] = saved[key]!);
-  }
-});
-
-test("inference reports an unreachable Yui endpoint instead of selecting a fallback", async () => {
-  const saved = { url: process.env.APEX_INFERENCE_URL, model: process.env.APEX_INFERENCE_MODEL, key: process.env.APEX_INFERENCE_API_KEY, hostname: process.env.CF_ACCESS_HOSTNAME, clientId: process.env.CF_ACCESS_CLIENT_ID, clientSecret: process.env.CF_ACCESS_CLIENT_SECRET };
-  const originalFetch = globalThis.fetch;
-  try {
-    process.env.APEX_INFERENCE_URL = "http://yui.test/v1";
-    process.env.APEX_INFERENCE_MODEL = "yui-apex-mind-gen2";
-    delete process.env.APEX_INFERENCE_API_KEY;
-    delete process.env.CF_ACCESS_HOSTNAME;
-    delete process.env.CF_ACCESS_CLIENT_ID;
-    delete process.env.CF_ACCESS_CLIENT_SECRET;
-    globalThis.fetch = (async () => { throw new TypeError("connection refused"); }) as typeof fetch;
-    await assert.rejects(inferenceFetch({ messages: [] }), /Yui is offline/);
-  } finally {
-    globalThis.fetch = originalFetch;
-    saved.url === undefined ? delete process.env.APEX_INFERENCE_URL : (process.env.APEX_INFERENCE_URL = saved.url);
-    saved.model === undefined ? delete process.env.APEX_INFERENCE_MODEL : (process.env.APEX_INFERENCE_MODEL = saved.model);
-    saved.key === undefined ? delete process.env.APEX_INFERENCE_API_KEY : (process.env.APEX_INFERENCE_API_KEY = saved.key);
-    saved.hostname === undefined ? delete process.env.CF_ACCESS_HOSTNAME : (process.env.CF_ACCESS_HOSTNAME = saved.hostname);
-    saved.clientId === undefined ? delete process.env.CF_ACCESS_CLIENT_ID : (process.env.CF_ACCESS_CLIENT_ID = saved.clientId);
-    saved.clientSecret === undefined ? delete process.env.CF_ACCESS_CLIENT_SECRET : (process.env.CF_ACCESS_CLIENT_SECRET = saved.clientSecret);
+    for (const key of keys) saved[key] === undefined ? delete process.env[key] : process.env[key] = saved[key];
   }
 });
 

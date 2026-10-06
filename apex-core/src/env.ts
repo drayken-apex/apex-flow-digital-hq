@@ -47,6 +47,8 @@ export const env = {
   smtpPassword: opt("APEX_SMTP_PASSWORD"),
   smtpFrom: opt("APEX_MAIL_FROM"),
   smtpSecure: opt("APEX_SMTP_SECURE") === "true",
+  /** Shared bearer secret for the separately configured inbound relay event callback. */
+  emailEventsSecret: opt("APEX_EMAIL_EVENTS_SECRET"),
 
   /** Worker loop. */
   workerBatchSize: Number(opt("APEX_WORKER_BATCH") ?? 5),

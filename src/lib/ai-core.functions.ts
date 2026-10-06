@@ -94,15 +94,13 @@ export const saveAiPersonality = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Adds or edits an engine Apex AI can run on — hosted gateway or your own local core. */
+/** Adds or edits an engine Apex AI can run on — the configured Yui endpoint or another OpenAI-compatible server. */
 export const saveAiRuntime = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => {
     const i = (input ?? {}) as Record<string, unknown>;
-    const kind =
-      i["kind"] === "local_openai" || i["kind"] === "openai_compatible"
-        ? (i["kind"] as string)
-        : "lovable_gateway";
+    const kind = i["kind"] === "local_openai" || i["kind"] === "openai_compatible" ? i["kind"] : null;
+    if (!kind) throw new Error("Choose a supported Yui inference runtime.");
     return {
       id: text(i["id"], 60),
       label: text(i["label"], 120) ?? "Untitled runtime",
@@ -111,7 +109,7 @@ export const saveAiRuntime = createServerFn({ method: "POST" })
       model: text(i["model"], 120) ?? "google/gemini-3.7-flash",
       reasoningModel: text(i["reasoningModel"], 120),
       apiKeySecretName: text(i["apiKeySecretName"], 120),
-      isLocal: kind !== "lovable_gateway",
+      isLocal: kind === "local_openai",
       enabled: i["enabled"] === true,
       priority: clamp(i["priority"], 1, 999, 100),
       notes: text(i["notes"], 1000),
@@ -140,7 +138,7 @@ export const saveAiRuntime = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Health-checks one runtime so you know whether the local core is reachable. */
+/** Health-checks one runtime so you know whether the Yui endpoint is reachable. */
 export const probeAiRuntime = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => ({

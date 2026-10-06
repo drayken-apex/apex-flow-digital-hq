@@ -34,12 +34,12 @@ export const Route = createFileRoute("/_authenticated/admin/ai-core")({
       { title: "Apex AI Core — Owner Console" },
       {
         name: "description",
-        content: "Control Apex AI's personality, memory and the engines it runs on — hosted or your own local core.",
+        content: "Control Yui's identity, memory and explicitly configured inference runtimes.",
       },
       { property: "og:title", content: "Apex AI Core — Owner Console" },
       {
         property: "og:description",
-        content: "Control Apex AI's personality, memory and the engines it runs on.",
+        content: "Control Yui's identity, memory and configured inference runtimes.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -102,9 +102,8 @@ const DEPTHS = [
 ];
 
 const KINDS = [
-  { value: "lovable_gateway", label: "Apex hosted intelligence" },
-  { value: "local_openai", label: "Local Apex core (OpenAI-compatible)" },
-  { value: "openai_compatible", label: "External OpenAI-compatible server" },
+  { value: "local_openai", label: "Local Yui core (OpenAI-compatible)" },
+  { value: "openai_compatible", label: "Yui-compatible inference server" },
 ];
 
 function AiCorePage() {
@@ -185,8 +184,8 @@ function AiCorePage() {
           Apex AI Core
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">
-          One mind across every conversation: how it carries itself, what it permanently remembers, and which engine
-          answers — the hosted intelligence today, your own local core when you bring it online.
+          One mind across every conversation: how it carries itself, what it permanently remembers, and which explicitly
+          configured Yui inference runtime answers.
         </p>
       </header>
 
@@ -311,14 +310,15 @@ function AiCorePage() {
                 type="button"
                 className="lux-control inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
                 onClick={() =>
-                  setDraft({ label: "", kind: "local_openai", model: "apex-core", priority: 5, enabled: false })
+                  setDraft({ label: "", kind: "local_openai", model: "yui-apex-mind-gen2", priority: 5, enabled: false })
                 }
               >
                 <Plus className="h-4 w-4" aria-hidden /> Add runtime
               </button>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
-              Lowest priority number wins. Apex AI falls through to the next enabled engine if one is unreachable.
+              Lowest priority number wins among supported, enabled endpoints. Unsupported legacy rows stay stored but are
+              not selected.
             </p>
 
             <div className="mt-5 space-y-3">
@@ -333,7 +333,7 @@ function AiCorePage() {
                         )}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {KINDS.find((k) => k.value === r.kind)?.label ?? r.kind} · priority {r.priority} · {r.model}
+                        {KINDS.find((k) => k.value === r.kind)?.label ?? "Unsupported legacy runtime"} · priority {r.priority} · {r.model}
                         {r.reasoning_model ? ` / ${r.reasoning_model}` : ""}
                         {r.base_url ? ` · ${r.base_url}` : ""}
                       </p>
@@ -433,7 +433,7 @@ function AiCorePage() {
                   />
                   <input
                     className="lux-control rounded-lg px-3 py-2 text-sm"
-                    placeholder="Base URL, e.g. http://localhost:11434/v1"
+                    placeholder="Base URL, e.g. http://localhost:8741/v1"
                     value={draft.base_url ?? ""}
                     onChange={(e) => setDraft({ ...draft, base_url: e.target.value })}
                   />

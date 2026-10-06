@@ -1,17 +1,34 @@
 import os
+import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 os.environ.setdefault("APEX_YUI_STATE", tempfile.gettempdir())
 os.environ.setdefault("APEX_INFERENCE_API_KEY", "test-only-key-" + "x" * 32)
+
+# The dashboard decision tests run on the Linux CI worker. Supply only the
+# registry symbols needed for import; tests continue to mock Windows actions.
+if sys.platform != "win32" and "winreg" not in sys.modules:
+    registry = types.ModuleType("winreg")
+    registry.HKEY_CURRENT_USER = 1
+    registry.HKEY_LOCAL_MACHINE = 2
+    registry.KEY_WOW64_64KEY = 0x100
+    registry.KEY_WOW64_32KEY = 0x200
+    registry.KEY_READ = 0x20019
+    registry.OpenKey = lambda *args, **kwargs: (_ for _ in ()).throw(OSError("Windows registry is unavailable in this test process"))
+    registry.QueryValueEx = lambda *args, **kwargs: (_ for _ in ()).throw(OSError("Windows registry is unavailable in this test process"))
+    sys.modules["winreg"] = registry
+os.environ.setdefault("LOCALAPPDATA", tempfile.gettempdir())
+
 import dashboard
 
 
 class ComputerTools(unittest.TestCase):
     def test_ordinary_settings_and_owned_website(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(dashboard, "STATE", Path(temp)), patch.object(dashboard.personal, "app_path", return_value=Path("opera.exe")), patch.object(dashboard.os, "startfile") as settings, patch.object(dashboard.subprocess, "Popen") as launch:
+        with tempfile.TemporaryDirectory() as temp, patch.object(dashboard, "STATE", Path(temp)), patch.object(dashboard.personal, "app_path", return_value=Path("opera.exe")), patch.object(dashboard.os, "startfile", create=True) as settings, patch.object(dashboard.subprocess, "Popen") as launch:
             dashboard.explicit_action("Open the settings", "personal")
             settings.assert_called_once_with("ms-settings:")
             dashboard.explicit_action("Open Opera GX and then open my website", "personal")
@@ -64,7 +81,7 @@ class ComputerTools(unittest.TestCase):
             self.assertNotIn("1 prospects", answer)
 
     def test_only_explicit_commands_launch_apps(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(dashboard, "STATE", Path(temp)), patch.object(Path, "is_file", return_value=True), patch.object(dashboard.subprocess, "Popen") as launch:
+        with tempfile.TemporaryDirectory() as temp, patch.object(dashboard, "STATE", Path(temp)), patch.object(dashboard.personal, "app_path", return_value=Path("fake.exe")), patch.object(dashboard.os, "startfile", create=True), patch.object(dashboard.subprocess, "Popen") as launch:
             for phrase in ("Open Opera GX", "can you open operah gx", "Hey Yui, open opera gx"):
                 self.assertIn("launch request for opera gx", dashboard.explicit_action(phrase, "personal"))
             self.assertEqual(launch.call_count, 3)
@@ -73,7 +90,7 @@ class ComputerTools(unittest.TestCase):
             self.assertEqual(launch.call_count, 3)
 
     def test_no_credential_urls_and_separate_history(self):
-        with tempfile.TemporaryDirectory() as temp, patch.object(dashboard, "STATE", Path(temp)), patch.object(dashboard.os, "startfile") as launch:
+        with tempfile.TemporaryDirectory() as temp, patch.object(dashboard, "STATE", Path(temp)), patch.object(dashboard.os, "startfile", create=True) as launch:
             with self.assertRaises(ValueError):
                 dashboard.explicit_action("open https://user:password@example.com", "personal")
             launch.assert_not_called()
@@ -88,7 +105,7 @@ class ComputerTools(unittest.TestCase):
             self.assertNotIn("personal test note", dashboard.explicit_action("Show my notes", "business"))
 
     def test_direct_commands_preserve_url_case_and_reject_shell_injection(self):
-        with patch.object(dashboard.os, "startfile") as launch, patch.object(dashboard.subprocess, "run") as run:
+        with patch.object(dashboard.os, "startfile", create=True) as launch, patch.object(dashboard.subprocess, "run") as run:
             dashboard.personal.execute("Hey Yui, could you please open https://example.com/MyPage", {})
             launch.assert_called_once_with("https://example.com/MyPage")
             self.assertIsNone(dashboard.personal.execute("set screen timeout to 5 minutes; shutdown /s", {}))

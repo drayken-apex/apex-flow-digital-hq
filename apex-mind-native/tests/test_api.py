@@ -1,6 +1,13 @@
+import importlib.util
 import http.client
 import threading
 import unittest
+
+if importlib.util.find_spec("torch") is None:
+    raise unittest.SkipTest(
+        "API route tests require the optional PyTorch runtime; this runner does not provide it."
+    )
+
 from apex_mind import api_server as api
 
 

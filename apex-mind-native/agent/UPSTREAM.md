@@ -8,21 +8,23 @@
 - Commit title/date: `chore: release v0.21.5 (2026.9.24)`, 2026-09-24
 - License: MIT, copyright Nous Research 2025; see repository-root `THIRD_PARTY_NOTICES.md`.
 
-The tag's contents and commit metadata were read from the public GitHub source at the immutable SHA above. This is a provenance record, not an assertion that Hermes has been integrated or tested in Yui.
+The tag's contents and commit metadata were read from public GitHub source at the immutable SHA above. The tag is not assumed to move; locally re-check its peeled commit before any future re-sync.
+
+## Exact source adopted in this slice
+
+- `apex-mind-native/agent/hermes_types.py` is an unmodified copy of upstream `agent/transports/types.py` at `f97608f178d1ffeca59860195ab7da295f7c8e5f`. It supplies Hermes' normalized response, usage, and tool-call data contract. The complete upstream agent loop is not copied or claimed.
+- `apex-mind-native/agent/yui_hermes_adapter.py` is Apex-owned. It bypasses Hermes CLI initialization and keeps all model requests fixed to `http://127.0.0.1:8741/v1`.
 
 ## Current source-review boundary
 
-Files read at the pinned SHA: root `LICENSE`, `run_agent.py`, `agent/agent_init.py` (the returned content was truncated), `agent/turn_facade.py`, `agent/chat_completion_helpers.py`, `pyproject.toml`, and `scripts/run_tests.sh`.
+The upstream `run_agent.py` path loads Hermes dotenv files before agent construction and imports CLI recovery, provider, session/memory, terminal, browser, and other tool lifecycle modules. `agent.agent_init` resolves Hermes provider configuration and builds broad tool, memory, session, and runtime state. Those paths cross Yui's authority boundaries and are not instantiated here.
 
-The upstream `run_agent.py` path loads Hermes dotenv files before agent construction and imports Hermes CLI recovery, provider, session/memory, terminal, browser, and other tool lifecycle modules. `agent.agent_init` also resolves Hermes provider configuration and builds broad tool, memory, session, and runtime state. The Yui port plan does not permit treating these surfaces as trusted by default. No executable upstream module is copied by this metadata-only change; the reviewed dependency closure is incomplete, and no local clone, upstream test run, or Yui runtime check is claimed.
+The adapter is one stateless chat-completions turn, not the full Hermes `AIAgent` loop. It has no provider discovery, credential loading, memory store, MCP client, tool executor, scheduler, browser, shell, or filesystem mutation. Responses requesting any tool call are rejected. Core READ/DRAFT tools remain unavailable until Core scope and approval gates are verified.
 
-## Port boundaries to preserve
+## Verification state
 
-- Apex Core/Yui remains the source of identity, business scope, policy, memory authority, permissions, approvals, audit, and durable work.
-- The Yui adapter must pin every primary and auxiliary model request to local llama.cpp at `127.0.0.1:8741`; no provider picker, cloud fallback, Nous Portal, or Hermes credential store.
-- Hermes memory/session recall, independent cron, gateway, external MCP catalog, skills write/install, delegation, shell, file-write, browser, and computer tools stay disabled unless their separate approved gate is implemented and proven.
-- Retain only the agent-loop/tool-coordination pieces explicitly marked ADAPT/ADOPT in `HERMES_PORT_PLAN`; preserve the upstream MIT license header on each copied source file.
+- Five local Python `unittest` contract cases pass: fixed loopback URL/model, Yui prompt insertion, no streaming/tools, rejected remote endpoints, disabled tool calls, and honest local-inference failure without fallback.
+- This does not prove upstream pytest, a full Hermes import closure, real llama.cpp compatibility, Windows startup, Core MCP integration, business isolation, voice input, or Jarvis parity.
+- The repository's existing Python CI harness lives in PR #5 and is not yet part of the approved base branch. Until that runner is merged, the adapter contract test is available locally but is not executed by the current base workflow.
 
-## Review status
-
-**PARTIALLY REVIEWED / NOT VENDORED.** The pin and license are verified. Exact module inventory, transitive source/dependency closure, attribution placement in source, upstream tests, local-model compatibility, and Yui wrapper tests remain unverified. Do not treat this page or PR as an operational Hermes vendor snapshot.
+**Status: minimal source-backed adapter slice implemented / upstream suite and runtime compatibility unverified.** Do not describe Hermes/Yui as a complete or parity-equivalent runtime.

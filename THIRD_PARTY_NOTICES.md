@@ -4,7 +4,7 @@
 
 Source: [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent), release tag `v2026.9.24`, pinned commit `f97608f178d1ffeca59860195ab7da295f7c8e5f`.
 
-License: MIT. The following license and attribution were read from the upstream `LICENSE` at that immutable commit. No executable upstream source module is included yet; update this notice if/when approved modules are copied.
+License: MIT. The following license and attribution were read from the upstream `LICENSE` at that immutable commit. This PR includes an unmodified copy of upstream `agent/transports/types.py` at `apex-mind-native/agent/hermes_types.py`; the surrounding Yui adapter is Apex-authored.
 
 > MIT License
 >

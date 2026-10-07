@@ -55,11 +55,11 @@ export type MemoryRecord = {
 };
 
 /**
- * Writes a memory. Duplicate suppression is by (kind, subject, content digest),
- * which is what stops the prompt from growing without bound and stops the same
- * fact being stored a hundred times.
+ * Direct durable writes are deliberately disabled. The existing memory table
+ * is not business-scoped and has no staged owner-IP approval/commit path. Keep
+ * the denial here so callers cannot bypass the HTTP route or Yui tool wrapper.
  */
-export async function remember(input: {
+export async function remember(_input: {
   kind: MemoryKind;
   subject: string;
   content: string;
@@ -69,49 +69,10 @@ export async function remember(input: {
   userId?: string | null;
   staleAfter?: string | null;
 }): Promise<{ stored: boolean; reason: string }> {
-  // Malformed memory is refused, not stored. An empty or sourceless "fact"
-  // would be indistinguishable from knowledge later, which is exactly the
-  // failure mode the memory store exists to prevent.
-  const subject = input.subject?.trim() ?? "";
-  const content = input.content?.trim() ?? "";
-  const source = input.source?.trim() ?? "";
-  if (!content) return { stored: false, reason: "rejected: empty content" };
-  if (!subject) return { stored: false, reason: "rejected: memory needs a subject" };
-  if (!source) return { stored: false, reason: "rejected: memory needs a source (provenance is mandatory)" };
-  if (content.length > 20000) return { stored: false, reason: "rejected: content exceeds 20000 characters" };
-  if (!MEMORY_KINDS.includes(input.kind)) return { stored: false, reason: `rejected: unknown memory kind ${input.kind}` };
-
-  input = { ...input, subject: subject.slice(0, 500), content, source: source.slice(0, 500) };
-  const digest = digestOf(input.content);
-  const existing = await one<{ id: string }>(
-    `select id from public.yui_memory
-      where kind = $1 and subject = $2 and content_digest = $3 and user_id is not distinct from $4::uuid
-      limit 1`,
-    [input.kind, input.subject, digest, input.userId ?? null],
-  );
-  if (existing) {
-    await query(`update public.yui_memory set observed_at = now(), times_seen = times_seen + 1 where id = $1`, [
-      existing.id,
-    ]);
-    return { stored: false, reason: "already known; recency refreshed" };
-  }
-  await query(
-    `insert into public.yui_memory
-      (kind, subject, content, content_digest, source, confidence, importance, user_id, stale_after)
-     values ($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-    [
-      input.kind,
-      input.subject,
-      input.content,
-      digest,
-      input.source,
-      input.confidence ?? 0.8,
-      input.importance ?? 0.5,
-      input.userId ?? null,
-      input.staleAfter ?? null,
-    ],
-  );
-  return { stored: true, reason: "new memory" };
+  return {
+    stored: false,
+    reason: "memory_write_disabled: business-scoped drafts and trusted-IP owner approval are not implemented yet",
+  };
 }
 
 /** Retrieval is importance- and recency-weighted, and flags stale rows. */
@@ -136,14 +97,6 @@ export async function recall(input: {
     ...r,
     stale: Boolean(r.stale_after && new Date(r.stale_after).getTime() < now),
   }));
-}
-
-function digestOf(text: string): string {
-  // Small stable digest; content-identity only, never security.
-  let h = 5381;
-  const normalized = text.trim().toLowerCase().replace(/\s+/g, " ");
-  for (let i = 0; i < normalized.length; i++) h = ((h << 5) + h + normalized.charCodeAt(i)) | 0;
-  return `d${(h >>> 0).toString(36)}:${normalized.length}`;
 }
 
 // --- World model -----------------------------------------------------------
@@ -218,11 +171,11 @@ export const CORE_TOOLS: ToolSpec[] = [
   {
     name: "remember",
     version: "1.0.0",
-    purpose: "Store a durable fact with source, confidence and staleness.",
-    permission: "LOW_RISK_EXECUTE",
+    purpose: "Request a durable-memory draft; direct writes are disabled pending business scope and trusted-IP owner approval.",
+    permission: "DRAFT",
     input: { kind: "MemoryKind", subject: "string", content: "string", source: "string" },
     reversible: true,
-    failures: ["duplicate_suppressed", "database_unreachable"],
+    failures: ["memory_write_disabled", "business_scope_required", "owner_ip_approval_required"],
   },
   {
     name: "world_snapshot",
@@ -289,7 +242,14 @@ export async function runTool(
           source: String(args["source"] ?? "yui"),
           userId: actor ?? null,
         });
-        return { ok: true, grade: "OBSERVATION", data, source: "yui_memory", observedAt };
+        return {
+          ok: false,
+          grade: "TOOL_FAILURE",
+          data,
+          source: "yui_memory",
+          observedAt,
+          failure: data.reason,
+        };
       }
       case "world_snapshot": {
         if (!owner) throw new Error("Owner access is required for the business snapshot");
@@ -381,7 +341,7 @@ export const SKILLS: Skill[] = [
     requiredTools: ["inspect_system", "world_snapshot"],
     steps: ["Read provider and database health.", "Read recent error events.", "Correlate with the last deployment.", "Propose a repair without applying it."],
     validation: ["cause stated with evidence", "repair proposal is reviewable"],
-    onFailure: "Report the unknown explicitly; do not guess a cause.",
+    onFailure: "Report the unknown explicitly; do not guess the cause.",
   },
   {
     name: "prepare_quote",
@@ -437,7 +397,7 @@ export async function yuiChat(input: {
     let message: ChatMessage;
     try { message = await provider.chat(conversation, { tools }); }
     catch (error) {
-      return { reply: "Yui's reasoning service is temporarily unavailable. Your stored records remain in the database. Review the tool results for any work already completed.", toolTrail: [...toolTrail, { ok: false, grade: "TOOL_FAILURE", data: null, source: "inference", observedAt: new Date().toISOString(), failure: String(error) }], runtime: provider.implementation };
+      return { reply: "Yui's reasoning service is temporarily unavailable. Review the tool results for any work already completed; blocked memory proposals were not stored.", toolTrail: [...toolTrail, { ok: false, grade: "TOOL_FAILURE", data: null, source: "inference", observedAt: new Date().toISOString(), failure: String(error) }], runtime: provider.implementation };
     }
     conversation.push(message);
 

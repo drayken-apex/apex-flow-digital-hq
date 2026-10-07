@@ -66,6 +66,13 @@ export const env = {
   ownerBootstrapToken: opt("APEX_OWNER_BOOTSTRAP_TOKEN"),
   allowLovableGateway: (process.env["APEX_ALLOW_LOVABLE_GATEWAY"] ?? "").toLowerCase() === "true",
 
+  /**
+   * Socket peers reserved for the local Cloudflare Tunnel hop. Empty by default,
+   * so CF-Connecting-IP is ignored for tunnel-origin traffic until explicitly configured.
+   */
+  trustedTunnelProxyCidrs: (opt("APEX_TRUSTED_TUNNEL_PROXY_CIDRS") ?? "")
+    .split(",").map((cidr) => cidr.trim()).filter(Boolean),
+
   /** Browser origins allowed to call this API. Comma-separated; empty = same-origin only. */
   allowedOrigins: (opt("APEX_ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean),
 

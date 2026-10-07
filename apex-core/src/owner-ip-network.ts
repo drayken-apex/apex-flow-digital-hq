@@ -106,17 +106,18 @@ export function isLoopbackAddress(ip: string): boolean {
   return (address.value >> 32n) === 0xffffn && Number((address.value >> 24n) & 0xffn) === 127;
 }
 
-/** Pure predicate for the one-time initial bootstrap. */
+/** Pure predicate for the one-time initial bootstrap. The peer and resolved address must match. */
 export function canBootstrapOwnerIp(input: {
   authenticated: boolean;
   owner: boolean;
   authSource: string | null | undefined;
   peerIp: string;
+  sourceIp: string;
   allowlistEmpty: boolean;
   bootstrapUsed: boolean;
 }): boolean {
   return input.authenticated && input.owner && input.authSource === "apex_session" &&
-    input.allowlistEmpty && !input.bootstrapUsed && isLoopbackAddress(input.peerIp);
+    input.allowlistEmpty && !input.bootstrapUsed && isLoopbackAddress(input.peerIp) && input.sourceIp === input.peerIp;
 }
 
 /**

@@ -61,13 +61,15 @@ test("a Tunnel header is trusted only from an explicitly configured proxy peer",
   assert.equal(resolveClientIp("127.0.0.1", "203.0.113.9"), "127.0.0.1");
 });
 
-test("the first-entry bootstrap is local, owner-authenticated, empty, and one-time", () => {
+test("the first-entry bootstrap is direct-loopback, owner-authenticated, empty, and one-time", () => {
   assert.equal(isLoopbackAddress("127.0.0.1"), true);
   assert.equal(isLoopbackAddress("::1"), true);
-  assert.equal(canBootstrapOwnerIp({ authenticated: true, owner: true, authSource: "apex_session", peerIp: "127.0.0.1", allowlistEmpty: true, bootstrapUsed: false }), true);
-  assert.equal(canBootstrapOwnerIp({ authenticated: true, owner: true, authSource: "apex_session", peerIp: "198.51.100.14", allowlistEmpty: true, bootstrapUsed: false }), false);
-  assert.equal(canBootstrapOwnerIp({ authenticated: true, owner: true, authSource: "apex_session", peerIp: "127.0.0.1", allowlistEmpty: true, bootstrapUsed: true }), false);
-  assert.equal(canBootstrapOwnerIp({ authenticated: true, owner: true, authSource: "bootstrap_token", peerIp: "127.0.0.1", allowlistEmpty: true, bootstrapUsed: false }), false);
+  const base = { authenticated: true, owner: true, authSource: "apex_session", allowlistEmpty: true, bootstrapUsed: false };
+  assert.equal(canBootstrapOwnerIp({ ...base, peerIp: "127.0.0.1", sourceIp: "127.0.0.1" }), true);
+  assert.equal(canBootstrapOwnerIp({ ...base, peerIp: "127.0.0.1", sourceIp: "203.0.113.9" }), false);
+  assert.equal(canBootstrapOwnerIp({ ...base, peerIp: "198.51.100.14", sourceIp: "198.51.100.14" }), false);
+  assert.equal(canBootstrapOwnerIp({ ...base, peerIp: "127.0.0.1", sourceIp: "127.0.0.1", bootstrapUsed: true }), false);
+  assert.equal(canBootstrapOwnerIp({ ...base, peerIp: "127.0.0.1", sourceIp: "127.0.0.1", authSource: "bootstrap_token" }), false);
 });
 
 test("bootstrap credentials alone are not an authenticated owner session", () => {

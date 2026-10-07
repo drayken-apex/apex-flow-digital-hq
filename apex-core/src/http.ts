@@ -13,7 +13,7 @@ import {
   ownerIpEntriesForDecision,
   recordApprovalAttempt,
 } from "./owner-ip.js";
-import { evaluateOwnerApproval, isLoopbackAddress } from "./owner-ip-network.js";
+import { canBootstrapOwnerIp, evaluateOwnerApproval } from "./owner-ip-network.js";
 
 export type Caller = { id: string; email: string | null; authSource: AuthSource };
 
@@ -106,8 +106,19 @@ export async function requireOwnerApproval(
     if (identity?.owner && identity.auth_source === "apex_session") {
       const entries = await ownerIpEntriesForDecision(identity.user_id);
       decision = evaluateOwnerApproval(identity, sourceIp, entries);
-      if (!decision.allowed && options.allowLocalBootstrap && isLoopbackAddress(peerIp) && entries.length === 0 && !(await bootstrapAlreadyUsed(identity.user_id))) {
-        decision = { allowed: true, reason: "initial_local_bootstrap" };
+      if (!decision.allowed && options.allowLocalBootstrap) {
+        const bootstrapUsed = await bootstrapAlreadyUsed(identity.user_id);
+        if (canBootstrapOwnerIp({
+          authenticated: identity.authenticated,
+          owner: identity.owner,
+          authSource: identity.auth_source,
+          peerIp,
+          sourceIp,
+          allowlistEmpty: entries.length === 0,
+          bootstrapUsed,
+        })) {
+          decision = { allowed: true, reason: "initial_local_bootstrap" };
+        }
       }
     }
     await recordApprovalAttempt({ identity, sourceIp, actionId, allowed: decision.allowed, reason: decision.reason });

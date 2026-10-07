@@ -60,7 +60,7 @@ ownerIpRouter.get("/yui/owner/trusted-networks/preview", async (c) => {
   return c.json({
     detectedIp: sourceIp || null,
     defaultNetwork: sourceIp ? ipAddressCidr(sourceIp) : null,
-    localBootstrapAvailable: Boolean(sourceIp && isLoopbackAddress(peerIp)),
+    localBootstrapAvailable: Boolean(sourceIp && sourceIp === peerIp && isLoopbackAddress(peerIp)),
   });
 });
 

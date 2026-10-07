@@ -14,7 +14,7 @@ export const CLOUDFLARE_EDGE_CIDRS = [
 
 const IPV4_BITS = 32;
 const IPV6_BITS = 128;
-const IPV4_MAPPED_PREFIX = 0xffffn << 64n;
+const IPV4_MAPPED_PREFIX = 0xffffn;
 
 type ParsedAddress = { family: 4 | 6; value: bigint };
 type ParsedCidr = ParsedAddress & { prefix: number };

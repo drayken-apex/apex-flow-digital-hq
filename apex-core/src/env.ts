@@ -28,9 +28,6 @@ export const env = {
   /** Temporary fallback while the local core is not yet running. */
   lovableApiKey: opt("LOVABLE_API_KEY"),
 
-  /** Research. */
-  perplexityApiKey: opt("PERPLEXITY_API_KEY"),
-
   /** Object storage: MinIO or any S3-compatible service we run. */
   storageEndpoint: opt("APEX_STORAGE_ENDPOINT"),
   storageBucket: opt("APEX_STORAGE_BUCKET"),
@@ -58,7 +55,7 @@ export const env = {
 
   /**
    * TEMPORARY bootstrap owner credential. Lets the owner authorize Builder work
-   * when no independent identity system is running yet. Server-side only: it is
+   * when the independent identity system does not yet exist. Server-side only: it is
    * read here, compared in constant time in http.ts, and never returned by any
    * endpoint or written to a log. Replaced by the full identity system Yui
    * builds (see docs/YUI_BACKLOG.md, task 1).
@@ -66,7 +63,7 @@ export const env = {
   ownerBootstrapToken: opt("APEX_OWNER_BOOTSTRAP_TOKEN"),
   allowLovableGateway: (process.env["APEX_ALLOW_LOVABLE_GATEWAY"] ?? "").toLowerCase() === "true",
 
-  /** Browser origins allowed to call this API. Comma-separated; empty = same-origin only. */
+  /** Browser origins allowed to call this API from a browser. Comma-separated; empty = same-origin only. */
   allowedOrigins: (opt("APEX_ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).filter(Boolean),
 
   /**

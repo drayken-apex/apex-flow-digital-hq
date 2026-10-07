@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 
 const { query } = await import("../src/db.ts");
 const { postgresQueue, JOB_KINDS } = await import("../src/queue.ts");
-const { remember, recall } = await import("../src/yui/runtime.ts");
+const { remember } = await import("../src/yui/runtime.ts");
 const { serviceHealth } = await import("../src/health.ts");
 
 const results = [];
@@ -76,64 +76,16 @@ await check("unknown job kinds are not accepted", () => {
   return `known kinds: ${JOB_KINDS.join(", ")}`;
 });
 
-const subject = `integration-${Date.now()}`;
-
-await check("memory writes, then suppresses the duplicate", async () => {
-  const first = await remember({
+await check("direct memory writes fail closed until business-scoped approval drafts exist", async () => {
+  const result = await remember({
     kind: "semantic",
-    subject,
-    content: "Apex Core owns the data path.",
-    source: "VERIFIED_APEX: integration test",
-    confidence: 0.9,
-    importance: 0.6,
-  });
-  assert.equal(first.stored, true, first.reason);
-  const second = await remember({
-    kind: "semantic",
-    subject,
+    subject: `integration-${Date.now()}`,
     content: "Apex Core owns the data path.",
     source: "VERIFIED_APEX: integration test",
   });
-  const [row] = await query(
-    `select times_seen from public.yui_memory where subject = $1 and kind = 'semantic'`,
-    [subject],
-  );
-  assert.equal(Number(row.times_seen) >= 2, true, "times_seen did not increase");
-  return `second write stored=${second.stored}, times_seen=${row.times_seen}`;
-});
-
-await check("memory retrieval returns the stored row with its timestamps", async () => {
-  const memories = await recall({ subject, limit: 5 });
-  assert.ok(memories.length > 0, "nothing recalled");
-  const hit = memories[0];
-  assert.match(String(hit.source ?? ""), /VERIFIED_APEX/);
-  assert.ok(hit.observed_at, "missing observed_at");
-  return `recalled ${memories.length}`;
-});
-
-await check("stale memory is flagged rather than served as current", async () => {
-  const staleSubject = `${subject}-stale`;
-  await remember({
-    kind: "world_state",
-    subject: staleSubject,
-    content: "Temporary state.",
-    source: "OBSERVED: integration test",
-    staleAfter: new Date(Date.now() - 1000).toISOString(),
-  });
-  const [hit] = await recall({ subject: staleSubject, limit: 1 });
-  assert.equal(hit.stale, true, "stale memory was not flagged");
-  return "stale flag set";
-});
-
-await check("malformed memory is rejected without crashing", async () => {
-  const bad = await remember({ kind: "semantic", subject: "", content: "", source: "" }).catch((e) => ({
-    stored: false,
-    reason: e.message,
-  }));
-  assert.equal(bad.stored, false, "empty memory should not be stored");
-  const health = await queue.health();
-  assert.equal(health.ok, true, "runtime unhealthy after malformed input");
-  return bad.reason;
+  assert.equal(result.stored, false, "direct durable write must remain disabled");
+  assert.match(result.reason, /business-scoped drafts and trusted-IP owner approval/);
+  return result.reason;
 });
 
 await check("health dashboard never calls an unconfigured service operational", async () => {

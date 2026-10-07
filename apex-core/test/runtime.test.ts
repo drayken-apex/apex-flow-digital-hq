@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { EVIDENCE_GRADES, PERMISSION_LEVELS, SKILLS, TOOL_REGISTRY, runTool } from "../src/yui/runtime.js";
+import { EVIDENCE_GRADES, PERMISSION_LEVELS, SKILLS, TOOL_REGISTRY, remember, runTool } from "../src/yui/runtime.js";
 import { CAPABILITIES } from "../src/status.js";
 import { NotConfiguredError, unconfigured } from "../src/providers/types.js";
 import type { StorageProvider } from "../src/providers/types.js";
@@ -24,6 +24,19 @@ test("an unknown tool fails loudly instead of returning a plausible result", asy
   assert.equal(result.ok, false);
   assert.equal(result.grade, "TOOL_FAILURE");
   assert.match(result.failure ?? "", /unknown tool/);
+});
+
+test("direct durable memory writes fail closed pending business-scoped owner approval", async () => {
+  const result = await remember({ kind: "semantic", subject: "test", content: "must not persist", source: "test", userId: "00000000-0000-4000-8000-000000000001" });
+  assert.equal(result.stored, false);
+  assert.match(result.reason, /business-scoped drafts and trusted-IP owner approval/);
+  assert.equal(TOOL_REGISTRY.find((tool) => tool.name === "remember")?.permission, "DRAFT");
+});
+
+test("remember tool reports a blocked proposal instead of claiming storage", async () => {
+  const result = await runTool("remember", { kind: "semantic", subject: "test", content: "must not persist", source: "test" });
+  assert.equal(result.ok, false);
+  assert.match(result.failure ?? "", /memory_write_disabled/);
 });
 
 test("every skill names required tools, validation and a failure path", () => {

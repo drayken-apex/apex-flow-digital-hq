@@ -2,17 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  canBootstrapOwnerIp,
   evaluateOwnerApproval,
   ipAddressCidr,
   ipMatchesCidr,
   isLoopbackAddress,
+  isValidCidr,
   resolveClientIp,
 } from "../src/owner-ip-network.js";
 
 const owner = { authenticated: true, owner: true, auth_source: "apex_session" };
 const listed = [{ network: "198.51.100.14/32", expires_at: null }];
 
- test("owner session from a listed IP is allowed", () => {
+test("owner session from a listed IP is allowed", () => {
   assert.deepEqual(evaluateOwnerApproval(owner, "198.51.100.14", listed), {
     allowed: true,
     reason: "owner_session_and_allowlisted_ip",
@@ -45,6 +47,8 @@ test("IPv6 CIDR matching handles compressed addresses", () => {
   assert.equal(ipMatchesCidr("2001:db8:abcd:12::42", "2001:db8:abcd::/48"), true);
   assert.equal(ipMatchesCidr("2001:db8:abce::42", "2001:db8:abcd::/48"), false);
   assert.equal(ipAddressCidr("2001:db8::5"), "2001:db8::5/128");
+  assert.equal(isValidCidr("2001:db8:abcd::/48"), true);
+  assert.equal(isValidCidr("2001:db8:abcd::1/48"), false);
 });
 
 test("CF-Connecting-IP is trusted only from a published Cloudflare edge", () => {
@@ -57,10 +61,13 @@ test("a Tunnel header is trusted only from an explicitly configured proxy peer",
   assert.equal(resolveClientIp("127.0.0.1", "203.0.113.9"), "127.0.0.1");
 });
 
-test("the first-entry bootstrap is restricted to loopback", () => {
+test("the first-entry bootstrap is local, owner-authenticated, empty, and one-time", () => {
   assert.equal(isLoopbackAddress("127.0.0.1"), true);
   assert.equal(isLoopbackAddress("::1"), true);
-  assert.equal(isLoopbackAddress("198.51.100.14"), false);
+  assert.equal(canBootstrapOwnerIp({ authenticated: true, owner: true, authSource: "apex_session", peerIp: "127.0.0.1", allowlistEmpty: true, bootstrapUsed: false }), true);
+  assert.equal(canBootstrapOwnerIp({ authenticated: true, owner: true, authSource: "apex_session", peerIp: "198.51.100.14", allowlistEmpty: true, bootstrapUsed: false }), false);
+  assert.equal(canBootstrapOwnerIp({ authenticated: true, owner: true, authSource: "apex_session", peerIp: "127.0.0.1", allowlistEmpty: true, bootstrapUsed: true }), false);
+  assert.equal(canBootstrapOwnerIp({ authenticated: true, owner: true, authSource: "bootstrap_token", peerIp: "127.0.0.1", allowlistEmpty: true, bootstrapUsed: false }), false);
 });
 
 test("bootstrap credentials alone are not an authenticated owner session", () => {

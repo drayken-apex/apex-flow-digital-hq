@@ -1,6 +1,9 @@
 import { isIP } from "node:net";
 
-/** Cloudflare's published edge ranges, mirrored from the official IP list. */
+/**
+ * Cloudflare's published edge ranges, checked 2026-10-06 against
+ * https://www.cloudflare.com/ips/ (also published as ips-v4 and ips-v6).
+ */
 export const CLOUDFLARE_EDGE_CIDRS = [
   "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "104.16.0.0/13", "104.24.0.0/14",
   "108.162.192.0/18", "131.0.72.0/22", "141.101.64.0/18", "162.158.0.0/15", "172.64.0.0/13",
@@ -68,9 +71,16 @@ function parseCidr(input: string): ParsedCidr | null {
   return { ...address, prefix };
 }
 
-/** True only for valid IPv4/IPv6 addresses and syntactically valid CIDRs. */
+function networkMask(family: 4 | 6, prefix: number): bigint {
+  const bits = family === 4 ? IPV4_BITS : IPV6_BITS;
+  return prefix === 0 ? 0n : ((1n << BigInt(prefix)) - 1n) << BigInt(bits - prefix);
+}
+
+/** True only for valid IPv4/IPv6 addresses and canonical CIDR network values. */
 export function isValidCidr(value: string): boolean {
-  return parseCidr(value) !== null;
+  const network = parseCidr(value);
+  if (!network) return false;
+  return (network.value & networkMask(network.family, network.prefix)) === network.value;
 }
 
 /** Compare a single IP with a CIDR, including IPv6 compressed and embedded-v4 forms. */
@@ -78,8 +88,7 @@ export function ipMatchesCidr(ip: string, cidr: string): boolean {
   const address = parseAddress(ip);
   const network = parseCidr(cidr);
   if (!address || !network || address.family !== network.family) return false;
-  const bits = address.family === 4 ? IPV4_BITS : IPV6_BITS;
-  const mask = network.prefix === 0 ? 0n : ((1n << BigInt(network.prefix)) - 1n) << BigInt(bits - network.prefix);
+  const mask = networkMask(address.family, network.prefix);
   return (address.value & mask) === (network.value & mask);
 }
 
@@ -95,6 +104,19 @@ export function isLoopbackAddress(ip: string): boolean {
   if (!address || address.family !== 6) return false;
   // Node may expose an IPv4 loopback peer as IPv4-mapped IPv6.
   return (address.value >> 32n) === 0xffffn && Number((address.value >> 24n) & 0xffn) === 127;
+}
+
+/** Pure predicate for the one-time initial bootstrap. */
+export function canBootstrapOwnerIp(input: {
+  authenticated: boolean;
+  owner: boolean;
+  authSource: string | null | undefined;
+  peerIp: string;
+  allowlistEmpty: boolean;
+  bootstrapUsed: boolean;
+}): boolean {
+  return input.authenticated && input.owner && input.authSource === "apex_session" &&
+    input.allowlistEmpty && !input.bootstrapUsed && isLoopbackAddress(input.peerIp);
 }
 
 /**

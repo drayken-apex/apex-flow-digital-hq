@@ -57,6 +57,8 @@ BEGIN
     EXECUTE 'GRANT ALL ON public.apex_owner_ip_allowlist TO service_role';
     EXECUTE 'GRANT ALL ON public.apex_owner_ip_enrollment_requests TO service_role';
     EXECUTE 'GRANT ALL ON public.apex_owner_ip_bootstrap TO service_role';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.apex_owner_ip_bootstrap(uuid, inet, text, jsonb, text) TO service_role';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.apex_owner_ip_approve_request(uuid, uuid, inet, uuid, jsonb, text) TO service_role';
   END IF;
 END $$;
 
@@ -94,7 +96,7 @@ BEGIN
   END IF;
   INSERT INTO apex_audit_events (actor_id, actor_kind, action, target, permission_level, outcome, detail)
   VALUES (
-    p_owner_id, 'user', 'owner.approval.attempt', p_action_id, 'OWNER_ONLY',
+    p_owner_id, 'user', 'owner.ip.bootstrap', p_action_id, 'OWNER_ONLY',
     CASE WHEN v_allowed THEN 'ok' ELSE 'denied' END,
     jsonb_build_object('identity', p_identity, 'source_ip', host(p_source_ip), 'allowed', v_allowed, 'reason', v_reason, 'action_id', p_action_id)
   );
@@ -158,7 +160,7 @@ BEGIN
 
   INSERT INTO apex_audit_events (actor_id, actor_kind, action, target, permission_level, outcome, detail)
   VALUES (
-    p_actor_id, 'user', 'owner.approval.attempt', p_action_id, 'OWNER_ONLY',
+    p_actor_id, 'user', 'owner.ip.enrollment.approval', p_action_id, 'OWNER_ONLY',
     CASE WHEN v_allowed THEN 'ok' ELSE 'denied' END,
     jsonb_build_object('identity', p_identity, 'source_ip', host(p_source_ip), 'allowed', v_allowed, 'reason', v_reason, 'action_id', p_action_id, 'request_id', p_request_id)
   );
@@ -168,3 +170,10 @@ $$;
 
 REVOKE ALL ON FUNCTION public.apex_owner_ip_bootstrap(uuid, inet, text, jsonb, text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION public.apex_owner_ip_approve_request(uuid, uuid, inet, uuid, jsonb, text) FROM PUBLIC;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role') THEN
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.apex_owner_ip_bootstrap(uuid, inet, text, jsonb, text) TO service_role';
+    EXECUTE 'GRANT EXECUTE ON FUNCTION public.apex_owner_ip_approve_request(uuid, uuid, inet, uuid, jsonb, text) TO service_role';
+  END IF;
+END $$;

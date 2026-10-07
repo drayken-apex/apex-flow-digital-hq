@@ -10,6 +10,7 @@ import {
   isLoopbackAddress,
   listOwnerIpEntries,
   revokeOwnerIpEntry,
+  type EnrollmentRequest,
 } from "./owner-ip.js";
 import { ipMatchesCidr, isValidCidr } from "./owner-ip-network.js";
 import { query } from "./db.js";
@@ -25,7 +26,9 @@ function validLabel(value: unknown): string {
 
 function validExpiry(value: unknown): string | null {
   if (value === undefined || value === null || value === "") return null;
-  if (typeof value !== "string") throw new HttpError(400, "invalid_expiry", "expiresAt must be an ISO-8601 timestamp.");
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T.+(?:Z|[+-]\d{2}:\d{2})$/.test(value)) {
+    throw new HttpError(400, "invalid_expiry", "expiresAt must be a timezone-aware ISO-8601 timestamp.");
+  }
   const parsed = new Date(value);
   if (!Number.isFinite(parsed.getTime()) || parsed.getTime() <= Date.now()) {
     throw new HttpError(400, "invalid_expiry", "expiresAt must be a future ISO-8601 timestamp.");
@@ -36,18 +39,28 @@ function validExpiry(value: unknown): string | null {
 ownerIpRouter.get("/yui/owner/trusted-networks", async (c) => {
   const identity = await requireOwnerIdentity(c, "Read owner network allowlist");
   const { sourceIp } = connectionAddresses(c);
-  return c.json({ detectedIp: sourceIp || null, entries: await listOwnerIpEntries(identity.user_id) });
+  const [entries, requests] = await Promise.all([
+    listOwnerIpEntries(identity.user_id),
+    query<EnrollmentRequest>(
+      `select id::text, owner_id::text, detected_ip::text, network_cidr::text, label,
+              expires_at::text, status, created_at::text
+         from public.apex_owner_ip_enrollment_requests
+        where owner_id = $1 and status = 'PENDING'
+        order by created_at desc limit 50`,
+      [identity.user_id],
+    ),
+  ]);
+  return c.json({ detectedIp: sourceIp || null, entries, pendingRequests: requests });
 });
 
 /** Preview is read-only: the owner sees the resolved address before requesting trust. */
 ownerIpRouter.get("/yui/owner/trusted-networks/preview", async (c) => {
-  const identity = await requireOwnerIdentity(c, "Preview owner network enrollment");
+  await requireOwnerIdentity(c, "Preview owner network enrollment");
   const { peerIp, sourceIp } = connectionAddresses(c);
   return c.json({
     detectedIp: sourceIp || null,
     defaultNetwork: sourceIp ? ipAddressCidr(sourceIp) : null,
     localBootstrapAvailable: Boolean(sourceIp && isLoopbackAddress(peerIp)),
-    owner: identity.user_id,
   });
 });
 
@@ -81,7 +94,7 @@ ownerIpRouter.post("/yui/owner/trusted-networks/requests", async (c) => {
     ? ipAddressCidr(sourceIp)
     : typeof body.network === "string" ? body.network.trim() : "";
   if (!network || !isValidCidr(network) || !ipMatchesCidr(sourceIp, network)) {
-    throw new HttpError(400, "invalid_network", "The requested IPv4/IPv6 address or CIDR must include the detected source IP.");
+    throw new HttpError(400, "invalid_network", "The requested IPv4/IPv6 address or CIDR must be canonical and include the detected source IP.");
   }
   const request = await createEnrollmentRequest({
     ownerId: identity.user_id,

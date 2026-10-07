@@ -1,8 +1,8 @@
 // Integration verification against a REAL Postgres.
 //
-// Nothing here is mocked: it enqueues jobs, drains them through the same code
-// the worker runs, writes and re-reads memory, then reconnects to prove the
-// data survived. Used to justify migration claims instead of asserting them.
+// Nothing here is mocked: it enqueues jobs and drains them through the same
+// code the worker runs. Memory writes remain disabled until the business-scoped
+// draft and trusted-IP owner approval flow is implemented and verified.
 //
 //   DATABASE_URL=postgres://... APEX_DB_SSL=disable node --import tsx test/integration.mjs
 
@@ -76,14 +76,14 @@ await check("unknown job kinds are not accepted", () => {
   return `known kinds: ${JOB_KINDS.join(", ")}`;
 });
 
-await check("direct memory writes fail closed until business-scoped approval drafts exist", async () => {
+await check("direct memory writes fail closed until scoped owner approval exists", async () => {
   const result = await remember({
     kind: "semantic",
     subject: `integration-${Date.now()}`,
     content: "Apex Core owns the data path.",
     source: "VERIFIED_APEX: integration test",
   });
-  assert.equal(result.stored, false, "direct durable write must remain disabled");
+  assert.equal(result.stored, false, "direct memory write unexpectedly persisted");
   assert.match(result.reason, /business-scoped drafts and trusted-IP owner approval/);
   return result.reason;
 });

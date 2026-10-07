@@ -4,6 +4,8 @@ import { inferenceConfig, inferenceFetch } from "../src/lib/inference.server.ts"
 import { authorizeScheduler } from "../src/lib/scheduler-auth.server.ts";
 import { normalizeSourcedProspects } from "../src/lib/prospect-source.server.ts";
 import { sendSmtpEmail } from "../src/lib/smtp-send.server.ts";
+import "./self-hosted-auth-compose.test.ts";
+import "./self-hosted-auth-rehearsal.test.ts";
 
 test("inference uses the owned model and never silently consumes Lovable credits", async () => {
   const keys = ["APEX_INFERENCE_URL", "APEX_INFERENCE_MODEL", "APEX_INFERENCE_API_KEY", "AI_GATEWAY_URL", "APEX_ALLOW_LOVABLE_GATEWAY", "LOVABLE_API_KEY"];

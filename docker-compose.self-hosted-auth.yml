@@ -1,0 +1,113 @@
+# Optional self-hosted Auth/REST/Realtime rehearsal overlay.
+# Not loaded by docker-compose.yml, all services require --profile auth-rehearsal,
+# and HTTP endpoints bind to loopback only. This stack has its own Postgres volume.
+services:
+  auth-rehearsal-db:
+    image: supabase/postgres:17.6.1.136
+    profiles: [auth-rehearsal]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${AUTH_REHEARSAL_DB_PASSWORD:?set AUTH_REHEARSAL_DB_PASSWORD}
+      POSTGRES_DB: postgres
+      POSTGRES_PORT: "5432"
+      PGPORT: "5432"
+      PGDATABASE: postgres
+      JWT_EXP: ${AUTH_REHEARSAL_JWT_EXPIRY:-3600}
+    volumes:
+      - auth-rehearsal-db:/var/lib/postgresql/data
+      - ./deploy/self-hosted-auth/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - ./deploy/self-hosted-auth/jwt.sql:/docker-entrypoint-initdb.d/init-scripts/99-jwt.sql:ro
+      - ./deploy/self-hosted-auth/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+    ports:
+      - "127.0.0.1:${AUTH_REHEARSAL_DB_PORT:-55432}:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  auth-rehearsal-auth:
+    image: supabase/gotrue:v2.196.0
+    profiles: [auth-rehearsal]
+    restart: unless-stopped
+    depends_on:
+      auth-rehearsal-db:
+        condition: service_healthy
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: "9999"
+      API_EXTERNAL_URL: ${AUTH_REHEARSAL_API_EXTERNAL_URL:-http://127.0.0.1:55999/auth/v1}
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${AUTH_REHEARSAL_DB_PASSWORD:?set AUTH_REHEARSAL_DB_PASSWORD}@auth-rehearsal-db:5432/postgres
+      GOTRUE_SITE_URL: ${AUTH_REHEARSAL_SITE_URL:-http://127.0.0.1:3000}
+      GOTRUE_URI_ALLOW_LIST: ${AUTH_REHEARSAL_REDIRECT_URLS:-}
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: ${AUTH_REHEARSAL_JWT_EXPIRY:-3600}
+      GOTRUE_JWT_SECRET: ${AUTH_REHEARSAL_JWT_SECRET:?set AUTH_REHEARSAL_JWT_SECRET}
+      GOTRUE_JWT_ISSUER: ${AUTH_REHEARSAL_API_EXTERNAL_URL:-http://127.0.0.1:55999/auth/v1}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "false"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_SMTP_ADMIN_EMAIL: ""
+      GOTRUE_SMTP_HOST: ""
+      GOTRUE_SMTP_PORT: "587"
+      GOTRUE_SMTP_USER: ""
+      GOTRUE_SMTP_PASS: ""
+      GOTRUE_SMTP_SENDER_NAME: "Apex rehearsal"
+    ports:
+      - "127.0.0.1:${AUTH_REHEARSAL_AUTH_PORT:-55999}:9999"
+
+  auth-rehearsal-rest:
+    image: postgrest/postgrest:v14.17
+    profiles: [auth-rehearsal]
+    restart: unless-stopped
+    depends_on:
+      auth-rehearsal-db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${AUTH_REHEARSAL_DB_PASSWORD:?set AUTH_REHEARSAL_DB_PASSWORD}@auth-rehearsal-db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_EXTRA_SEARCH_PATH: public
+      PGRST_DB_USE_LEGACY_GUCS: "false"
+      PGRST_JWT_SECRET: ${AUTH_REHEARSAL_JWT_SECRET:?set AUTH_REHEARSAL_JWT_SECRET}
+      PGRST_APP_SETTINGS_JWT_EXP: ${AUTH_REHEARSAL_JWT_EXPIRY:-3600}
+      PGRST_SERVER_PORT: "3000"
+    ports:
+      - "127.0.0.1:${AUTH_REHEARSAL_REST_PORT:-53000}:3000"
+
+  auth-rehearsal-realtime:
+    image: supabase/realtime:v2.134.10
+    profiles: [auth-rehearsal]
+    restart: unless-stopped
+    depends_on:
+      auth-rehearsal-db:
+        condition: service_healthy
+    environment:
+      PORT: "4000"
+      DB_HOST: auth-rehearsal-db
+      DB_PORT: "5432"
+      DB_USER: supabase_admin
+      DB_PASSWORD: ${AUTH_REHEARSAL_DB_PASSWORD:?set AUTH_REHEARSAL_DB_PASSWORD}
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
+      DB_ENC_KEY: ${AUTH_REHEARSAL_REALTIME_DB_ENC_KEY:?set AUTH_REHEARSAL_REALTIME_DB_ENC_KEY}
+      API_JWT_SECRET: ${AUTH_REHEARSAL_JWT_SECRET:?set AUTH_REHEARSAL_JWT_SECRET}
+      SECRET_KEY_BASE: ${AUTH_REHEARSAL_SECRET_KEY_BASE:?set AUTH_REHEARSAL_SECRET_KEY_BASE}
+      METRICS_JWT_SECRET: ${AUTH_REHEARSAL_JWT_SECRET:?set AUTH_REHEARSAL_JWT_SECRET}
+      ERL_AFLAGS: -proto_dist inet_tcp
+      DNS_NODES: "''"
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+      DISABLE_HEALTHCHECK_LOGGING: "true"
+    ports:
+      - "127.0.0.1:${AUTH_REHEARSAL_REALTIME_PORT:-54000}:4000"
+
+volumes:
+  auth-rehearsal-db:

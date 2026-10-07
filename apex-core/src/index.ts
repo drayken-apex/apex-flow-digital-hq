@@ -14,9 +14,10 @@ import { NotConfiguredError } from "./providers/types.js";
 import { independenceReport, serviceHealth } from "./health.js";
 import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
-import { HttpError, listTable, notImplemented, requireCaller , requireIdentity, requireOwnerIdentity } from "./http.js";
+import { HttpError, listTable, notImplemented, requireCaller, requireIdentity, requireOwnerApproval, requireOwnerIdentity } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
+import { ownerIpRouter } from "./owner-ip-routes.js";
 import {
   ensureBootstrapProject,
   getProject,
@@ -97,7 +98,7 @@ app.get("/health/providers", async (c) => c.json({ providers: await providerRepo
 /**
  * The health dashboard. States are OPERATIONAL | DEGRADED | UNCONFIGURED |
  * FAILED | MIGRATION, and a dependency that still lives on someone else's
- * infrastructure reports MIGRATION rather than pretending to be ours.
+ * infrastructure reports MIGRATION rather than pretending it is ours.
  */
 app.get("/health/services", async (c) => c.json(await serviceHealth()));
 app.get("/capabilities-status", (c) => c.json({ groups: CAPABILITIES }));
@@ -488,11 +489,16 @@ app.post("/yui/developer/:tool", async (c) => {
   const tool = c.req.param("tool");
   const spec = DEVELOPER_TOOLS.find((t) => t.name === tool);
   if (!spec) throw new HttpError(404, "unknown_developer_tool", tool);
-  const identity =
-    spec.permission === "OWNER_ONLY" ? await requireOwnerIdentity(c, tool) : await requireOwnerIdentity(c, tool);
   const args = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+  const ipBoundActions = new Set(["change_approve", "change_reject", "change_discard"]);
+  const identity = ipBoundActions.has(tool)
+    ? await requireOwnerApproval(c, `builder.${tool}:${String(args["change"] ?? "unknown")}`)
+    : await requireOwnerIdentity(c, tool);
   return c.json(await runDeveloperTool(tool, args, identity.user_id, identity));
 });
+
+// Mount the new owner network routes before the terminal 404 handler.
+app.route("/", ownerIpRouter);
 
 // Deployment stays deliberately unimplemented in this phase.
 app.post("/yui/builder", (c) => notImplemented(c, "/yui/builder"));

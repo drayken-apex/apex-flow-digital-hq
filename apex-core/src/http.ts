@@ -7,6 +7,13 @@ import { env } from "./env.js";
 import { query } from "./db.js";
 import { CAPABILITIES, type ImplStatus } from "./status.js";
 import { resolveIdentity, type AuthSource, type Identity } from "./auth/identity.js";
+import {
+  bootstrapAlreadyUsed,
+  connectionAddresses,
+  ownerIpEntriesForDecision,
+  recordApprovalAttempt,
+} from "./owner-ip.js";
+import { canBootstrapOwnerIp, evaluateOwnerApproval } from "./owner-ip-network.js";
 
 export type Caller = { id: string; email: string | null; authSource: AuthSource };
 
@@ -78,6 +85,64 @@ export async function requireIdentity(c: Context): Promise<Identity> {
 }
 
 /**
+ * Approval gate shared by Core approval endpoints. Unlike read-only owner routes,
+ * approvals require the existing authenticated Apex owner session plus a trusted
+ * source IP. The bootstrap credential is intentionally insufficient.
+ */
+export async function requireOwnerApproval(
+  c: Context,
+  actionId: string,
+  options: { allowLocalBootstrap?: boolean } = {},
+): Promise<Identity> {
+  const user = await caller(c).catch(() => null);
+  let identity: Identity | null = null;
+  if (user) {
+    identity = await resolveIdentity(user.id, user.email, user.authSource).catch(() => null);
+  }
+  const { peerIp, sourceIp } = connectionAddresses(c);
+  let decision = evaluateOwnerApproval(identity, sourceIp, []);
+
+  try {
+    if (identity?.owner && identity.auth_source === "apex_session") {
+      const entries = await ownerIpEntriesForDecision(identity.user_id);
+      decision = evaluateOwnerApproval(identity, sourceIp, entries);
+      if (!decision.allowed && options.allowLocalBootstrap) {
+        const bootstrapUsed = await bootstrapAlreadyUsed(identity.user_id);
+        if (canBootstrapOwnerIp({
+          authenticated: identity.authenticated,
+          owner: identity.owner,
+          authSource: identity.auth_source,
+          peerIp,
+          sourceIp,
+          allowlistEmpty: entries.length === 0,
+          bootstrapUsed,
+        })) {
+          decision = { allowed: true, reason: "initial_local_bootstrap" };
+        }
+      }
+    }
+    await recordApprovalAttempt({ identity, sourceIp, actionId, allowed: decision.allowed, reason: decision.reason });
+  } catch (error) {
+    console.error(JSON.stringify({ at: new Date().toISOString(), level: "error", message: "owner_approval_audit_failed", action_id: actionId, detail: error instanceof Error ? error.message : String(error) }));
+    throw new HttpError(503, "approval_audit_unavailable", "Core could not safely record this approval attempt, so no approval was accepted.");
+  }
+
+  if (!identity) throw new HttpError(401, "Unauthorized", "A valid owner session is required.");
+  if (!identity.owner || identity.auth_source !== "apex_session") {
+    throw new HttpError(403, "owner_session_required", "This approval requires an authenticated owner session.");
+  }
+  if (!decision.allowed) {
+    const detail = decision.reason === "allowlist_empty"
+      ? "No trusted network is enrolled. Use the one-time local Core bootstrap first; no action was taken."
+      : decision.reason === "source_ip_unavailable"
+        ? "Core could not verify your network address; no approval was accepted."
+        : "You're on a new network. Approve it from a trusted network or re-enroll; no action was taken.";
+    throw new HttpError(403, "owner_approval_denied", detail);
+  }
+  return identity;
+}
+
+/**
  * Owner gate for privileged Builder actions. Authorization is decided here,
  * server-side, from the verified credential and authoritative role data. The
  * console can only display the outcome.
@@ -95,8 +160,8 @@ export class HttpError extends Error {
   detail: string;
   constructor(status: number, message: string, detail = "") {
     super(message);
-    this.status = status;
     this.detail = detail;
+    this.status = status;
   }
 }
 

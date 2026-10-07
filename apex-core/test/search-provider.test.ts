@@ -17,7 +17,7 @@ test("Core search is unconfigured until an owned source-only adapter exists", as
     const provider = searchProvider();
     assert.equal(provider.implementation, "none");
     assert.equal((await provider.health()).ok, false);
-    await assert.rejects(provider.research("latest local search provider"), NotConfiguredError);
+    assert.throws(() => provider.research("latest local search provider"), NotConfiguredError);
     assert.equal(requests, 0);
   } finally {
     globalThis.fetch = originalFetch;

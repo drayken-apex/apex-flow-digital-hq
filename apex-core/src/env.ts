@@ -55,7 +55,7 @@ export const env = {
 
   /**
    * TEMPORARY bootstrap owner credential. Lets the owner authorize Builder work
-   * when the independent identity system does not yet exist. Server-side only: it is
+   * when no independent identity system is running yet. Server-side only: it is
    * read here, compared in constant time in http.ts, and never returned by any
    * endpoint or written to a log. Replaced by the full identity system Yui
    * builds (see docs/YUI_BACKLOG.md, task 1).

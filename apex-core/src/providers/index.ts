@@ -37,7 +37,7 @@ import { smtpMailProvider } from "./mail-smtp.js";
 export function inferenceProvider(): InferenceProvider {
   const selfHosted = Boolean(env.inferenceBaseUrl);
   const endpoint = selfHosted
-    ? `${env.inferenceBaseUrl!.replace(/\\/+$/, "")}${
+    ? `${env.inferenceBaseUrl!.replace(/\/+$/, "")}${
         env.inferenceBaseUrl!.endsWith("/chat/completions") ? "" : "/chat/completions"
       }`
     : "";
@@ -105,13 +105,13 @@ export function authProvider(): AuthProvider {
   return {
     name: "AuthProvider",
     implementation: issuer ? `gotrue (${issuer})` : "none",
-    selfHosted: Boolean(issuer && !/\\.supabase\\.co$/.test(new URL(issuer).hostname)),
+    selfHosted: Boolean(issuer && !/\.supabase\.co$/.test(new URL(issuer).hostname)),
     async health() {
       return issuer && key ? { ok: true, detail: issuer } : { ok: false, detail: "auth issuer/key not configured" };
     },
     async verify(token) {
       if (!issuer || !key) return null;
-      const res = await fetch(`${issuer.replace(/\\/+$/, "")}/auth/v1/user`, {
+      const res = await fetch(`${issuer.replace(/\/+$/, "")}/auth/v1/user`, {
         signal: AbortSignal.timeout(10_000),
         headers: { apikey: key, Authorization: `Bearer ${token}` },
       });

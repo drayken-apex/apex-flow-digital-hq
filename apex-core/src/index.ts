@@ -15,6 +15,7 @@ import { independenceReport, serviceHealth } from "./health.js";
 import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
 import { HttpError, listTable, notImplemented, requireCaller , requireIdentity, requireOwnerIdentity } from "./http.js";
+import { mountCoreMcp } from "./mcp.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
 import {
@@ -43,8 +44,9 @@ app.use(
       if (allowed.includes("*")) return env.tier === "development" ? origin ?? "*" : null;
       return allowed.includes(origin ?? "") ? origin! : null;
     },
-    allowHeaders: ["Content-Type", "Authorization"],
+    allowHeaders: ["Content-Type", "Authorization", "Mcp-Protocol-Version", "Mcp-Session-Id"],
     allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
+    exposeHeaders: ["Mcp-Session-Id"],
     maxAge: 600,
   }),
 );
@@ -74,6 +76,9 @@ app.onError((err, c) => {
   console.error(JSON.stringify({ at: new Date().toISOString(), level: "error", message: String(err) }));
   return c.json({ error: "internal_error", detail: String(err).slice(0, 300) }, 500);
 });
+
+// MCP is inert until the public resource URL and verified auth issuer are configured.
+mountCoreMcp(app);
 
 // --- /health ---------------------------------------------------------------
 
@@ -201,7 +206,7 @@ app.post("/files", async (c) => {
   if (!(file instanceof File)) throw new HttpError(400, "multipart form field 'file' is required");
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const key = `${user.id}/${Date.now()}-${file.name.replace(/[^\w.\-]/g, "_")}`;
+  const key = `${user.id}/${Date.now()}-${file.name.replace(/[\w.\-]/g, "_")}`;
   const contentType = file.type || "application/octet-stream";
 
   try {
@@ -408,7 +413,7 @@ app.get("/yui/developer", async (c) => {
 
 app.get("/yui/developer/actions", async (c) => {
   await requireOwnerIdentity(c, "Read administrative state");
-  return c.json({ actions: await recentDeveloperActions(Number(c.req.query("limit") ?? 50)) });
+  return c.json({ actions: await recentDeveloperActions(40) });
 });
 
 // --- engineering changes ----------------------------------------------------

@@ -90,41 +90,12 @@ export function inferenceProvider(): InferenceProvider {
   };
 }
 
-/** Research. Perplexity today; a self-hosted crawler/index can replace it behind this shape. */
+/** Research is unavailable until an owner-controlled, source-only adapter exists. */
 export function searchProvider(): SearchProvider {
-  const key = env.perplexityApiKey;
-  return {
-    name: "SearchProvider",
-    implementation: key ? "perplexity" : "none",
-    selfHosted: false,
-    async health() {
-      return key ? { ok: true, detail: "perplexity key present" } : { ok: false, detail: "PERPLEXITY_API_KEY not set" };
-    },
-    async research(question) {
-      if (!key) throw new Error("research is not configured");
-      const res = await fetch("https://api.perplexity.ai/chat/completions", {
-        signal: AbortSignal.timeout(60_000),
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
-        body: JSON.stringify({
-          model: "sonar",
-          messages: [
-            { role: "system", content: "Answer factually and briefly. Always ground claims in the cited sources." },
-            { role: "user", content: question },
-          ],
-        }),
-      });
-      if (!res.ok) throw new Error(`research ${res.status}: ${(await res.text()).slice(0, 200)}`);
-      const payload = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
-        citations?: string[];
-      };
-      return {
-        answer: payload.choices?.[0]?.message?.content ?? "",
-        sources: (payload.citations ?? []).map((url) => ({ url })),
-      };
-    },
-  };
+  return unconfigured<SearchProvider>(
+    "SearchProvider",
+    "research(question) -> sourced retrieval results from an owner-controlled adapter",
+  );
 }
 
 /** Auth. Supabase-compatible GoTrue endpoint; any GoTrue-shaped service works. */

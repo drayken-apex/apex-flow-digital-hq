@@ -206,7 +206,7 @@ app.post("/files", async (c) => {
   if (!(file instanceof File)) throw new HttpError(400, "multipart form field 'file' is required");
 
   const bytes = new Uint8Array(await file.arrayBuffer());
-  const key = `${user.id}/${Date.now()}-${file.name.replace(/[\w.\-]/g, "_")}`;
+  const key = `${user.id}/${Date.now()}-${file.name.replace(/[^\\w.\\-]/g, "_")}`;
   const contentType = file.type || "application/octet-stream";
 
   try {
@@ -413,7 +413,7 @@ app.get("/yui/developer", async (c) => {
 
 app.get("/yui/developer/actions", async (c) => {
   await requireOwnerIdentity(c, "Read administrative state");
-  return c.json({ actions: await recentDeveloperActions(40) });
+  return c.json({ actions: await recentDeveloperActions(Number(c.req.query("limit") ?? 50)) });
 });
 
 // --- engineering changes ----------------------------------------------------

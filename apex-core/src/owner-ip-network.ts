@@ -14,6 +14,7 @@ export const CLOUDFLARE_EDGE_CIDRS = [
 
 const IPV4_BITS = 32;
 const IPV6_BITS = 128;
+const IPV4_MAPPED_PREFIX = 0xffffn << 64n;
 
 type ParsedAddress = { family: 4 | 6; value: bigint };
 type ParsedCidr = ParsedAddress & { prefix: number };
@@ -76,18 +77,53 @@ function networkMask(family: 4 | 6, prefix: number): bigint {
   return prefix === 0 ? 0n : ((1n << BigInt(prefix)) - 1n) << BigInt(bits - prefix);
 }
 
+function mappedIpv4(value: bigint): bigint | null {
+  return (value >> 32n) === IPV4_MAPPED_PREFIX ? value & 0xffffffffn : null;
+}
+
+function dottedIpv4(value: bigint): string {
+  return [24n, 16n, 8n, 0n].map((shift) => Number((value >> shift) & 0xffn)).join(".");
+}
+
+/** Canonicalize IPv4-mapped IPv6 addresses so a mapped peer matches IPv4 CIDRs. */
+export function normalizeIpAddress(ip: string): string {
+  const address = parseAddress(ip);
+  if (address?.family === 6) {
+    const v4 = mappedIpv4(address.value);
+    if (v4 !== null) return dottedIpv4(v4);
+  }
+  return address ? ip.trim() : "";
+}
+
 /** True only for valid IPv4/IPv6 addresses and canonical CIDR network values. */
 export function isValidCidr(value: string): boolean {
   const network = parseCidr(value);
   if (!network) return false;
+  const mapped = network.family === 6 ? mappedIpv4(network.value) : null;
+  if (mapped !== null && network.prefix >= 96) {
+    const prefix = network.prefix - 96;
+    return (mapped & networkMask(4, prefix)) === mapped;
+  }
   return (network.value & networkMask(network.family, network.prefix)) === network.value;
 }
 
 /** Compare a single IP with a CIDR, including IPv6 compressed and embedded-v4 forms. */
 export function ipMatchesCidr(ip: string, cidr: string): boolean {
-  const address = parseAddress(ip);
-  const network = parseCidr(cidr);
-  if (!address || !network || address.family !== network.family) return false;
+  let address = parseAddress(ip);
+  let network = parseCidr(cidr);
+  if (!address || !network) return false;
+
+  if (address.family === 6 && network.family === 4) {
+    const v4 = mappedIpv4(address.value);
+    if (v4 === null) return false;
+    address = { family: 4, value: v4 };
+  } else if (address.family === 4 && network.family === 6 && network.prefix >= 96) {
+    const v4 = mappedIpv4(network.value);
+    if (v4 === null) return false;
+    network = { family: 4, value: v4, prefix: network.prefix - 96 };
+  }
+
+  if (address.family !== network.family) return false;
   const mask = networkMask(address.family, network.prefix);
   return (address.value & mask) === (network.value & mask);
 }
@@ -95,15 +131,13 @@ export function ipMatchesCidr(ip: string, cidr: string): boolean {
 export function ipAddressCidr(ip: string): string | null {
   const address = parseAddress(ip);
   if (!address) return null;
+  const mapped = address.family === 6 ? mappedIpv4(address.value) : null;
+  if (mapped !== null) return `${dottedIpv4(mapped)}/${IPV4_BITS}`;
   return `${ip.trim()}/${address.family === 4 ? IPV4_BITS : IPV6_BITS}`;
 }
 
 export function isLoopbackAddress(ip: string): boolean {
-  if (ipMatchesCidr(ip, "127.0.0.0/8") || ipMatchesCidr(ip, "::1/128")) return true;
-  const address = parseAddress(ip);
-  if (!address || address.family !== 6) return false;
-  // Node may expose an IPv4 loopback peer as IPv4-mapped IPv6.
-  return (address.value >> 32n) === 0xffffn && Number((address.value >> 24n) & 0xffn) === 127;
+  return ipMatchesCidr(ip, "127.0.0.0/8") || ipMatchesCidr(ip, "::1/128");
 }
 
 /** Pure predicate for the one-time initial bootstrap. The peer and resolved address must match. */
@@ -117,7 +151,8 @@ export function canBootstrapOwnerIp(input: {
   bootstrapUsed: boolean;
 }): boolean {
   return input.authenticated && input.owner && input.authSource === "apex_session" &&
-    input.allowlistEmpty && !input.bootstrapUsed && isLoopbackAddress(input.peerIp) && input.sourceIp === input.peerIp;
+    input.allowlistEmpty && !input.bootstrapUsed && isLoopbackAddress(input.peerIp) &&
+    normalizeIpAddress(input.sourceIp) === normalizeIpAddress(input.peerIp);
 }
 
 /**
@@ -130,12 +165,12 @@ export function resolveClientIp(
   cfConnectingIp: string | undefined,
   trustedTunnelProxyCidrs: readonly string[] = [],
 ): string {
-  const peer = socketAddress.trim();
-  if (!parseAddress(peer)) return "";
+  const peer = normalizeIpAddress(socketAddress);
+  if (!peer) return "";
   const cloudflarePeer = CLOUDFLARE_EDGE_CIDRS.some((range) => ipMatchesCidr(peer, range));
   const trustedTunnelPeer = trustedTunnelProxyCidrs.some((range) => ipMatchesCidr(peer, range));
-  const headerIp = (cfConnectingIp ?? "").trim();
-  if ((cloudflarePeer || trustedTunnelPeer) && parseAddress(headerIp)) return headerIp;
+  const headerIp = normalizeIpAddress(cfConnectingIp ?? "");
+  if ((cloudflarePeer || trustedTunnelPeer) && headerIp) return headerIp;
   return peer;
 }
 
@@ -152,7 +187,7 @@ export function evaluateOwnerApproval(
   if (!identity?.authenticated) return { allowed: false, reason: "owner_session_required" };
   if (!identity.owner) return { allowed: false, reason: "owner_required" };
   if (identity.auth_source !== "apex_session") return { allowed: false, reason: "owner_session_required" };
-  if (!parseAddress(sourceIp)) return { allowed: false, reason: "source_ip_unavailable" };
+  if (!normalizeIpAddress(sourceIp)) return { allowed: false, reason: "source_ip_unavailable" };
   const active = entries.filter((entry) => {
     if (!parseCidr(entry.network)) return false;
     return entry.expires_at == null || new Date(entry.expires_at).getTime() > now;

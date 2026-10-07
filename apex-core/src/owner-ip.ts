@@ -3,7 +3,7 @@ import type { Context } from "hono";
 
 import { query, one } from "./db.js";
 import { env } from "./env.js";
-import { isLoopbackAddress, ipAddressCidr, resolveClientIp, type IpAllowlistEntry } from "./owner-ip-network.js";
+import { isLoopbackAddress, ipAddressCidr, normalizeIpAddress, resolveClientIp, type IpAllowlistEntry } from "./owner-ip-network.js";
 import type { Identity } from "./auth/identity.js";
 
 export type OwnerIpEntry = {
@@ -27,12 +27,13 @@ export type EnrollmentRequest = {
 };
 
 export function connectionAddresses(c: Context): { peerIp: string; sourceIp: string } {
-  let peerIp = "";
+  let rawPeer = "";
   try {
-    peerIp = getConnInfo(c).remote.address ?? "";
+    rawPeer = getConnInfo(c).remote.address ?? "";
   } catch {
     // Non-Node test adapters and runtimes without socket metadata fail closed.
   }
+  const peerIp = normalizeIpAddress(rawPeer);
   return {
     peerIp,
     sourceIp: resolveClientIp(peerIp, c.req.header("cf-connecting-ip"), env.trustedTunnelProxyCidrs),

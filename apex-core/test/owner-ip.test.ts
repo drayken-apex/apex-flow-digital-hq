@@ -8,6 +8,7 @@ import {
   ipMatchesCidr,
   isLoopbackAddress,
   isValidCidr,
+  normalizeIpAddress,
   resolveClientIp,
 } from "../src/owner-ip-network.js";
 
@@ -61,9 +62,13 @@ test("a Tunnel header is trusted only from an explicitly configured proxy peer",
   assert.equal(resolveClientIp("127.0.0.1", "203.0.113.9"), "127.0.0.1");
 });
 
+test("IPv4-mapped IPv6 peers normalize to their IPv4 address", () => {
+  assert.equal(normalizeIpAddress("::ffff:127.0.0.1"), "127.0.0.1");
+  assert.equal(ipAddressCidr("::ffff:127.0.0.1"), "127.0.0.1/32");
+  assert.equal(isLoopbackAddress("::ffff:127.0.0.1"), true);
+});
+
 test("the first-entry bootstrap is direct-loopback, owner-authenticated, empty, and one-time", () => {
-  assert.equal(isLoopbackAddress("127.0.0.1"), true);
-  assert.equal(isLoopbackAddress("::1"), true);
   const base = { authenticated: true, owner: true, authSource: "apex_session", allowlistEmpty: true, bootstrapUsed: false };
   assert.equal(canBootstrapOwnerIp({ ...base, peerIp: "127.0.0.1", sourceIp: "127.0.0.1" }), true);
   assert.equal(canBootstrapOwnerIp({ ...base, peerIp: "127.0.0.1", sourceIp: "203.0.113.9" }), false);

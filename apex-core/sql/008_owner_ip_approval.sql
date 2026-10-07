@@ -57,8 +57,6 @@ BEGIN
     EXECUTE 'GRANT ALL ON public.apex_owner_ip_allowlist TO service_role';
     EXECUTE 'GRANT ALL ON public.apex_owner_ip_enrollment_requests TO service_role';
     EXECUTE 'GRANT ALL ON public.apex_owner_ip_bootstrap TO service_role';
-    EXECUTE 'GRANT EXECUTE ON FUNCTION public.apex_owner_ip_bootstrap(uuid, inet, text, jsonb, text) TO service_role';
-    EXECUTE 'GRANT EXECUTE ON FUNCTION public.apex_owner_ip_approve_request(uuid, uuid, inet, uuid, jsonb, text) TO service_role';
   END IF;
 END $$;
 

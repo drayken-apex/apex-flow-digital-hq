@@ -17,7 +17,7 @@ if(-not (Test-Path $canonical)) {
 }
 if($SelfTest) {
   & $canonical -SelfTest
-  if($LASTEXITCODE -ne 0) {throw "Canonical local setup self-test failed."}
+  if(-not $?) {throw "Canonical local setup self-test failed."}
   Write-Host "Desktop setup delegates to the one protected YSAI installer."
   return
 }
@@ -33,4 +33,4 @@ if($OwnerPhone) {
   Write-Warning "The entered number is NOT used as authentication until a real SMS provider verifies it."
 }
 & $canonical -OwnerEmail $OwnerEmail
-if($LASTEXITCODE -ne 0) { throw "YSAI local setup failed." }
+if(-not $?) { throw "YSAI local setup failed." }

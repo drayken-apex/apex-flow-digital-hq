@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS public.ysai_knowledge (
   workspace_id uuid NOT NULL REFERENCES public.ysai_workspaces(id) ON DELETE CASCADE,
   title text NOT NULL CHECK (char_length(title) BETWEEN 1 AND 200),
   source_url text,
-  source_type text NOT NULL CHECK (source_type IN ('owner_text','url_reference')),
+  source_type text NOT NULL CHECK (source_type IN ('owner_text','url_reference','website_snapshot')),
   content text NOT NULL DEFAULT '' CHECK (char_length(content) <= 50000),
   created_by uuid NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now()

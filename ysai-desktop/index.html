@@ -67,6 +67,7 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <button data-page="saibrowser"><span>◉</span> SAI Browser</button>
 <button data-page="browser"><span>◎</span> Website Review</button>
 <button data-page="models"><span>◉</span> Models & Compute</button>
+<button data-page="devices"><span>▣</span> Devices & Hardware</button>
 <button data-page="voice"><span>◖</span> Voice & Presence</button>
 <button data-page="system"><span>▧</span> System Health</button>
 <span class="navgroup">ADMIN</span>
@@ -131,7 +132,7 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <section class="page" id="page-fleet"><h2>Agent Fleet</h2><p class="muted">A real inventory of defined agents. No fake running statuses.</p><div class="panel" id="fleetList">No fleet loaded.</div><button data-jump="agents">Manage agents</button></section>
 <section class="page" id="page-knowledge"><h2>Knowledge Vault</h2><p class="muted">Organize sources in YSAI itself; preserves their origin and workspace. Website bookmarks are not represented as scraped or learned.</p>
 <div class="panel"><div class="row"><div class="grow"><strong>YSAI Foundation Knowledge</strong><p class="muted">10 original, source-linked starter guides are bundled with the installer. Import them into your selected workspace after connecting.</p></div><button id="importStarterKnowledge">Import starter knowledge</button></div><small id="starterStatus">Installed with YSAI Desktop; not imported yet.</small></div>
-<div class="panel stack"><input id="knowledgeTitle" placeholder="Knowledge title"><textarea id="knowledgeText" placeholder="Paste the text or facts you want Yui to retain and verify"></textarea><input id="knowledgeSourceUrl" placeholder="Source URL (optional; source provenance)"><button id="addKnowledge">Store provided text</button></div><div class="panel"><h3>Source library</h3><div id="knowledgeList">No sources loaded.</div></div></section>
+<div class="panel stack"><input id="knowledgeTitle" placeholder="Knowledge title"><textarea id="knowledgeText" placeholder="Paste the text or facts you want Yui to retain and verify"></textarea><input id="knowledgeSourceUrl" placeholder="Source URL (optional; source provenance)"><div class="row"><button id="chooseKnowledgeFile">Choose a file from my computer</button><small id="fileImportStatus">File contents are previewed before saving.</small></div><button id="addKnowledge">Store provided text</button></div><div class="panel"><h3>Source library</h3><div id="knowledgeList">No sources loaded.</div></div></section>
 <section class="page" id="page-research"><h2>Research Lab</h2><p>Grounded research must use a configured provider and report source evidence. Use Yui Chat to request research; saved sources appear in Knowledge Vault.</p><button data-jump="chat">Ask Yui to research</button></section>
 <section class="page" id="page-saibrowser"><h2>SAI Browser</h2>
 <p class="muted">A standalone Chromium browser built into YSAI, separate from the assistant's credentials. Search with DuckDuckGo, Google or Bing. Saved websites are imported separately with your permission.</p>
@@ -141,6 +142,14 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <div class="panel stack"><input id="reviewTitle" placeholder="Source title"><input id="reviewUrl" placeholder="https://example.com"><div class="row"><button id="reviewWebsite">Analyze public page &amp; store snapshot</button><button id="saveUrl">Save URL only</button></div>
 <p id="reviewStatus" class="status">No website analyzed yet. Saving a URL is not automatic ingestion.</p></div></section>
 <section class="page" id="page-models"><h2>Model Routing & Compute</h2><p class="muted">YSAI supports general, developer, and fallback model endpoints. View the providers actually configured on Apex Core.</p><div class="panel"><button id="modelsRefresh">Refresh providers</button><pre id="modelsReport">No provider data loaded.</pre></div></section>
+<section class="page" id="page-devices"><h2>Devices & Hardware</h2>
+<p class="muted">On-demand diagnostics for your Windows computer. No automatic GPU overclocking, CPU voltage changes, driver replacement, or hardware control without a separate verified and reversible permission workflow.</p>
+<div class="panel"><div class="row"><h3 class="grow">System inventory</h3><button id="inspectHardware">Inspect my CPU, GPU and memory</button></div>
+<pre id="hardwareData">Hardware not inspected yet.</pre>
+<button id="hardwareAdvice">Ask Yui for an optimization plan</button>
+</div>
+<div class="panel"><strong>Permission boundary:</strong> Yui must request approval before changing power settings, drivers, hardware clocks, or background services. This version only inspects.</div>
+</section>
 <section class="page" id="page-voice"><h2>Voice & Presence</h2><div class="panel"><p>Speech output is available through the system voice engine in Chat. Wake-word listening, microphone transcription, always-on mini-orb and desktop action control are under development.</p><button data-jump="chat">Open Yui Chat</button></div></section>
 <section class="page" id="page-tasks"><h2>Tasks & Workflows</h2><p class="muted">Engineering changes and their recorded checks are available in Development. A general purpose workflow scheduler is not yet connected.</p><button data-jump="development">Open development tasks</button></section>
 <section class="page" id="page-workspaces"><h2>Workspaces & Worlds</h2><p class="muted">Create private worlds for personal use, businesses, research and portfolio oversight. Data from another world is not silently included.</p>

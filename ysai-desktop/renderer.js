@@ -213,6 +213,7 @@ $('connect').addEventListener('click', async () => {
     $('settingsStatus').textContent = 'Connection verified. Token stays in memory until the application closes.';
     showPage('chat');
   } catch (err) {
+    await window.ysai.clearCredentials().catch(() => {});
     $('settingsStatus').textContent = 'Connection failed: ' + err.message;
     $('connection').textContent = 'Not connected';
     $('connection').className = 'status error';

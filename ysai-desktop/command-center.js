@@ -63,6 +63,7 @@
   }
   async function chooseWorkspace(id) {
     if(!uuid.test(id))return;
+    if (state.workspaceId !== id) window.dispatchEvent(new CustomEvent('ysai:workspace-changed',{detail:{workspaceId:id}}));
     state.workspaceId=id;
     $('workspaceSelect').value=id;
     state.agents=[];state.brains=[];state.knowledge=[];

@@ -44,7 +44,9 @@ async function parsed<T extends z.ZodTypeAny>(c: {req:{json:()=>Promise<unknown>
 export type Access = {
   owner_id: string;
   member_role: string | null;
+  can_view_agents: boolean | null;
   can_manage_agents: boolean | null;
+  can_view_brains: boolean | null;
   can_manage_brains: boolean | null;
   can_manage_knowledge: boolean | null;
   can_read_knowledge: boolean | null;
@@ -53,7 +55,7 @@ async function access(workspaceId: string, userId: string): Promise<Access> {
   if (!uuid.safeParse(workspaceId).success) throw new HttpError(400, "invalid_workspace_id");
   const result = await one<Access>(`
     SELECT w.owner_id::text,
-       a.role AS member_role, a.can_manage_agents, a.can_manage_brains, a.can_manage_knowledge, a.can_read_knowledge
+       a.role AS member_role, a.can_view_agents, a.can_manage_agents, a.can_view_brains, a.can_manage_brains, a.can_manage_knowledge, a.can_read_knowledge
     FROM public.ysai_workspaces w
     LEFT JOIN public.ysai_access a ON a.workspace_id=w.id AND a.user_id=$2::uuid
     WHERE w.id=$1::uuid
@@ -64,11 +66,13 @@ async function access(workspaceId: string, userId: string): Promise<Access> {
   }
   return result;
 }
-export function assertPermission(a: Access, userId: string, permission: "owner"|"agents"|"brains"|"knowledge"|"knowledge_write") {
+export function assertPermission(a: Access, userId: string, permission: "owner"|"agents"|"brains"|"agents_read"|"brains_read"|"knowledge"|"knowledge_write") {
   if (a.owner_id === userId) return;
   if (permission === "owner") throw new HttpError(403, "workspace_owner_required");
   if (permission === "agents" && a.can_manage_agents) return;
+  if (permission === "agents_read" && (a.can_view_agents || a.can_manage_agents)) return;
   if (permission === "brains" && a.can_manage_brains) return;
+  if (permission === "brains_read" && (a.can_view_brains || a.can_manage_brains)) return;
   if (permission === "knowledge" && a.can_read_knowledge) return;
   if (permission === "knowledge_write" && a.can_manage_knowledge) return;
   throw new HttpError(403, "workspace_permission_denied");
@@ -156,7 +160,7 @@ app.post("/chat", async(c)=>{
 app.get("/agents", async(c)=>{
   const identity=await requireIdentity(c);
   const workspaceId=strId(c.req.query("workspaceId")??"");
-  await access(workspaceId,identity.user_id);
+  assertPermission(await access(workspaceId,identity.user_id),identity.user_id,"agents_read");
   const agents=await query("SELECT id,workspace_id,brain_id,name,instruction,status,created_at,updated_at FROM public.ysai_agents WHERE workspace_id=$1::uuid ORDER BY created_at DESC LIMIT 200",[workspaceId]);
   return c.json({agents});
 });
@@ -212,7 +216,7 @@ app.delete("/agents/:id", async(c)=>{
 app.get("/brains",async(c)=>{
   const identity=await requireIdentity(c);
   const workspaceId=strId(c.req.query("workspaceId")??"");
-  await access(workspaceId,identity.user_id);
+  assertPermission(await access(workspaceId,identity.user_id),identity.user_id,"brains_read");
   const brains=await query("SELECT id,workspace_id,name,purpose,model_route,created_at FROM public.ysai_brains WHERE workspace_id=$1::uuid ORDER BY created_at DESC LIMIT 200",[workspaceId]);
   return c.json({brains});
 });
@@ -303,7 +307,7 @@ app.get("/access",async(c)=>{
   const identity=await requireIdentity(c);
   const workspaceId=strId(c.req.query("workspaceId")??"");
   await ownWorkspace(workspaceId,identity.user_id);
-  const users=await query("SELECT user_id,role,can_manage_agents,can_manage_brains,can_manage_knowledge,can_read_knowledge,created_at FROM public.ysai_access WHERE workspace_id=$1::uuid ORDER BY created_at",[workspaceId]);
+  const users=await query("SELECT user_id,role,can_view_agents,can_manage_agents,can_view_brains,can_manage_brains,can_manage_knowledge,can_read_knowledge,created_at FROM public.ysai_access WHERE workspace_id=$1::uuid ORDER BY created_at",[workspaceId]);
   return c.json({users});
 });
 app.post("/access",async(c)=>{
@@ -311,7 +315,9 @@ app.post("/access",async(c)=>{
   const data=await parsed(c,z.object({
     workspaceId:uuid,userId:uuid,
     role:z.enum(["admin","operator","member","viewer"]),
+    canViewAgents:z.boolean().default(false),
     canManageAgents:z.boolean().default(false),
+    canViewBrains:z.boolean().default(false),
     canManageBrains:z.boolean().default(false),
     canManageKnowledge:z.boolean().default(false),
     canReadKnowledge:z.boolean().default(true),
@@ -320,14 +326,14 @@ app.post("/access",async(c)=>{
   if(data.userId===identity.user_id)throw new HttpError(400,"owner_cannot_delegate_to_self");
   // Admin is a workspace designation, never platform ownership.
   const user=await one(`
-    INSERT INTO public.ysai_access(workspace_id,user_id,role,can_manage_agents,can_manage_brains,can_manage_knowledge,can_read_knowledge)
-    VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7)
+    INSERT INTO public.ysai_access(workspace_id,user_id,role,can_view_agents,can_manage_agents,can_view_brains,can_manage_brains,can_manage_knowledge,can_read_knowledge)
+    VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7,$8,$9)
     ON CONFLICT(workspace_id,user_id) DO UPDATE SET
-    role=excluded.role,can_manage_agents=excluded.can_manage_agents,
-    can_manage_brains=excluded.can_manage_brains,can_manage_knowledge=excluded.can_manage_knowledge,
+    role=excluded.role,can_view_agents=excluded.can_view_agents,can_manage_agents=excluded.can_manage_agents,
+    can_view_brains=excluded.can_view_brains,can_manage_brains=excluded.can_manage_brains,can_manage_knowledge=excluded.can_manage_knowledge,
     can_read_knowledge=excluded.can_read_knowledge
-    RETURNING user_id,role,can_manage_agents,can_manage_brains,can_manage_knowledge,can_read_knowledge
-  `,[data.workspaceId,data.userId,data.role,data.canManageAgents,data.canManageBrains,data.canManageKnowledge,data.canReadKnowledge]);
+    RETURNING user_id,role,can_view_agents,can_manage_agents,can_view_brains,can_manage_brains,can_manage_knowledge,can_read_knowledge
+  `,[data.workspaceId,data.userId,data.role,data.canViewAgents,data.canManageAgents,data.canViewBrains,data.canManageBrains,data.canManageKnowledge,data.canReadKnowledge]);
   return c.json({user,note:"Grant applies only inside selected workspace."});
 });
 app.delete("/access/:id",async(c)=>{

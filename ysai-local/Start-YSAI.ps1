@@ -10,6 +10,7 @@
 param(
   [string]$OwnerEmail = "drayken@apexflowsolutions.org",
   [string]$Model = "",
+  [string]$InferenceUrl = "http://127.0.0.1:11434/v1",
   [switch]$DatabaseOnly
 )
 $ErrorActionPreference = "Stop"
@@ -66,13 +67,21 @@ $env:APEX_INFERENCE_API_KEY=""
 $env:LOVABLE_API_KEY=""
 $env:PERPLEXITY_API_KEY=""
 $env:YSAI_SEARXNG_URL=""
-$env:APEX_INFERENCE_URL="http://127.0.0.1:11434/v1"
+# Only locally hosted inference is allowed through this no-key startup path.
+# A remote HTTPS provider requires separate explicit privacy and billing review.
+try { $inference=[Uri]$InferenceUrl }
+catch { throw "Invalid inference URL." }
+if ($inference.Scheme -ne "http" -or $inference.Host -notin @("localhost","127.0.0.1","::1") -or
+    $inference.UserInfo -or $inference.Query -or $inference.Fragment) {
+  throw "This startup accepts only local HTTP inference (Ollama/LM Studio)."
+}
+$env:APEX_INFERENCE_URL=$InferenceUrl.TrimEnd('/')
 $env:APEX_INFERENCE_MODEL=$Model
 $env:APEX_PROJECT_PATH=$Root
 $env:APEX_PROJECT_SLUG="ysai-local"
 $env:APEX_PROJECT_NAME="YSAI Local Workspace"
 $env:APEX_PROJECT_BRANCH="ysai/unified-runtime-integration"
-if (-not $env:APEX_INFERENCE_MODEL) {
+if (-not $env:APEX_INFERENCE_MODEL -and $inference.Port -eq 11434) {
   $ollama=Get-Command ollama -ErrorAction SilentlyContinue
   if ($ollama) {
     $available=(& ollama list 2>$null | Select-Object -Skip 1 | Where-Object { $_.Trim() })

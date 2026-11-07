@@ -26,9 +26,26 @@ function providerOptions(config) {
   return { ...config, issuer: issuerUrl(config.issuer) };
 }
 async function fetchConfig(coreBase, fetcher=fetch) {
-  const response = await fetcher(new URL('/ysai/auth/providers',coreBase), {redirect:'error'});
-  if(!response.ok) throw new Error('Identity provider discovery failed: '+response.status);
-  return providerOptions(await response.json());
+  let response;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 7000);
+    try { response = await fetcher(new URL('/ysai/auth/providers',coreBase), {
+      redirect:'error',signal:controller.signal
+    }); } finally { clearTimeout(timer); }
+  } catch(error) {
+    throw new Error('Local YSAI Core is not reachable at '+coreBase+
+      '. Start the YSAI Local Core service, then select Check core connectivity.');
+  }
+  if(!response.ok) throw new Error('Identity provider discovery failed: HTTP '+response.status);
+  const config = await response.json();
+  // A healthy standalone Core intentionally starts with Google/SMS disabled.
+  // Missing credentials are NOT a connection failure.
+  if(!config || config.type !== 'gotrue') throw new Error('Unrecognized Core authentication configuration.');
+  if(!config.googleEnabled && !config.phoneEnabled) {
+    return {googleEnabled:false,phoneEnabled:false,issuer:null,publishableKey:null};
+  }
+  return providerOptions(config);
 }
 async function authFetch(config,path,body,fetcher=fetch) {
   const response=await fetcher(config.issuer+'/auth/v1/'+path,{

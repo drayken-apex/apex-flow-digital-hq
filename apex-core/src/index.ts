@@ -517,7 +517,7 @@ app.route("/ysai", ysaiConversations);
 
 app.notFound((c) => c.json({ error: "not_found", path: new URL(c.req.url).pathname }, 404));
 
-serve({ fetch: app.fetch, port: env.port }, async (info) => {
+serve({ fetch: app.fetch, port: env.port, hostname: env.host }, async (info) => {
   console.log(`apex-core-api listening on :${info.port} (tier=${env.tier})`);
   const bootstrap = await ensureBootstrapProject();
   console.log(JSON.stringify({ at: new Date().toISOString(), message: "project_registry_bootstrap", ...bootstrap }));

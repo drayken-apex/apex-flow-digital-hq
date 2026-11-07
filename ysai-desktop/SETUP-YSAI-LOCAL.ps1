@@ -129,5 +129,19 @@ try{
   Set-Clipboard -Value ([string]$state.bootstrapToken)
   Write-Host "Temporary owner credential copied to clipboard. Paste it into Connection, then clear the clipboard." -ForegroundColor Yellow
 }catch{Write-Warning "Could not copy owner credential; read it from your protected local setup file"}
+if($modelName){
+  Write-Host "Preparing free isolated coding-exam runtime..."
+  & docker image inspect node:22-alpine *> $null
+  if($LASTEXITCODE -ne 0){
+    & docker pull node:22-alpine
+    if($LASTEXITCODE -ne 0){Write-Warning "Could not acquire coding sandbox; exam will report as blocked."}
+  }
+  Push-Location $core
+  try{
+    Write-Host "Testing the installed AI model: factual reasoning, short-context memory, source-grounded research and executable coding."
+    & npm run exam
+    if($LASTEXITCODE -ne 0){Write-Warning "Model exam did not fully pass. Review apex-core/reports/ysai-exam.json before relying on Yui for critical work."}
+  }finally{Pop-Location}
+}
 Write-Host "Core: http://127.0.0.1:8787"
 Write-Host "Owner access is bootstrap-only until a real Google or phone identity is verified."

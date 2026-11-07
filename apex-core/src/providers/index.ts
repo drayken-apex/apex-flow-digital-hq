@@ -49,8 +49,14 @@ export function inferenceProvider(): InferenceProvider {
     env.inferenceFallbackUrl && env.inferenceFallbackModel
       ? { label: "fallback", baseUrl: env.inferenceFallbackUrl, model: env.inferenceFallbackModel, apiKey: env.inferenceFallbackApiKey }
       : null;
+  const localUrl = (url: string) => {
+    const hostname = new URL(url).hostname;
+    return ["127.0.0.1", "localhost", "[::1]", "host.docker.internal"].includes(hostname);
+  };
+  const allowedFallback = fallback && (env.inferenceAllowRemoteFallback || localUrl(fallback.baseUrl))
+    ? fallback : null;
   const taskRoutes = (task: "general" | "development") =>
-    selectRoutes({ general: primary, development, fallback }, task);
+    selectRoutes({ general: primary, development, fallback: allowedFallback }, task);
   const configured = taskRoutes("general").length > 0 || taskRoutes("development").length > 0;
   return {
     name: "InferenceProvider",

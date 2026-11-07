@@ -117,9 +117,14 @@ function registerHandlers(){
     return true;
   });
 }
-async function openSaiBrowser(){
+async function openSaiBrowser(startUrl){
+  const initial=startUrl?safeBrowseUrl(startUrl):'https://duckduckgo.com/';
   registerHandlers();
-  if(browser&&!browser.isDestroyed()){browser.focus();return;}
+  if(browser&&!browser.isDestroyed()){
+    browser.focus();
+    if(startUrl)await addTab(initial);
+    return;
+  }
   browser=new BrowserWindow({
     width:1380,height:900,minWidth:900,minHeight:600,
     title:'SAI Browser · YSAI',
@@ -138,6 +143,6 @@ async function openSaiBrowser(){
     tabs=[];active=-1;browser=null;
   });
   await browser.loadFile(path.join(__dirname,'sai-browser.html'));
-  await addTab('https://duckduckgo.com/');
+  await addTab(initial);
 }
 module.exports={openSaiBrowser};

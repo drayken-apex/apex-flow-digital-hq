@@ -378,4 +378,5 @@ app.delete("/access/:id",async(c)=>{
   await query("DELETE FROM public.ysai_access WHERE workspace_id=$1::uuid AND user_id=$2::uuid",[workspaceId,userId]);
   return c.json({revoked:true});
 });
+export { access as workspaceAccess };
 export default app;

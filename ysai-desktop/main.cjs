@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('node:path');
 const { readFile, writeFile, mkdir } = require('node:fs/promises');
 
@@ -8,6 +8,9 @@ let token = '';
 let windowRef;
 
 const { normalizedBase, permitted } = require('./policy.cjs');
+const { fetchConfig, validPhone, authFetch, verifyWithCore, loginGoogle } = require('./auth-flow.cjs');
+let lastSmsRequest = 0;
+let otpCount = 0;
 function settingsPath() { return path.join(app.getPath('userData'), 'connection.json'); }
 async function loadSettings() {
   try {
@@ -57,6 +60,37 @@ function registerIpc() {
     return { baseUrl, hasToken: true };
   });
   ipcMain.handle('ysai:clear', () => { token = ''; return { hasToken: false }; });
+  ipcMain.handle('ysai:auth-providers', async () => {
+    const config=await fetchConfig(baseUrl);
+    return { googleEnabled: config.googleEnabled === true, phoneEnabled: config.phoneEnabled === true };
+  });
+  ipcMain.handle('ysai:google-login', async () => {
+    const config=await fetchConfig(baseUrl);
+    const session=await loginGoogle(config,baseUrl,url=>shell.openExternal(url));
+    token=session.accessToken; // main process only, never return bearer credentials
+    return { connected: true, owner: session.identity.isOwner === true };
+  });
+  ipcMain.handle('ysai:phone-request', async (_event, phone) => {
+    if (!validPhone(phone)) throw new Error('Use an international E.164 phone number, e.g. +15551234567.');
+    const config=await fetchConfig(baseUrl);
+    if (!config.phoneEnabled) throw new Error('Phone OTP is disabled; configure an SMS provider first.');
+    if (Date.now()-lastSmsRequest<60000 || otpCount>=5) throw new Error('Phone OTP rate limit reached.');
+    lastSmsRequest=Date.now();otpCount++;
+    await authFetch(config,'otp',{ phone, create_user:true });
+    return { requested:true, note:'Identity provider accepted the request. SMS delivery is not guaranteed and may incur charges.' };
+  });
+  ipcMain.handle('ysai:phone-verify', async (_event, phone, code) => {
+    if (!validPhone(phone)||typeof code!=='string'|| !/^[0-9]{4,10}$/.test(code)) {
+      throw new Error('Valid phone and numeric verification code required.');
+    }
+    const config=await fetchConfig(baseUrl);
+    if (!config.phoneEnabled) throw new Error('Phone OTP is disabled.');
+    const result=await authFetch(config,'verify',{phone,token:code,type:'sms'});
+    const session=await verifyWithCore(baseUrl,result.access_token);
+    token=session.accessToken;
+    return {connected:true,owner:session.identity.isOwner===true};
+  });
+
   ipcMain.handle('ysai:request', async (_event, endpoint, opts) => {
     const method = ['GET','POST','PATCH','DELETE'].includes(opts?.method) ? opts.method : 'GET';
     if (!permitted(method, endpoint)) throw new Error('Endpoint is not permitted in this desktop client.');

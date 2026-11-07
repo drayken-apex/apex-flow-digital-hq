@@ -63,6 +63,7 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <button data-page="development"><span>⌘</span> Development</button>
 <button data-page="tasks"><span>☑</span> Tasks</button>
 <span class="navgroup">CONTROL</span>
+<button data-page="saibrowser"><span>◉</span> SAI Browser</button>
 <button data-page="browser"><span>◎</span> Website Review</button>
 <button data-page="models"><span>◉</span> Models & Compute</button>
 <button data-page="voice"><span>◖</span> Voice & Presence</button>
@@ -115,6 +116,10 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <div class="panel"><div class="row"><div class="grow"><strong>YSAI Foundation Knowledge</strong><p class="muted">10 original, source-linked starter guides are bundled with the installer. Import them into your selected workspace after connecting.</p></div><button id="importStarterKnowledge">Import starter knowledge</button></div><small id="starterStatus">Installed with YSAI Desktop; not imported yet.</small></div>
 <div class="panel stack"><input id="knowledgeTitle" placeholder="Knowledge title"><textarea id="knowledgeText" placeholder="Paste the text or facts you want Yui to retain and verify"></textarea><button id="addKnowledge">Store provided text</button></div><div class="panel"><h3>Source library</h3><div id="knowledgeList">No sources loaded.</div></div></section>
 <section class="page" id="page-research"><h2>Research Lab</h2><p>Grounded research must use a configured provider and report source evidence. Use Yui Chat to request research; saved sources appear in Knowledge Vault.</p><button data-jump="chat">Ask Yui to research</button></section>
+<section class="page" id="page-saibrowser"><h2>SAI Browser</h2>
+<p class="muted">A standalone Chromium browser built into YSAI, separate from the assistant's credentials. Search with DuckDuckGo, Google or Bing. Saved websites are imported separately with your permission.</p>
+<div class="panel"><div class="row"><div class="grow"><h3>Open your independent browser</h3><p class="muted">Up to 12 tabs, separate browser storage, no automatic downloads, and no microphone, camera or device access for websites.</p></div><button id="launchSaiBrowser">Launch SAI Browser</button></div></div>
+<div class="panel"><h3>Current stage</h3><p>Live site browsing and searches work through Chromium. Yui-driven browser research, extension compatibility and automatic saved-page analysis need further isolated integration and testing.</p></div></section>
 <section class="page" id="page-browser"><h2>Website Review & Learning</h2><p class="muted">Save the original URL and add verified extracted information. Read a bounded snapshot of public HTTPS page text, or save a URL only. Authenticated browsing, linked-page crawling, JavaScript rendering and private sites still require a sandboxed browser adapter.</p>
 <div class="panel stack"><input id="reviewTitle" placeholder="Source title"><input id="reviewUrl" placeholder="https://example.com"><div class="row"><button id="reviewWebsite">Analyze public page &amp; store snapshot</button><button id="saveUrl">Save URL only</button></div>
 <p id="reviewStatus" class="status">No website analyzed yet. Saving a URL is not automatic ingestion.</p></div></section>

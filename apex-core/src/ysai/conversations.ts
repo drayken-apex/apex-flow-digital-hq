@@ -104,25 +104,36 @@ router.post("/chat/session",async c=>{
           AND role IN ('user','assistant')
         ORDER BY id DESC LIMIT 18
       ) recent ORDER BY id ASC`,[sessionId,input.workspaceId,identity.user_id]);
-    const sources=canRead?await query<{
+    // Ordinary question sentences often contain many words. Using a whole
+    // websearch_to_tsquery requires ALL words to match, which can hide relevant
+    // documentation. Select meaningful terms and use a bounded OR query,
+    // while ranking stronger overlaps above weaker ones.
+    const ignored=new Set(["what","when","where","which","would","could","should",
+      "please","about","their","there","have","does","from","into","with","that",
+      "this","your","some","give","tell","explain","summarize","previous",
+      "discussion","were","been","then","them","they","only"]);
+    const tokens=[...new Set((input.message.toLowerCase().match(/[a-z0-9]{4,}/g)??[])
+      .filter(w=>!ignored.has(w)))].slice(0,14);
+    const searchTerms=tokens.join(" | ");
+    const sources=canRead && searchTerms?await query<{
       title:string;source_url:string|null;content:string;score:number
     }>(`
       SELECT title,source_url,left(content,2500) AS content,
         ts_rank_cd(to_tsvector('english',coalesce(title,'')||' '||coalesce(content,'')),
-          websearch_to_tsquery('english',$2)) AS score
+          to_tsquery('english',$2)) AS score
       FROM public.ysai_knowledge
       WHERE workspace_id=$1::uuid AND source_type IN ('owner_text','website_snapshot')
         AND to_tsvector('english',coalesce(title,'')||' '||coalesce(content,''))
-            @@ websearch_to_tsquery('english',$2)
-      ORDER BY score DESC,created_at DESC LIMIT 7`,[input.workspaceId,input.message]):[];
-    const memory=await query<{content:string;created_at:string}>(`
+            @@ to_tsquery('english',$2)
+      ORDER BY score DESC,created_at DESC LIMIT 7`,[input.workspaceId,searchTerms]):[];
+    const memory=searchTerms?await query<{content:string;created_at:string}>(`
       SELECT left(content,850) AS content,created_at
       FROM public.ysai_conversation_messages
       WHERE workspace_id=$1::uuid AND user_id=$2::uuid AND role='user'
         AND conversation_id<>$3::uuid
-        AND to_tsvector('english',content) @@ websearch_to_tsquery('english',$4)
+        AND to_tsvector('english',content) @@ to_tsquery('english',$4)
       ORDER BY created_at DESC LIMIT 5`,
-      [input.workspaceId,identity.user_id,sessionId,input.message]);
+      [input.workspaceId,identity.user_id,sessionId,searchTerms]):[];
     const context=JSON.stringify({
       sourceExcerpts:sources.map(x=>({title:x.title,url:x.source_url,text:x.content})),
       otherConversationMemories:memory,

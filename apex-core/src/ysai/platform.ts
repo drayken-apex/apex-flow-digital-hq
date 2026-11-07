@@ -4,7 +4,8 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import { one, query } from "../db.js";
-import { HttpError, requireIdentity, requireOwnerIdentity } from "../http.js";
+import { HttpError, requireIdentity } from "../http.js";
+import { publicWebsiteSnapshot } from "./web-snapshot.js";
 
 const app = new Hono();
 const uuid = z.string().uuid();
@@ -189,6 +190,30 @@ app.delete("/brains/:id",async(c)=>{
   assertPermission(await access(row.workspace_id,identity.user_id),identity.user_id,"brains");
   await query("DELETE FROM public.ysai_brains WHERE id=$1::uuid",[id]);
   return c.json({deleted:true,id});
+});
+// Owner-authorized bounded snapshot of a *public* HTTPS page. Saved with
+// provenance; it is not an unrestricted crawler or a website login browser.
+app.post("/review-site", async (c) => {
+  const identity=await requireIdentity(c);
+  const data=await parsed(c,z.object({
+    workspaceId:uuid,
+    title:z.string().trim().min(1).max(200),
+    url:z.string().url().max(1500),
+  }));
+  assertPermission(await access(data.workspaceId,identity.user_id),identity.user_id,"brains");
+  let snapshot: Awaited<ReturnType<typeof publicWebsiteSnapshot>>;
+  try { snapshot=await publicWebsiteSnapshot(data.url); }
+  catch(err) { throw new HttpError(422,"site_review_failed",err instanceof Error?err.message:String(err)); }
+  const item=await one(`
+    INSERT INTO public.ysai_knowledge(workspace_id,title,content,source_url,source_type,created_by)
+    VALUES($1::uuid,$2,$3,$4,'website_snapshot',$5::uuid)
+    RETURNING id,title,source_url,source_type,created_at
+  `,[data.workspaceId,data.title,snapshot.content,snapshot.url,identity.user_id]);
+  return c.json({
+    item,readableCharacters:snapshot.content.length,
+    fetchedAt:snapshot.fetchedAt,bytes:snapshot.bytes,
+    note:"Public page text snapshot stored. This was one bounded page; links, private pages, scripts and images were not analyzed."
+  },201);
 });
 app.get("/knowledge",async(c)=>{
   const identity=await requireIdentity(c);

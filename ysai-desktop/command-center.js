@@ -184,6 +184,26 @@
       $('newBrainName').value='';$('newBrainPurpose').value='';await refreshResources();
       report('Brain route saved. It uses the model configured in Apex Core.');
     });
+    wire('importStarterKnowledge',async()=>{
+      const pack=await window.ysai.starterKnowledge();
+      if(!Array.isArray(pack.entries))throw new Error('Invalid foundation pack.');
+      const loaded=await req('/ysai/knowledge?workspaceId='+selected());
+      const existing=new Set((loaded.items||[]).map(v=>v.title));
+      let added=0;
+      for(const entry of pack.entries){
+        if(existing.has(entry.title))continue;
+        await req('/ysai/knowledge',{method:'POST',body:{
+          workspaceId:selected(),
+          title:entry.title,
+          sourceType:'owner_text',
+          sourceUrl:entry.source,
+          content:entry.content
+        }});
+        added++;
+      }
+      $('starterStatus').textContent=added+' new starter documents imported into this workspace. '+(pack.entries.length-added)+' already present.';
+      await refreshResources();
+    });
     wire('addKnowledge',async()=>{
       await req('/ysai/knowledge',{method:'POST',body:{
         workspaceId:selected(),title:$('knowledgeTitle').value.trim(),

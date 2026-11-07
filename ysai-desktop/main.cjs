@@ -48,6 +48,15 @@ function registerIpc() {
     } finally { clearTimeout(timer); }
   });
   ipcMain.handle('ysai:settings', () => ({ baseUrl, hasToken: Boolean(token) }));
+  ipcMain.handle('ysai:starter-knowledge', async () => {
+    const raw=await readFile(path.join(__dirname,'starter-knowledge.json'),'utf8');
+    if(raw.length>120000)throw new Error('Starter knowledge pack exceeds safe size.');
+    const parsed=JSON.parse(raw);
+    if(parsed.schemaVersion!==1||!Array.isArray(parsed.entries)||parsed.entries.length>60)
+      throw new Error('Invalid starter knowledge pack.');
+    return parsed;
+  });
+
   ipcMain.handle('ysai:set-core-url', async (_event, value) => {
     const validated=normalizedBase(value);
     if(validated!==baseUrl)token='';

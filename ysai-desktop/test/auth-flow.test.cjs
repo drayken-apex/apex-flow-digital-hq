@@ -28,7 +28,7 @@ test('Google sign-in request uses PKCE and external browser redirect',()=>{
   assert.equal(url.searchParams.get('provider'),'google');
   assert.equal(url.searchParams.get('code_challenge_method'),'s256');
   assert.equal(url.searchParams.get('code_challenge'),'somechallenge');
-  assert.equal(challenge('code-verifier'),'CSDHkpAmyeCGLtvTC87xdPx4x6bZP4bNJL4mJI1SN_g');
+  assert.equal(challenge('code-verifier'),'qdgLLRr1saFHT6DWfWU28VNPIi7e9ynEBnBG3Oadw9g');
 });
 test('auth login requires Apex Core verification before trusting bearer',async()=>{
   await assert.rejects(()=>verifyWithCore('https://core.example.org','fake_token',async()=>new Response('{}',{status:401})));

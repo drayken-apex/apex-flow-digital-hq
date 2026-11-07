@@ -20,17 +20,28 @@ function normalizedBase(value) {
   }
   return url.origin;
 }
+const ID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
+const ID_RX = new RegExp("^/ysai/(?:workspaces|brains|agents|knowledge)/" + ID + "$");
+const LIST_RX = new RegExp("^/ysai/(?:agents|brains|knowledge|access)\\?workspaceId=" + ID + "$");
+const REVOKE_RX = new RegExp("^/ysai/access/" + ID + "\\?workspaceId=" + ID + "$");
+const PLURAL = new Set(["/ysai/workspaces","/ysai/brains","/ysai/agents","/ysai/knowledge","/ysai/access"]);
 function permitted(method, endpoint) {
-  if (typeof endpoint !== 'string' || !endpoint.startsWith('/') ||
-      endpoint.startsWith('//') || endpoint.includes('..') ||
-      endpoint.includes('?') || endpoint.includes('#')) return false;
-  if (method === 'GET') return ALLOWED_GET.has(endpoint) || /^\/yui\/changes\/YUI-[0-9]{1,10}$/.test(endpoint);
+  if (typeof endpoint !== 'string' || !endpoint.startsWith('/') || endpoint.startsWith('//') ||
+      endpoint.includes('..') || endpoint.includes('#') || endpoint.includes('%') ||
+      endpoint.length > 500) return false;
+  if (method === 'GET') {
+    if (ALLOWED_GET.has(endpoint) || /^\/yui\/changes\/YUI-[0-9]{1,10}$/.test(endpoint)) return true;
+    return endpoint === "/ysai/workspaces" || LIST_RX.test(endpoint) ||
+      ID_RX.test(endpoint);
+  }
   if (method === 'POST') {
-    if (ALLOWED_POST.has(endpoint)) return true;
+    if (ALLOWED_POST.has(endpoint) || PLURAL.has(endpoint)) return true;
     if (endpoint.startsWith('/yui/developer/')) {
       return ALLOWED_DEVELOPER_ACTIONS.has(endpoint.slice('/yui/developer/'.length));
     }
   }
+  if (method === 'PATCH') return /^\/ysai\/agents\//.test(endpoint) && ID_RX.test(endpoint);
+  if (method === 'DELETE') return ID_RX.test(endpoint) || REVOKE_RX.test(endpoint);
   return false;
 }
 module.exports = { normalizedBase, permitted };

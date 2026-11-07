@@ -6,7 +6,7 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "check": "node --check main.cjs && node --check preload.cjs && node --check renderer.js",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check renderer.js && node --check policy.cjs && npm test",
     "dist": "electron-builder --win nsis",
     "test": "node --test test/*.test.cjs"
   },
@@ -19,6 +19,7 @@
     "productName": "YSAI Desktop",
     "files": [
       "main.cjs",
+      "policy.cjs",
       "preload.cjs",
       "index.html",
       "renderer.js",

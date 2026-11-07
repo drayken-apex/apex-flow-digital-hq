@@ -4,6 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { Context } from "hono";
 import { authProvider } from "./providers/index.js";
 import { env } from "./env.js";
+import { verifyMailToken } from "./auth/oidc-mail.js";
 import { query } from "./db.js";
 import { CAPABILITIES, type ImplStatus } from "./status.js";
 import { resolveIdentity, type AuthSource, type Identity } from "./auth/identity.js";
@@ -59,6 +60,8 @@ export async function caller(c: Context): Promise<Caller | null> {
   if (bootstrap) return bootstrap;
   // Existing Apex login: the session access token is validated by AuthProvider
   // against the configured issuer. An expired or forged token returns null.
+  const mail = await verifyMailToken(token);
+  if (mail) return {id: mail.id, email: mail.email, authSource: "ysai_oidc"};
   const verified = await authProvider().verify(token);
   return verified ? { ...verified, authSource: "apex_session" } : null;
 }

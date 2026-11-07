@@ -34,13 +34,20 @@ function showPage(page) {
   const labels = {
     command:'Command Center',chat:'Yui Chat',brain:'Neural Brain',memory:'Memory',
     knowledge:'Knowledge Vault',research:'Research Lab',agents:'Agent Studio',
-    fleet:'Agent Fleet',development:'Development',tasks:'Tasks',browser:'Website Review',
+    fleet:'Agent Fleet',development:'Development',tasks:'Tasks',browser:'Website Review',saibrowser:'SAI Browser',
     models:'Models & Compute',voice:'Voice & Presence',system:'System Health',
     workspaces:'Workspaces',people:'Users & Access',settings:'Settings & Sign-in'
   };
   $('heading').textContent = labels[page] || 'YSAI';
 }
 document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
+$('launchSaiBrowser').addEventListener('click',async()=>{
+  $('launchSaiBrowser').disabled=true;
+  try { await window.ysai.openSaiBrowser(); notice('SAI Browser window opened.'); }
+  catch(err){ notice(err.message||String(err),true); }
+  finally {$('launchSaiBrowser').disabled=false;}
+});
+
 $('send').addEventListener('click', async () => {
   const input = $('message');
   const content = input.value.trim();

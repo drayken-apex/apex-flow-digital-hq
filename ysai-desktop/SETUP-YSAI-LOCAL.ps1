@@ -15,7 +15,7 @@ if($OwnerEmail -notmatch '^[^@\s]+@[^@\s]+\.[^@\s]+$'){throw "Invalid owner emai
 if($OwnerPhone -and $OwnerPhone -notmatch '^\+[1-9][0-9]{7,14}$'){throw "Owner phone must use +1 international format"}
 $root=Split-Path -Parent $PSScriptRoot
 $core=Join-Path $root "apex-core"
-$required=@("000_roles.sql","001_apex_core.sql","002_yui_memory_portable.sql","003_developer_registry.sql","004_developer_changes.sql","005_identity_audit.sql","006_ysai_platform.sql","007_ysas_app_catalog.sql")
+$required=@("000_roles.sql","001_apex_core.sql","002_yui_memory_portable.sql","003_developer_registry.sql","004_developer_changes.sql","005_identity_audit.sql","006_ysai_platform.sql","007_ysas_app_catalog.sql","008_ysai_conversations.sql")
 foreach($name in $required){if(!(Test-Path (Join-Path $core "sql\$name"))){throw "Missing migration: $name"}}
 if($SelfTest){Write-Host "YSAI self-test PASS: owner email format and required migrations";return}
 if($env:OS -ne "Windows_NT"){throw "This installer runs on Windows"}

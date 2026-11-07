@@ -9,6 +9,7 @@ let windowRef;
 
 const { normalizedBase, permitted } = require('./policy.cjs');
 const { fetchConfig, validPhone, authFetch, verifyWithCore, loginGoogle } = require('./auth-flow.cjs');
+const { openSaiBrowser } = require('./sai-browser.cjs');
 let lastSmsRequest = 0;
 let otpCount = 0;
 function settingsPath() { return path.join(app.getPath('userData'), 'connection.json'); }
@@ -48,6 +49,12 @@ function registerIpc() {
     } finally { clearTimeout(timer); }
   });
   ipcMain.handle('ysai:settings', () => ({ baseUrl, hasToken: Boolean(token) }));
+  ipcMain.handle('ysai:open-browser', async (event) => {
+    if(!windowRef || event.sender.id!==windowRef.webContents.id) throw new Error('Untrusted browser launch caller');
+    await openSaiBrowser();
+    return {opened:true};
+  });
+
   ipcMain.handle('ysai:starter-knowledge', async () => {
     const raw=await readFile(path.join(__dirname,'starter-knowledge.json'),'utf8');
     if(raw.length>120000)throw new Error('Starter knowledge pack exceeds safe size.');

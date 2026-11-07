@@ -19,6 +19,10 @@ export const env = {
   /** Auth provider. Supabase-compatible today, replaceable later. */
   authIssuerUrl: opt("APEX_AUTH_URL") ?? opt("SUPABASE_URL"),
   authPublishableKey: opt("APEX_AUTH_PUBLISHABLE_KEY") ?? opt("SUPABASE_PUBLISHABLE_KEY"),
+  /** Explicitly opt in after configuring Google OAuth and allowed callback URLs. */
+  googleSigninEnabled: opt("APEX_GOOGLE_SIGNIN_ENABLED") === "true",
+  /** SMS sends may cost money; disabled unless the owner opts in. */
+  phoneSigninEnabled: opt("APEX_PHONE_SIGNIN_ENABLED") === "true",
 
   /** Inference. Either an OpenAI-compatible endpoint we run, or a hosted gateway. */
   inferenceBaseUrl: opt("APEX_INFERENCE_URL"),

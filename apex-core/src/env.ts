@@ -32,6 +32,7 @@ export const env = {
   inferenceFallbackUrl: opt("APEX_INFERENCE_FALLBACK_URL"),
   inferenceFallbackModel: opt("APEX_INFERENCE_FALLBACK_MODEL"),
   inferenceFallbackApiKey: opt("APEX_INFERENCE_FALLBACK_API_KEY"),
+  inferenceAllowRemoteFallback: opt("APEX_INFERENCE_ALLOW_REMOTE_FALLBACK") === "true",
   /** Temporary fallback while the local core is not yet running. */
   lovableApiKey: opt("LOVABLE_API_KEY"),
 

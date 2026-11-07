@@ -31,7 +31,14 @@ async function request(endpoint, options) {
 function showPage(page) {
   document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el.id === 'page-' + page));
   document.querySelectorAll('[data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
-  $('heading').textContent = ({ chat: 'Yui Chat', development: 'Development', memory: 'Memory', system: 'System Health', settings: 'Connection' })[page];
+  const labels = {
+    command:'Command Center',chat:'Yui Chat',brain:'Neural Brain',memory:'Memory',
+    knowledge:'Knowledge Vault',research:'Research Lab',agents:'Agent Studio',
+    fleet:'Agent Fleet',development:'Development',tasks:'Tasks',browser:'Website Review',
+    models:'Models & Compute',voice:'Voice & Presence',system:'System Health',
+    workspaces:'Workspaces',people:'Users & Access',settings:'Settings & Sign-in'
+  };
+  $('heading').textContent = labels[page] || 'YSAI';
 }
 document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
 $('send').addEventListener('click', async () => {
@@ -211,6 +218,7 @@ $('connect').addEventListener('click', async () => {
     $('connection').textContent = 'Connected · ' + (who.runtime || 'Yui');
     $('connection').className = 'status ok';
     $('settingsStatus').textContent = 'Connection verified. Token stays in memory until the application closes.';
+    window.dispatchEvent(new Event("ysai:connected"));
     showPage('chat');
   } catch (err) {
     await window.ysai.clearCredentials().catch(() => {});
@@ -224,6 +232,7 @@ $('disconnect').addEventListener('click', async () => {
   $('connection').textContent = 'Disconnected';
   $('connection').className = 'status';
   $('settingsStatus').textContent = 'Credentials cleared from application memory.';
+  window.dispatchEvent(new Event("ysai:disconnected"));
 });
 void window.ysai.settings().then(settings => {
   $('coreUrl').value = settings.baseUrl;

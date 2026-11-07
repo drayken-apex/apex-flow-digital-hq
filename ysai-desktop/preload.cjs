@@ -6,6 +6,8 @@ const api = Object.freeze({
   request: (endpoint, options = {}) => ipcRenderer.invoke('ysai:request', endpoint, options),
   settings: () => ipcRenderer.invoke('ysai:settings'),
   openSaiBrowser: (url) => ipcRenderer.invoke('ysai:open-browser', url),
+  selectTextFile: () => ipcRenderer.invoke('ysai:select-file'),
+  hardwareReport: () => ipcRenderer.invoke('ysai:hardware-report'),
   onBrowserPage: (callback) => {
     if (typeof callback !== 'function') return;
     ipcRenderer.on('ysai:browser-page', (_event, data) => callback(data));

@@ -38,6 +38,14 @@ To choose a particular already-installed Ollama model:
 powershell -NoProfile -File .\ysai-local\Start-YSAI.ps1 -Model "your-local-model-tag"
 ```
 
+For **LM Studio**, enable its OpenAI-compatible local server, choose a loaded model, then run:
+
+```powershell
+powershell -NoProfile -File .\\ysai-local\\Start-YSAI.ps1 -InferenceUrl "http://127.0.0.1:1234/v1" -Model "your-loaded-LM-Studio-model"
+```
+
+`-InferenceUrl` deliberately accepts loopback HTTP only: no prompts are sent to an unknown external provider.
+
 View actual model names with `ollama list`. Cloud-dependent Ollama tags may require a connection/account; choose an installed local model if you want fully offline, no API key operation.
 
 ## Boundaries

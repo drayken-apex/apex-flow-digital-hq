@@ -28,3 +28,4 @@ not collect or store passwords.
 
 Official Pages docs:
 https://developers.cloudflare.com/pages/configuration/custom-domains/
+\n### Faster manual website preview\n\nYou may instead choose **Pages Direct Upload**, then drag and drop the\nseparate `Axiom-Mail-Cloudflare-Pages.zip` file from this conversation.\nThat ZIP has `index.html` at its root. This deploys the landing site only,\nnot a functioning mailbox. **Note:** a Direct Upload Pages project cannot\nlater be converted to Git integration; create a separate Git-connected Pages\nproject if automatic source deployments matter.\n\nOfficial direct upload: https://developers.cloudflare.com/pages/get-started/direct-upload/\n

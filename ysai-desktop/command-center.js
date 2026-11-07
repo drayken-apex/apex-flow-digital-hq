@@ -141,7 +141,7 @@
     const data=await req('/ysai/access?workspaceId='+selected());
     for(const member of (data.users||[])){
       const item=node(member.user_id+' · '+member.role+' · Agents: '+member.can_manage_agents+
-        ' · Brains: '+member.can_manage_brains+' · Knowledge: '+member.can_read_knowledge);
+        ' · Brains: '+member.can_manage_brains+' · Write knowledge: '+member.can_manage_knowledge+' · Read knowledge: '+member.can_read_knowledge);
       item.appendChild(action('Revoke',async()=>{
         if(!window.confirm('Revoke workspace access for '+member.user_id+'?'))return;
         await req('/ysai/access/'+member.user_id+'?workspaceId='+selected(),{method:'DELETE'});
@@ -213,7 +213,7 @@
       await req('/ysai/access',{method:'POST',body:{
         workspaceId:selected(),userId:$('memberUuid').value.trim(),role:$('memberRole').value,
         canManageAgents:$('allowAgents').checked,canManageBrains:$('allowBrains').checked,
-        canReadKnowledge:$('allowKnowledge').checked,
+        canManageKnowledge:$('allowKnowledgeWrite').checked,canReadKnowledge:$('allowKnowledge').checked,
       }});
       $('memberUuid').value='';await renderMembers();report('Workspace-scoped access grant saved.');
     });

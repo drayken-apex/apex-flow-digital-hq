@@ -24,6 +24,14 @@ export const env = {
   inferenceBaseUrl: opt("APEX_INFERENCE_URL"),
   inferenceApiKey: opt("APEX_INFERENCE_API_KEY"),
   inferenceModel: opt("APEX_INFERENCE_MODEL") ?? "google/gemini-3.7-flash",
+  /** Optional specialist for Builder tasks: OpenAI-compatible, local or HTTPS. */
+  inferenceDevelopmentUrl: opt("APEX_INFERENCE_DEVELOPMENT_URL"),
+  inferenceDevelopmentModel: opt("APEX_INFERENCE_DEVELOPMENT_MODEL"),
+  inferenceDevelopmentApiKey: opt("APEX_INFERENCE_DEVELOPMENT_API_KEY"),
+  /** Optional backup model used only after 408/429/5xx or connectivity failures. */
+  inferenceFallbackUrl: opt("APEX_INFERENCE_FALLBACK_URL"),
+  inferenceFallbackModel: opt("APEX_INFERENCE_FALLBACK_MODEL"),
+  inferenceFallbackApiKey: opt("APEX_INFERENCE_FALLBACK_API_KEY"),
   /** Temporary fallback while the local core is not yet running. */
   lovableApiKey: opt("LOVABLE_API_KEY"),
 

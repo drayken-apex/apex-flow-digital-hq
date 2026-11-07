@@ -46,13 +46,14 @@ type Access = {
   member_role: string | null;
   can_manage_agents: boolean | null;
   can_manage_brains: boolean | null;
+  can_manage_knowledge: boolean | null;
   can_read_knowledge: boolean | null;
 };
 async function access(workspaceId: string, userId: string): Promise<Access> {
   if (!uuid.safeParse(workspaceId).success) throw new HttpError(400, "invalid_workspace_id");
   const result = await one<Access>(`
     SELECT w.owner_id::text,
-       a.role AS member_role, a.can_manage_agents, a.can_manage_brains, a.can_read_knowledge
+       a.role AS member_role, a.can_manage_agents, a.can_manage_brains, a.can_manage_knowledge, a.can_read_knowledge
     FROM public.ysai_workspaces w
     LEFT JOIN public.ysai_access a ON a.workspace_id=w.id AND a.user_id=$2::uuid
     WHERE w.id=$1::uuid
@@ -63,12 +64,13 @@ async function access(workspaceId: string, userId: string): Promise<Access> {
   }
   return result;
 }
-function assertPermission(a: Access, userId: string, permission: "owner"|"agents"|"brains"|"knowledge") {
+function assertPermission(a: Access, userId: string, permission: "owner"|"agents"|"brains"|"knowledge"|"knowledge_write") {
   if (a.owner_id === userId) return;
   if (permission === "owner") throw new HttpError(403, "workspace_owner_required");
   if (permission === "agents" && a.can_manage_agents) return;
   if (permission === "brains" && a.can_manage_brains) return;
   if (permission === "knowledge" && a.can_read_knowledge) return;
+  if (permission === "knowledge_write" && a.can_manage_knowledge) return;
   throw new HttpError(403, "workspace_permission_denied");
 }
 async function ownWorkspace(workspaceId: string, userId: string) {
@@ -243,7 +245,7 @@ app.post("/review-site", async (c) => {
     title:z.string().trim().min(1).max(200),
     url:z.string().url().max(1500),
   }));
-  assertPermission(await access(data.workspaceId,identity.user_id),identity.user_id,"brains");
+  assertPermission(await access(data.workspaceId,identity.user_id),identity.user_id,"knowledge_write");
   let snapshot: Awaited<ReturnType<typeof publicWebsiteSnapshot>>;
   try { snapshot=await publicWebsiteSnapshot(data.url); }
   catch(err) { throw new HttpError(422,"site_review_failed",err instanceof Error?err.message:String(err)); }
@@ -268,7 +270,7 @@ app.get("/knowledge",async(c)=>{
 app.post("/knowledge",async(c)=>{
   const identity=await requireIdentity(c);
   const data=await parsed(c,Knowledge);
-  assertPermission(await access(data.workspaceId,identity.user_id),identity.user_id,"brains");
+  assertPermission(await access(data.workspaceId,identity.user_id),identity.user_id,"knowledge_write");
   // URL references are bookmarks: no server-side fetch, no arbitrary website
   // execution and no claim of learning the contents.
   if(data.sourceUrl && !data.sourceUrl.startsWith("https://")) throw new HttpError(400,"https_required");
@@ -301,7 +303,7 @@ app.get("/access",async(c)=>{
   const identity=await requireIdentity(c);
   const workspaceId=strId(c.req.query("workspaceId")??"");
   await ownWorkspace(workspaceId,identity.user_id);
-  const users=await query("SELECT user_id,role,can_manage_agents,can_manage_brains,can_read_knowledge,created_at FROM public.ysai_access WHERE workspace_id=$1::uuid ORDER BY created_at",[workspaceId]);
+  const users=await query("SELECT user_id,role,can_manage_agents,can_manage_brains,can_manage_knowledge,can_read_knowledge,created_at FROM public.ysai_access WHERE workspace_id=$1::uuid ORDER BY created_at",[workspaceId]);
   return c.json({users});
 });
 app.post("/access",async(c)=>{
@@ -311,19 +313,21 @@ app.post("/access",async(c)=>{
     role:z.enum(["admin","operator","member","viewer"]),
     canManageAgents:z.boolean().default(false),
     canManageBrains:z.boolean().default(false),
+    canManageKnowledge:z.boolean().default(false),
     canReadKnowledge:z.boolean().default(true),
   }));
   await ownWorkspace(data.workspaceId,identity.user_id);
   if(data.userId===identity.user_id)throw new HttpError(400,"owner_cannot_delegate_to_self");
   // Admin is a workspace designation, never platform ownership.
   const user=await one(`
-    INSERT INTO public.ysai_access(workspace_id,user_id,role,can_manage_agents,can_manage_brains,can_read_knowledge)
-    VALUES($1::uuid,$2::uuid,$3,$4,$5,$6)
+    INSERT INTO public.ysai_access(workspace_id,user_id,role,can_manage_agents,can_manage_brains,can_manage_knowledge,can_read_knowledge)
+    VALUES($1::uuid,$2::uuid,$3,$4,$5,$6,$7)
     ON CONFLICT(workspace_id,user_id) DO UPDATE SET
     role=excluded.role,can_manage_agents=excluded.can_manage_agents,
-    can_manage_brains=excluded.can_manage_brains,can_read_knowledge=excluded.can_read_knowledge
-    RETURNING user_id,role,can_manage_agents,can_manage_brains,can_read_knowledge
-  `,[data.workspaceId,data.userId,data.role,data.canManageAgents,data.canManageBrains,data.canReadKnowledge]);
+    can_manage_brains=excluded.can_manage_brains,can_manage_knowledge=excluded.can_manage_knowledge,
+    can_read_knowledge=excluded.can_read_knowledge
+    RETURNING user_id,role,can_manage_agents,can_manage_brains,can_manage_knowledge,can_read_knowledge
+  `,[data.workspaceId,data.userId,data.role,data.canManageAgents,data.canManageBrains,data.canManageKnowledge,data.canReadKnowledge]);
   return c.json({user,note:"Grant applies only inside selected workspace."});
 });
 app.delete("/access/:id",async(c)=>{

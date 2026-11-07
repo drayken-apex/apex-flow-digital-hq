@@ -13,7 +13,7 @@ configured before mailboxes or addresses can work publicly.
 - `cloudflare/DNS-PLAN.md` — DNS-only mail host and actual MX/SPF/DKIM/DMARC
   records to configure, with no guessed IPs or keys.
 - `cloudflare/site/index.html` — Cloudflare Pages-ready landing page.
-- `scripts/check-dns.mjs` — read-only DNS/SMTP readiness checks.
+- `scripts/check-dns.mjs` — read-only DNS readiness checks.\n- `scripts/cloudflare-dns.mjs` — safe dry-run-first Cloudflare DNS create-only tool; see `cloudflare/SAFE-DNS-AUTOMATION.md`.
 
 ## Architecture
 - `axiommail.org`: public site, hosted on Cloudflare Pages.

@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 
 import { env } from "./env.js";
+import { mailIssuer, verifyMailToken } from "./auth/oidc-mail.js";
 import { databaseHealth, one } from "./db.js";
 import { providerReport, searchProvider, storageProvider } from "./providers/index.js";
 import { NotConfiguredError } from "./providers/types.js";
@@ -508,6 +509,39 @@ app.get("/ysai/auth/providers", (c) => c.json({
   phoneEnabled: Boolean(env.authIssuerUrl && env.authPublishableKey && env.phoneSigninEnabled),
   note: "Google requires OAuth redirect configuration. Phone OTP requires an SMS sender and may incur charges."
 }));
+
+// Optional independent identity provider: mail account and Core identity use
+// the same OIDC issuer, with server-side token verification on every request.
+app.get("/ysai/auth/mail-provider", (c) => {
+  const issuer=mailIssuer();
+  return c.json({configured:Boolean(issuer),issuer,
+    status:issuer?"issuer_configured":"not_configured",
+    note:"Mailbox sign-in requires actual mail-server configuration and a reachable HTTPS Core on other devices."});
+});
+// One-time owner enrollment: BOTH the protected bootstrap credential and a
+// valid OIDC token are required. Never assign owner role from an address alone.
+app.post("/ysai/auth/link-owner-mail", async(c)=>{
+  const owner=await requireOwnerIdentity(c,"link_mail_identity");
+  if(owner.auth_source!=="bootstrap_token")throw new HttpError(403,"bootstrap_owner_required");
+  const body=await c.req.json().catch(()=>null) as {mailToken?:unknown}|null;
+  if(typeof body?.mailToken!=="string"||body.mailToken.length>16000)
+    throw new HttpError(400,"invalid_mail_token");
+  const verified=await verifyMailToken(body.mailToken);
+  if(!verified)throw new HttpError(401,"mail_identity_not_verified");
+  const existing=await one<{user_id:string}>(`
+    SELECT user_id::text FROM public.ysai_mail_identity_links LIMIT 1`);
+  if(existing && existing.user_id!==verified.id)
+    throw new HttpError(409,"owner_mail_already_enrolled",
+      "Existing owner mailbox must be revoked explicitly before enrolling another.");
+  await one(`INSERT INTO public.ysai_mail_identity_links(user_id,issuer,subject,email)
+    VALUES($1::uuid,$2,$3,$4)
+    ON CONFLICT (user_id) DO UPDATE SET
+      email=EXCLUDED.email,subject=EXCLUDED.subject,issuer=EXCLUDED.issuer
+    RETURNING user_id`,
+    [verified.id,verified.issuer,verified.subject,verified.email]);
+  return c.json({linked:true,email:verified.email,owner:true,
+    note:"Only the verified OIDC subject has been granted owner access."});
+});
 
 // Standalone YSAI company platform, separate from Apex-branded product routes.
 // Every platform request authenticates and scopes resources server-side.

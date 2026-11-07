@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><title>SAI Browser · YSAI</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+:root{font:13px 'Segoe UI',system-ui;color:#e5f1ff;background:#041021}
+*{box-sizing:border-box}body{margin:0;padding:0}
+#tabs{height:33px;display:flex;gap:3px;align-items:center;padding:3px 9px;background:#061324}
+#tabs button{background:#091c33;border:1px solid #1c4162;color:#bcd6ee;border-radius:6px;padding:3px 9px;max-width:200px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#tabs button.active{background:#103f6c;border-color:#34a6f7;color:white}
+#toolbar{height:41px;display:flex;align-items:center;gap:7px;padding:5px 10px;background:linear-gradient(90deg,#082340,#061426);border-bottom:1px solid #b9782977}
+button,select,input{font:inherit;background:#0e2743;color:#e6f3ff;border:1px solid #275878;border-radius:7px;padding:7px}
+button{cursor:pointer}button:hover{border-color:#f5b95d}
+input{flex:1;min-width:180px;background:#06101f;border:1px solid #3a83b9;font-size:13px;padding:7px 10px}
+small{color:#8ea9c6}#status{white-space:nowrap;color:#e5b468;font-size:11px}
+</style></head><body><div id="tabs"></div><div id="toolbar">
+<button id="back" title="Back">←</button><button id="forward" title="Forward">→</button><button id="reload" title="Reload">↻</button>
+<input id="address" placeholder="Search or enter a public website URL" aria-label="Address bar">
+<select id="engine"><option value="duckduckgo">DuckDuckGo</option><option value="google">Google</option><option value="bing">Bing</option></select>
+<button id="go">Go</button><small id="status">SAI Browser · Isolated</small></div>
+<script src="./sai-browser-ui.js"></script></body></html>

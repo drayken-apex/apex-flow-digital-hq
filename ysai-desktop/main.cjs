@@ -48,6 +48,13 @@ function registerIpc() {
     } finally { clearTimeout(timer); }
   });
   ipcMain.handle('ysai:settings', () => ({ baseUrl, hasToken: Boolean(token) }));
+  ipcMain.handle('ysai:set-core-url', async (_event, value) => {
+    const validated=normalizedBase(value);
+    if(validated!==baseUrl)token='';
+    baseUrl=validated;
+    await saveSettings();
+    return {baseUrl,hasToken:Boolean(token)};
+  });
   ipcMain.handle('ysai:configure', async (_event, settings) => {
     if (!settings || typeof settings.baseUrl !== 'string' || typeof settings.token !== 'string') {
       throw new Error('Endpoint and bearer token required.');

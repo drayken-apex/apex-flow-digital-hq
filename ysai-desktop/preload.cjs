@@ -19,5 +19,15 @@ const api = Object.freeze({
   phoneRequest: (phone) => ipcRenderer.invoke('ysai:phone-request', phone),
   phoneVerify: (phone, code) => ipcRenderer.invoke('ysai:phone-verify', phone, code),
   clearCredentials: () => ipcRenderer.invoke('ysai:clear'),
+  mailStatus: () => ipcRenderer.invoke('ysai:mail-status'),
+  mailSignIn: () => ipcRenderer.invoke('ysai:mail-sign-in'),
+  mailLinkOwner: () => ipcRenderer.invoke('ysai:mail-owner-link'),
+  mailFolders: () => ipcRenderer.invoke('ysai:mail-folders'),
+  mailList: (folder) => ipcRenderer.invoke('ysai:mail-list',folder),
+  mailRead: (id) => ipcRenderer.invoke('ysai:mail-read',id),
+  mailDraft: (entry) => ipcRenderer.invoke('ysai:mail-draft',entry),
+  mailSend: (entry) => ipcRenderer.invoke('ysai:mail-send',entry),
+  mailOpenSetup: () => ipcRenderer.invoke('ysai:mail-open-setup'),
+  mailSignOut: () => ipcRenderer.invoke('ysai:mail-sign-out'),
 });
 contextBridge.exposeInMainWorld('ysai', api);

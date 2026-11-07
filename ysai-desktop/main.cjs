@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('node:path');
 const { readFile, writeFile, mkdir } = require('node:fs/promises');
 
@@ -7,41 +7,7 @@ let baseUrl = 'http://127.0.0.1:8787';
 let token = '';
 let windowRef;
 
-const ALLOWED_GET = new Set([
-  '/health', '/health/providers', '/health/services', '/yui/system',
-  '/yui/developer/console', '/projects', '/yui/changes', '/yui/memory'
-]);
-const ALLOWED_POST = new Set(['/yui/chat', '/yui/developer/chat', '/yui/memory']);
-const ALLOWED_DEVELOPER_ACTIONS = new Set([
-  'change_approve', 'change_reject', 'change_revise', 'change_create',
-  'change_plan', 'workspace_create', 'workspace_inspect', 'change_diff',
-  'change_request_approval', 'run_dev_command', 'repo_status',
-  'repo_tree', 'repo_read_file', 'repo_search'
-]);
-
-function normalizedBase(value) {
-  const url = new URL(value);
-  const isLoopback = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
-  if (url.username || url.password || url.search || url.hash ||
-      (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLoopback)) ||
-      url.pathname !== '/') {
-    throw new Error('Use a local HTTP address or an HTTPS Apex Core root URL.');
-  }
-  return url.origin;
-}
-function permitted(method, endpoint) {
-  if (typeof endpoint !== 'string' || !endpoint.startsWith('/') ||
-      endpoint.startsWith('//') || endpoint.includes('..') ||
-      endpoint.includes('?') || endpoint.includes('#')) return false;
-  if (method === 'GET') return ALLOWED_GET.has(endpoint);
-  if (method === 'POST') {
-    if (ALLOWED_POST.has(endpoint)) return true;
-    if (endpoint.startsWith('/yui/developer/')) {
-      return ALLOWED_DEVELOPER_ACTIONS.has(endpoint.slice('/yui/developer/'.length));
-    }
-  }
-  return false;
-}
+const { normalizedBase, permitted } = require('./policy.cjs');
 function settingsPath() { return path.join(app.getPath('userData'), 'connection.json'); }
 async function loadSettings() {
   try {

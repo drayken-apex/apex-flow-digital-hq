@@ -495,6 +495,18 @@ app.post("/yui/developer/:tool", async (c) => {
 app.post("/yui/builder", (c) => notImplemented(c, "/yui/builder"));
 app.post("/yui/deploy", (c) => notImplemented(c, "/yui/deploy"));
 
+// Public identity discovery: publishable GoTrue settings only. Owner roles are
+// never inferred by this endpoint. An option enabled here still requires the
+// external Google/SMS provider to be configured and live.
+app.get("/ysai/auth/providers", (c) => c.json({
+  type: "gotrue",
+  issuer: env.authIssuerUrl ?? null,
+  publishableKey: env.authPublishableKey ?? null,
+  googleEnabled: Boolean(env.authIssuerUrl && env.authPublishableKey && env.googleSigninEnabled),
+  phoneEnabled: Boolean(env.authIssuerUrl && env.authPublishableKey && env.phoneSigninEnabled),
+  note: "Google requires OAuth redirect configuration. Phone OTP requires an SMS sender and may incur charges."
+}));
+
 // Standalone YSAI company platform, separate from Apex-branded product routes.
 // Every platform request authenticates and scopes resources server-side.
 app.route("/ysai", ysaiPlatform);

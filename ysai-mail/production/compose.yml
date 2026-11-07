@@ -8,6 +8,8 @@ services:
     init: true
     container_name: axiom-mail
     restart: unless-stopped
+    environment:
+      STALWART_PUBLIC_URL: "https://mail.axiommail.org"
     ports:
       - "25:25"                  # Internet SMTP delivery, requires unblocked port 25
       - "465:465"                # Client submission, implicit TLS

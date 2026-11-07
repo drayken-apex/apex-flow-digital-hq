@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate Axiom Mail DNS checker
-        run: node --test ysai-mail/scripts/check-dns.test.mjs
+        run: node --test ysai-mail/scripts/*.test.mjs
       - name: Validate isolated and production Docker Compose files
         run: |
           docker compose -f ysai-mail/compose.yml config -q

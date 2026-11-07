@@ -5,7 +5,7 @@ const api = Object.freeze({
   setCoreUrl: (baseUrl) => ipcRenderer.invoke('ysai:set-core-url', baseUrl),
   request: (endpoint, options = {}) => ipcRenderer.invoke('ysai:request', endpoint, options),
   settings: () => ipcRenderer.invoke('ysai:settings'),
-  openSaiBrowser: () => ipcRenderer.invoke('ysai:open-browser'),
+  openSaiBrowser: (url) => ipcRenderer.invoke('ysai:open-browser', url),
   starterKnowledge: () => ipcRenderer.invoke('ysai:starter-knowledge'),
   preflight: (baseUrl) => ipcRenderer.invoke('ysai:preflight', baseUrl),
   authProviders: () => ipcRenderer.invoke('ysai:auth-providers'),

@@ -2,6 +2,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 const api = Object.freeze({
   configure: (settings) => ipcRenderer.invoke('ysai:configure', settings),
+  setCoreUrl: (baseUrl) => ipcRenderer.invoke('ysai:set-core-url', baseUrl),
   request: (endpoint, options = {}) => ipcRenderer.invoke('ysai:request', endpoint, options),
   settings: () => ipcRenderer.invoke('ysai:settings'),
   preflight: (baseUrl) => ipcRenderer.invoke('ysai:preflight', baseUrl),

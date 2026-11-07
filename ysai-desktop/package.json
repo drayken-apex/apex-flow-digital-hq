@@ -26,7 +26,8 @@
       "package.json",
       "command-center.js",
       "neural-graph.js",
-      "auth-flow.cjs"
+      "auth-flow.cjs",
+      "starter-knowledge.json"
     ],
     "directories": {
       "output": "dist"

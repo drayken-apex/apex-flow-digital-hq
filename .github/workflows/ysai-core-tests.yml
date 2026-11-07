@@ -47,6 +47,7 @@ jobs:
         run: npx tsx scripts/ysai-integration.ts
         env:
           APEX_ENV: test
+          APEX_DB_SSL: disable
           DATABASE_URL: postgresql://ysai:ysai_ci_test_password@127.0.0.1:5432/ysai_test
           APEX_OWNER_EMAIL: owner@example.test
           APEX_OWNER_BOOTSTRAP_TOKEN: YSAI_CI_ONLY_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

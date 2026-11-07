@@ -35,7 +35,7 @@ function showPage(page) {
     command:'Command Center',chat:'Yui Chat',brain:'Neural Brain',memory:'Memory',
     knowledge:'Knowledge Vault',research:'Research Lab',agents:'Agent Studio',
     fleet:'Agent Fleet',ysas:'YSAS App Store',development:'Development',tasks:'Tasks',browser:'Website Review',saibrowser:'SAI Browser',
-    models:'Models & Compute',voice:'Voice & Presence',system:'System Health',
+    models:'Models & Compute',devices:'Devices & Hardware',voice:'Voice & Presence',system:'System Health',
     workspaces:'Workspaces',people:'Users & Access',settings:'Settings & Sign-in'
   };
   $('heading').textContent = labels[page] || 'YSAI';
@@ -48,6 +48,33 @@ window.ysai.onBrowserPage(snapshot=>{
   $('knowledgeSourceUrl').value=snapshot.url.slice(0,1500);
   showPage('knowledge');
   notice('SAI Browser captured this page. Review the text and destination workspace before clicking Store provided text.');
+});
+$('chooseKnowledgeFile').addEventListener('click',async()=>{
+  $('chooseKnowledgeFile').disabled=true;
+  try {
+    const file=await window.ysai.selectTextFile();
+    if(!file)return;
+    $('knowledgeTitle').value=file.name;
+    $('knowledgeText').value=file.content;
+    $('knowledgeSourceUrl').value='';
+    $('fileImportStatus').textContent=file.name+' · '+file.bytes+' bytes previewed locally. Review before storing.';
+    showPage('knowledge');
+  }catch(err){notice(err.message||String(err),true);}
+  finally{$('chooseKnowledgeFile').disabled=false;}
+});
+$('inspectHardware').addEventListener('click',async()=>{
+  $('inspectHardware').disabled=true;
+  try {
+    const report=await window.ysai.hardwareReport();
+    $('hardwareData').textContent=JSON.stringify(report,null,2);
+    notice('Read-only hardware diagnostics completed. No settings were modified.');
+  }catch(err){$('hardwareData').textContent=err.message||String(err);}
+  finally{$('inspectHardware').disabled=false;}
+});
+$('hardwareAdvice').addEventListener('click',()=>{
+  const report=$('hardwareData').textContent;
+  $('message').value='Review this read-only Windows hardware report and suggest safe, reversible performance improvements. Do not execute any changes without approval.\\n'+report.slice(0,3500);
+  showPage('chat');
 });
 $('launchSaiBrowser').addEventListener('click',async()=>{
   $('launchSaiBrowser').disabled=true;

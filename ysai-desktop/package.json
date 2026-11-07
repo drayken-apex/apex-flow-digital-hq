@@ -6,7 +6,7 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "check": "node --check main.cjs && node --check preload.cjs && node --check renderer.js && node --check policy.cjs && node --check command-center.js && node --check neural-graph.js && npm test",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check renderer.js && node --check policy.cjs && node --check auth-flow.cjs && node --check command-center.js && node --check neural-graph.js && npm test",
     "dist": "electron-builder --win nsis",
     "test": "node --test test/policy.test.cjs"
   },
@@ -25,7 +25,8 @@
       "renderer.js",
       "package.json",
       "command-center.js",
-      "neural-graph.js"
+      "neural-graph.js",
+      "auth-flow.cjs"
     ],
     "directories": {
       "output": "dist"

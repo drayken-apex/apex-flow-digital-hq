@@ -1,61 +1,54 @@
-# YSAI Mail — standalone mailbox + cross-device identity (staging)
+# Axiom Mail — YSAI mail provider
 
-The product name is provisional until the owner chooses the final brand.
-This is an **isolated mail-server foundation**, not a claim that a public
-email domain has already been activated.
+**Identity:** Axiom Mail (`axiommail.org`), integrated with YSAI's
+verified identity and workspace system. The domain must be owned and
+configured before mailboxes or addresses can work publicly.
 
-## The real protocol architecture
-- Stalwart serves SMTP (outbound/inbound), IMAP, JMAP (mailbox API), and
-  OpenID Connect authentication from the **same verified account**.
-- YSAI Desktop signs in through OAuth2 Authorization Code + PKCE in an
-  external browser; JMAP reads/writes that account's real mailbox.
-- Apex Core optionally validates access tokens with the mail server's
-  /auth/userinfo endpoint. It maps the stable provider subject to a
-  namespaced user UUID. No email string by itself authenticates anyone.
-- To grant platform-owner permission to a new mail account, the existing
-  locally authenticated owner must explicitly enroll it. Once enrolled,
-  a login on another device receives the same Core identity, subject to
-  the server being reachable and the device signing in.
-- Other users do not automatically inherit owner permissions.
+## Deliverables
+- `compose.yml` — isolated local Stalwart mail-server experiment.
+- `production/compose.yml` — deployment on a real mail VPS, with SMTP,
+  IMAP, and JMAP/OAuth ports and persistent configuration/data volumes.
+- `production/DEPLOY.md` — detailed deployment, account setup, security,
+  mail deliverability, tests and YSAI identity linking.
+- `cloudflare/DNS-PLAN.md` — DNS-only mail host and actual MX/SPF/DKIM/DMARC
+  records to configure, with no guessed IPs or keys.
+- `cloudflare/site/index.html` — Cloudflare Pages-ready landing page.
+- `scripts/check-dns.mjs` — read-only DNS/SMTP readiness checks.
 
-## Local setup (does not affect Apex mail)
-1. Install Docker Desktop; then run:
-   `docker compose -f ysai-mail/compose.yml up -d`
-2. Open `http://127.0.0.1:18080/admin`.
-3. Find the temporary admin credential in your *local* container logs:
-   `docker logs ysai-mail-local`.
-   Never paste this password, bearer tokens or private keys into chat/Git.
-4. Complete the Stalwart setup wizard for a domain **you own** and create
-   a separate non-admin mailbox with credentials and MFA.
-5. Configure an HTTPS URL such as `https://mail.your-domain.example`
-   **before enabling remote device access**. On Core set
-   `YSAI_MAIL_OIDC_ISSUER=https://mail.your-domain.example`.
-6. In YSAI Desktop connect to the Core and open **YSAI Mail**.
-   Sign in with the mailbox. To enroll platform owner privileges, use
-   the existing protected local owner bootstrap credential and the
-   separate **Link verified mailbox to owner** action.
-7. Only after HTTPS, domain ownership, DNS, SPF, DKIM, DMARC, PTR,
-   inbound/outbound SMTP connectivity, abuse control and backups are
-   verified: open mail ports and carefully migrate traffic.
+## Architecture
+- `axiommail.org`: public site, hosted on Cloudflare Pages.
+- `mail.axiommail.org`: DNS-only dedicated mail VPS for SMTP, IMAP,
+  JMAP, OAuth and persistent mailbox storage.
+- `app.axiommail.org`: future signed-in browser mail application.
+- `core.axiommail.org`: future separate publicly hosted, hardened
+  YSAI Core endpoint. Do not expose a bootstrap-secret local Core.
+- `admin@axiommail.org`, `support@axiommail.org`, and per-user
+  `yourname@axiommail.org`: real accounts created inside the mail
+  administrator after domain ownership and server setup. The `#`
+  form can be a UI alias but not an SMTP email address.
 
-## Why Gmail, Yahoo and Outlook will work
-Their mail systems exchange messages over standard SMTP. A mailbox you
-actually provision on a domain can send and receive messages with these
-providers once real MX/DNS, proper TLS, deliverability and email authentication
-are configured. OneDrive is a file-storage platform, not an email service;
-the Microsoft mail recipients are Outlook.com / Hotmail / Microsoft 365.
+**No MX/DNS records or real mailboxes are changed by committing these files.**
 
-## Cross-device sign-in security
-Email address != authenticated identity. Devices need OAuth login and the Core
-needs a reachable HTTPS endpoint. On the local-only Core, mobile devices
-cannot use `127.0.0.1:8787` to reach your Windows PC.
-For production, use a private HTTPS domain, device sessions, MFA, monitored
-refresh-token rotation, revocation, audit logs and tested account recovery.
-**Do not reuse the local bootstrap owner token on phones or public websites.**
+## Staging
+1. Start Docker Desktop.
+2. From the repo root run `docker compose -f ysai-mail/compose.yml up -d`.
+3. Open `http://127.0.0.1:18080/admin` and follow the current Stalwart
+   setup wizard. The one-time administrator password appears in
+   `docker logs axiom-mail-local` **on your computer only**.
+4. Local mode does NOT expose SMTP/IMAP/HTTPS publicly.
+5. To stop only staging without deleting its data:
+   `docker compose -f ysai-mail/compose.yml stop`.
 
-## Implementation boundaries
-The local Compose exposes only the bootstrap admin web port on loopback.
-No port 25, 465, 587, 993 or 443 is exposed to the internet.
-No existing Apex MX, SPF or DKIM record is changed.
-Stalwart must be configured before OAuth and JMAP can work.
-YSAI does not silently create a mailbox from an unverified string.
+## Real deployment
+Read `production/DEPLOY.md` and `cloudflare/DNS-PLAN.md` before
+creating public records. Do not replace existing Apex MX.
+Axiom Mail's independent OIDC identity verifies a real mailbox and links
+to the owner only through a separate protected enrollment step.
+An email address alone never authenticates or grants an owner role.
+
+## Official references
+- https://stalw.art/docs/install/platform/docker/
+- https://stalw.art/docs/http/jmap/
+- https://stalw.art/docs/auth/oauth/endpoints/
+- https://developers.cloudflare.com/dns/troubleshooting/email-issues/
+- https://developers.cloudflare.com/email-service/

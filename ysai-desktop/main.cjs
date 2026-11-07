@@ -20,6 +20,30 @@ async function saveSettings() {
   await writeFile(settingsPath(), JSON.stringify({ baseUrl }, null, 2), { mode: 0o600 });
 }
 function registerIpc() {
+  ipcMain.handle('ysai:preflight', async (_event, candidateUrl) => {
+    const checked = normalizedBase(candidateUrl);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(new URL('/health', checked), {
+        redirect: 'manual',
+        signal: controller.signal,
+        headers: { Accept: 'application/json' }
+      });
+      if (!response.ok) return { reachable: false, status: response.status, detail: 'Core returned HTTP ' + response.status };
+      const raw = await response.text();
+      if (raw.length > 20000) throw new Error('Unexpectedly large health response');
+      let health;
+      try { health = JSON.parse(raw); } catch { throw new Error('Core did not return valid JSON health data'); }
+      if (health?.service !== 'apex-core-api') return { reachable: false, detail: 'Unexpected service: this address is not Apex Core' };
+      return {
+        reachable: true, status: response.status, database: health.database?.ok === true,
+        tier: health.tier || 'unknown', detail: health.ok ? 'Apex Core is running' : 'Apex Core reachable; database unhealthy'
+      };
+    } catch (error) {
+      return { reachable: false, detail: error?.name === 'AbortError' ? 'Connection timed out' : String(error?.message || error) };
+    } finally { clearTimeout(timer); }
+  });
   ipcMain.handle('ysai:settings', () => ({ baseUrl, hasToken: Boolean(token) }));
   ipcMain.handle('ysai:configure', async (_event, settings) => {
     if (!settings || typeof settings.baseUrl !== 'string' || typeof settings.token !== 'string') {

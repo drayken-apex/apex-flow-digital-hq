@@ -12,6 +12,8 @@ const approvedFiles = [
   "docs/YUI_DEVELOPER.md",
   "docs/YSAI_DESKTOP_LOCAL_SETUP.md",
   "docs/PROVIDER_ABSTRACTIONS.md",
+  "docs/YSAI_INTELLIGENCE.md",
+  "docs/YSAI_PLATFORM_ARCHITECTURE.md",
 ];
 const maxFileBytes = 45_000;
 const maxChunk = 1800;

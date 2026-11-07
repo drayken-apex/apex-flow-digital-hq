@@ -1,0 +1,29 @@
+# Axiom Mail production mail transport. Deploy on an independent Linux VPS,
+# not Cloudflare Workers/Pages and not the Apex production database.
+# DNS and firewall must be configured BEFORE accepting real mail.
+# Official Stalwart v1 listener/storage layout: https://stalw.art/docs/install/platform/docker/
+services:
+  axiom-mail:
+    image: stalwartlabs/stalwart:v1
+    init: true
+    container_name: axiom-mail
+    restart: unless-stopped
+    ports:
+      - "25:25"                  # Internet SMTP delivery, requires unblocked port 25
+      - "465:465"                # Client submission, implicit TLS
+      - "993:993"                # IMAP, implicit TLS
+      - "443:443"                # JMAP + OAuth + management with valid TLS
+      - "127.0.0.1:18080:8080"  # Setup only, accessible through SSH tunnel
+    volumes:
+      - axiom-mail-config:/etc/stalwart
+      - axiom-mail-data:/var/lib/stalwart
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "4"
+volumes:
+  axiom-mail-config:
+  axiom-mail-data:

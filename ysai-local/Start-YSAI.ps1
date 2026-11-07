@@ -74,6 +74,7 @@ $env:DATABASE_URL="postgresql://ysai:$($env:YSAI_LOCAL_DB_PASSWORD)@127.0.0.1:55
 $env:APEX_DB_SSL="disable"
 $env:APEX_ENV="development"
 $env:APEX_CORE_PORT="8787"
+$env:APEX_CORE_HOST="127.0.0.1"
 $env:APEX_OWNER_EMAIL=$OwnerEmail
 $env:APEX_OWNER_BOOTSTRAP_TOKEN=Reveal $stored.OwnerToken
 $env:APEX_ALLOW_LOVABLE_GATEWAY="false"

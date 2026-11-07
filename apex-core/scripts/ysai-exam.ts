@@ -9,7 +9,12 @@ import { spawnSync } from "node:child_process";
 import { inferenceProvider } from "../src/providers/index.js";
 import { gradeExactFacts, gradeGroundedResponse, grade, sanitizeCodeAnswer } from "../src/ysai/evaluation.js";
 
-const REPORT_PATH=resolve(process.cwd(),"reports/ysai-exam.json");
+// Each tested local model gets an independent report, preventing silent
+// overwrites when comparing coding and research quality.
+const reportName=process.env["YSAI_EXAM_REPORT"]||"ysai-exam.json";
+if(!/^[a-z][a-z0-9_-]{0,80}\.json$/i.test(reportName))
+  throw new Error("Exam report filename is invalid.");
+const REPORT_PATH=resolve(process.cwd(),"reports",reportName);
 const examId="YSAI-EXAM-2026-11-07";
 type Item={name:string;score:number;passed:number;total:number;criteria?:unknown;status:"tested"|"blocked"|"error";detail?:string};
 const results:Item[]=[];

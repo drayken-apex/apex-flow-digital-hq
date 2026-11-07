@@ -27,6 +27,7 @@ import {
 import { CHANGE_STATUSES, commandRuns, getChange, listChanges, recentCommandRuns } from "./developer/changes.js";
 import { DEVELOPER_PHASES, developerChat } from "./developer/chat.js";
 import ysaiPlatform from "./ysai/platform.js";
+import ysasStore from "./ysai/app-store.js";
 
 const app = new Hono();
 
@@ -510,6 +511,7 @@ app.get("/ysai/auth/providers", (c) => c.json({
 // Standalone YSAI company platform, separate from Apex-branded product routes.
 // Every platform request authenticates and scopes resources server-side.
 app.route("/ysai", ysaiPlatform);
+app.route("/ysas", ysasStore);
 
 app.notFound((c) => c.json({ error: "not_found", path: new URL(c.req.url).pathname }, 404));
 

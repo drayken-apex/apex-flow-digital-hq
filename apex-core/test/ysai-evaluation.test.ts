@@ -19,6 +19,6 @@ test("research grading requires literal source citation",()=>{
 test("coding grading rejects privileged API access and oversized answers",()=>{
   assert.throws(()=>sanitizeCodeAnswer("import fs from 'fs'; export function fn() {}"));
   assert.throws(()=>sanitizeCodeAnswer("process.exit(0)"));
-  assert.throws(()=>sanitizeCodeAnswer(" ".repeat(8000)+"a"));
+  assert.throws(()=>sanitizeCodeAnswer("x".repeat(8000)+"a"));
   assert.equal(sanitizeCodeAnswer("export function sumPositive(a){return 0}"),"export function sumPositive(a){return 0}");
 });

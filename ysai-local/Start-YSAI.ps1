@@ -76,7 +76,9 @@ if (-not $env:APEX_INFERENCE_MODEL) {
   $ollama=Get-Command ollama -ErrorAction SilentlyContinue
   if ($ollama) {
     $available=(& ollama list 2>$null | Select-Object -Skip 1 | Where-Object { $_.Trim() })
-    if ($available) { $env:APEX_INFERENCE_MODEL=($available[0] -split '\s+')[0] }
+    $localNames=@($available | ForEach-Object { ($_ -split '\s+')[0] } |
+      Where-Object { $_ -and $_ -notmatch '(?i)(:cloud$|-cloud$)' })
+    if ($localNames.Count -gt 0) { $env:APEX_INFERENCE_MODEL=$localNames[0] }
   }
 }
 Write-Host "Starting local PostgreSQL at 127.0.0.1:55432 (separate from Apex production)."

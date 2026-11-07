@@ -41,7 +41,7 @@ async function parsed<T extends z.ZodTypeAny>(c: {req:{json:()=>Promise<unknown>
   return result.data;
 }
 
-type Access = {
+export type Access = {
   owner_id: string;
   member_role: string | null;
   can_manage_agents: boolean | null;
@@ -64,7 +64,7 @@ async function access(workspaceId: string, userId: string): Promise<Access> {
   }
   return result;
 }
-function assertPermission(a: Access, userId: string, permission: "owner"|"agents"|"brains"|"knowledge"|"knowledge_write") {
+export function assertPermission(a: Access, userId: string, permission: "owner"|"agents"|"brains"|"knowledge"|"knowledge_write") {
   if (a.owner_id === userId) return;
   if (permission === "owner") throw new HttpError(403, "workspace_owner_required");
   if (permission === "agents" && a.can_manage_agents) return;

@@ -54,7 +54,7 @@ async function signIn(coreBase,openExternal,fetcher=fetch){
             res.writeHead(400);res.end('Authorization code missing');done(new Error('No authorization code received'));return;
           }
           res.writeHead(200,{'Content-Type':'text/plain','Cache-Control':'no-store'});
-          res.end('YSAI Mail sign-in received. Return to Yui Desktop.');
+          res.end('Axiom Mail sign-in received. Return to Yui Desktop.');
           done(null,code);
         }catch(err){done(err);}
       });
@@ -65,7 +65,7 @@ async function signIn(coreBase,openExternal,fetcher=fetch){
           const registered=await jsonRequest(issuer+'/auth/register',{
             method:'POST',headers:{'Content-Type':'application/json'},
             body:JSON.stringify({
-              client_name:'YSAI Mail Desktop',redirect_uris:[callback],
+              client_name:'Axiom Mail · YSAI Desktop',redirect_uris:[callback],
               token_endpoint_auth_method:'none',
               grant_types:['authorization_code','refresh_token'],response_types:['code'],
               scope:'openid urn:ietf:params:oauth:scope:mail'

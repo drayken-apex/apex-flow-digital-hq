@@ -6,6 +6,7 @@ import { z } from "zod";
 import { one, query } from "../db.js";
 import { HttpError, requireIdentity } from "../http.js";
 import { publicWebsiteSnapshot } from "./web-snapshot.js";
+import { yuiChat } from "../yui/runtime.js";
 
 const app = new Hono();
 const uuid = z.string().uuid();
@@ -108,6 +109,48 @@ app.get("/workspaces/:id", async(c)=>{
   return c.json({workspace});
 });
 
+// Workspace-scoped chat: no unscoped business tools or owner global memory.
+app.post("/chat", async(c)=>{
+  const identity=await requireIdentity(c);
+  const data=await parsed(c,z.object({
+    workspaceId:uuid,
+    messages:z.array(z.object({
+      role:z.enum(["user","assistant"]),
+      content:z.string().min(1).max(12000)
+    })).min(1).max(20)
+  }));
+  const rights=await access(data.workspaceId,identity.user_id);
+  const canRead=rights.owner_id===identity.user_id||rights.can_read_knowledge===true;
+  const rows=canRead?await query<{
+    title:string;source_url:string|null;source_type:string;content:string
+  }>(`SELECT title,source_url,source_type,left(content,4000) AS content
+       FROM public.ysai_knowledge WHERE workspace_id=$1::uuid
+       AND source_type IN ('owner_text','website_snapshot')
+       ORDER BY created_at DESC LIMIT 30`,[data.workspaceId]):[];
+  const queryText=data.messages[data.messages.length-1]?.content.toLowerCase()??"";
+  const keywords=(queryText.match(/[a-z0-9_-]{4,}/g)||[]).slice(0,35);
+  const relevant=rows.map(row=>({
+    ...row,
+    score:keywords.reduce((n,key)=>n+(row.title.toLowerCase().includes(key)?5:0)
+        +(row.content.toLowerCase().includes(key)?1:0),0)
+  })).sort((a,b)=>b.score-a.score).slice(0,6);
+  const context=JSON.stringify(relevant.map(row=>({
+    title:row.title,source:row.source_url??"owner-provided text",type:row.source_type,
+    excerpt:row.content.slice(0,1900)
+  }))).slice(0,12000);
+  const result=await yuiChat({
+    messages:data.messages,
+    userId:identity.user_id,
+    scoped:true,
+    disableTools:true,
+    worldContext:context
+  });
+  return c.json({
+    ...result,workspaceId:data.workspaceId,
+    sources:relevant.filter(r=>r.source_url).map(r=>({title:r.title,url:r.source_url})),
+    note:"Only this workspace's readable sources were provided. No cross-workspace tools or global memory were accessed."
+  });
+});
 app.get("/agents", async(c)=>{
   const identity=await requireIdentity(c);
   const workspaceId=strId(c.req.query("workspaceId")??"");

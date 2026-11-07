@@ -303,6 +303,40 @@ app.delete("/knowledge/:id",async(c)=>{
   await query("DELETE FROM public.ysai_knowledge WHERE id=$1::uuid",[id]);
   return c.json({deleted:true,id});
 });
+app.get("/links",async(c)=>{
+  const identity=await requireIdentity(c);
+  const workspaceId=strId(c.req.query("workspaceId")??"");
+  assertPermission(await access(workspaceId,identity.user_id),identity.user_id,"knowledge");
+  const links=await query(`SELECT id,from_id,to_id,relation,created_at FROM public.ysai_knowledge_links
+    WHERE workspace_id=$1::uuid ORDER BY created_at DESC LIMIT 200`,[workspaceId]);
+  return c.json({links});
+});
+app.post("/links",async(c)=>{
+  const identity=await requireIdentity(c);
+  const data=await parsed(c,z.object({
+    workspaceId:uuid,fromId:uuid,toId:uuid,
+    relation:z.string().trim().min(1).max(80).default("related")
+  }));
+  assertPermission(await access(data.workspaceId,identity.user_id),identity.user_id,"knowledge_write");
+  if(data.fromId===data.toId)throw new HttpError(400,"cannot_link_a_source_to_itself");
+  const count=await one<{n:string}>(`SELECT count(*)::text AS n FROM public.ysai_knowledge
+     WHERE workspace_id=$1::uuid AND id IN ($2::uuid,$3::uuid)`,[data.workspaceId,data.fromId,data.toId]);
+  if(Number(count?.n)!==2)throw new HttpError(400,"both_sources_must_belong_to_workspace");
+  const link=await one(`INSERT INTO public.ysai_knowledge_links(workspace_id,from_id,to_id,relation,created_by)
+      VALUES($1::uuid,$2::uuid,$3::uuid,$4,$5::uuid)
+      ON CONFLICT(workspace_id,from_id,to_id) DO UPDATE SET relation=excluded.relation
+      RETURNING id,from_id,to_id,relation`,[data.workspaceId,data.fromId,data.toId,data.relation,identity.user_id]);
+  return c.json({link});
+});
+app.delete("/links/:id",async(c)=>{
+  const identity=await requireIdentity(c);
+  const id=strId(c.req.param("id"));
+  const result=await one<{workspace_id:string}>(`SELECT workspace_id::text FROM public.ysai_knowledge_links WHERE id=$1::uuid`,[id]);
+  if(!result)throw new HttpError(404,"link_not_found");
+  assertPermission(await access(result.workspace_id,identity.user_id),identity.user_id,"knowledge_write");
+  await query(`DELETE FROM public.ysai_knowledge_links WHERE id=$1::uuid`,[id]);
+  return c.json({deleted:true,id});
+});
 app.get("/access",async(c)=>{
   const identity=await requireIdentity(c);
   const workspaceId=strId(c.req.query("workspaceId")??"");

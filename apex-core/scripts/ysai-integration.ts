@@ -20,7 +20,7 @@ function ok(test:boolean,message:string){
   console.log("ok "+count+" "+message);
 }
 async function main(){
-  for(const file of ["006_ysai_platform.sql","007_ysas_app_catalog.sql"]){
+  for(const file of ["006_ysai_platform.sql","007_ysas_app_catalog.sql","008_ysai_conversations.sql"]){
     await pool.query(await readFile(resolve(process.cwd(),"sql",file),"utf8"));
   }
   const {default:app}=await import("../src/index.js");
@@ -64,6 +64,20 @@ async function main(){
   ok(link.status===200&&link.data.link.relation==="depends on","knowledge backlink saved");
   const links=await call("/ysai/links?workspaceId="+workspaceId);
   ok(links.status===200&&links.data.links?.length===1,"knowledge backlinks retrieved");
+  const createdConversation=await call("/ysai/conversations","POST",{workspaceId,title:"CI memory check"});
+  ok(createdConversation.status===201,"persistent conversation creation works");
+  const conversationId=createdConversation.data.conversation.id;
+  const sessions=await call("/ysai/conversations?workspaceId="+workspaceId);
+  ok(sessions.status===200&&sessions.data.conversations.some((c:{id:string})=>c.id===conversationId),
+    "private conversation index works");
+  const unavailable=await call("/ysai/chat/session","POST",{
+    workspaceId,conversationId,message:"Remember the synthetic CI-only source fact"
+  });
+  ok(unavailable.status===503&&unavailable.data.error==="inference_unavailable",
+    "model outage fails honestly without hallucinated response");
+  const recorded=await call("/ysai/conversations/"+conversationId+"?workspaceId="+workspaceId);
+  ok(recorded.status===200&&recorded.data.messages.some((m:{role:string})=>m.role==="user"),
+    "message remains durable across failed model calls");
   const memberId="123e4567-e89b-42d3-a456-426614174000";
   const grant=await call("/ysai/access","POST",{
     workspaceId,userId:memberId,role:"viewer",canViewAgents:false,

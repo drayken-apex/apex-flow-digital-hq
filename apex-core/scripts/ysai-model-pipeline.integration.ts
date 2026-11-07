@@ -126,8 +126,16 @@ async function main(){
     "outage and user request retained for recovery");
   console.log(JSON.stringify({result:"PASS",checks:passed,mockModel:true,paidApiCalls:0}));
 }
-try {await main();}
-finally {
+let succeeded=false;
+try {
+  await main();
+  succeeded=true;
+} catch(error) {
+  console.error("YSAI pipeline failed: "+(error instanceof Error?error.stack:String(error)));
+} finally {
   await pool.end().catch(()=>{});
   await new Promise<void>(resolveClose=>mock.close(()=>resolveClose()));
 }
+// Importing Apex Core also starts the real HTTP listener. A CI integration
+// script must explicitly exit after reporting its result, not hang indefinitely.
+process.exit(succeeded?0:1);

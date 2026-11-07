@@ -6,6 +6,10 @@ const api = Object.freeze({
   request: (endpoint, options = {}) => ipcRenderer.invoke('ysai:request', endpoint, options),
   settings: () => ipcRenderer.invoke('ysai:settings'),
   openSaiBrowser: (url) => ipcRenderer.invoke('ysai:open-browser', url),
+  onBrowserPage: (callback) => {
+    if (typeof callback !== 'function') return;
+    ipcRenderer.on('ysai:browser-page', (_event, data) => callback(data));
+  },
   starterKnowledge: () => ipcRenderer.invoke('ysai:starter-knowledge'),
   preflight: (baseUrl) => ipcRenderer.invoke('ysai:preflight', baseUrl),
   authProviders: () => ipcRenderer.invoke('ysai:auth-providers'),

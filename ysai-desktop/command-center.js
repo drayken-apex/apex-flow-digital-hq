@@ -3,7 +3,7 @@
 // This is a client for a workspace-scoped registry, not a second local database.
 (function () {
   const $=id=>document.getElementById(id);
-  const state={workspaces:[],workspaceId:'',brains:[],agents:[],knowledge:[],links:[],identity:null};
+  const state={workspaces:[],workspaceId:'',brains:[],agents:[],knowledge:[],links:[],storeApps:[],storeSaved:[],identity:null};
   let initialized=false;
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   function report(message,isError=false) {
@@ -81,6 +81,7 @@
     }
     showWorkspaceData();
     renderAgents();renderBrains();renderKnowledge();renderLinks();renderMembers().catch(()=>{});
+    void refreshStore().catch(()=>{});
   }
   function renderAgents(){
     for(const target of ['agentsList','fleetList']){
@@ -154,6 +155,40 @@
     }
     if(!state.links.length)root.appendChild(node('No connected notes yet.'));
   }
+  async function refreshStore(){
+    const workspaceId=selected();
+    const results=await Promise.allSettled([
+      req('/ysas/apps?workspaceId='+workspaceId),
+      req('/ysas/saved?workspaceId='+workspaceId)
+    ]);
+    state.storeApps=results[0].status==='fulfilled'?results[0].value.apps||[]:[];
+    state.storeSaved=results[1].status==='fulfilled'?results[1].value.saved||[]:[];
+    const catalog=$('storeCatalog');catalog.replaceChildren();
+    if(!state.storeApps.length)catalog.appendChild(node('No apps registered in this workspace.'));
+    for(const app of state.storeApps){
+      const item=node(app.name+' · '+app.app_type+' · '+app.lifecycle+' · '+app.target_platform+
+        '\\n'+String(app.description||'').slice(0,220)+
+        '\\nPermissions requested (not granted): '+JSON.stringify(app.permission_manifest||[]));
+      item.appendChild(action('Save shortcut',async()=>{
+        await req('/ysas/save',{method:'POST',body:{workspaceId,appId:app.id}});
+        await refreshStore();report('Shortcut saved. No executable was installed.');
+      }));
+      catalog.appendChild(item);
+    }
+    const saved=$('storeSaved');saved.replaceChildren();
+    if(!state.storeSaved.length)saved.appendChild(node('No app shortcuts saved.'));
+    for(const app of state.storeSaved){
+      const item=node(app.name+' · '+app.app_type+' · '+app.lifecycle);
+      if(app.app_type==='web'&&app.launch_url)item.appendChild(action('Open in SAI Browser',async()=>{
+        await window.ysai.openSaiBrowser(app.launch_url);
+      }));
+      item.appendChild(action('Remove shortcut',async()=>{
+        await req('/ysas/saved/'+app.id+'?workspaceId='+workspaceId,{method:'DELETE'});
+        await refreshStore();
+      },true));
+      saved.appendChild(item);
+    }
+  }
   async function renderMembers(){
     const root=$('membersList');root.replaceChildren();
     if(!isOwner()){root.textContent='Only the workspace owner can inspect and change access grants.';return;}
@@ -184,6 +219,22 @@
       await req('/ysai/workspaces',{method:'POST',body:{name,kind}});
       $('newWorkspaceName').value='';
       await refreshWorkspaces();
+    });
+    wire('refreshStore',refreshStore);
+    wire('createStoreApp',async()=>{
+      const slug=$('storeSlug').value.trim().toLowerCase();
+      const appType=$('storeType').value;
+      const result=await req('/ysas/apps',{method:'POST',body:{
+        workspaceId:selected(),slug,name:$('storeName').value.trim(),
+        description:$('storeDescription').value.trim(),appType,
+        launchUrl:$('storeLaunch').value.trim()||null,
+        sourceRepo:$('storeRepo').value.trim()||null,
+        sha256:$('storeDigest').value.trim().toLowerCase()||null,
+        targetPlatform:$('storePlatform').value,
+        permissions:[]
+      }});
+      report(result.note||'Draft app registered. No installation or code execution.');
+      await refreshStore();
     });
     wire('createAgent',async()=>{
       await req('/ysai/agents',{method:'POST',body:{

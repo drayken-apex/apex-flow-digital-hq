@@ -1,0 +1,15 @@
+# Local-only staging mail server, completely separate from Apex production.
+# On first start, visit http://127.0.0.1:18080/admin and inspect docker logs
+# for the randomly generated one-time administrator password.
+# DO NOT expose this bootstrap container publicly or change live MX records.
+services:
+  ysai-mail:
+    image: stalwartlabs/stalwart:latest
+    container_name: ysai-mail-local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ysai-mail-data:/opt/stalwart
+volumes:
+  ysai-mail-data:

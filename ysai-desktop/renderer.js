@@ -1,6 +1,6 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const state = { messages: [], speak: false, busy: false };
+const state = { messages: [], conversationId: null, speak: false, busy: false };
 function notice(message, isError = false) {
   $('notice').textContent = message;
   $('notice').className = isError ? 'error' : '';
@@ -94,9 +94,12 @@ $('send').addEventListener('click', async () => {
   try {
     const workspaceId = window.YSAICommand?.selectedWorkspace?.() || '';
     if (!workspaceId) throw new Error('Select or create a workspace first to keep this chat isolated.');
-    const result = await request('/ysai/chat', { method: 'POST', body: {
-      workspaceId, messages: state.messages.slice(-20)
+    const result = await request('/ysai/chat/session', { method: 'POST', body: {
+      workspaceId, message: content,
+      ...(state.conversationId?{conversationId:state.conversationId}:{})
     }});
+    state.conversationId = result.conversationId;
+    void refreshChatHistory();
     // Existing Yui runtime returns an envelope; resolve only documented reply forms.
     const reply = typeof result.reply === 'string' ? result.reply :
       typeof result.message === 'string' ? result.message :
@@ -113,12 +116,50 @@ $('send').addEventListener('click', async () => {
   finally { state.busy = false; busy($('send'), false); }
 });
 $('message').addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); $('send').click(); } });
+async function refreshChatHistory() {
+  const workspaceId=window.YSAICommand?.selectedWorkspace?.();
+  if(!workspaceId)return;
+  try{
+    const result=await request('/ysai/conversations?workspaceId='+workspaceId);
+    const list=$('chatHistory');
+    list.replaceChildren();
+    list.appendChild(new Option('New conversation',''));
+    for(const record of (result.conversations||[])) {
+      list.appendChild(new Option(
+        String(record.title||'Conversation').slice(0,70),record.id
+      ));
+    }
+    list.value=state.conversationId||'';
+  }catch(err){notice('Unable to load conversation history: '+err.message,true);}
+}
+$('loadHistory').addEventListener('click',async()=>{
+  const workspaceId=window.YSAICommand?.selectedWorkspace?.();
+  const id=$('chatHistory').value;
+  if(!id||!workspaceId)return;
+  try{
+    const result=await request('/ysai/conversations/'+id+'?workspaceId='+workspaceId);
+    state.conversationId=id;
+    state.messages=[];
+    $('chatlog').replaceChildren();
+    for(const message of result.messages||[]){
+      if(message.role==='user'||message.role==='assistant'){
+        addMessage(message.role==='user'?'user':'yui',message.content);
+        state.messages.push({role:message.role,content:message.content});
+      } else addMessage('yui','Previous model error: '+message.content);
+    }
+    if(!result.messages?.length)addMessage('yui','This conversation has no messages yet.');
+  }catch(err){notice('Could not restore conversation: '+err.message,true);}
+});
 window.addEventListener('ysai:workspace-changed', () => {
+  state.conversationId = null;
   state.messages = [];
   $('chatlog').replaceChildren();
   addMessage('yui', 'Workspace changed. This conversation has been cleared to keep worlds separate.');
+  void refreshChatHistory();
 });
 $('clearChat').addEventListener('click', () => {
+  state.conversationId = null;
+  $('chatHistory').value='';
   state.messages = [];
   $('chatlog').replaceChildren();
   addMessage('yui', 'New conversation. Previous messages are no longer in this window; Yui memory remains stored on the server.');

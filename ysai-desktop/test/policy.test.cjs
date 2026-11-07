@@ -17,6 +17,21 @@ test('reject remote HTTP and embedded credentials', () => {
 });
 test('only allow explicit safe API paths', () => {
   assert.equal(permitted('POST', '/yui/chat'), true);
+  const id='123e4567-e89b-42d3-a456-426614174000';
+  assert.equal(permitted('GET', '/ysai/workspaces'), true);
+  assert.equal(permitted('POST', '/ysai/workspaces'), true);
+  assert.equal(permitted('POST', '/ysai/agents'), true);
+  assert.equal(permitted('GET', '/ysai/agents?workspaceId='+id), true);
+  assert.equal(permitted('GET', '/ysai/knowledge/'+id), true);
+  assert.equal(permitted('PATCH', '/ysai/agents/'+id), true);
+  assert.equal(permitted('DELETE', '/ysai/agents/'+id), true);
+  assert.equal(permitted('POST', '/ysai/chat'), true);
+  assert.equal(permitted('POST', '/ysai/review-site'), true);
+  assert.equal(permitted('GET', '/ysai/access?workspaceId='+id), true);
+  assert.equal(permitted('DELETE', '/ysai/access/'+id+'?workspaceId='+id), true);
+  assert.equal(permitted('GET', '/ysai/agents?workspaceId=http://evil.com'), false);
+  assert.equal(permitted('GET', '/ysai/agents?workspaceId='+id+'&admin=1'), false);
+  assert.equal(permitted('POST', '/ysai/delete-all'), false);
   assert.equal(permitted('POST', '/yui/developer/chat'), true);
   assert.equal(permitted('GET', '/yui/memory'), true);
   assert.equal(permitted('GET', '/yui/changes/YUI-0001'), true);

@@ -35,7 +35,7 @@ export function sanitizeCodeAnswer(answer: string): string {
   if(!code||code.length>6000)throw new Error("Code missing or too large");
   // Reject straightforward direct access, and also run only inside disposable
   // no-network Docker with severe caps. This regex is not a security sandbox.
-  if(/\b(?:require|import|process|globalThis|eval|Function|fetch|XMLHttpRequest|child_process|fs|net|http|https)\b/i.test(code))
+  if(/\b(?:require|import|process|globalThis|eval|fetch|XMLHttpRequest|child_process|fs|net|http|https)\b/i.test(code) || /\bFunction\s*\(/.test(code))
     throw new Error("Generated code attempted forbidden capability");
   return code;
 }

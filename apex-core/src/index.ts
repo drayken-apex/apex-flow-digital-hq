@@ -26,6 +26,7 @@ import {
 } from "./developer/projects.js";
 import { CHANGE_STATUSES, commandRuns, getChange, listChanges, recentCommandRuns } from "./developer/changes.js";
 import { DEVELOPER_PHASES, developerChat } from "./developer/chat.js";
+import ysaiPlatform from "./ysai/platform.js";
 
 const app = new Hono();
 
@@ -493,6 +494,10 @@ app.post("/yui/developer/:tool", async (c) => {
 // Deployment stays deliberately unimplemented in this phase.
 app.post("/yui/builder", (c) => notImplemented(c, "/yui/builder"));
 app.post("/yui/deploy", (c) => notImplemented(c, "/yui/deploy"));
+
+// Standalone YSAI company platform, separate from Apex-branded product routes.
+// Every platform request authenticates and scopes resources server-side.
+app.route("/ysai", ysaiPlatform);
 
 app.notFound((c) => c.json({ error: "not_found", path: new URL(c.req.url).pathname }, 404));
 

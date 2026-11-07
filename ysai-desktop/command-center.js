@@ -1,0 +1,243 @@
+'use strict';
+// All state is loaded from Apex Core. No simulated AI/agent statuses.
+// This is a client for a workspace-scoped registry, not a second local database.
+(function () {
+  const $=id=>document.getElementById(id);
+  const state={workspaces:[],workspaceId:'',brains:[],agents:[],knowledge:[],identity:null};
+  let initialized=false;
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function report(message,isError=false) {
+    const node=$('notice');
+    if (node){node.textContent=message;node.className=isError?'error':'';}
+  }
+  async function req(endpoint,options) {
+    try {return await window.ysai.request(endpoint,options);}
+    catch(e){report(String(e.message||e),true);throw e;}
+  }
+  function node(text,tag='div',className='item'){
+    const el=document.createElement(tag);el.className=className;el.textContent=text;return el;
+  }
+  function action(text,callback,destructive=false) {
+    const button=node(text,'button','miniAction');
+    if (destructive)button.style.borderColor='#b37c53';
+    button.addEventListener('click',async()=>{
+      button.disabled=true;
+      try{await callback();}catch(e){report(e.message,true);}
+      finally{button.disabled=false;}
+    });
+    return button;
+  }
+  function selected(){
+    if(!uuid.test(state.workspaceId))throw new Error('Select or create a workspace first.');
+    return state.workspaceId;
+  }
+  function isOwner(){
+    const workspace=state.workspaces.find(w=>w.id===state.workspaceId);
+    return workspace?.role==='owner';
+  }
+  function showWorkspaceData(){
+    $('agentCount').textContent=String(state.agents.length);
+    $('brainCount').textContent=String(state.brains.length);
+    $('knowledgeCount').textContent=String(state.knowledge.length);
+    window.YSAIGraph?.setData({brains:state.brains,agents:state.agents,knowledge:state.knowledge});
+    $('graphNote').textContent='Loaded '+state.agents.length+' agent definitions, '+state.brains.length+
+      ' brains and '+state.knowledge.length+' knowledge sources. Relationships reflect stored workspace records.';
+    $('deepBrainNote').textContent=$('graphNote').textContent;
+  }
+  async function refreshWorkspaces(selectId) {
+    const data=await req('/ysai/workspaces');
+    state.workspaces=Array.isArray(data.workspaces)?data.workspaces:[];
+    const picker=$('workspaceSelect');
+    picker.replaceChildren();
+    picker.appendChild(new Option('Choose workspace',''));
+    const list=$('workspacesList');list.replaceChildren();
+    for(const w of state.workspaces){
+      picker.appendChild(new Option(w.name+' · '+w.kind,w.id));
+      const item=node(w.name+' · '+w.kind+' · '+w.role);
+      item.appendChild(action('Open',()=>chooseWorkspace(w.id)));
+      list.appendChild(item);
+    }
+    if(!state.workspaces.length)list.appendChild(node('No workspaces yet. Create a Personal, Business, Portfolio or Research world.'));
+    const id=selectId || (state.workspaces.some(w=>w.id===state.workspaceId)?state.workspaceId:state.workspaces[0]?.id);
+    if(id)await chooseWorkspace(id);
+  }
+  async function chooseWorkspace(id) {
+    if(!uuid.test(id))return;
+    state.workspaceId=id;
+    $('workspaceSelect').value=id;
+    state.agents=[];state.brains=[];state.knowledge=[];
+    try {await refreshResources();}
+    catch(e){report(e.message,true);}
+  }
+  async function refreshResources(){
+    const id=selected();
+    const routes=['agents','brains','knowledge'];
+    const results=await Promise.allSettled(routes.map(route=>req('/ysai/'+route+'?workspaceId='+id)));
+    for(let i=0;i<routes.length;i++){
+      const field=routes[i];
+      state[field]=results[i].status==='fulfilled'
+        ? (results[i].value[field==='knowledge'?'items':field] || []) : [];
+    }
+    showWorkspaceData();
+    renderAgents();renderBrains();renderKnowledge();renderMembers().catch(()=>{});
+  }
+  function renderAgents(){
+    for(const target of ['agentsList','fleetList']){
+      const root=$(target);root.replaceChildren();
+      if(!state.agents.length)root.appendChild(node('No agents have been created in this workspace.'));
+      for(const agent of state.agents){
+        const item=node(agent.name+' · '+agent.status+'\n'+agent.instruction.slice(0,240));
+        if(target==='agentsList'){
+          item.appendChild(action('Edit',async()=>{
+            const name=window.prompt('Agent name',agent.name);if(name===null)return;
+            const instruction=window.prompt('Agent instructions',agent.instruction);if(instruction===null)return;
+            await req('/ysai/agents/'+agent.id,{method:'PATCH',body:{name:name.trim(),instruction:instruction.slice(0,8000)}});
+            await refreshResources();
+          }));
+          item.appendChild(action('Delete',async()=>{
+            if(!window.confirm('Delete agent '+agent.name+'? This cannot be undone.'))return;
+            await req('/ysai/agents/'+agent.id,{method:'DELETE'});await refreshResources();
+          },true));
+        }
+        root.appendChild(item);
+      }
+    }
+  }
+  function renderBrains(){
+    const root=$('brainsList');root.replaceChildren();
+    const options=$('agentBrain');options.replaceChildren();options.appendChild(new Option('No dedicated brain',''));
+    if(!state.brains.length)root.appendChild(node('No model-route brains created in this workspace.'));
+    for(const brain of state.brains){
+      options.appendChild(new Option(brain.name,brain.id));
+      const item=node(brain.name+' · '+brain.model_route+'\n'+brain.purpose.slice(0,180));
+      item.appendChild(action('Delete',async()=>{
+        if(!window.confirm('Delete brain '+brain.name+'? Assigned agents will lose this route.'))return;
+        await req('/ysai/brains/'+brain.id,{method:'DELETE'});await refreshResources();
+      },true));
+      root.appendChild(item);
+    }
+  }
+  function renderKnowledge(){
+    const root=$('knowledgeList');root.replaceChildren();
+    if(!state.knowledge.length)root.appendChild(node('No knowledge sources saved yet.'));
+    for(const entry of state.knowledge){
+      const item=node(entry.title+' · '+entry.source_type+(entry.source_url?'\n'+entry.source_url:''));
+      item.appendChild(action('Inspect',async()=>{
+        const data=await req('/ysai/knowledge/'+entry.id);
+        window.alert(data.item?.source_type==='url_reference'
+          ? 'Saved URL reference (not fetched):\n'+data.item.source_url
+          : 'Stored source text:\n'+String(data.item?.content||'').slice(0,2500));
+      }));
+      if(isOwner())item.appendChild(action('Delete',async()=>{
+        if(!window.confirm('Delete source '+entry.title+'?'))return;
+        await req('/ysai/knowledge/'+entry.id,{method:'DELETE'});await refreshResources();
+      },true));
+      root.appendChild(item);
+    }
+  }
+  async function renderMembers(){
+    const root=$('membersList');root.replaceChildren();
+    if(!isOwner()){root.textContent='Only the workspace owner can inspect and change access grants.';return;}
+    const data=await req('/ysai/access?workspaceId='+selected());
+    for(const member of (data.users||[])){
+      const item=node(member.user_id+' · '+member.role+' · Agents: '+member.can_manage_agents+
+        ' · Brains: '+member.can_manage_brains+' · Knowledge: '+member.can_read_knowledge);
+      item.appendChild(action('Revoke',async()=>{
+        if(!window.confirm('Revoke workspace access for '+member.user_id+'?'))return;
+        await req('/ysai/access/'+member.user_id+'?workspaceId='+selected(),{method:'DELETE'});
+        await renderMembers();
+      },true));
+      root.appendChild(item);
+    }
+    if(!data.users?.length)root.appendChild(node('No other members have access.'));
+  }
+  function wire(id,fn){
+    const button=$(id);if(!button)return;
+    button.addEventListener('click',async()=>{button.disabled=true;try{await fn();}catch(e){report(e.message,true);}finally{button.disabled=false;}});
+  }
+  function init(){
+    if(initialized)return;initialized=true;
+    window.YSAIGraph?.init();
+    $('workspaceSelect').addEventListener('change',event=>{void chooseWorkspace(event.target.value);});
+    wire('createWorkspace',async()=>{
+      const name=$('newWorkspaceName').value.trim();
+      const kind=$('newWorkspaceKind').value;
+      await req('/ysai/workspaces',{method:'POST',body:{name,kind}});
+      $('newWorkspaceName').value='';
+      await refreshWorkspaces();
+    });
+    wire('createAgent',async()=>{
+      await req('/ysai/agents',{method:'POST',body:{
+        workspaceId:selected(),name:$('newAgentName').value.trim(),
+        instruction:$('newAgentInstruction').value.trim(),
+        brainId:$('agentBrain').value||null,
+      }});
+      $('newAgentName').value='';$('newAgentInstruction').value='';await refreshResources();
+      report('Draft agent saved. Running autonomously requires an execution adapter.');
+    });
+    wire('createBrain',async()=>{
+      await req('/ysai/brains',{method:'POST',body:{
+        workspaceId:selected(),name:$('newBrainName').value.trim(),
+        purpose:$('newBrainPurpose').value.trim(),modelRoute:$('newBrainRoute').value,
+      }});
+      $('newBrainName').value='';$('newBrainPurpose').value='';await refreshResources();
+      report('Brain route saved. It uses the model configured in Apex Core.');
+    });
+    wire('addKnowledge',async()=>{
+      await req('/ysai/knowledge',{method:'POST',body:{
+        workspaceId:selected(),title:$('knowledgeTitle').value.trim(),
+        content:$('knowledgeText').value.trim(),sourceType:'owner_text'
+      }});
+      $('knowledgeTitle').value='';$('knowledgeText').value='';await refreshResources();
+      report('Knowledge source saved. Model retrieval integration is separately gated.');
+    });
+    wire('saveUrl',async()=>{
+      await req('/ysai/knowledge',{method:'POST',body:{
+        workspaceId:selected(),title:$('reviewTitle').value.trim(),
+        sourceType:'url_reference',sourceUrl:$('reviewUrl').value.trim(),content:''
+      }});
+      $('reviewStatus').textContent='URL reference stored. Live site contents have not yet been analyzed.';
+      await refreshResources();
+    });
+    wire('grantAccess',async()=>{
+      await req('/ysai/access',{method:'POST',body:{
+        workspaceId:selected(),userId:$('memberUuid').value.trim(),role:$('memberRole').value,
+        canManageAgents:$('allowAgents').checked,canManageBrains:$('allowBrains').checked,
+        canReadKnowledge:$('allowKnowledge').checked,
+      }});
+      $('memberUuid').value='';await renderMembers();report('Workspace-scoped access grant saved.');
+    });
+    wire('modelsRefresh',async()=>{
+      const data=await req('/health/providers');
+      $('modelsReport').textContent=JSON.stringify(data,null,2).slice(0,16000);
+    });
+    wire('commandRefresh',async()=>{
+      const data=await req('/health');
+      $('commandHealth').textContent=data.ok?'Apex Core connected; database healthy':'Core reachable; database or runtime unhealthy';
+      await refreshResources();
+    });
+    $('accountButton').addEventListener('click',()=>{document.querySelector('[data-page="people"]')?.click();});
+    document.querySelectorAll('[data-jump]').forEach(button=>button.addEventListener('click',()=>document.querySelector('[data-page="'+button.dataset.jump+'"]')?.click()));
+    window.addEventListener('ysai:graph-select',event=>{
+      const info=event.detail||{};
+      if(info.kind==='agent')document.querySelector('[data-page="agents"]')?.click();
+      else if(info.kind==='brain')document.querySelector('[data-page="brain"]')?.click();
+      else if(info.kind==='source')document.querySelector('[data-page="knowledge"]')?.click();
+      report('Selected graph node: '+(info.label||'Yui'));
+    });
+    window.addEventListener('ysai:connected',async()=>{
+      try{
+        const system=await req('/yui/developer/console');
+        state.identity=system.identity;
+        $('corePill').textContent=system.identity?.isOwner?'Owner session verified':'Session connected';
+        await refreshWorkspaces();
+      }catch(e){
+        $('corePill').textContent='Connected; platform setup needed';
+        report('YSAI workspaces may require migration 006: '+e.message,true);
+      }
+    });
+    window.addEventListener('ysai:disconnected',()=>{$('corePill').textContent='Core disconnected';});
+  }
+  window.YSAICommand={init,refreshWorkspaces,refreshResources};
+  init();
+})();

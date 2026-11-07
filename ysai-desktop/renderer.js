@@ -92,14 +92,95 @@ async function refreshChanges() {
   const changes = Array.isArray(result.changes) ? result.changes : [];
   if (!changes.length) $('changes').textContent = 'No change records.';
   for (const change of changes.slice(0, 30)) {
-    const item = document.createElement('div');
+    const key = String(change.change_key || '');
+    const item = document.createElement('button');
     item.className = 'item';
-    item.textContent = (change.change_key || change.id) + ' · ' + change.status + '\n' +
+    item.style.textAlign = 'left';
+    item.textContent = key + ' · ' + change.status + '\n' +
       (change.request_text || '').slice(0, 220);
+    item.disabled = !/^YUI-[0-9]{1,10}$/.test(key);
+    item.addEventListener('click', () => { void selectChange(key); });
     $('changes').appendChild(item);
   }
 }
 $('refreshChanges').addEventListener('click', () => { void refreshChanges().catch(() => {}); });
+
+let selectedChange = null;
+async function selectChange(key) {
+  if (!/^YUI-[0-9]{1,10}$/.test(key)) throw new Error('Invalid change reference');
+  selectedChange = null;
+  ['approveChange', 'rejectChange', 'reviseChange'].forEach(id => { $(id).disabled = true; });
+  $('selectedChangeStatus').textContent = 'Loading ' + key + '…';
+  try {
+    const [details, consoleState] = await Promise.all([
+      request('/yui/changes/' + key),
+      request('/yui/developer/console')
+    ]);
+    if (!details.change || details.change.change_key !== key) throw new Error('Change record mismatch');
+    selectedChange = details.change;
+    const owner = consoleState.identity?.isOwner === true && consoleState.identity?.authorization?.builder_approval === 'allowed';
+    const status = details.change.status;
+    $('selectedChangeStatus').textContent = key + ' · ' + status +
+      (owner ? ' · verified owner' : ' · read-only identity');
+    $('selectedChangeDetails').textContent = stringify({
+      change: details.change,
+      commandRuns: details.commandRuns || []
+    }).slice(0, 35000);
+    $('approveChange').disabled = !owner || status !== 'READY_FOR_REVIEW';
+    $('rejectChange').disabled = !owner || ['DISCARDED', 'APPROVED'].includes(status);
+    $('reviseChange').disabled = ['DISCARDED', 'APPROVED'].includes(status);
+  } catch (error) {
+    $('selectedChangeStatus').textContent = String(error.message || error);
+    $('selectedChangeDetails').textContent = 'Unable to inspect change.';
+  }
+}
+async function performChangeAction(tool, args) {
+  if (!selectedChange) return;
+  const key = selectedChange.change_key;
+  if (!/^YUI-[0-9]{1,10}$/.test(key)) return;
+  const result = await request('/yui/developer/' + tool, {
+    method: 'POST', body: { change: key, ...args }
+  });
+  if (!result.ok) throw new Error(result.failure || 'Backend rejected action');
+  await selectChange(key);
+  await refreshChanges();
+}
+$('approveChange').addEventListener('click', async () => {
+  if (!selectedChange || selectedChange.status !== 'READY_FOR_REVIEW') return;
+  if (!window.confirm('Approve ' + selectedChange.change_key + '? This authorizes a future merge; it does NOT deploy.')) return;
+  $('approveChange').disabled = true;
+  try { await performChangeAction('change_approve', {}); }
+  catch (error) { notice(error.message, true); }
+});
+$('rejectChange').addEventListener('click', async () => {
+  if (!selectedChange) return;
+  const reason = window.prompt('Reason for rejecting this change:');
+  if (reason === null) return;
+  $('rejectChange').disabled = true;
+  try { await performChangeAction('change_reject', { reason: reason.slice(0, 500) }); }
+  catch (error) { notice(error.message, true); }
+});
+$('reviseChange').addEventListener('click', async () => {
+  if (!selectedChange) return;
+  const instruction = window.prompt('What should Yui revise?');
+  if (!instruction || !instruction.trim()) return;
+  $('reviseChange').disabled = true;
+  try { await performChangeAction('change_revise', { instruction: instruction.trim().slice(0, 2000) }); }
+  catch (error) { notice(error.message, true); }
+});
+$('checkCore').addEventListener('click', async () => {
+  $('checkCore').disabled = true;
+  $('preflight').textContent = 'Checking health endpoint…';
+  try {
+    const result = await window.ysai.preflight($('coreUrl').value.trim());
+    $('preflight').textContent = stringify(result);
+    notice(result.reachable ? result.detail : 'Connection failed: ' + result.detail, !result.reachable);
+  } catch (error) {
+    $('preflight').textContent = error.message || String(error);
+    notice('Invalid Core URL', true);
+  } finally { $('checkCore').disabled = false; }
+});
+
 $('refreshMemory').addEventListener('click', async () => {
   try {
     const result = await request('/yui/memory');

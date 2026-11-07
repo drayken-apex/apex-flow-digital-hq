@@ -248,6 +248,6 @@
     });
     window.addEventListener('ysai:disconnected',()=>{$('corePill').textContent='Core disconnected';});
   }
-  window.YSAICommand={init,refreshWorkspaces,refreshResources};
+  window.YSAICommand={init,refreshWorkspaces,refreshResources,selectedWorkspace:()=>state.workspaceId};
   init();
 })();

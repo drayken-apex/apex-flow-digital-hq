@@ -19,17 +19,108 @@ main{min-width:0;display:flex;flex-direction:column}.header{padding:21px 28px;bo
 .composer{display:flex;gap:12px}.composer textarea{flex:1}.status{font-size:13px;color:#a1b2d2}.error{color:#ff9999}.ok{color:#83ddbb}.item{padding:12px 0;border-bottom:1px solid #2e3c55;white-space:pre-wrap;overflow-wrap:anywhere}
 pre{overflow:auto;max-height:320px;background:#0a1222;padding:15px;border-radius:8px;white-space:pre-wrap}
 label{display:grid;gap:7px;color:#b9c8e3}#notice{padding:8px 26px;color:#a8b9d8;font-size:13px;min-height:33px}#notice.error{color:#ff9999}
+
+/* YSAI standalone brand: dark titanium / electric blue / restrained gold */
+:root{--ysai-blue:#22aaff;--ysai-gold:#ffb647;--ysai-ink:#050c18}
+.sidebar{padding:15px 12px;background:linear-gradient(157deg,#071528,#040913 58%,#091829);overflow-y:auto;scrollbar-width:thin;border-right:1px solid #1a547d}
+.brandY{padding:12px 8px 21px;gap:10px;color:#f0f7ff;letter-spacing:.09em;font-size:24px}.brandY small{display:block;font-size:8px;font-weight:500;letter-spacing:.04em;color:#9ed6ff;margin-top:4px}
+.yglyph{display:grid;place-items:center;width:49px;height:49px;border:1px solid #279bf7;border-radius:50%;color:#fff;font-size:35px;text-shadow:0 0 14px #00adff;box-shadow:0 0 23px #0078e277,inset 0 0 18px #084a8a;border-top-color:var(--ysai-gold)}
+.navgroup{font-size:10px;font-weight:700;letter-spacing:.16em;color:#49b4ff;padding:17px 11px 7px;border-bottom:1px solid #184066}
+nav button{display:flex;align-items:center;gap:11px;border-radius:8px;padding:10px 13px;font-size:13px}
+nav button span{font-size:17px;color:#8abada;min-width:24px}
+nav button.active{background:linear-gradient(100deg,#17497b,#0b284a);border:1px solid #2998ff;box-shadow:0 0 13px #128ef777;color:white}
+.sidebarFooter{font-size:11px;color:#94a9c6;border-top:1px solid #255377;padding:12px;margin-top:18px}.sidebarFooter span{display:block;color:#eac087;padding:7px 0}.sidebarFooter small{font-size:10px}
+.header{background:linear-gradient(90deg,#081220,#0b1a2c);border-bottom:1px solid #265782;min-height:82px;padding:13px 25px;box-shadow:0 1px 16px #008cff1b}
+.headLeft .headLabel{font-size:9px;letter-spacing:.18em;color:#d8a962;margin-bottom:8px}.headLeft h1{font-size:18px;margin:0}
+.headRight{display:flex;align-items:center;gap:11px}.workspacePicker{display:flex;align-items:center;gap:7px;font-size:11px}.workspacePicker select{background:#0c2039;border:1px solid #22608d;color:#d7eaff;border-radius:8px;padding:8px;max-width:210px}
+.statusPill{padding:10px;border:1px solid #38617b;border-radius:40px;background:#09192b}
+.content{background:radial-gradient(ellipse at 64% 4%,#09365d88,transparent 42%),linear-gradient(145deg,#040c17,#061628 65%,#070f1c);padding:18px 25px}
+.panel{border:1px solid #205782;background:linear-gradient(150deg,#091d31e8,#071221e9);box-shadow:inset 0 1px #69c5ff14,0 6px 25px #0008}
+button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover:not(:disabled){border-color:var(--ysai-blue);box-shadow:0 0 14px #008cff40}
+.commandHero{padding:26px 28px;margin-bottom:15px;border-radius:16px;min-height:155px;background:linear-gradient(120deg,#052345ef,#041321a4),radial-gradient(circle at 75% 30%,#1a76af66,transparent 44%);border:1px solid #398dc2;box-shadow:inset 0 0 35px #007fff1a;border-left:3px solid var(--ysai-gold)}
+.commandHero h2{font-size:27px;margin:8px 0}.commandHero p{font-size:13px;color:#abcae4;max-width:740px}.heroEyebrow{color:var(--ysai-gold);font-size:10px;font-weight:700;letter-spacing:.19em}
+.heroActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.heroActions button{background:#0b2c4b;border-color:#27638b}
+.commandGrid{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px}.neuralPanel{overflow:hidden}.neuralPanel canvas{width:100%;height:370px;display:block;border-radius:12px;background:radial-gradient(circle at 50% 50%,#092d51,#020a15 68%);border:1px solid #154066}
+#deepBrainCanvas{height:490px}.miniStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.miniStats>div{display:grid;gap:6px}.miniStats strong{font-size:26px;color:#65c9ff}.miniStats small{font-size:10px;color:#a2b7d7}
+#page-people input[type=checkbox]{width:auto}.panel input,.panel select,.panel textarea{max-width:100%}.panel select{background:#0d2540;color:#d9ecff;border:1px solid #30648c;padding:10px;border-radius:8px}
+.item{color:#c2d9ed}.miniAction{float:right;padding:5px 9px;font-size:11px}.muted{color:#94b2cb}
+@media(max-width:1150px){.commandGrid{grid-template-columns:1fr}.headRight{gap:5px}.sidebar{padding:10px 5px}.navgroup{padding-left:7px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
 </style></head>
-<body><div class="layout"><aside class="sidebar"><div class="brand"><mark>Y</mark> YSAI</div>
+<body><div class="layout"><aside class="sidebar">
+<div class="brand brandY"><span class="yglyph">Y</span><span>YSAI<small>Yui Super Artificial Intelligence</small></span></div>
 <nav>
-<button class="active" data-page="chat">✦ Yui Chat</button>
-<button data-page="development">⌘ Development</button>
-<button data-page="memory">◈ Memory</button>
-<button data-page="system">▤ System Health</button>
-<button data-page="settings">⚙ Connection</button>
-</nav><div style="margin-top:auto" class="status">Unified Yui intelligence<br>Desktop interface · same Apex Core</div></aside>
-<main><div class="header"><div><h1 id="heading">Yui Chat</h1><small>Yui Super Artificial Intelligence</small></div><span id="connection" class="status">Not connected</span></div>
+<span class="navgroup">CORE</span>
+<button data-page="command"><span>◈</span> Command Center</button>
+<button class="active" data-page="chat"><span>◉</span> Yui Chat</button>
+<button data-page="brain"><span>◎</span> Neural Brain</button>
+<button data-page="memory"><span>▤</span> Memory</button>
+<button data-page="knowledge"><span>▥</span> Knowledge Vault</button>
+<button data-page="research"><span>⌕</span> Research Lab</button>
+<span class="navgroup">AUTONOMY</span>
+<button data-page="agents"><span>◇</span> Agent Studio</button>
+<button data-page="fleet"><span>▦</span> Agent Fleet</button>
+<button data-page="development"><span>⌘</span> Development</button>
+<button data-page="tasks"><span>☑</span> Tasks</button>
+<span class="navgroup">CONTROL</span>
+<button data-page="browser"><span>◎</span> Website Review</button>
+<button data-page="models"><span>◉</span> Models & Compute</button>
+<button data-page="voice"><span>◖</span> Voice & Presence</button>
+<button data-page="system"><span>▧</span> System Health</button>
+<span class="navgroup">ADMIN</span>
+<button data-page="workspaces"><span>◫</span> Workspaces</button>
+<button data-page="people"><span>♙</span> Users & Access</button>
+<button data-page="settings"><span>⚙</span> Settings & Sign-in</button>
+</nav><div class="sidebarFooter">YSAI <span id="corePill">Core not connected</span><small>Owner-controlled intelligence</small></div>
+</aside>
+<main><div class="header">
+<div class="headLeft"><div class="headLabel">YSAI INTELLIGENCE SYSTEM</div><h1 id="heading">Yui Chat</h1></div>
+<div class="headRight"><label class="workspacePicker">Workspace <select id="workspaceSelect"><option value="">No workspace loaded</option></select></label><span id="connection" class="status statusPill">Not connected</span><button id="accountButton" title="Manage identity">Owner / Access</button></div></div>
 <div class="content">
+<section class="page" id="page-command">
+<div class="commandHero">
+  <div class="heroEyebrow">YUI · NEURAL COMMAND CORE</div>
+  <h2>One intelligence. Every workspace.</h2>
+  <p>Personal life, Apex, Caenavis, future companies and research—kept separate, connected only when authorized.</p>
+  <div class="heroActions">
+    <button data-jump="agents">＋ Create agent</button><button data-jump="brain">◎ View neural brain</button>
+    <button data-jump="knowledge">▥ Add knowledge</button><button data-jump="browser">⌕ Review a website</button>
+  </div>
+</div>
+<div class="commandGrid">
+  <div class="panel neuralPanel"><div class="row"><h2 class="grow">Neural overview</h2><small>Visualizes only loaded workspace data</small></div>
+    <canvas id="brainCanvas" aria-label="Animated knowledge and agent connectivity map" role="img"></canvas>
+    <p id="graphNote" class="muted">Connect to Apex Core to load your knowledge graph.</p>
+  </div>
+  <div class="stack">
+    <div class="panel"><h3>Live system</h3><div id="commandHealth" class="item">Not checked</div><button id="commandRefresh">Refresh live status</button></div>
+    <div class="panel"><h3>Workspace resources</h3><div class="miniStats"><div><strong id="agentCount">—</strong><small>Agents</small></div><div><strong id="brainCount">—</strong><small>Brains</small></div><div><strong id="knowledgeCount">—</strong><small>Sources</small></div></div><p class="muted">Agent definitions are not active workers until execution is configured.</p></div>
+  </div>
+</div></section>
+<section class="page" id="page-brain"><h2>Neural Brain</h2><p class="muted">Animated, interactive visualization of linked YSAI memory, knowledge sources and agent definitions. Visual connections do not imply the model has learned new weights.</p>
+<div class="panel neuralPanel"><canvas id="deepBrainCanvas" aria-label="Interactive neural graph" role="img"></canvas><p id="deepBrainNote">Choose a workspace to populate the graph.</p></div>
+<div class="panel stack"><h3>Create a model route / brain</h3>
+<input id="newBrainName" placeholder="Brain name (e.g. Engineering)" maxlength="100">
+<textarea id="newBrainPurpose" placeholder="Purpose and specialization"></textarea>
+<div class="row"><select id="newBrainRoute"><option value="general">General inference</option><option value="development">Development specialist</option></select><button id="createBrain">Create brain</button></div>
+<div id="brainsList"></div></div></section>
+<section class="page" id="page-agents"><h2>Agent Studio</h2><p class="muted">Create, revise and delete scoped agent definitions. Execution remains paused until a verified runtime is configured.</p>
+<div class="panel stack"><input id="newAgentName" placeholder="Agent name"><textarea id="newAgentInstruction" placeholder="Agent mission, boundaries and expected outputs"></textarea><label>Assigned brain<select id="agentBrain"><option value="">No dedicated brain</option></select></label><button id="createAgent">Create draft agent</button></div><div class="panel"><h3>Manage agents</h3><div id="agentsList">Connect to load agents.</div></div></section>
+<section class="page" id="page-fleet"><h2>Agent Fleet</h2><p class="muted">A real inventory of defined agents. No fake running statuses.</p><div class="panel" id="fleetList">No fleet loaded.</div><button data-jump="agents">Manage agents</button></section>
+<section class="page" id="page-knowledge"><h2>Knowledge Vault</h2><p class="muted">Organize sources in YSAI itself; preserves their origin and workspace. Website bookmarks are not represented as scraped or learned.</p>
+<div class="panel stack"><input id="knowledgeTitle" placeholder="Knowledge title"><textarea id="knowledgeText" placeholder="Paste the text or facts you want Yui to retain and verify"></textarea><button id="addKnowledge">Store provided text</button></div><div class="panel"><h3>Source library</h3><div id="knowledgeList">No sources loaded.</div></div></section>
+<section class="page" id="page-research"><h2>Research Lab</h2><p>Grounded research must use a configured provider and report source evidence. Use Yui Chat to request research; saved sources appear in Knowledge Vault.</p><button data-jump="chat">Ask Yui to research</button></section>
+<section class="page" id="page-browser"><h2>Website Review & Learning</h2><p class="muted">Save the original URL and add verified extracted information. Automated browsing and authenticated site inspection require a sandboxed browser adapter, which is not yet configured.</p>
+<div class="panel stack"><input id="reviewTitle" placeholder="Source title"><input id="reviewUrl" placeholder="https://example.com"><button id="saveUrl">Save website reference</button>
+<p id="reviewStatus" class="status">No website analyzed yet. Saving a URL is not automatic ingestion.</p></div></section>
+<section class="page" id="page-models"><h2>Model Routing & Compute</h2><p class="muted">YSAI supports general, developer, and fallback model endpoints. View the providers actually configured on Apex Core.</p><div class="panel"><button id="modelsRefresh">Refresh providers</button><pre id="modelsReport">No provider data loaded.</pre></div></section>
+<section class="page" id="page-voice"><h2>Voice & Presence</h2><div class="panel"><p>Speech output is available through the system voice engine in Chat. Wake-word listening, microphone transcription, always-on mini-orb and desktop action control are under development.</p><button data-jump="chat">Open Yui Chat</button></div></section>
+<section class="page" id="page-tasks"><h2>Tasks & Workflows</h2><p class="muted">Engineering changes and their recorded checks are available in Development. A general purpose workflow scheduler is not yet connected.</p><button data-jump="development">Open development tasks</button></section>
+<section class="page" id="page-workspaces"><h2>Workspaces & Worlds</h2><p class="muted">Create private worlds for personal use, businesses, research and portfolio oversight. Data from another world is not silently included.</p>
+<div class="panel stack"><input id="newWorkspaceName" placeholder="Workspace name"><select id="newWorkspaceKind"><option value="personal">Personal</option><option value="business">Business</option><option value="portfolio">Portfolio</option><option value="research">Research</option></select><button id="createWorkspace">Create workspace</button></div><div class="panel" id="workspacesList">No workspaces loaded.</div></section>
+<section class="page" id="page-people"><h2>Users & Access</h2><p class="muted">The verified workspace owner assigns exactly what other accounts can access. No one becomes a platform owner by selecting a role here.</p>
+<div class="panel stack"><label>Existing verified user UUID<input id="memberUuid" placeholder="User UUID from identity provider"></label><label>Workspace role<select id="memberRole"><option value="viewer">Viewer</option><option value="member">Member</option><option value="operator">Operator</option><option value="admin">Workspace admin</option></select></label>
+<div class="row"><label><input id="allowAgents" type="checkbox"> Manage agents</label><label><input id="allowBrains" type="checkbox"> Manage brains</label><label><input id="allowKnowledge" type="checkbox" checked> Read knowledge</label></div><button id="grantAccess">Grant / update workspace access</button></div><div class="panel"><h3>Workspace members</h3><div id="membersList">No members loaded.</div></div></section>
 <section class="page active" id="page-chat">
 <div class="panel"><div class="row"><h2 class="grow">Yui</h2><button id="clearChat">New conversation</button><button id="speakToggle">Voice: Off</button></div>
 <div class="chatlog" id="chatlog"><div class="bubble yui">Hello. Connect to your existing Yui runtime under Connection, then we can get to work.</div></div>
@@ -73,4 +164,4 @@ label{display:grid;gap:7px;color:#b9c8e3}#notice{padding:8px 26px;color:#a8b9d8;
 <pre id="preflight">No diagnostic run yet.</pre></div>
 <div class="panel"><strong>Safety:</strong> This app does not expose unrestricted shell commands, bypass owner approvals, or access other businesses without backend authorization.</div>
 </section>
-</div><div id="notice"></div></main></div><script src="./renderer.js"></script></body></html>
+</div><div id="notice"></div></main></div><script src="./neural-graph.js"></script><script src="./command-center.js"></script><script src="./renderer.js"></script></body></html>

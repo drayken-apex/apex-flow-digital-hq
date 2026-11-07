@@ -19,6 +19,9 @@ test('only allow explicit safe API paths', () => {
   assert.equal(permitted('POST', '/yui/chat'), true);
   assert.equal(permitted('POST', '/yui/developer/chat'), true);
   assert.equal(permitted('GET', '/yui/memory'), true);
+  assert.equal(permitted('GET', '/yui/changes/YUI-0001'), true);
+  assert.equal(permitted('GET', '/yui/changes/../../yui/changes'), false);
+  assert.equal(permitted('GET', '/yui/changes/arbitrary'), false);
   assert.equal(permitted('POST', '/yui/developer/change_approve'), true);
   assert.equal(permitted('POST', '/yui/deploy'), false);
   assert.equal(permitted('POST', '/yui/developer/repo_delete_file'), false);

@@ -75,7 +75,7 @@
   }
   $('mailConnect').addEventListener('click',async()=>{
     setBusy(true);
-    message('Opening private mail-provider sign-in...');
+    message('Opening Axiom Mail private sign-in...');
     try{
       const result=await window.ysai.mailSignIn();
       buttons(true);

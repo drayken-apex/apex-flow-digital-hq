@@ -191,6 +191,16 @@
       $('knowledgeTitle').value='';$('knowledgeText').value='';await refreshResources();
       report('Knowledge source saved. Model retrieval integration is separately gated.');
     });
+    wire('reviewWebsite',async()=>{
+      const response=await req('/ysai/review-site',{method:'POST',body:{
+        workspaceId:selected(),title:$('reviewTitle').value.trim(),
+        url:$('reviewUrl').value.trim()
+      }});
+      $('reviewStatus').textContent='Public website snapshot saved: '+response.readableCharacters+
+        ' readable characters, fetched '+response.fetchedAt+
+        '. This is one page, not a complete website crawl.';
+      await refreshResources();
+    });
     wire('saveUrl',async()=>{
       await req('/ysai/knowledge',{method:'POST',body:{
         workspaceId:selected(),title:$('reviewTitle').value.trim(),

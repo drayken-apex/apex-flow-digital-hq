@@ -221,6 +221,25 @@
       $('newWorkspaceName').value='';
       await refreshWorkspaces();
     });
+    wire('researchSearch',async()=>{
+      const query=$('researchQuery').value.trim();
+      $('researchStatus').textContent='Searching local source provider…';
+      const result=await req('/ysai/research',{method:'POST',body:{
+        workspaceId:selected(),query
+      }});
+      const output=$('researchResults');output.replaceChildren();
+      $('researchStatus').textContent=result.results.length+' results · '+result.searchedAt+' · '+result.provider;
+      if(!result.results.length)output.appendChild(node('No matching sources were returned. Try a different search.'));
+      for(const item of result.results){
+        const row=node(item.title+'\\n'+item.snippet+'\\nSource: '+item.url);
+        const link=document.createElement('button');
+        link.className='miniAction';link.textContent='Open in SAI Browser';
+        link.addEventListener('click',()=>{
+          void window.ysai.openSaiBrowser(item.url).catch(e=>report(e.message,true));
+        });
+        row.appendChild(link);output.appendChild(row);
+      }
+    });
     wire('refreshStore',refreshStore);
     wire('createStoreApp',async()=>{
       const slug=$('storeSlug').value.trim().toLowerCase();

@@ -24,6 +24,8 @@ const ID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA
 const ID_RX = new RegExp("^/ysai/(?:workspaces|brains|agents|knowledge|links)/" + ID + "$");
 const LIST_RX = new RegExp("^/ysai/(?:agents|brains|knowledge|links|access)\\?workspaceId=" + ID + "$");
 const REVOKE_RX = new RegExp("^/ysai/access/" + ID + "\\?workspaceId=" + ID + "$");
+const YSAS_LIST_RX = new RegExp("^/ysas/(?:apps|saved)\\?workspaceId=" + ID + "$");
+const YSAS_REMOVE_RX = new RegExp("^/ysas/saved/" + ID + "\\?workspaceId=" + ID + "$");
 const PLURAL = new Set(["/ysai/workspaces","/ysai/brains","/ysai/agents","/ysai/knowledge","/ysai/links","/ysai/access"]);
 function permitted(method, endpoint) {
   if (typeof endpoint !== 'string' || !endpoint.startsWith('/') || endpoint.startsWith('//') ||
@@ -31,17 +33,17 @@ function permitted(method, endpoint) {
       endpoint.length > 500) return false;
   if (method === 'GET') {
     if (ALLOWED_GET.has(endpoint) || /^\/yui\/changes\/YUI-[0-9]{1,10}$/.test(endpoint)) return true;
-    return endpoint === "/ysai/workspaces" || LIST_RX.test(endpoint) ||
+    return endpoint === "/ysai/workspaces" || YSAS_LIST_RX.test(endpoint) || LIST_RX.test(endpoint) ||
       ID_RX.test(endpoint);
   }
   if (method === 'POST') {
-    if (ALLOWED_POST.has(endpoint) || PLURAL.has(endpoint) || endpoint === '/ysai/review-site' || endpoint === '/ysai/chat') return true;
+    if (ALLOWED_POST.has(endpoint) || PLURAL.has(endpoint) || endpoint === '/ysai/review-site' || endpoint === '/ysai/chat' || endpoint === '/ysas/apps' || endpoint === '/ysas/save') return true;
     if (endpoint.startsWith('/yui/developer/')) {
       return ALLOWED_DEVELOPER_ACTIONS.has(endpoint.slice('/yui/developer/'.length));
     }
   }
   if (method === 'PATCH') return /^\/ysai\/agents\//.test(endpoint) && ID_RX.test(endpoint);
-  if (method === 'DELETE') return ID_RX.test(endpoint) || REVOKE_RX.test(endpoint);
+  if (method === 'DELETE') return ID_RX.test(endpoint) || REVOKE_RX.test(endpoint) || YSAS_REMOVE_RX.test(endpoint);
   return false;
 }
 module.exports = { normalizedBase, permitted };

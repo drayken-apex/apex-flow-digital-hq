@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>YSAI Desktop</title>
+<style>
+:root{font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#edf3ff;background:#090e1b}
+*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{border:1px solid #34466a;background:#16243f;color:#e8f1ff;border-radius:9px;padding:10px 14px;cursor:pointer}button:hover{background:#26395b}button:disabled{opacity:.5;cursor:wait}input,textarea{background:#0f192d;border:1px solid #374662;border-radius:9px;color:#f4f7ff;padding:11px;width:100%}
+textarea{resize:vertical;min-height:85px}h1,h2,h3,p{margin-top:0}h1{font-size:20px}h2{font-size:18px}small,.muted{color:#9aabc9}
+.layout{display:grid;grid-template-columns:228px 1fr;height:100vh}.sidebar{border-right:1px solid #24324c;padding:22px 14px;background:#0c1426;display:flex;flex-direction:column;gap:9px}
+.brand{padding:12px 8px 22px;display:flex;align-items:center;gap:12px;font-size:21px;font-weight:800;color:#69b9ff}
+.brand mark{background:#167bff;color:white;border-radius:12px;padding:8px}nav{display:flex;flex-direction:column;gap:5px}nav button{text-align:left;background:transparent;border:0;padding:13px}nav button.active{background:#193258;border-left:3px solid #339dff}
+main{min-width:0;display:flex;flex-direction:column}.header{padding:21px 28px;border-bottom:1px solid #26354f;display:flex;align-items:center;justify-content:space-between}
+.content{padding:24px 28px;overflow:auto;flex:1}.page{display:none;height:100%;max-width:1150px;margin:0 auto}.page.active{display:block}
+.panel{border:1px solid #2b3a58;background:#111c30;border-radius:14px;padding:20px;margin-bottom:16px}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.stat{font-size:22px;font-weight:700}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grow{flex:1}.stack{display:grid;gap:12px}
+.chatlog{height:calc(100vh - 365px);min-height:240px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:10px}
+.bubble{white-space:pre-wrap;overflow-wrap:anywhere;max-width:88%;padding:14px 16px;border-radius:12px;background:#21314d;line-height:1.5}.bubble.user{align-self:flex-end;background:#1556a0}.bubble.yui{align-self:flex-start}
+.composer{display:flex;gap:12px}.composer textarea{flex:1}.status{font-size:13px;color:#a1b2d2}.error{color:#ff9999}.ok{color:#83ddbb}.item{padding:12px 0;border-bottom:1px solid #2e3c55;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{overflow:auto;max-height:320px;background:#0a1222;padding:15px;border-radius:8px;white-space:pre-wrap}
+label{display:grid;gap:7px;color:#b9c8e3}#notice{padding:8px 26px;color:#a8b9d8;font-size:13px;min-height:33px}#notice.error{color:#ff9999}
+</style></head>
+<body><div class="layout"><aside class="sidebar"><div class="brand"><mark>Y</mark> YSAI</div>
+<nav>
+<button class="active" data-page="chat">✦ Yui Chat</button>
+<button data-page="development">⌘ Development</button>
+<button data-page="memory">◈ Memory</button>
+<button data-page="system">▤ System Health</button>
+<button data-page="settings">⚙ Connection</button>
+</nav><div style="margin-top:auto" class="status">Unified Yui intelligence<br>Desktop interface · same Apex Core</div></aside>
+<main><div class="header"><div><h1 id="heading">Yui Chat</h1><small>Yui Super Artificial Intelligence</small></div><span id="connection" class="status">Not connected</span></div>
+<div class="content">
+<section class="page active" id="page-chat">
+<div class="panel"><div class="row"><h2 class="grow">Yui</h2><button id="clearChat">New conversation</button><button id="speakToggle">Voice: Off</button></div>
+<div class="chatlog" id="chatlog"><div class="bubble yui">Hello. Connect to your existing Yui runtime under Connection, then we can get to work.</div></div>
+<div class="composer"><textarea id="message" placeholder="Ask Yui anything…"></textarea><button id="send">Send</button></div></div>
+</section>
+<section class="page" id="page-development"><h2>Development workspace</h2>
+<p class="muted">Yui Developer uses the existing Apex Core Builder tools. Changes are isolated and protected by the backend's approval rules.</p>
+<div class="panel stack"><label>Project slug (optional)<input id="project" placeholder="Registered project slug"></label>
+<label>Engineering request<textarea id="devPrompt" placeholder="Inspect the codebase and prepare a tested change..."></textarea></label>
+<div class="row"><button id="devSend">Run developer turn</button><button id="refreshChanges">Refresh change records</button></div>
+<h3>Agent response</h3><pre id="devReply">No task submitted.</pre><h3>Real tool steps</h3><pre id="devSteps">—</pre></div>
+<div class="panel"><h3>Change records</h3><div id="changes" class="stack">Refresh to view changes.</div></div></section>
+<section class="page" id="page-memory"><h2>Persistent memory</h2><p class="muted">Reads memories authorized for the connected identity.</p>
+<div class="panel"><button id="refreshMemory">Load memory</button><div id="memoryList"></div></div>
+</section>
+<section class="page" id="page-system"><h2>System health</h2><div class="cardgrid">
+<div class="panel"><h3>Core runtime</h3><pre id="health">Not checked</pre></div>
+<div class="panel"><h3>Providers</h3><pre id="providers">Not checked</pre></div></div>
+<button id="refreshHealth">Run health checks</button></section>
+<section class="page" id="page-settings"><h2>Connect to existing Yui</h2>
+<div class="panel stack">
+<p>Connect to Apex Core running on this PC, your trusted server, or an authenticated HTTPS endpoint. The token is held only in app memory and must be re-entered after quitting.</p>
+<label>Core URL<input id="coreUrl" placeholder="http://127.0.0.1:3217"></label>
+<label>Owner bearer token<input id="token" type="password" autocomplete="off" placeholder="Existing owner credential"></label>
+<div class="row"><button id="connect">Connect and verify</button><button id="disconnect">Disconnect</button></div>
+<p id="settingsStatus" class="status">No connection configured.</p></div>
+<div class="panel"><strong>Safety:</strong> This app does not expose unrestricted shell commands, bypass owner approvals, or access other businesses without backend authorization.</div>
+</section>
+</div><div id="notice"></div></main></div><script src="./renderer.js"></script></body></html>

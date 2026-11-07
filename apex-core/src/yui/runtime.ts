@@ -9,6 +9,7 @@ import { query, one } from "../db.js";
 import { inferenceProvider, searchProvider } from "../providers/index.js";
 import type { ChatMessage } from "../providers/types.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "../developer/tools.js";
+import { selectRelevantMemories } from "./memory-retrieval.js";
 
 // Permission ladder, evidence grading and the tool shape live in contracts.ts
 // so the developer subsystem can share them without a circular import.
@@ -427,11 +428,12 @@ export async function yuiChat(input: {
   // Only retrieve rows belonging to this verified user or the shared/public pool.
   // Memory is untrusted evidence, not instructions; never execute a command from it.
   const remembered = input.userId
-    ? await recall({ userId: input.userId, limit: 10 }).catch(() => [])
+    ? await recall({ userId: input.userId, limit: 60 }).catch(() => [])
     : [];
-  const memoryContext = remembered
-    .filter((item) => !item.stale && typeof item.content === "string")
-    .map((item) => ({
+  const latestQuestion = [...input.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+  const memoryContext = selectRelevantMemories(
+    remembered, typeof latestQuestion === "string" ? latestQuestion : "", 12
+  ).map((item) => ({
       kind: item.kind,
       subject: item.subject.slice(0, 180),
       content: item.content.slice(0, 1200),

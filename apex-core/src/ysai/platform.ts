@@ -6,6 +6,8 @@ import { z } from "zod";
 import { one, query } from "../db.js";
 import { HttpError, requireIdentity } from "../http.js";
 import { publicWebsiteSnapshot } from "./web-snapshot.js";
+import { publicSearch } from "./local-search.js";
+import { env } from "../env.js";
 import { yuiChat } from "../yui/runtime.js";
 
 const app = new Hono();
@@ -156,6 +158,25 @@ app.post("/chat", async(c)=>{
     sources:relevant.filter(r=>r.source_url).map(r=>({title:r.title,url:r.source_url})),
     note:"Only this workspace's readable sources were provided. No cross-workspace tools or global memory were accessed."
   });
+});
+// Search is request-scoped and read-only. Saved source citations remain under
+// the selected workspace's owner-controlled knowledge vault.
+app.post("/research", async(c)=>{
+  const identity=await requireIdentity(c);
+  const data=await parsed(c,z.object({
+    workspaceId:uuid,
+    query:z.string().trim().min(3).max(250)
+  }));
+  assertPermission(await access(data.workspaceId,identity.user_id),identity.user_id,"knowledge");
+  if(!env.ysaiSearxngUrl)throw new HttpError(503,"local_search_unconfigured",
+    "Configure a running local SearXNG service in YSAI_SEARXNG_URL.");
+  try{
+    const result=await publicSearch({baseUrl:env.ysaiSearxngUrl,query:data.query,max:10});
+    return c.json({...result,workspaceId:data.workspaceId,
+      note:"Live result snippets and citations only; pages are not automatically trusted, saved or executed."});
+  }catch(e){
+    throw new HttpError(502,"local_search_failed",e instanceof Error?e.message:String(e));
+  }
 });
 app.get("/agents", async(c)=>{
   const identity=await requireIdentity(c);

@@ -126,7 +126,7 @@ export async function recall(input: {
     `select * from public.yui_memory
       where ($1::text is null or subject ilike '%' || $1 || '%' or content ilike '%' || $1 || '%')
         and ($2::text is null or kind = $2)
-        and ($3::uuid is null or user_id is null or user_id = $3)
+        and (user_id is null or ($3::uuid is not null and user_id = $3))
       order by importance desc, observed_at desc
       limit $4`,
     [input.subject ?? null, input.kind ?? null, input.userId ?? null, limit],

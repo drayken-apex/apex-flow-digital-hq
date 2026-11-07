@@ -64,18 +64,32 @@ CREATE TABLE IF NOT EXISTS public.ysai_knowledge (
 );
 CREATE INDEX IF NOT EXISTS ysai_knowledge_workspace_idx ON public.ysai_knowledge(workspace_id);
 
+CREATE TABLE IF NOT EXISTS public.ysai_knowledge_links (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  workspace_id uuid NOT NULL REFERENCES public.ysai_workspaces(id) ON DELETE CASCADE,
+  from_id uuid NOT NULL REFERENCES public.ysai_knowledge(id) ON DELETE CASCADE,
+  to_id uuid NOT NULL REFERENCES public.ysai_knowledge(id) ON DELETE CASCADE,
+  relation text NOT NULL DEFAULT 'related' CHECK(char_length(relation) BETWEEN 1 AND 80),
+  created_by uuid NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK(from_id <> to_id),
+  UNIQUE(workspace_id,from_id,to_id)
+);
+CREATE INDEX IF NOT EXISTS ysai_links_workspace_idx ON public.ysai_knowledge_links(workspace_id);
+
+
 -- Apex Core authenticates and authorizes these tables at the API boundary.
 -- Restrict direct PostgREST clients: no anonymous or authenticated table grants.
 REVOKE ALL ON public.ysai_workspaces, public.ysai_brains, public.ysai_agents,
-  public.ysai_access, public.ysai_knowledge FROM PUBLIC;
+  public.ysai_access, public.ysai_knowledge, public.ysai_knowledge_links FROM PUBLIC;
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
     REVOKE ALL ON public.ysai_workspaces, public.ysai_brains, public.ysai_agents,
-      public.ysai_access, public.ysai_knowledge FROM anon;
+      public.ysai_access, public.ysai_knowledge, public.ysai_knowledge_links FROM anon;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
     REVOKE ALL ON public.ysai_workspaces, public.ysai_brains, public.ysai_agents,
-      public.ysai_access, public.ysai_knowledge FROM authenticated;
+      public.ysai_access, public.ysai_knowledge, public.ysai_knowledge_links FROM authenticated;
   END IF;
 END $$;

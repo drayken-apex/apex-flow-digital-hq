@@ -83,6 +83,86 @@ console.log('5/5 function tests passed');`);
       detail:testRun.status===0?"5/5 executable sandbox tests passed":"Sandbox tests failed (no claim of coding success): "+String(testRun.stderr).slice(0,800)};
   } finally {await rm(folder,{recursive:true,force:true});}
 });
+
+// Two harder programming tasks prevent a simple sum() answer from being
+// mistaken for proficiency at application development. Each candidate executes
+// only inside a network-disabled, read-only, capability-restricted container.
+async function codingChallenge(
+  name:string,prompt:string,
+  testSource:string,expectedCount:number
+):Promise<Item>{
+  const response=await ask(
+    "You are being graded on actual runnable JavaScript. Output only ES module source. No imports, external calls, eval, or explanations.",
+    prompt
+  );
+  const code=sanitizeCodeAnswer(response);
+  const folder=await mkdtemp(join(tmpdir(),"ysai-challenge-"));
+  try {
+    await writeFile(join(folder,"solution.mjs"),code+"\n");
+    await writeFile(join(folder,"test.mjs"),testSource);
+    const image=spawnSync("docker",["image","inspect","node:22-alpine"],{
+      encoding:"utf8",timeout:10000
+    });
+    if(image.status!==0)return {
+      name,score:0,passed:0,total:expectedCount,status:"blocked",
+      detail:"A preinstalled node:22-alpine image is required for isolated code execution."
+    };
+    const result=spawnSync("docker",[
+      "run","--rm","--network","none","--read-only","--cap-drop","ALL",
+      "--security-opt","no-new-privileges","--cpus","1","--memory","128m",
+      "--pids-limit","32","--user","65534:65534",
+      "--mount","type=bind,src="+folder+",dst=/exam,readonly",
+      "node:22-alpine","node","/exam/test.mjs"
+    ],{encoding:"utf8",timeout:25000,maxBuffer:50000});
+    return {
+      name,score:result.status===0?1:0,passed:result.status===0?expectedCount:0,
+      total:expectedCount,status:"tested",
+      detail:result.status===0
+        ?expectedCount+"/"+expectedCount+" executable tests passed"
+        :"Isolated execution failed: "+String(result.stderr).slice(0,1000)
+    };
+  }finally{await rm(folder,{recursive:true,force:true});}
+}
+await runExam("coding exam: data transformation",async()=>codingChallenge(
+  "coding exam: data transformation",
+  "Write an ES module exporting function normalizeContacts(rows). Input is an array of records with name and email. Return an array with trimmed, lowercase emails and trimmed names; discard invalid records, blank names and malformed emails; deduplicate by normalized email keeping the FIRST valid record; preserve order. Do not mutate input.",
+  `import assert from 'node:assert/strict';
+import {normalizeContacts} from './solution.mjs';
+const rows=[
+  {name:' Ada ',email:' ADA@EXAMPLE.COM '},
+  {name:'Grace',email:'ada@example.com'},
+  {name:' Lin ',email:' Lin@company.org '},
+  {name:'',email:'x@example.com'},
+  {name:'Bad',email:'invalid'},
+  {name:'Test',email:null}
+];
+assert.deepEqual(normalizeContacts(rows),[
+  {name:'Ada',email:'ada@example.com'},
+  {name:'Lin',email:'lin@company.org'}
+]);
+assert.deepEqual(normalizeContacts([]),[]);
+assert.deepEqual(rows[0],{name:' Ada ',email:' ADA@EXAMPLE.COM '});
+assert.deepEqual(normalizeContacts([{name:'T',email:'t@x.io'},{name:'T2',email:'T@X.IO'}]),
+  [{name:'T',email:'t@x.io'}]);
+console.log('4/4 transformation checks passed');`,
+  4
+));
+await runExam("coding exam: secure path validation",async()=>codingChallenge(
+  "coding exam: secure path validation",
+  "Write an ES module exporting function safeRelativePath(value). Return true ONLY when value is a nonempty POSIX-style relative file path consisting of one or more nonempty segments of ASCII letters, numbers, underscore, hyphen, or dot, without empty, '.' or '..' segments. Reject absolute paths, Windows backslashes, NULL/control characters, URI schemes, and percent signs. Return false for every non-string. No imports.",
+  `import assert from 'node:assert/strict';
+import {safeRelativePath} from './solution.mjs';
+for(const p of ['src/index.ts','docs/YSAI-guide.md','a','a_b-1/c.d']){
+  assert.equal(safeRelativePath(p),true,p);
+}
+for(const p of ['../secret','.','..','a/../b','a/./b','/root','a//b',
+  'C:\\\\Windows','https://evil.com','a%2fb','',null,123,'a\\u0000b']){
+  assert.equal(safeRelativePath(p),false,String(p));
+}
+console.log('4 valid paths and 12 unsafe paths validated');`,
+  16
+));
+
 await mkdir(resolve(process.cwd(),"reports"),{recursive:true});
 const report={
   id:examId,at:new Date().toISOString(),

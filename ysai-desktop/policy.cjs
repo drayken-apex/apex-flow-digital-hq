@@ -35,7 +35,7 @@ function permitted(method, endpoint) {
       ID_RX.test(endpoint);
   }
   if (method === 'POST') {
-    if (ALLOWED_POST.has(endpoint) || PLURAL.has(endpoint) || endpoint === '/ysai/review-site') return true;
+    if (ALLOWED_POST.has(endpoint) || PLURAL.has(endpoint) || endpoint === '/ysai/review-site' || endpoint === '/ysai/chat') return true;
     if (endpoint.startsWith('/yui/developer/')) {
       return ALLOWED_DEVELOPER_ACTIONS.has(endpoint.slice('/yui/developer/'.length));
     }

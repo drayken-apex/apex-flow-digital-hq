@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS public.ysai_access (
   role text NOT NULL CHECK (role IN ('admin','operator','member','viewer')),
   can_manage_agents boolean NOT NULL DEFAULT false,
   can_manage_brains boolean NOT NULL DEFAULT false,
+  can_manage_knowledge boolean NOT NULL DEFAULT false,
   can_read_knowledge boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (workspace_id,user_id)

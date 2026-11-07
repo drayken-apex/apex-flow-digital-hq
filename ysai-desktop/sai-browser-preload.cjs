@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('sai',Object.freeze({
   switchTab:id=>ipcRenderer.invoke('sai:switch',id),
   closeTab:id=>ipcRenderer.invoke('sai:close-tab',id),
   navigate:(address,engine)=>ipcRenderer.invoke('sai:navigate',address,engine),
+  capturePage:()=>ipcRenderer.invoke('sai:capture-page'),
   control:action=>ipcRenderer.invoke('sai:control',action),
   onState:callback=>{
     if(typeof callback!=='function')return;

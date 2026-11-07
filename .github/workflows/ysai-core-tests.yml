@@ -1,0 +1,28 @@
+name: YSAI Apex Core Verification
+on:
+  push:
+    branches:
+      - ysai/unified-runtime-integration
+    paths:
+      - 'apex-core/**'
+      - '.github/workflows/ysai-core-tests.yml'
+  workflow_dispatch:
+jobs:
+  verify-core:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apex-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Core dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check Typescript
+        run: npm run typecheck
+      - name: Run runtime and inference tests
+        run: npm test

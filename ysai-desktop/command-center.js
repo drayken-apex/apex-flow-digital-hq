@@ -3,7 +3,7 @@
 // This is a client for a workspace-scoped registry, not a second local database.
 (function () {
   const $=id=>document.getElementById(id);
-  const state={workspaces:[],workspaceId:'',brains:[],agents:[],knowledge:[],identity:null};
+  const state={workspaces:[],workspaceId:'',brains:[],agents:[],knowledge:[],links:[],identity:null};
   let initialized=false;
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   function report(message,isError=false) {
@@ -39,7 +39,7 @@
     $('agentCount').textContent=String(state.agents.length);
     $('brainCount').textContent=String(state.brains.length);
     $('knowledgeCount').textContent=String(state.knowledge.length);
-    window.YSAIGraph?.setData({brains:state.brains,agents:state.agents,knowledge:state.knowledge});
+    window.YSAIGraph?.setData({brains:state.brains,agents:state.agents,knowledge:state.knowledge,links:state.links});
     $('graphNote').textContent='Loaded '+state.agents.length+' agent definitions, '+state.brains.length+
       ' brains and '+state.knowledge.length+' knowledge sources. Relationships reflect stored workspace records.';
     $('deepBrainNote').textContent=$('graphNote').textContent;
@@ -66,13 +66,13 @@
     if (state.workspaceId !== id) window.dispatchEvent(new CustomEvent('ysai:workspace-changed',{detail:{workspaceId:id}}));
     state.workspaceId=id;
     $('workspaceSelect').value=id;
-    state.agents=[];state.brains=[];state.knowledge=[];
+    state.agents=[];state.brains=[];state.knowledge=[];state.links=[];
     try {await refreshResources();}
     catch(e){report(e.message,true);}
   }
   async function refreshResources(){
     const id=selected();
-    const routes=['agents','brains','knowledge'];
+    const routes=['agents','brains','knowledge','links'];
     const results=await Promise.allSettled(routes.map(route=>req('/ysai/'+route+'?workspaceId='+id)));
     for(let i=0;i<routes.length;i++){
       const field=routes[i];
@@ -80,7 +80,7 @@
         ? (results[i].value[field==='knowledge'?'items':field] || []) : [];
     }
     showWorkspaceData();
-    renderAgents();renderBrains();renderKnowledge();renderMembers().catch(()=>{});
+    renderAgents();renderBrains();renderKnowledge();renderLinks();renderMembers().catch(()=>{});
   }
   function renderAgents(){
     for(const target of ['agentsList','fleetList']){
@@ -136,6 +136,24 @@
       root.appendChild(item);
     }
   }
+  function renderLinks(){
+    const root=$('linksList');root.replaceChildren();
+    const from=$('linkFrom'),to=$('linkTo');
+    for(const picker of [from,to]){
+      picker.replaceChildren();picker.appendChild(new Option('Select source',''));
+      for(const item of state.knowledge)picker.appendChild(new Option(item.title,item.id));
+    }
+    const names=new Map(state.knowledge.map(item=>[item.id,item.title]));
+    for(const link of state.links){
+      const item=node((names.get(link.from_id)||link.from_id)+' → '+(names.get(link.to_id)||link.to_id)+' · '+link.relation);
+      item.appendChild(action('Delete',async()=>{
+        if(!window.confirm('Remove this knowledge link?'))return;
+        await req('/ysai/links/'+link.id,{method:'DELETE'});await refreshResources();
+      },true));
+      root.appendChild(item);
+    }
+    if(!state.links.length)root.appendChild(node('No connected notes yet.'));
+  }
   async function renderMembers(){
     const root=$('membersList');root.replaceChildren();
     if(!isOwner()){root.textContent='Only the workspace owner can inspect and change access grants.';return;}
@@ -175,6 +193,16 @@
       }});
       $('newAgentName').value='';$('newAgentInstruction').value='';await refreshResources();
       report('Draft agent saved. Running autonomously requires an execution adapter.');
+    });
+    wire('createKnowledgeLink',async()=>{
+      const fromId=$('linkFrom').value,toId=$('linkTo').value;
+      if(!uuid.test(fromId)||!uuid.test(toId)||fromId===toId)throw new Error('Choose two different knowledge sources.');
+      await req('/ysai/links',{method:'POST',body:{
+        workspaceId:selected(),fromId,toId,
+        relation:$('linkRelation').value.trim()||'related'
+      }});
+      $('linkRelation').value='';await refreshResources();
+      report('Knowledge backlink saved and displayed in the neural graph.');
     });
     wire('createBrain',async()=>{
       await req('/ysai/brains',{method:'POST',body:{

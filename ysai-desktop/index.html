@@ -133,7 +133,13 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <section class="page" id="page-knowledge"><h2>Knowledge Vault</h2><p class="muted">Organize sources in YSAI itself; preserves their origin and workspace. Website bookmarks are not represented as scraped or learned.</p>
 <div class="panel"><div class="row"><div class="grow"><strong>YSAI Foundation Knowledge</strong><p class="muted">10 original, source-linked starter guides are bundled with the installer. Import them into your selected workspace after connecting.</p></div><button id="importStarterKnowledge">Import starter knowledge</button></div><small id="starterStatus">Installed with YSAI Desktop; not imported yet.</small></div>
 <div class="panel stack"><input id="knowledgeTitle" placeholder="Knowledge title"><textarea id="knowledgeText" placeholder="Paste the text or facts you want Yui to retain and verify"></textarea><input id="knowledgeSourceUrl" placeholder="Source URL (optional; source provenance)"><div class="row"><button id="chooseKnowledgeFile">Choose a file from my computer</button><small id="fileImportStatus">File contents are previewed before saving.</small></div><button id="addKnowledge">Store provided text</button></div><div class="panel"><h3>Source library</h3><div id="knowledgeList">No sources loaded.</div></div></section>
-<section class="page" id="page-research"><h2>Research Lab</h2><p>Grounded research must use a configured provider and report source evidence. Use Yui Chat to request research; saved sources appear in Knowledge Vault.</p><button data-jump="chat">Ask Yui to research</button></section>
+<section class="page" id="page-research"><h2>Research Lab</h2>
+<p class="muted">Search the current web through a self-hosted SearXNG engine. Requires a locally running service, but no OpenAI or paid search API key. Each source is a link/snippet, not a verified full-page study.</p>
+<div class="panel stack"><div class="row"><input id="researchQuery" placeholder="Search live public sources" aria-label="Research query"><button id="researchSearch">Search</button></div>
+<small id="researchStatus">Configure YSAI_SEARXNG_URL on the Core service to enable local search.</small></div>
+<div class="panel"><h3>Grounded search results</h3><div id="researchResults">No results yet.</div></div>
+<button data-jump="knowledge">Open Knowledge Vault</button>
+</section>
 <section class="page" id="page-saibrowser"><h2>SAI Browser</h2>
 <p class="muted">A standalone Chromium browser built into YSAI, separate from the assistant's credentials. Search with DuckDuckGo, Google or Bing. Saved websites are imported separately with your permission.</p>
 <div class="panel"><div class="row"><div class="grow"><h3>Open your independent browser</h3><p class="muted">Up to 12 tabs, separate browser storage, no automatic downloads, and no microphone, camera or device access for websites.</p></div><button id="launchSaiBrowser">Launch SAI Browser</button></div></div>

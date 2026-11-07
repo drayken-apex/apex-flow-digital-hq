@@ -7,6 +7,10 @@ $('back').addEventListener('click',()=>control('back'));
 $('forward').addEventListener('click',()=>control('forward'));
 $('reload').addEventListener('click',()=>control('reload'));
 $('go').addEventListener('click',()=>execute(()=>window.sai.navigate($('address').value,$('engine').value)));
+$('capture').addEventListener('click',()=>execute(async()=>{
+  const answer=await window.sai.capturePage();
+  $('status').textContent='Page text sent to YSAI preview ('+answer.characters+' chars); review before saving.';
+}));
 $('address').addEventListener('keydown',event=>{if(event.key==='Enter')$('go').click();});
 window.sai.onState(state=>{
   const root=$('tabs');root.replaceChildren();

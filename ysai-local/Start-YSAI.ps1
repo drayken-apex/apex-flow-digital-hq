@@ -11,7 +11,9 @@ param(
   [string]$OwnerEmail = "drayken@apexflowsolutions.org",
   [string]$Model = "",
   [string]$InferenceUrl = "http://127.0.0.1:11434/v1",
-  [switch]$DatabaseOnly
+  [switch]$DatabaseOnly,
+  [switch]$SkipModelDownload,
+  [switch]$SelfTest
 )
 $ErrorActionPreference = "Stop"
 $Root = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
@@ -36,9 +38,22 @@ function Reveal([SecureString]$Value) {
   finally { [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr) }
 }
 if ($env:OS -ne "Windows_NT") { throw "This setup is for Windows only." }
+if ($SelfTest) {
+  foreach ($p in @(
+    (Join-Path $Core "package.json"),
+    (Join-Path $PSScriptRoot "compose.yml"),
+    (Join-Path $Core "sql/006_ysai_platform.sql"),
+    (Join-Path $Core "sql/007_ysas_app_catalog.sql"),
+    (Join-Path $Core "sql/008_ysai_conversations.sql")
+  )) { if (-not (Test-Path $p)) { throw "Missing YSAI local dependency: $p" } }
+  Write-Host "YSAI local installer structure verified."
+  return
+}
 Require-Command "docker"
 Require-Command "node"
 Require-Command "npm"
+& docker info *> $null
+if($LASTEXITCODE -ne 0) { throw "Docker Desktop is not running; start Docker Desktop and rerun." }
 $major=[int](& node -p "process.versions.node.split('.')[0]")
 if ($major -lt 20) {throw "Node.js 20 or newer is required."}
 New-Item -ItemType Directory -Path $DataHome -Force | Out-Null
@@ -77,7 +92,10 @@ if ($inference.Scheme -ne "http" -or $inference.Host -notin @("localhost","127.0
 }
 $env:APEX_INFERENCE_URL=$InferenceUrl.TrimEnd('/')
 $env:APEX_INFERENCE_MODEL=$Model
-$env:APEX_PROJECT_PATH=$Root
+# Do not register an extracted ZIP as a development Git repository.
+if (Test-Path (Join-Path $Root ".git")) {
+  $env:APEX_PROJECT_PATH=$Root
+} else { $env:APEX_PROJECT_PATH="" }
 $env:APEX_PROJECT_SLUG="ysai-local"
 $env:APEX_PROJECT_NAME="YSAI Local Workspace"
 $env:APEX_PROJECT_BRANCH="ysai/unified-runtime-integration"
@@ -87,8 +105,25 @@ if (-not $env:APEX_INFERENCE_MODEL -and $inference.Port -eq 11434) {
     $available=(& ollama list 2>$null | Select-Object -Skip 1 | Where-Object { $_.Trim() })
     $localNames=@($available | ForEach-Object { ($_ -split '\s+')[0] } |
       Where-Object { $_ -and $_ -notmatch '(?i)(:cloud$|-cloud$)' })
-    if ($localNames.Count -gt 0) { $env:APEX_INFERENCE_MODEL=$localNames[0] }
+    $preferred=@("qwen3.5:4b","qwen2.5-coder:7b","qwen3:4b")
+    foreach($candidate in $preferred) {
+      if($localNames -contains $candidate) { $env:APEX_INFERENCE_MODEL=$candidate;break }
+    }
+    if(-not $env:APEX_INFERENCE_MODEL -and $localNames.Count -gt 0) {
+      $env:APEX_INFERENCE_MODEL=$localNames[0]
+    }
+    if(-not $env:APEX_INFERENCE_MODEL -and -not $SkipModelDownload -and -not $DatabaseOnly) {
+      Write-Host "No local model found. Downloading Qwen 3.5 4B for offline inference (~3.3 GB)."
+      & ollama pull qwen3.5:4b
+      if($LASTEXITCODE -eq 0) { $env:APEX_INFERENCE_MODEL="qwen3.5:4b" }
+      else { Write-Warning "Model download failed. YSAI will still start without chat." }
+    }
   }
+}
+if(-not $env:APEX_INFERENCE_MODEL) {
+  $env:APEX_INFERENCE_URL=""
+} else {
+  Write-Host "Using local inference: $($env:APEX_INFERENCE_MODEL) at $($env:APEX_INFERENCE_URL)"
 }
 Write-Host "Starting local PostgreSQL at 127.0.0.1:55432 (separate from Apex production)."
 & docker compose -f $Compose up -d
@@ -112,17 +147,33 @@ try {
 $probe=$null
 try { $probe=Invoke-RestMethod -Uri "http://127.0.0.1:8787/health" -TimeoutSec 3 } catch {}
 if ($probe) {
-  Write-Warning "Something is already using port 8787. Existing Core was not replaced."
+  if($probe.service -ne "apex-core-api") {
+    throw "Port 8787 is occupied by another service. Refusing to send your owner credential to it."
+  }
+  Write-Warning "An existing Apex Core is already running on port 8787. Local instance was not replaced."
 } else {
   # The Core child process inherits environment variables only in this session.
   # Do not place the bootstrap owner token on any command line or in Git.
   Start-Process -FilePath "cmd.exe" -WorkingDirectory $Core -ArgumentList @("/k","npm start") | Out-Null
   Write-Host "Started an Apex Core terminal with YSAI local settings."
 }
+$health=$null
+for($i=0;$i -lt 20;$i++) {
+  try { $health=Invoke-RestMethod -Uri "http://127.0.0.1:8787/health" -TimeoutSec 3
+    if($health.service -eq "apex-core-api" -and $health.database.ok -eq $true) {break}
+  } catch {}
+  Start-Sleep -Milliseconds 900
+}
+if(-not $health -or $health.service -ne "apex-core-api" -or $health.database.ok -ne $true) {
+  Write-Warning "Core and database health not yet verified. Inspect the Core terminal for errors."
+} else {
+  Write-Host "YSAI Core database health: PASS"
+}
 Write-Host ""
 Write-Host "Next: open YSAI Desktop -> Settings & Sign-in."
 Write-Host "Core URL: http://127.0.0.1:8787"
 Write-Host "Owner account email: $OwnerEmail"
+Write-Host "Your phone number will be registered only after actual identity-provider verification."
 Write-Host "Your owner recovery token is stored in Windows DPAPI at:"
 Write-Host $SecretsPath
 Write-Host "For manual owner authentication use the separate local-token viewer, not chat or GitHub."

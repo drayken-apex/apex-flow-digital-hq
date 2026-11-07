@@ -7,6 +7,9 @@ on:
       - 'ysai-desktop/**'
       - '.github/workflows/ysai-desktop-windows.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   windows-desktop:
     runs-on: windows-latest

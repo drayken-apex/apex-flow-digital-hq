@@ -41,6 +41,14 @@ function showPage(page) {
   $('heading').textContent = labels[page] || 'YSAI';
 }
 document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
+window.ysai.onBrowserPage(snapshot=>{
+  if (!snapshot || typeof snapshot.text !== 'string' || typeof snapshot.url !== 'string') return;
+  $('knowledgeTitle').value=String(snapshot.title||'Captured website').slice(0,200);
+  $('knowledgeText').value=snapshot.text.slice(0,30000);
+  $('knowledgeSourceUrl').value=snapshot.url.slice(0,1500);
+  showPage('knowledge');
+  notice('SAI Browser captured this page. Review the text and destination workspace before clicking Store provided text.');
+});
 $('launchSaiBrowser').addEventListener('click',async()=>{
   $('launchSaiBrowser').disabled=true;
   try { await window.ysai.openSaiBrowser(); notice('SAI Browser window opened.'); }

@@ -42,6 +42,8 @@ export const env = {
 
   /** Research. */
   perplexityApiKey: opt("PERPLEXITY_API_KEY"),
+  /** Optional local no-key metasearch (JSON endpoint on loopback only). */
+  ysaiSearxngUrl: opt("YSAI_SEARXNG_URL"),
 
   /** Object storage: MinIO or any S3-compatible service we run. */
   storageEndpoint: opt("APEX_STORAGE_ENDPOINT"),

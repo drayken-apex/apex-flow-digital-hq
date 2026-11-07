@@ -160,6 +160,17 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <label>Owner bearer token<input id="token" type="password" autocomplete="off" placeholder="Existing owner credential"></label>
 <div class="row"><button id="connect">Connect and verify</button><button id="disconnect">Disconnect</button></div>
 <p id="settingsStatus" class="status">No connection configured.</p>
+<div class="panel stack">
+<h3>Account sign-in</h3>
+<p class="muted">Google and phone sign-in use the configured identity provider, not a YSAI password database. Phone SMS may cost money. The owner must enable each method on Apex Core.</p>
+<button id="checkAuthProviders">Check available sign-in methods</button>
+<p id="authStatus" class="status">Sign-in methods not checked.</p>
+<div class="row"><button id="googleSignIn" disabled>Continue with Google</button></div>
+<label>Phone number (international E.164)<input id="loginPhone" placeholder="+15551234567" inputmode="tel"></label>
+<div class="row"><button id="requestOtp" disabled>Send phone code</button></div>
+<label>SMS verification code<input id="loginCode" placeholder="6-digit code" inputmode="numeric"></label>
+<button id="verifyOtp" disabled>Verify phone and sign in</button>
+</div>
 <div class="row"><button id="checkCore">Check core connectivity</button><span class="muted">Diagnose local service before signing in</span></div>
 <pre id="preflight">No diagnostic run yet.</pre></div>
 <div class="panel"><strong>Safety:</strong> This app does not expose unrestricted shell commands, bypass owner approvals, or access other businesses without backend authorization.</div>

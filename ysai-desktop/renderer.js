@@ -50,7 +50,11 @@ $('send').addEventListener('click', async () => {
   state.messages.push({ role: 'user', content });
   input.value = '';
   try {
-    const result = await request('/yui/chat', { method: 'POST', body: { messages: state.messages.slice(-20) } });
+    const workspaceId = window.YSAICommand?.selectedWorkspace?.() || '';
+    if (!workspaceId) throw new Error('Select or create a workspace first to keep this chat isolated.');
+    const result = await request('/ysai/chat', { method: 'POST', body: {
+      workspaceId, messages: state.messages.slice(-20)
+    }});
     // Existing Yui runtime returns an envelope; resolve only documented reply forms.
     const reply = typeof result.reply === 'string' ? result.reply :
       typeof result.message === 'string' ? result.message :

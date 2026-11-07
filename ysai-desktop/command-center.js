@@ -286,9 +286,10 @@
     wire('addKnowledge',async()=>{
       await req('/ysai/knowledge',{method:'POST',body:{
         workspaceId:selected(),title:$('knowledgeTitle').value.trim(),
-        content:$('knowledgeText').value.trim(),sourceType:'owner_text'
+        content:$('knowledgeText').value.trim(),sourceType:'owner_text',
+        ...($('knowledgeSourceUrl').value.trim()?{sourceUrl:$('knowledgeSourceUrl').value.trim()}:{})
       }});
-      $('knowledgeTitle').value='';$('knowledgeText').value='';await refreshResources();
+      $('knowledgeTitle').value='';$('knowledgeText').value='';$('knowledgeSourceUrl').value='';await refreshResources();
       report('Knowledge source saved. Model retrieval integration is separately gated.');
     });
     wire('reviewWebsite',async()=>{

@@ -24,7 +24,7 @@ function permitted(method, endpoint) {
   if (typeof endpoint !== 'string' || !endpoint.startsWith('/') ||
       endpoint.startsWith('//') || endpoint.includes('..') ||
       endpoint.includes('?') || endpoint.includes('#')) return false;
-  if (method === 'GET') return ALLOWED_GET.has(endpoint);
+  if (method === 'GET') return ALLOWED_GET.has(endpoint) || /^\/yui\/changes\/YUI-[0-9]{1,10}$/.test(endpoint);
   if (method === 'POST') {
     if (ALLOWED_POST.has(endpoint)) return true;
     if (endpoint.startsWith('/yui/developer/')) {

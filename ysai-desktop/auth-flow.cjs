@@ -68,7 +68,7 @@ async function loginGoogle(config,coreBase,openExternal,fetcher=fetch) {
   let server;
   let timeout;
   try {
-    const code=await new Promise(async(resolve,reject)=>{
+    const code=await new Promise((resolve,reject)=>{
       let completed=false;
       const fail=e=>{if(completed)return;completed=true;reject(e);};
       const succeed=value=>{if(completed)return;completed=true;resolve(value);};
@@ -92,15 +92,16 @@ async function loginGoogle(config,coreBase,openExternal,fetcher=fetch) {
         }catch(e){fail(e);}
       });
       server.on('error',fail);
-      await new Promise((resolveListen,rejectListen)=>{
-        server.listen(0,'127.0.0.1',resolveListen);
-        server.once('error',rejectListen);
-      });
-      const port=server.address().port;
-      const callbackUrl='http://127.0.0.1:'+port+'/auth/callback?state='+state;
-      timeout=setTimeout(()=>fail(new Error('Google sign-in timed out.')),180000);
-      try {await openExternal(googleAuthorizeUrl(config,callbackUrl,challenge(verifier)));}
-      catch(e){fail(e);}
+      (async()=>{
+        await new Promise((resolveListen,rejectListen)=>{
+          server.listen(0,'127.0.0.1',resolveListen);
+          server.once('error',rejectListen);
+        });
+        const port=server.address().port;
+        const callbackUrl='http://127.0.0.1:'+port+'/auth/callback?state='+state;
+        timeout=setTimeout(()=>fail(new Error('Google sign-in timed out.')),180000);
+        await openExternal(googleAuthorizeUrl(config,callbackUrl,challenge(verifier)));
+      })().catch(fail);
     });
     const tokens=await authFetch(config,'token?grant_type=pkce',{
       auth_code:code,code_verifier:verifier,

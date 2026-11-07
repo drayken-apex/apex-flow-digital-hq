@@ -35,7 +35,7 @@
   function make(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return null;
-    let nodes = graphNodes({}), last = 0, raf = 0, angle = 0, lastHit = [];
+    let nodes = graphNodes({}), links = [], last = 0, raf = 0, angle = 0, lastHit = [];
     let running = false;
     const click = e => {
       const box = canvas.getBoundingClientRect();
@@ -78,6 +78,16 @@
         ctx.strokeStyle=g;ctx.lineWidth=1.3;
         ctx.beginPath();ctx.moveTo(parent.x,parent.y);ctx.lineTo(target.x,target.y);ctx.stroke();
       }
+      // Gold edges are stored backlinks, not inferred correlations.
+      for (const link of links.slice(0,100)) {
+        const from=byId.get('source:'+link.from_id);
+        const to=byId.get('source:'+link.to_id);
+        if(!from||!to)continue;
+        ctx.save();ctx.strokeStyle='#ffc16baf';ctx.lineWidth=2;
+        ctx.setLineDash([3,3]);
+        ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
+        ctx.restore();
+      }
       lastHit=coords;
       for(const item of coords) {
         const {node,x,y,radius:r}=item;
@@ -105,7 +115,7 @@
     function start(){if(running)return;running=true;raf=requestAnimationFrame(frame);}
     function stop(){running=false;cancelAnimationFrame(raf);}
     start();
-    return {setData(data){nodes=graphNodes(data);last=0;},stop,start};
+    return {setData(data){nodes=graphNodes(data);links=data?.links||[];last=0;},stop,start};
   }
   window.YSAIGraph={init(){if(instances.length)return;for(const id of ['brainCanvas','deepBrainCanvas']){const instance=make(id);if(instance)instances.push(instance);}},setData(data){for(const instance of instances)instance.setData(data);}};
 })();

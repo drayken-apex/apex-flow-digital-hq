@@ -49,9 +49,9 @@ function registerIpc() {
     } finally { clearTimeout(timer); }
   });
   ipcMain.handle('ysai:settings', () => ({ baseUrl, hasToken: Boolean(token) }));
-  ipcMain.handle('ysai:open-browser', async (event) => {
+  ipcMain.handle('ysai:open-browser', async (event, url) => {
     if(!windowRef || event.sender.id!==windowRef.webContents.id) throw new Error('Untrusted browser launch caller');
-    await openSaiBrowser();
+    await openSaiBrowser(url);
     return {opened:true};
   });
 

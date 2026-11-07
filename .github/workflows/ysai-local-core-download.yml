@@ -1,0 +1,65 @@
+name: YSAI Local Core Download
+on:
+  push:
+    branches:
+      - ysai/unified-runtime-integration
+    paths:
+      - 'ysai-local/**'
+      - 'apex-core/src/**'
+      - 'apex-core/sql/**'
+      - 'apex-core/scripts/**'
+      - 'apex-core/package.json'
+      - 'apex-core/package-lock.json'
+      - 'apex-core/tsconfig.json'
+      - '.github/workflows/ysai-local-core-download.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  publish-local-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm included Node dependencies can install and typecheck
+        working-directory: apex-core
+        run: |
+          npm ci --no-audit --no-fund
+          npm run typecheck
+      - name: Assemble a ZIP with actual Core source and setup
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, hashlib, json
+          base = pathlib.Path('.')
+          candidates = []
+          for root in ['apex-core/src','apex-core/sql','apex-core/scripts','ysai-local']:
+              candidates.extend(p for p in (base/root).rglob('*') if p.is_file())
+          for f in ['apex-core/package.json','apex-core/package-lock.json','apex-core/tsconfig.json']:
+              candidates.append(base/f)
+          excluded = {'.env','.env.local','.env.production'}
+          candidates = sorted(set(p for p in candidates if
+              p.name not in excluded and '.git' not in p.parts and
+              'node_modules' not in p.parts and not p.suffix in ('.pem','.key','.pfx')))
+          package = pathlib.Path('YSAI-Local-Core.zip')
+          with zipfile.ZipFile(package,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=7) as out:
+              for p in candidates: out.write(p,p.as_posix())
+          digest=hashlib.sha256(package.read_bytes()).hexdigest()
+          print(json.dumps({'files':len(candidates),'zipBytes':package.stat().st_size,'sha256':digest},indent=2))
+          with zipfile.ZipFile(package) as z:
+              files=z.namelist()
+              assert 'ysai-local/Start-YSAI.ps1' in files
+              assert 'ysai-local/START-YSAI.cmd' in files
+              assert 'apex-core/src/index.ts' in files
+              assert 'apex-core/package-lock.json' in files
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YSAI-Local-Core
+          path: YSAI-Local-Core.zip
+          if-no-files-found: error
+          retention-days: 14

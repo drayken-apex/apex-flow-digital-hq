@@ -41,7 +41,20 @@ label{display:grid;gap:7px;color:#b9c8e3}#notice{padding:8px 26px;color:#a8b9d8;
 <label>Engineering request<textarea id="devPrompt" placeholder="Inspect the codebase and prepare a tested change..."></textarea></label>
 <div class="row"><button id="devSend">Run developer turn</button><button id="refreshChanges">Refresh change records</button></div>
 <h3>Agent response</h3><pre id="devReply">No task submitted.</pre><h3>Real tool steps</h3><pre id="devSteps">—</pre></div>
-<div class="panel"><h3>Change records</h3><div id="changes" class="stack">Refresh to view changes.</div></div></section>
+<div class="panel">
+<h3>Change records</h3>
+<p class="muted">Open a change to inspect its actual diff and test history. Approval records permission for a future merge; it does not deploy anything.</p>
+<div id="changes" class="stack">Refresh to view changes.</div>
+</div>
+<div class="panel" id="selectedChangePanel">
+<h3>Selected change</h3>
+<p id="selectedChangeStatus" class="muted">Select a change above to inspect it.</p>
+<pre id="selectedChangeDetails">No change selected.</pre>
+<div class="row">
+<button id="approveChange" disabled>Approve reviewed change</button>
+<button id="rejectChange" disabled>Reject change</button>
+<button id="reviseChange" disabled>Request revision</button>
+</div></div></section>
 <section class="page" id="page-memory"><h2>Persistent memory</h2><p class="muted">Reads memories authorized for the connected identity.</p>
 <div class="panel"><button id="refreshMemory">Load memory</button><div id="memoryList"></div></div>
 </section>
@@ -52,10 +65,12 @@ label{display:grid;gap:7px;color:#b9c8e3}#notice{padding:8px 26px;color:#a8b9d8;
 <section class="page" id="page-settings"><h2>Connect to existing Yui</h2>
 <div class="panel stack">
 <p>Connect to Apex Core running on this PC, your trusted server, or an authenticated HTTPS endpoint. The token is held only in app memory and must be re-entered after quitting.</p>
-<label>Core URL<input id="coreUrl" placeholder="http://127.0.0.1:3217"></label>
+<label>Core URL<input id="coreUrl" placeholder="http://127.0.0.1:8787"></label>
 <label>Owner bearer token<input id="token" type="password" autocomplete="off" placeholder="Existing owner credential"></label>
 <div class="row"><button id="connect">Connect and verify</button><button id="disconnect">Disconnect</button></div>
-<p id="settingsStatus" class="status">No connection configured.</p></div>
+<p id="settingsStatus" class="status">No connection configured.</p>
+<div class="row"><button id="checkCore">Check core connectivity</button><span class="muted">Diagnose local service before signing in</span></div>
+<pre id="preflight">No diagnostic run yet.</pre></div>
 <div class="panel"><strong>Safety:</strong> This app does not expose unrestricted shell commands, bypass owner approvals, or access other businesses without backend authorization.</div>
 </section>
 </div><div id="notice"></div></main></div><script src="./renderer.js"></script></body></html>

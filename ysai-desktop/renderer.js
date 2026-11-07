@@ -71,6 +71,11 @@ $('send').addEventListener('click', async () => {
   finally { state.busy = false; busy($('send'), false); }
 });
 $('message').addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); $('send').click(); } });
+window.addEventListener('ysai:workspace-changed', () => {
+  state.messages = [];
+  $('chatlog').replaceChildren();
+  addMessage('yui', 'Workspace changed. This conversation has been cleared to keep worlds separate.');
+});
 $('clearChat').addEventListener('click', () => {
   state.messages = [];
   $('chatlog').replaceChildren();

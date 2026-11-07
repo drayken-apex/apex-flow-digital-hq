@@ -21,10 +21,10 @@ function normalizedBase(value) {
   return url.origin;
 }
 const ID = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
-const ID_RX = new RegExp("^/ysai/(?:workspaces|brains|agents|knowledge)/" + ID + "$");
-const LIST_RX = new RegExp("^/ysai/(?:agents|brains|knowledge|access)\\?workspaceId=" + ID + "$");
+const ID_RX = new RegExp("^/ysai/(?:workspaces|brains|agents|knowledge|links)/" + ID + "$");
+const LIST_RX = new RegExp("^/ysai/(?:agents|brains|knowledge|links|access)\\?workspaceId=" + ID + "$");
 const REVOKE_RX = new RegExp("^/ysai/access/" + ID + "\\?workspaceId=" + ID + "$");
-const PLURAL = new Set(["/ysai/workspaces","/ysai/brains","/ysai/agents","/ysai/knowledge","/ysai/access"]);
+const PLURAL = new Set(["/ysai/workspaces","/ysai/brains","/ysai/agents","/ysai/knowledge","/ysai/links","/ysai/access"]);
 function permitted(method, endpoint) {
   if (typeof endpoint !== 'string' || !endpoint.startsWith('/') || endpoint.startsWith('//') ||
       endpoint.includes('..') || endpoint.includes('#') || endpoint.includes('%') ||

@@ -7,6 +7,9 @@ on:
       - 'apex-core/**'
       - '.github/workflows/ysai-core-tests.yml'
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify-core:
     runs-on: ubuntu-latest

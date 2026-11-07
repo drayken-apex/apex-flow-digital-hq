@@ -34,7 +34,7 @@ function showPage(page) {
   const labels = {
     command:'Command Center',chat:'Yui Chat',brain:'Neural Brain',memory:'Memory',
     knowledge:'Knowledge Vault',research:'Research Lab',agents:'Agent Studio',
-    fleet:'Agent Fleet',development:'Development',tasks:'Tasks',browser:'Website Review',saibrowser:'SAI Browser',
+    fleet:'Agent Fleet',ysas:'YSAS App Store',development:'Development',tasks:'Tasks',browser:'Website Review',saibrowser:'SAI Browser',
     models:'Models & Compute',voice:'Voice & Presence',system:'System Health',
     workspaces:'Workspaces',people:'Users & Access',settings:'Settings & Sign-in'
   };

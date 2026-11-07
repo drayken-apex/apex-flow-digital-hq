@@ -236,6 +236,61 @@ $('connect').addEventListener('click', async () => {
     $('connection').className = 'status error';
   } finally { busy($('connect'), false); }
 });
+async function markAuthenticated(outcome) {
+  $('token').value = '';
+  $('connection').textContent = outcome.owner ? 'Connected · Verified owner' : 'Connected · Member';
+  $('connection').className = 'status ok';
+  $('settingsStatus').textContent = outcome.owner
+    ? 'Signed in. Verified owner access is resolved by the server.'
+    : 'Signed in. Access to workspaces depends on your owner-assigned permissions.';
+  window.dispatchEvent(new Event('ysai:connected'));
+  showPage('command');
+}
+$('checkAuthProviders').addEventListener('click', async () => {
+  $('checkAuthProviders').disabled = true;
+  try {
+    await window.ysai.setCoreUrl($('coreUrl').value.trim());
+    const available = await window.ysai.authProviders();
+    $('googleSignIn').disabled = !available.googleEnabled;
+    $('requestOtp').disabled = !available.phoneEnabled;
+    $('verifyOtp').disabled = !available.phoneEnabled;
+    $('authStatus').textContent = 'Google: ' + (available.googleEnabled ? 'Available' : 'Not configured') +
+      ' · Phone: ' + (available.phoneEnabled ? 'Available' : 'Not configured') +
+      '. Provider setup and an authorized redirect are required.';
+  } catch (err) {
+    $('authStatus').textContent = 'Authentication discovery failed: ' + err.message;
+    notice(err.message, true);
+  } finally { $('checkAuthProviders').disabled = false; }
+});
+$('googleSignIn').addEventListener('click', async () => {
+  $('googleSignIn').disabled = true;
+  $('authStatus').textContent = 'Google sign-in opened in your browser. Complete the account sign-in there.';
+  try {
+    const outcome = await window.ysai.googleLogin();
+    await markAuthenticated(outcome);
+  } catch (err) {
+    $('authStatus').textContent = 'Google sign-in failed: ' + err.message;
+    notice(err.message, true);
+  } finally { $('googleSignIn').disabled = false; }
+});
+$('requestOtp').addEventListener('click', async () => {
+  $('requestOtp').disabled = true;
+  try {
+    const result = await window.ysai.phoneRequest($('loginPhone').value.trim());
+    $('authStatus').textContent = result.note || 'SMS code requested.';
+  } catch (err) {
+    $('authStatus').textContent = err.message;notice(err.message, true);
+  } finally { $('requestOtp').disabled = false; }
+});
+$('verifyOtp').addEventListener('click', async () => {
+  $('verifyOtp').disabled = true;
+  try {
+    const outcome = await window.ysai.phoneVerify($('loginPhone').value.trim(),$('loginCode').value.trim());
+    $('loginCode').value = '';
+    await markAuthenticated(outcome);
+  } catch (err) { $('authStatus').textContent = err.message;notice(err.message,true); }
+  finally { $('verifyOtp').disabled = false; }
+});
 $('disconnect').addEventListener('click', async () => {
   await window.ysai.clearCredentials();
   $('connection').textContent = 'Disconnected';

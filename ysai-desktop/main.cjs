@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, shell, dialog } = require('electron');
 const path = require('node:path');
 const { readFile, writeFile, mkdir } = require('node:fs/promises');
 
@@ -10,6 +10,7 @@ let windowRef;
 const { normalizedBase, permitted } = require('./policy.cjs');
 const { fetchConfig, validPhone, authFetch, verifyWithCore, loginGoogle } = require('./auth-flow.cjs');
 const { openSaiBrowser } = require('./sai-browser.cjs');
+const { readSelectedFile, hardwareReport } = require('./local-capabilities.cjs');
 let lastSmsRequest = 0;
 let otpCount = 0;
 function settingsPath() { return path.join(app.getPath('userData'), 'connection.json'); }
@@ -49,6 +50,21 @@ function registerIpc() {
     } finally { clearTimeout(timer); }
   });
   ipcMain.handle('ysai:settings', () => ({ baseUrl, hasToken: Boolean(token) }));
+  ipcMain.handle('ysai:hardware-report', async(event)=>{
+    if(!windowRef||event.sender.id!==windowRef.webContents.id)throw new Error('Untrusted hardware request');
+    return hardwareReport();
+  });
+  ipcMain.handle('ysai:select-file',async(event)=>{
+    if(!windowRef||event.sender.id!==windowRef.webContents.id)throw new Error('Untrusted file request');
+    const chosen=await dialog.showOpenDialog(windowRef,{
+      title:'Choose one text/source file for Yui to preview',
+      properties:['openFile'],
+      filters:[{name:'Text, code and documentation',extensions:['txt','md','json','csv','js','ts','tsx','html','yaml','yml','log']}]
+    });
+    if(chosen.canceled||chosen.filePaths.length!==1)return null;
+    return readSelectedFile(chosen.filePaths[0]);
+  });
+
   ipcMain.handle('ysai:open-browser', async (event, url) => {
     if(!windowRef || event.sender.id!==windowRef.webContents.id) throw new Error('Untrusted browser launch caller');
     await openSaiBrowser(url,(snapshot)=>{

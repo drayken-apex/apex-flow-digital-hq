@@ -18,7 +18,7 @@
 import { query, one } from "../db.js";
 import { env } from "../env.js";
 
-export type AuthSource = "apex_session" | "bootstrap_token";
+export type AuthSource = "apex_session" | "bootstrap_token" | "ysai_oidc";
 
 /** Roles that may take owner-level Builder decisions. */
 const OWNER_ROLES = ["platform_owner"] as const;
@@ -35,7 +35,7 @@ export type Identity = {
   builder_approval: "allowed" | "denied";
   auth_source: AuthSource;
   /** How the role was established, so the console never overstates certainty. */
-  role_source: "user_roles" | "bootstrap_owner" | "owner_email_fallback" | "none";
+  role_source: "user_roles" | "bootstrap_owner" | "owner_email_fallback" | "ysai_owner_link" | "none";
   detail: string;
 };
 
@@ -94,6 +94,24 @@ export async function resolveIdentity(
     };
   }
 
+  // Mail/OIDC tokens never become platform owners from a matching email
+  // alone. Owner access requires a separately enrolled identity link, created
+  // while already authenticated as the local bootstrap owner.
+  if(authSource === "ysai_oidc") {
+    const linked=await one<{user_id:string}>(`
+      SELECT user_id::text FROM public.ysai_mail_identity_links
+      WHERE user_id=$1::uuid LIMIT 1`,[userId]).catch(()=>null);
+    const owner=Boolean(linked);
+    return {
+      authenticated:true,user_id:userId,email,organization_id:null,
+      role:owner?"platform_owner":"member",
+      roles:owner?["platform_owner"]:["member"],
+      permissions:owner?["builder.approve","builder.write","repo.register"]:[],
+      owner,builder_approval:owner?"allowed":"denied",
+      auth_source:authSource,role_source:owner?"ysai_owner_link":"none",
+      detail:owner?"Verified mail account explicitly linked to YSAI owner.":"Verified mail account; not enrolled as platform owner."
+    };
+  }
   const roles = await rolesFor(userId);
   const organization_id = await organizationFor(userId);
 

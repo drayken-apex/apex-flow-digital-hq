@@ -5,6 +5,10 @@ const api = Object.freeze({
   request: (endpoint, options = {}) => ipcRenderer.invoke('ysai:request', endpoint, options),
   settings: () => ipcRenderer.invoke('ysai:settings'),
   preflight: (baseUrl) => ipcRenderer.invoke('ysai:preflight', baseUrl),
+  authProviders: () => ipcRenderer.invoke('ysai:auth-providers'),
+  googleLogin: () => ipcRenderer.invoke('ysai:google-login'),
+  phoneRequest: (phone) => ipcRenderer.invoke('ysai:phone-request', phone),
+  phoneVerify: (phone, code) => ipcRenderer.invoke('ysai:phone-verify', phone, code),
   clearCredentials: () => ipcRenderer.invoke('ysai:clear'),
 });
 contextBridge.exposeInMainWorld('ysai', api);

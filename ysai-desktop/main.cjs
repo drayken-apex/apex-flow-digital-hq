@@ -6,10 +6,22 @@ const { readFile, writeFile, mkdir } = require('node:fs/promises');
 let baseUrl = 'http://127.0.0.1:8787';
 let token = '';
 let windowRef;
+let mailIdentity=null;
+let mailConnection=null;
+function ensureTrustedWindow(event) {
+  if(!windowRef||event.sender.id!==windowRef.webContents.id)
+    throw new Error('Untrusted YSAI Mail caller');
+}
+function activeMail(){
+  if(!mailIdentity||!mailConnection)throw new Error('Sign in to your real mail account first.');
+  return mailConnection;
+}
 
 const { normalizedBase, permitted } = require('./policy.cjs');
 const { fetchConfig, validPhone, authFetch, verifyWithCore, loginGoogle } = require('./auth-flow.cjs');
 const { openSaiBrowser } = require('./sai-browser.cjs');
+const { signIn: signInMail } = require('./mail-auth.cjs');
+const mailJmap = require('./mail-jmap.cjs');
 const { readSelectedFile, hardwareReport } = require('./local-capabilities.cjs');
 let lastSmsRequest = 0;
 let otpCount = 0;
@@ -25,6 +37,76 @@ async function saveSettings() {
   await writeFile(settingsPath(), JSON.stringify({ baseUrl }, null, 2), { mode: 0o600 });
 }
 function registerIpc() {
+  ipcMain.handle('ysai:mail-status', async(event)=>{
+    ensureTrustedWindow(event);
+    return {signedIn:Boolean(mailConnection),
+      email:mailIdentity?.email||null,
+      ownerAccess:Boolean(mailIdentity&&token===mailIdentity.accessToken)};
+  });
+  ipcMain.handle('ysai:mail-sign-in',async(event)=>{
+    ensureTrustedWindow(event);
+    // Never replace an existing owner session until this mail identity is
+    // explicitly enrolled. Mail and Core sessions are separate privileges.
+    const identity=await signInMail(baseUrl,url=>shell.openExternal(url));
+    const connection=await mailJmap.session(identity);
+    mailIdentity=identity;mailConnection=connection;
+    let ownerAccess=false;
+    try {
+      const res=await fetch(new URL('/auth/whoami',baseUrl),{
+        headers:{Authorization:'Bearer '+identity.accessToken},redirect:'error'
+      });
+      if(res.ok){
+        const who=await res.json();
+        token=identity.accessToken;ownerAccess=who.isOwner===true;
+      }
+    }catch{/* Core may still be local/offline. Mail login is separate. */}
+    return {signedIn:true,email:identity.email,ownerAccess,
+      note:ownerAccess?'Verified mailbox connected to YSAI Core.':
+      'Mailbox signed in. Link owner access with your existing bootstrap account if required.'};
+  });
+  ipcMain.handle('ysai:mail-owner-link',async(event)=>{
+    ensureTrustedWindow(event);
+    if(!mailIdentity)throw new Error('Sign in to a verified mailbox first.');
+    if(!token||token===mailIdentity.accessToken)
+      throw new Error('First connect with the protected local owner bootstrap token in Settings.');
+    const res=await fetch(new URL('/ysai/auth/link-owner-mail',baseUrl),{
+      method:'POST',redirect:'error',
+      headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+      body:JSON.stringify({mailToken:mailIdentity.accessToken})
+    });
+    const response=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(response.detail||response.error||'Owner linking failed');
+    // Future requests to Core now use the verified mailbox token. The original
+    // temporary bootstrap credential is no longer needed in process memory.
+    token=mailIdentity.accessToken;
+    return {linked:true,email:mailIdentity.email};
+  });
+  ipcMain.handle('ysai:mail-folders',async(event)=>{
+    ensureTrustedWindow(event);return mailJmap.folders(activeMail());
+  });
+  ipcMain.handle('ysai:mail-list',async(event,kind)=>{
+    ensureTrustedWindow(event);return mailJmap.list(activeMail(),kind);
+  });
+  ipcMain.handle('ysai:mail-read',async(event,id)=>{
+    ensureTrustedWindow(event);return mailJmap.read(activeMail(),id);
+  });
+  ipcMain.handle('ysai:mail-draft',async(event,entry)=>{
+    ensureTrustedWindow(event);return mailJmap.createDraft(activeMail(),entry);
+  });
+  ipcMain.handle('ysai:mail-send',async(event,entry)=>{
+    ensureTrustedWindow(event);return mailJmap.send(activeMail(),entry);
+  });
+  ipcMain.handle('ysai:mail-open-setup',async(event)=>{
+    ensureTrustedWindow(event);
+    await shell.openExternal('http://127.0.0.1:18080/admin');
+    return {opened:true};
+  });
+  ipcMain.handle('ysai:mail-sign-out',async(event)=>{
+    ensureTrustedWindow(event);
+    if(mailIdentity&&token===mailIdentity.accessToken)token='';
+    mailIdentity=null;mailConnection=null;
+    return {signedIn:false,note:'Local mail session cleared. Revoke other active sessions from the mail provider account manager.'};
+  });
   ipcMain.handle('ysai:preflight', async (_event, candidateUrl) => {
     const checked = normalizedBase(candidateUrl);
     const controller = new AbortController();
@@ -194,5 +276,5 @@ app.whenReady().then(async () => {
   });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { token = ''; });
+app.on('before-quit', () => { token = ''; mailIdentity=null; mailConnection=null; });
 module.exports = { normalizedBase, permitted };

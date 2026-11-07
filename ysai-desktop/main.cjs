@@ -58,13 +58,13 @@ function registerIpc() {
   });
   ipcMain.handle('ysai:clear', () => { token = ''; return { hasToken: false }; });
   ipcMain.handle('ysai:request', async (_event, endpoint, opts) => {
-    const method = opts?.method === 'POST' ? 'POST' : 'GET';
+    const method = ['GET','POST','PATCH','DELETE'].includes(opts?.method) ? opts.method : 'GET';
     if (!permitted(method, endpoint)) throw new Error('Endpoint is not permitted in this desktop client.');
     if (!token) throw new Error('Connect with an owner credential first.');
     const target = new URL(endpoint, baseUrl);
     if (target.origin !== baseUrl) throw new Error('Cross-origin request refused.');
     const data = opts?.body;
-    if (method === 'POST' && (data === null || typeof data !== 'object' ||
+    if (['POST','PATCH'].includes(method) && (data === null || typeof data !== 'object' ||
         Array.isArray(data) || JSON.stringify(data).length > 150000)) {
       throw new Error('Invalid request body.');
     }
@@ -75,9 +75,9 @@ function registerIpc() {
         method, redirect: 'manual', signal: controller.signal,
         headers: {
           Authorization: 'Bearer ' + token,
-          ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {})
+          ...(['POST','PATCH'].includes(method) ? { 'Content-Type': 'application/json' } : {})
         },
-        ...(method === 'POST' ? { body: JSON.stringify(data) } : {})
+        ...(['POST','PATCH'].includes(method) ? { body: JSON.stringify(data) } : {})
       });
       if (response.status >= 300 && response.status < 400) throw new Error('Redirect refused.');
       const raw = await response.text();

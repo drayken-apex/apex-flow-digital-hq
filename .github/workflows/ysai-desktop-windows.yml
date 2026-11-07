@@ -27,6 +27,8 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Check JavaScript syntax
         run: npm run check
+      - name: Validate one-command Windows local setup
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File SETUP-YSAI-LOCAL.ps1 -SelfTest
       - name: Build Windows installer
         run: npm run dist
         env:

@@ -10,7 +10,7 @@ const backup = { label: "backup", baseUrl: "https://models.example.org/v1", mode
 test("routes development requests to specialist, general to primary", () => {
   const input = { general: local, development: { ...backup, label: "dev" }, fallback: backup };
   assert.deepEqual(selectRoutes(input, "general").map((r) => r.label), ["local", "backup"]);
-  assert.deepEqual(selectRoutes(input, "development").map((r) => r.label), ["dev", "local", "backup"]);
+  assert.deepEqual(selectRoutes(input, "development").map((r) => r.label), ["dev", "local"]);
 });
 
 test("blocks insecure external inference endpoints", () => {

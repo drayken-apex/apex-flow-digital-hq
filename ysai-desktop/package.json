@@ -6,9 +6,9 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "check": "node --check main.cjs && node --check preload.cjs && node --check renderer.js && node --check policy.cjs && node --check auth-flow.cjs && node --check command-center.js && node --check neural-graph.js && node --check sai-url.cjs && node --check sai-browser.cjs && node --check sai-browser-preload.cjs && node --check sai-browser-ui.js && node --check local-capabilities.cjs && npm test",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check renderer.js && node --check policy.cjs && node --check auth-flow.cjs && node --check command-center.js && node --check neural-graph.js && node --check sai-url.cjs && node --check sai-browser.cjs && node --check sai-browser-preload.cjs && node --check sai-browser-ui.js && node --check local-capabilities.cjs && node --check mail-auth.cjs && node --check mail-jmap.cjs && node --check mail-ui.js && npm test",
     "dist": "electron-builder --win nsis",
-    "test": "node --test test/policy.test.cjs test/auth-flow.test.cjs test/sai-url.test.cjs test/local-capabilities.test.cjs test/ui-contract.test.cjs"
+    "test": "node --test test/policy.test.cjs test/auth-flow.test.cjs test/sai-url.test.cjs test/local-capabilities.test.cjs test/ui-contract.test.cjs test/mail-jmap.test.cjs"
   },
   "devDependencies": {
     "electron": "^35.7.5",
@@ -33,7 +33,10 @@
       "sai-browser-preload.cjs",
       "sai-browser.html",
       "sai-browser-ui.js",
-      "local-capabilities.cjs"
+      "local-capabilities.cjs",
+      "mail-auth.cjs",
+      "mail-jmap.cjs",
+      "mail-ui.js"
     ],
     "directories": {
       "output": "dist"

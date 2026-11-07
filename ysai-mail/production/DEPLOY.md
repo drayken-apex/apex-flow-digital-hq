@@ -38,7 +38,8 @@ complete the current Stalwart setup wizard. Configure:
 - Postmaster administrator separate from mail users, MFA and strong unique
   credentials. Admin is a *role*, not an email-address privilege.
 - Mailboxes `admin@axiommail.org`, `support@axiommail.org`, and optional
-  `yourname@axiommail.org`; create real accounts with mailbox quotas,
+  `yourname@axiommail.org`, plus a `dmarc@axiommail.org` reporting
+  mailbox or alias before enabling DMARC `rua` reports; create real accounts with mailbox quotas,
   passwords/passkeys as supported, and recoverable MFA.
 - Spam protection, anti-relay, account signup/approval, per-user send limits
   and retention policies.

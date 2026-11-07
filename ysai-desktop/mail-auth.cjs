@@ -68,22 +68,22 @@ async function signIn(coreBase,openExternal,fetcher=fetch){
               client_name:'YSAI Mail Desktop',redirect_uris:[callback],
               token_endpoint_auth_method:'none',
               grant_types:['authorization_code','refresh_token'],response_types:['code'],
-              scope:'openid mail'
+              scope:'openid urn:ietf:params:oauth:scope:mail'
             })
           },fetcher);
           if(typeof registered.client_id!=='string'||registered.client_id.length>15000)
             throw new Error('Mail server did not register the desktop OAuth client.');
-          const u=new URL(issuer+'/auth/authorize');
+          const u=new URL(issuer+'/login');
           u.searchParams.set('client_id',registered.client_id);
           u.searchParams.set('response_type','code');
           u.searchParams.set('redirect_uri',callback);
-          u.searchParams.set('scope','openid mail');
+          u.searchParams.set('scope','openid urn:ietf:params:oauth:scope:mail');
           u.searchParams.set('state',state);
           u.searchParams.set('code_challenge',createHash('sha256').update(verifier).digest('base64url'));
           u.searchParams.set('code_challenge_method','S256');
           timer=setTimeout(()=>done(new Error('Mail sign-in timed out')),180000);
-          await openExternal(u.toString());
           server._ysaiClient={clientId:registered.client_id,callback};
+          await openExternal(u.toString());
         }catch(err){done(err);}
       });
     });

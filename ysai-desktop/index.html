@@ -46,6 +46,22 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 .item{color:#c2d9ed}.miniAction{float:right;padding:5px 9px;font-size:11px}.muted{color:#94b2cb}
 @media(max-width:1150px){.commandGrid{grid-template-columns:1fr}.headRight{gap:5px}.sidebar{padding:10px 5px}.navgroup{padding-left:7px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+/* Integrated private mail client. Untrusted message bodies render as text. */
+.mailTop{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.mailHeader{border-left:3px solid #e4b35c}
+.mailBody{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px}
+.mailMenu button{display:block;width:100%;text-align:left;margin-bottom:8px}
+.mailList{max-height:330px;overflow-y:auto}
+.mailItem{display:block;width:100%;padding:12px;border:0;border-bottom:1px solid #23415e;
+  border-radius:0;background:transparent;text-align:left;color:#d9eeff}
+.mailItem strong{display:block;font-size:13px;margin-bottom:4px}
+.mailItem small{display:block;color:#89adc6;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mailItem.unread{border-left:3px solid #1cb5ff}
+.mailPreview{min-height:150px;max-height:330px;overflow:auto;white-space:pre-wrap;word-break:break-word;
+  background:#071322;padding:15px;border:1px solid #255275;border-radius:8px}
+.mailCompose textarea{height:180px}
+.mailStatus{color:#9cc8e9;font-size:12px}
+@media(max-width:1000px){.mailTop,.mailBody{grid-template-columns:1fr}}
 </style></head>
 <body><div class="layout"><aside class="sidebar">
 <div class="brand brandY"><span class="yglyph">Y</span><span>YSAI<small>Yui Super Artificial Intelligence</small></span></div>
@@ -57,6 +73,7 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <button data-page="memory"><span>▤</span> Memory</button>
 <button data-page="knowledge"><span>▥</span> Knowledge Vault</button>
 <button data-page="research"><span>⌕</span> Research Lab</button>
+<button data-page="mail"><span>✉</span> Mail & Identity</button>
 <span class="navgroup">AUTONOMY</span>
 <button data-page="agents"><span>◇</span> Agent Studio</button>
 <button data-page="ysas"><span>◈</span> YSAS App Store</button>
@@ -140,6 +157,67 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <div class="panel"><h3>Grounded search results</h3><div id="researchResults">No results yet.</div></div>
 <button data-jump="knowledge">Open Knowledge Vault</button>
 </section>
+<section class="page" id="page-mail">
+<div class="commandHero mailHeader">
+  <div class="heroEyebrow">YUI · PRIVATE MAIL AND IDENTITY</div>
+  <h2>One verified identity. Your mailbox and Yui.</h2>
+  <p>Connect a real mailbox using OAuth, check messages through JMAP, draft and submit mail,
+  and securely link its verified identity to YSAI Core. Public email delivery requires
+  a configured mail domain and server.</p>
+</div>
+<div class="mailTop">
+  <div class="panel stack">
+    <h3>Mailbox & account</h3>
+    <p id="mailStatus" class="mailStatus">No mailbox session. Configure the mail server first, then sign in.</p>
+    <div class="row">
+      <button id="mailConnect">Sign in with mail account</button>
+      <button id="mailSetup">Create mailbox / Mail server setup</button>
+      <button id="mailSignOut" disabled>Sign out</button>
+    </div>
+    <p class="muted">Mail sign-in uses a separate browser window and never reveals your password to YSAI Desktop.</p>
+  </div>
+  <div class="panel stack">
+    <h3>Connect identity to Yui Core</h3>
+    <p class="muted">Creating an address alone cannot authorize owner access.
+    Sign into the mailbox, then connect with your existing local owner credential
+    under Settings and link both verified identities once.</p>
+    <button id="mailLinkOwner" disabled>Link verified mailbox to owner</button>
+    <small>After enrollment, sign in from other supported devices using this account and a secure, reachable Core URL.</small>
+  </div>
+</div>
+<div class="mailBody">
+  <div class="panel mailMenu">
+    <h3>Folders</h3>
+    <button id="mailInbox">Inbox</button>
+    <button id="mailSent">Sent</button>
+    <button id="mailDrafts">Drafts</button>
+    <button id="mailRefresh">Refresh</button>
+    <p class="muted">Messages load from the actual mail server. No demo inbox is shown.</p>
+  </div>
+  <div class="stack">
+    <div class="panel">
+      <h3 id="mailFolderTitle">Inbox</h3>
+      <div id="mailMessages" class="mailList">Sign in to load messages.</div>
+    </div>
+    <div class="panel">
+      <h3 id="mailSelectedTitle">Message preview</h3>
+      <div id="mailMessageDetail" class="mailPreview">Choose a message to read safely as plain text.</div>
+    </div>
+    <div class="panel stack mailCompose">
+      <h3>Compose</h3>
+      <label>Recipient email<input id="mailTo" type="email" placeholder="recipient@example.com" autocomplete="off"></label>
+      <label>Subject<input id="mailSubject" maxlength="300" placeholder="Subject"></label>
+      <label>Message<textarea id="mailBodyText" maxlength="100000" placeholder="Write a message..."></textarea></label>
+      <div class="row">
+        <button id="mailSaveDraft" disabled>Save draft</button>
+        <button id="mailSend" disabled>Send email</button>
+      </div>
+      <p id="mailComposeStatus" class="mailStatus">Sending is available only after a real mailbox session and an outbound mail service are configured.</p>
+      <small>No auto-send, no external tracking content, no synthetic success confirmations.</small>
+    </div>
+  </div>
+</div>
+</section>
 <section class="page" id="page-saibrowser"><h2>SAI Browser</h2>
 <p class="muted">A standalone Chromium browser built into YSAI, separate from the assistant's credentials. Search with DuckDuckGo, Google or Bing. Saved websites are imported separately with your permission.</p>
 <div class="panel"><div class="row"><div class="grow"><h3>Open your independent browser</h3><p class="muted">Up to 12 tabs, separate browser storage, no automatic downloads, and no microphone, camera or device access for websites.</p></div><button id="launchSaiBrowser">Launch SAI Browser</button></div></div>
@@ -217,4 +295,4 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <pre id="preflight">No diagnostic run yet.</pre></div>
 <div class="panel"><strong>Safety:</strong> This app does not expose unrestricted shell commands, bypass owner approvals, or access other businesses without backend authorization.</div>
 </section>
-</div><div id="notice"></div></main></div><script src="./neural-graph.js"></script><script src="./command-center.js"></script><script src="./renderer.js"></script></body></html>
+</div><div id="notice"></div></main></div><script src="./neural-graph.js"></script><script src="./command-center.js"></script><script src="./renderer.js"></script><script src="./mail-ui.js"></script></body></html>

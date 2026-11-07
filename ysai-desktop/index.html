@@ -103,7 +103,11 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <input id="newBrainName" placeholder="Brain name (e.g. Engineering)" maxlength="100">
 <textarea id="newBrainPurpose" placeholder="Purpose and specialization"></textarea>
 <div class="row"><select id="newBrainRoute"><option value="general">General inference</option><option value="development">Development specialist</option></select><button id="createBrain">Create brain</button></div>
-<div id="brainsList"></div></div></section>
+<div id="brainsList"></div></div>
+<div class="panel stack"><h3>Knowledge connections</h3><p class="muted">Link two sources in the same workspace to create a real, navigable knowledge relationship.</p>
+<div class="row"><select id="linkFrom"><option value="">From source</option></select><select id="linkTo"><option value="">To source</option></select></div>
+<input id="linkRelation" placeholder="Relationship, e.g. depends on" maxlength="80"><button id="createKnowledgeLink">Create knowledge link</button>
+<div id="linksList">No linked sources loaded.</div></div></section>
 <section class="page" id="page-agents"><h2>Agent Studio</h2><p class="muted">Create, revise and delete scoped agent definitions. Execution remains paused until a verified runtime is configured.</p>
 <div class="panel stack"><input id="newAgentName" placeholder="Agent name"><textarea id="newAgentInstruction" placeholder="Agent mission, boundaries and expected outputs"></textarea><label>Assigned brain<select id="agentBrain"><option value="">No dedicated brain</option></select></label><button id="createAgent">Create draft agent</button></div><div class="panel"><h3>Manage agents</h3><div id="agentsList">Connect to load agents.</div></div></section>
 <section class="page" id="page-fleet"><h2>Agent Fleet</h2><p class="muted">A real inventory of defined agents. No fake running statuses.</p><div class="panel" id="fleetList">No fleet loaded.</div><button data-jump="agents">Manage agents</button></section>

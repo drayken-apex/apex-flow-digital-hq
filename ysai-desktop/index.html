@@ -59,6 +59,7 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <button data-page="research"><span>⌕</span> Research Lab</button>
 <span class="navgroup">AUTONOMY</span>
 <button data-page="agents"><span>◇</span> Agent Studio</button>
+<button data-page="ysas"><span>◈</span> YSAS App Store</button>
 <button data-page="fleet"><span>▦</span> Agent Fleet</button>
 <button data-page="development"><span>⌘</span> Development</button>
 <button data-page="tasks"><span>☑</span> Tasks</button>
@@ -111,6 +112,22 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <div id="linksList">No linked sources loaded.</div></div></section>
 <section class="page" id="page-agents"><h2>Agent Studio</h2><p class="muted">Create, revise and delete scoped agent definitions. Execution remains paused until a verified runtime is configured.</p>
 <div class="panel stack"><input id="newAgentName" placeholder="Agent name"><textarea id="newAgentInstruction" placeholder="Agent mission, boundaries and expected outputs"></textarea><label>Assigned brain<select id="agentBrain"><option value="">No dedicated brain</option></select></label><button id="createAgent">Create draft agent</button></div><div class="panel"><h3>Manage agents</h3><div id="agentsList">Connect to load agents.</div></div></section>
+<section class="page" id="page-ysas"><h2>YSAS · Yui Super App Store</h2>
+<p class="muted">Build and organize workspace apps, source repositories, and trusted web apps. Security reviews and compatibility tests are required before any desktop binary can run.</p>
+<div class="panel stack">
+<h3>Register a draft app</h3>
+<div class="row"><input id="storeName" placeholder="App name" maxlength="120"><input id="storeSlug" placeholder="Unique slug (example: my-app)" maxlength="64"></div>
+<textarea id="storeDescription" placeholder="What does this app do?"></textarea>
+<div class="row"><label>App type<select id="storeType"><option value="web">Website / web app</option><option value="source">Source repository</option><option value="desktop">Windows desktop package (catalog only)</option></select></label>
+<label>Platform<select id="storePlatform"><option value="web">Web</option><option value="windows">Windows</option><option value="linux">Linux</option><option value="macos">macOS</option><option value="any">Multiple</option></select></label></div>
+<input id="storeLaunch" placeholder="https://example.com (web app URL)">
+<input id="storeRepo" placeholder="https://github.com/owner/repository (source reference)">
+<input id="storeDigest" placeholder="Optional SHA-256 digest (required for desktop)">
+<div class="row"><button id="createStoreApp">Register draft app</button><button data-jump="development">Build app with Yui Developer</button></div>
+</div>
+<div class="panel"><div class="row"><h3 class="grow">App catalog</h3><button id="refreshStore">Refresh</button></div><div id="storeCatalog">No catalog loaded.</div></div>
+<div class="panel"><h3>Your workspace app shortcuts</h3><div id="storeSaved">No apps saved.</div>
+<p class="muted">Saving adds a shortcut only. The store does not yet download, validate, convert or execute untrusted binaries.</p></div></section>
 <section class="page" id="page-fleet"><h2>Agent Fleet</h2><p class="muted">A real inventory of defined agents. No fake running statuses.</p><div class="panel" id="fleetList">No fleet loaded.</div><button data-jump="agents">Manage agents</button></section>
 <section class="page" id="page-knowledge"><h2>Knowledge Vault</h2><p class="muted">Organize sources in YSAI itself; preserves their origin and workspace. Website bookmarks are not represented as scraped or learned.</p>
 <div class="panel"><div class="row"><div class="grow"><strong>YSAI Foundation Knowledge</strong><p class="muted">10 original, source-linked starter guides are bundled with the installer. Import them into your selected workspace after connecting.</p></div><button id="importStarterKnowledge">Import starter knowledge</button></div><small id="starterStatus">Installed with YSAI Desktop; not imported yet.</small></div>

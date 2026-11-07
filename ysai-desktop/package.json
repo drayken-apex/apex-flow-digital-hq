@@ -6,7 +6,7 @@
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "check": "node --check main.cjs && node --check preload.cjs && node --check renderer.js && node --check policy.cjs && node --check auth-flow.cjs && node --check command-center.js && node --check neural-graph.js && npm test",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check renderer.js && node --check policy.cjs && node --check auth-flow.cjs && node --check command-center.js && node --check neural-graph.js && node --check sai-url.cjs && node --check sai-browser.cjs && node --check sai-browser-preload.cjs && node --check sai-browser-ui.js && npm test",
     "dist": "electron-builder --win nsis",
     "test": "node --test test/policy.test.cjs test/auth-flow.test.cjs"
   },
@@ -27,7 +27,12 @@
       "command-center.js",
       "neural-graph.js",
       "auth-flow.cjs",
-      "starter-knowledge.json"
+      "starter-knowledge.json",
+      "sai-browser.cjs",
+      "sai-url.cjs",
+      "sai-browser-preload.cjs",
+      "sai-browser.html",
+      "sai-browser-ui.js"
     ],
     "directories": {
       "output": "dist"

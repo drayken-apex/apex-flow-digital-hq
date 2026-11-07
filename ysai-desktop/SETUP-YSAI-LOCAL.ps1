@@ -85,6 +85,36 @@ foreach($name in $required){
   $applied | ConvertTo-Json | Set-Content $appliedPath -Encoding UTF8
   Protect-LocalFile $appliedPath
 }
+
+# Localhost-only SearXNG metasearch: free research, no paid API credentials.
+$searxFolder=Join-Path $store "SearXNG"
+New-Item -ItemType Directory -Path $searxFolder -Force | Out-Null
+$searxSettings=Join-Path $searxFolder "settings.yml"
+if(!(Test-Path $searxSettings)){
+  $searchSecret=New-Secret 32
+  $settings="use_default_settings: true"+[Environment]::NewLine+
+    "general:"+[Environment]::NewLine+
+    "  instance_name: YSAI Private Research"+[Environment]::NewLine+
+    "search:"+[Environment]::NewLine+
+    "  safe_search: 1"+[Environment]::NewLine+
+    "  formats:"+[Environment]::NewLine+
+    "    - html"+[Environment]::NewLine+
+    "    - json"+[Environment]::NewLine+
+    "server:"+[Environment]::NewLine+
+    ('  secret_key: "'+$searchSecret+'"')+[Environment]::NewLine+
+    "  limiter: false"+[Environment]::NewLine
+  $settings | Set-Content $searxSettings -Encoding UTF8
+  Protect-LocalFile $searxSettings
+}
+& docker container inspect "ysai-local-searxng" *> $null
+if($LASTEXITCODE -ne 0){
+  $mount="$($searxFolder):/etc/searxng"
+  & docker run -d --name "ysai-local-searxng" --restart unless-stopped -p "127.0.0.1:8888:8080" -v $mount -e "SEARXNG_BASE_URL=http://127.0.0.1:8888/" -e "SEARXNG_BIND_ADDRESS=0.0.0.0" "docker.io/searxng/searxng:latest" | Out-Null
+  if($LASTEXITCODE -ne 0){Write-Warning "Search service unavailable; Yui will report research errors."}
+}else{
+  & docker start "ysai-local-searxng" *> $null
+}
+$env:YSAI_SEARXNG_URL="http://127.0.0.1:8888"
 $modelName=$null
 try{
   $models=Invoke-RestMethod "http://127.0.0.1:11434/api/tags" -TimeoutSec 4

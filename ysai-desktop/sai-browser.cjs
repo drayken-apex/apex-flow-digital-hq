@@ -9,6 +9,7 @@ let browser=null;
 let tabs=[];
 let active=-1;
 let handlersRegistered=false;
+let onPageCapture=null;
 const HEIGHT=74;
 function browserSession(){
   const partition=session.fromPartition('persist:sai-browser');
@@ -98,6 +99,24 @@ function registerHandlers(){
     if(!tabs.length)await addTab('https://duckduckgo.com/');
     layout();notify();return true;
   });
+  ipcMain.handle('sai:capture-page', async(event)=>{
+    isBrowserSender(event);
+    if(active<0 || !onPageCapture)throw new Error('No YSAI workspace window available.');
+    const wc=tabs[active].view.webContents;
+    const url=safeBrowseUrl(wc.getURL());
+    // Captures only the visible page's text with an explicit user action.
+    // Returned text is untrusted and is NOT automatically saved or sent to AI.
+    const data=await wc.executeJavaScript(
+      "({title:String(document.title||'').slice(0,160),text:String(document.body?.innerText||'').slice(0,30000)})",
+      true
+    );
+    if(!data || typeof data.text!=='string'||!data.text.trim())
+      throw new Error('No visible text was found on this page.');
+    const snapshot={url,title:String(data.title||'Website').slice(0,160),
+      text:data.text.slice(0,30000),capturedAt:new Date().toISOString()};
+    onPageCapture(snapshot);
+    return {previewSent:true,characters:snapshot.text.length};
+  });
   ipcMain.handle('sai:navigate',async(event,value,engine)=>{
     isBrowserSender(event);
     if(active<0)return false;
@@ -117,7 +136,8 @@ function registerHandlers(){
     return true;
   });
 }
-async function openSaiBrowser(startUrl){
+async function openSaiBrowser(startUrl,captureCallback){
+  if(typeof captureCallback==='function')onPageCapture=captureCallback;
   const initial=startUrl?safeBrowseUrl(startUrl):'https://duckduckgo.com/';
   registerHandlers();
   if(browser&&!browser.isDestroyed()){

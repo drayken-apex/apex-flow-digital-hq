@@ -30,7 +30,10 @@ export function assess(record,domain,mailHost,expectedIP='',selector=''){
       (record.ns||[]).join(', ')||'no nameservers');
   return {domain,mailHost,expectedIP:expectedIP||null,checks:rows,ready:rows.every(x=>x.ok)};
 }
-async function lookup(q,fn){try{return await fn()}catch{return []}}
+async function lookup(q,fn){
+  try{return {data:await fn(),error:null}}
+  catch(e){return {data:[],error:{source:q,code:String(e?.code||e?.message||e)}}}
+}
 export async function examine(domain='axiommail.org',ip='',selector=''){
   if(!/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(domain))throw new Error('Invalid domain');
   if(ip&&!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(ip))throw new Error('Use a public IPv4 address');
@@ -40,11 +43,27 @@ export async function examine(domain='axiommail.org',ip='',selector=''){
     lookup(domain,()=>resolveMx(domain)),
     lookup(domain,()=>resolveTxt(domain)),
     lookup('_dmarc.'+domain,()=>resolveTxt('_dmarc.'+domain)),
-    selector?lookup(selector+'._domainkey.'+domain,()=>resolveTxt(selector+'._domainkey.'+domain)):[],
-    ip?lookup(ip,()=>reverse(ip)):[],
+    selector?lookup(selector+'._domainkey.'+domain,()=>resolveTxt(selector+'._domainkey.'+domain)):{data:[],error:null},
+    ip?lookup(ip,()=>reverse(ip)):{data:[],error:null},
     lookup(domain,()=>resolveNs(domain))
   ]);
-  return assess({mailIPs,mx,rootTxt,dmarcTxt,dkimTxt,ptr,ns},domain,mailHost,ip,selector);
+  const lookups={mailIPs,mx,rootTxt,dmarcTxt,dkimTxt,ptr,ns};
+  const errors=Object.values(lookups).map(x=>x.error).filter(Boolean);
+  const data=Object.fromEntries(Object.entries(lookups).map(([k,v])=>[k,v.data]));
+  const report=assess(data,domain,mailHost,ip,selector);
+  report.lookupErrors=errors;
+  report.ready=report.ready&&errors.length===0;
+  for(const row of report.checks) {
+    const map={
+      'mail host IPv4':'mailIPs','direct inbound MX':'mx',
+      'single SPF policy':'rootTxt','DMARC record':'dmarcTxt',
+      'DKIM signing public key':'dkimTxt','reverse DNS (PTR)':'ptr',
+      'Cloudflare nameservers':'ns'
+    };
+    const issue=lookups[map[row.name]]?.error;
+    if(issue){row.ok=false;row.detail='DNS query failed: '+issue.code+' (not proof of a missing record)';}
+  }
+  return report;
 }
 const invoked=process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href;
 if(invoked){
@@ -56,6 +75,8 @@ if(invoked){
     console.log('AXIOM MAIL PUBLIC DNS PREFLIGHT (read-only)\n');
     for(const item of report.checks)
       console.log((item.ok?'PASS':'NOT READY')+' '+item.name+' — '+item.detail);
+    if(report.lookupErrors.length)
+      console.log('\nDNS RESOLVER ERRORS: Some records could not be checked. Do not assume they are absent.');
     console.log('\nOVERALL:',report.ready?'DNS CHECKS PASS (delivery still requires live testing)':'NOT READY — do not cut over MX or claim delivery works');
     if(!report.ready)process.exitCode=2;
   }catch(error){console.error('Preflight error:',error.message);process.exitCode=1;}

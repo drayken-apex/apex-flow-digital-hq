@@ -43,7 +43,9 @@ async function fetchConfig(coreBase, fetcher=fetch) {
   // Missing credentials are NOT a connection failure.
   if(!config || config.type !== 'gotrue') throw new Error('Unrecognized Core authentication configuration.');
   if(!config.googleEnabled && !config.phoneEnabled) {
-    return {googleEnabled:false,phoneEnabled:false,issuer:null,publishableKey:null};
+    return {googleEnabled:false,phoneEnabled:false,issuer:null,publishableKey:null,
+      setupRequired:true,
+      guidance:'Google sign-in is not configured on YSAI Core. Configure a GoTrue/Supabase auth project, Google OAuth Client ID and Secret, and a local desktop callback URL allowlist before enabling it.'};
   }
   return providerOptions(config);
 }
@@ -79,7 +81,7 @@ function googleAuthorizeUrl(config,callbackUrl,codeChallenge) {
   return url.toString();
 }
 async function loginGoogle(config,coreBase,openExternal,fetcher=fetch) {
-  if(!config.googleEnabled)throw new Error('Google sign-in is not enabled on this Apex Core server.');
+  if(!config.googleEnabled)throw new Error('Google sign-in is not configured. YSAI Core must be connected to a trusted GoTrue identity provider with Google OAuth enabled. See the Google sign-in setup instructions.');
   const verifier=randomBytes(48).toString('base64url');
   const state=randomBytes(20).toString('hex');
   let server;
@@ -97,6 +99,11 @@ async function loginGoogle(config,coreBase,openExternal,fetcher=fetch) {
           }
           if(url.searchParams.get('state')!==state) {
             res.writeHead(403);res.end('Sign-in state mismatch');return;
+          }
+          if(url.searchParams.has('error')){
+            const code=String(url.searchParams.get('error')||'oauth_error').slice(0,80);
+            res.writeHead(400,{'Content-Type':'text/plain'});res.end('Google sign-in was cancelled or rejected.');
+            fail(new Error('Google OAuth returned '+code+'. Confirm callback allowlist and OAuth credentials.'));return;
           }
           const authCode=url.searchParams.get('code');
           if(!authCode||authCode.length>2000){
@@ -123,7 +130,8 @@ async function loginGoogle(config,coreBase,openExternal,fetcher=fetch) {
     const tokens=await authFetch(config,'token?grant_type=pkce',{
       auth_code:code,code_verifier:verifier,
     },fetcher);
-    return await verifyWithCore(coreBase,tokens.access_token,fetcher);
+    try{return await verifyWithCore(coreBase,tokens.access_token,fetcher);}
+    catch(error){throw new Error('Google authentication completed, but Core did not accept the user session. Check issuer and role mapping. '+String(error.message||error));}
   } finally {
     if(timeout)clearTimeout(timeout);
     if(server)server.close();

@@ -24,12 +24,48 @@ const { signIn: signInMail } = require('./mail-auth.cjs');
 const mailJmap = require('./mail-jmap.cjs');
 const { readSelectedFile, hardwareReport } = require('./local-capabilities.cjs');
 const { SmsLimiter,maskPhone } = require('./sms-policy.cjs');
+const { safeStorage } = require('electron');
+const { deviceStore }=require('./trusted-device-store.cjs');
 const smsLimiter=new SmsLimiter();
 let googleProof='';
 let phoneProof='';
 let pendingPhone='';
 let ownerRecoveryToken='';
 let vaultExpiry=null;
+let trustedDeviceStore=null;
+async function restoreTrustedOwner(){
+  if(!trustedDeviceStore?.available())return {restored:false,reason:'Windows DPAPI is unavailable.'};
+  const saved=await trustedDeviceStore.load();
+  if(!saved)return {restored:false,reason:'This Windows profile has no enrolled owner device.'};
+  if(saved.baseUrl!==baseUrl)
+    return {restored:false,reason:'Your stored device belongs to a different Core URL.'};
+  let response;
+  try{
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),6000);
+    try{response=await fetch(new URL('/ysai/owner-vault/device/unlock',baseUrl),{
+      method:'POST',redirect:'error',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({deviceSecret:saved.deviceSecret}),
+      signal:controller.signal
+    });}finally{clearTimeout(timer);}
+  }catch{return {restored:false,reason:'Local Core is unreachable. Start YSAI Core and reopen the app.'};}
+  if(!response.ok){
+    if(response.status===401||response.status===403||response.status===409)
+      await trustedDeviceStore.clear();
+    return {restored:false,reason:'Trusted owner device was rejected. Verify Google + SMS to enroll again.'};
+  }
+  const payload=await response.json();
+  if(typeof payload.deviceSecret!=='string'||typeof payload.session?.token!=='string'||
+     !payload.session?.expiresAt)
+    throw new Error('Core returned an incomplete trusted-device session.');
+  // Rotate the encrypted device credential before exposing any owner session.
+  await trustedDeviceStore.save({...saved,deviceSecret:payload.deviceSecret});
+  token=payload.session.token;
+  vaultExpiry=payload.session.expiresAt;
+  return {restored:true,owner:true,expiresAt:vaultExpiry,
+    note:'Trusted Windows owner session restored. The device stays enrolled for up to seven days.'};
+}
 function settingsPath() { return path.join(app.getPath('userData'), 'connection.json'); }
 async function loadSettings() {
   try {
@@ -271,6 +307,51 @@ function registerIpc() {
     return {owner:true,expiresAt:vaultExpiry,enrolled:mode==='enroll',
       note:'Owner Vault unlocked: both verified factors accepted.'};
   });
+  ipcMain.handle('ysai:owner-vault-trust',async(event)=>{
+    ensureTrustedWindow(event);
+    if(!token.startsWith('yv1_')||!vaultExpiry||Date.parse(vaultExpiry)<=Date.now())
+      throw new Error('Unlock the Owner Vault with Google + SMS before trusting this device.');
+    if(!trustedDeviceStore?.available())
+      throw new Error('This Windows profile does not have usable DPAPI encryption.');
+    const label='YSAI Windows · '+(process.env.COMPUTERNAME||'Personal PC').slice(0,60);
+    const res=await fetch(new URL('/ysai/owner-vault/device/register',baseUrl),{
+      method:'POST',redirect:'error',headers:{
+        'Authorization':'Bearer '+token,'Content-Type':'application/json'
+      },body:JSON.stringify({name:label})
+    });
+    const payload=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(payload.detail||payload.error||'Trusted-device registration failed.');
+    const d=payload.device;
+    if(!d?.deviceSecret)throw new Error('Core did not issue a device credential.');
+    try{
+      await trustedDeviceStore.save({deviceSecret:d.deviceSecret,baseUrl,expiresAt:d.expiresAt});
+    }catch(err){
+      await fetch(new URL('/ysai/owner-vault/device/revoke-self',baseUrl),{
+        method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({deviceSecret:d.deviceSecret})
+      }).catch(()=>{});
+      throw err;
+    }
+    return {trusted:true,expiresAt:d.expiresAt,
+      note:'This Windows user account is trusted for seven days, with revocable encrypted credentials and rotating owner sessions.'};
+  });
+  ipcMain.handle('ysai:owner-vault-auto-restore',async(event)=>{
+    ensureTrustedWindow(event);
+    return await restoreTrustedOwner();
+  });
+  ipcMain.handle('ysai:owner-vault-untrust',async(event)=>{
+    ensureTrustedWindow(event);
+    const saved=await trustedDeviceStore?.load();
+    if(!saved)return {revoked:false,note:'No trusted device is saved on this Windows account.'};
+    const res=await fetch(new URL('/ysai/owner-vault/device/revoke-self',baseUrl),{
+      method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({deviceSecret:saved.deviceSecret})
+    }).catch(()=>null);
+    if(!res?.ok)throw new Error('Core could not confirm device revocation. Start Core before removing local enrollment.');
+    await trustedDeviceStore.clear();
+    token='';vaultExpiry=null;
+    return {revoked:true,note:'Trusted Windows device revoked in Core and removed from DPAPI storage.'};
+  });
   ipcMain.handle('ysai:owner-vault-lock',async event=>{
     ensureTrustedWindow(event);
     if(token.startsWith('yv1_')){
@@ -283,6 +364,15 @@ function registerIpc() {
     return {locked:true};
   });
   ipcMain.handle('ysai:request', async (_event, endpoint, opts) => {
+    // Refresh short owner sessions from the enrolled Windows credential
+    // without storing owner bearers or reusing old SMS verification codes.
+    if(token.startsWith('yv1_') && vaultExpiry &&
+       Date.parse(vaultExpiry)-Date.now()<60000) {
+      const status=await restoreTrustedOwner().catch(()=>({restored:false}));
+      if(!status.restored && Date.parse(vaultExpiry)<=Date.now()) {
+        token='';vaultExpiry=null;
+      }
+    }
     const method = ['GET','POST','PATCH','DELETE'].includes(opts?.method) ? opts.method : 'GET';
     if (!permitted(method, endpoint)) throw new Error('Endpoint is not permitted in this desktop client.');
     if (!token) throw new Error('Connect with an owner credential first.');
@@ -334,6 +424,7 @@ async function createWindow() {
 }
 app.whenReady().then(async () => {
   await loadSettings();
+  trustedDeviceStore=deviceStore({safeStorage,userData:app.getPath('userData')});
   registerIpc();
   await createWindow();
   app.on('activate', () => {

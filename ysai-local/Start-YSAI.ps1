@@ -46,7 +46,8 @@ if ($SelfTest) {
     (Join-Path $Core "sql/007_ysas_app_catalog.sql"),
     (Join-Path $Core "sql/008_ysai_conversations.sql"),
     (Join-Path $Core "sql/009_ysai_mail_identity.sql"),
-    (Join-Path $Core "sql/010_ysai_owner_vault.sql")
+    (Join-Path $Core "sql/010_ysai_owner_vault.sql"),
+    (Join-Path $Core "sql/011_ysai_owner_trusted_devices.sql")
   )) { if (-not (Test-Path $p)) { throw "Missing YSAI local dependency: $p" } }
   Write-Host "YSAI local installer structure verified."
   return
@@ -131,6 +132,21 @@ if(-not $env:APEX_INFERENCE_MODEL) {
 Write-Host "Starting local PostgreSQL at 127.0.0.1:55432 (separate from Apex production)."
 & docker compose -f $Compose up -d
 if ($LASTEXITCODE -ne 0) { throw "Local PostgreSQL failed to start. Check Docker Desktop." }
+# Docker initdb SQL files run only on the first creation of a data volume.
+# Apply idempotent new identity migrations to EXISTING local volumes too.
+$ready=$false
+for($m=0;$m -lt 25;$m++) {
+  & docker compose -f $Compose exec -T ysai-local-postgres pg_isready -U ysai -d ysai_local *> $null
+  if($LASTEXITCODE -eq 0){$ready=$true;break}
+  Start-Sleep -Milliseconds 600
+}
+if(-not $ready){throw "Local database is not ready for identity migrations."}
+foreach($migration in @("009-mail-identity.sql","010-owner-vault.sql","011-owner-trusted-devices.sql")) {
+  & docker compose -f $Compose exec -T ysai-local-postgres psql -U ysai -d ysai_local -v ON_ERROR_STOP=1 -f "/docker-entrypoint-initdb.d/$migration"
+  if($LASTEXITCODE -ne 0){throw "Local identity migration failed: $migration"}
+}
+Write-Host "Local identity and trusted-device migrations are current."
+
 if ($DatabaseOnly) {
   Write-Host "Local database is running. Core not started due to -DatabaseOnly."
   exit 0

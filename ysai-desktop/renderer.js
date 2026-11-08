@@ -400,6 +400,9 @@ async function refreshOwnerVault(){
     $('vaultEnroll').disabled=!ready||ownerVaultEnrolled||!result.recoveryCredentialPresent;
     $('vaultUnlock').disabled=!ready||!ownerVaultEnrolled;
     $('vaultLock').disabled=!result.sessionExpiresAt;
+    $('vaultTrust').disabled=!result.sessionExpiresAt;
+    // Removal requires the server to revoke the saved device.
+    $('vaultUntrust').disabled=false;
     $('vaultVisual').classList.toggle('unlocked',Boolean(result.sessionExpiresAt));
     $('vaultStatus').textContent=!result.configured
       ? 'Google OAuth or SMS is not configured on Core. Finish provider setup to activate the Owner Vault.'
@@ -416,6 +419,24 @@ async function refreshOwnerVault(){
   }finally{$('vaultRefresh').disabled=false;}
 }
 $('vaultRefresh').addEventListener('click',()=>{void refreshOwnerVault();});
+$('vaultTrust').addEventListener('click',async()=>{
+  $('vaultTrust').disabled=true;
+  try{
+    const result=await window.ysai.ownerVaultTrust();
+    $('vaultStatus').textContent=result.note;
+  }catch(err){$('vaultStatus').textContent='Trusted-device setup failed: '+err.message;}
+  finally{await refreshOwnerVault();}
+});
+$('vaultUntrust').addEventListener('click',async()=>{
+  if(!window.confirm('Remove this Windows PC as a trusted YSAI owner device? You will need Google and SMS again.'))return;
+  $('vaultUntrust').disabled=true;
+  try{
+    const result=await window.ysai.ownerVaultUntrust();
+    $('vaultStatus').textContent=result.note;
+    window.dispatchEvent(new Event('ysai:disconnected'));
+  }catch(err){$('vaultStatus').textContent='Device revocation failed: '+err.message;}
+  finally{await refreshOwnerVault();}
+});
 async function actOnVault(mode,button){
   busy(button,true);
   try{
@@ -452,7 +473,15 @@ $('disconnect').addEventListener('click', async () => {
   await refreshOwnerVault();
   window.dispatchEvent(new Event("ysai:disconnected"));
 });
-void window.ysai.settings().then(settings => {
-  $('coreUrl').value = settings.baseUrl;
+void window.ysai.settings().then(async settings => {
+  $('coreUrl').value=settings.baseUrl;
   showPage('settings');
+  const restored=await window.ysai.ownerVaultAutoRestore();
+  if(restored.restored){
+    await markAuthenticated(restored);
+    $('settingsStatus').textContent=restored.note;
+  }else{
+    $('vaultStatus').textContent=restored.reason||'Trusted owner session unavailable.';
+    void refreshOwnerVault();
+  }
 }).catch(err => notice(err.message, true));

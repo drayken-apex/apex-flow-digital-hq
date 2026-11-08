@@ -65,7 +65,14 @@ export async function caller(c: Context): Promise<Caller | null> {
     return valid?{id:BOOTSTRAP_OWNER_ID,email:env.ownerEmail??null,authSource:"owner_vault"}:null;
   }
   const bootstrap = bootstrapOwner(token);
-  if (bootstrap) return bootstrap;
+  if (bootstrap) {
+    // After MFA enrollment, recovery credentials are NOT owner credentials.
+    // Use a distinct principal so legacy workspace-owner equality checks
+    // cannot accidentally grant access through this path.
+    return await enrolled()
+      ? {...bootstrap,id:"00000000-0000-4000-8000-000000000002"}
+      : bootstrap;
+  }
   // Existing Apex login: the session access token is validated by AuthProvider
   // against the configured issuer. An expired or forged token returns null.
   const mail = await verifyMailToken(token);

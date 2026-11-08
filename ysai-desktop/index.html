@@ -46,6 +46,16 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 .item{color:#c2d9ed}.miniAction{float:right;padding:5px 9px;font-size:11px}.muted{color:#94b2cb}
 @media(max-width:1150px){.commandGrid{grid-template-columns:1fr}.headRight{gap:5px}.sidebar{padding:10px 5px}.navgroup{padding-left:7px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+/* Agent Studio & personal profile: real controls, no simulated activity. */
+.agentStarter{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.agentStarter>.template{background:#0a1d31;border:1px solid #275a80;border-radius:11px;padding:14px}
+.agentStarter small{display:block;color:#a9bfd6;margin-top:5px}
+.agentResults{white-space:pre-wrap;word-break:break-word;max-height:440px;overflow:auto;
+  padding:16px;border:1px solid #275a80;background:#06131f;border-radius:10px}
+.profileSummary{font-size:13px;border-left:2px solid #e7bc78;padding:13px;
+  background:#092038;white-space:pre-wrap}
+.profileFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:800px){.profileFields{grid-template-columns:1fr}}
 /* YSAI Owner Vault — both rings respond to verified provider state. */
 .ownerVault{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;
   background:linear-gradient(125deg,#051d32,#091327 65%,#061e2c);
@@ -115,6 +125,7 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <span class="navgroup">ADMIN</span>
 <button data-page="workspaces"><span>◫</span> Workspaces</button>
 <button data-page="people"><span>♙</span> Users & Access</button>
+<button data-page="profile"><span>◈</span> My Profile</button>
 <button data-page="settings"><span>⚙</span> Settings & Sign-in</button>
 </nav><div class="sidebarFooter">YSAI <span id="corePill">Core not connected</span><small>Owner-controlled intelligence</small></div>
 </aside>
@@ -153,8 +164,16 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <div class="row"><select id="linkFrom"><option value="">From source</option></select><select id="linkTo"><option value="">To source</option></select></div>
 <input id="linkRelation" placeholder="Relationship, e.g. depends on" maxlength="80"><button id="createKnowledgeLink">Create knowledge link</button>
 <div id="linksList">No linked sources loaded.</div></div></section>
-<section class="page" id="page-agents"><h2>Agent Studio</h2><p class="muted">Create, revise and delete scoped agent definitions. Execution remains paused until a verified runtime is configured.</p>
-<div class="panel stack"><input id="newAgentName" placeholder="Agent name"><textarea id="newAgentInstruction" placeholder="Agent mission, boundaries and expected outputs"></textarea><label>Assigned brain<select id="agentBrain"><option value="">No dedicated brain</option></select></label><button id="createAgent">Create draft agent</button></div><div class="panel"><h3>Manage agents</h3><div id="agentsList">Connect to load agents.</div></div></section>
+<section class="page" id="page-agents"><h2>Super Agent Studio</h2><p class="muted">Create agents for Apex, asphalt operations, software development and your portfolio. Each agent can execute a REAL, human-triggered inference task with tool execution disabled; autonomous background jobs require a separate supervised runner.</p>
+<div class="panel stack">
+<h3>Super Agent starter library</h3>
+<div class="agentStarter"><div class="template"><strong>Apex Sales</strong><small>Qualify demand and draft approved proposals</small></div><div class="template"><strong>Asphalt Estimator</strong><small>Review cost assumptions, quantities and scope</small></div><div class="template"><strong>Fleet Coordinator</strong><small>Organize repairs, inspections and availability</small></div><div class="template"><strong>Yui Developer</strong><small>Reason about code, tests and requirements</small></div></div>
+<div class="row"><label class="grow">Choose a starter<select id="superAgentTemplate"><option value="">Select an agent template</option></select></label>
+<button id="superAgentInstall">Create selected agent</button><button id="superAgentInstallPack">Create 6-agent team</button></div>
+<p id="superAgentStatus" class="muted">Select a workspace first. These actions create real, workspace-scoped drafts in YSAI Core.</p>
+</div>
+<div class="panel stack"><input id="newAgentName" placeholder="Agent name"><textarea id="newAgentInstruction" placeholder="Agent mission, boundaries and expected outputs"></textarea><label>Assigned brain<select id="agentBrain"><option value="">No dedicated brain</option></select></label><button id="createAgent">Create draft agent</button></div><div class="panel"><h3>Manage agents</h3><div id="agentsList">Connect to load agents.</div></div>
+<div class="panel"><h3>Agent task output</h3><pre id="agentRunOutput" class="agentResults">Select a real agent and click Run single task. Responses and runtime are saved against your workspace.</pre></div></section>
 <section class="page" id="page-ysas"><h2>YSAS · Yui Super App Store</h2>
 <p class="muted">Build and organize workspace apps, source repositories, and trusted web apps. Security reviews and compatibility tests are required before any desktop binary can run.</p>
 <div class="panel stack">
@@ -263,6 +282,26 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <section class="page" id="page-tasks"><h2>Tasks & Workflows</h2><p class="muted">Engineering changes and their recorded checks are available in Development. A general purpose workflow scheduler is not yet connected.</p><button data-jump="development">Open development tasks</button></section>
 <section class="page" id="page-workspaces"><h2>Workspaces & Worlds</h2><p class="muted">Create private worlds for personal use, businesses, research and portfolio oversight. Data from another world is not silently included.</p>
 <div class="panel stack"><input id="newWorkspaceName" placeholder="Workspace name"><select id="newWorkspaceKind"><option value="personal">Personal</option><option value="business">Business</option><option value="portfolio">Portfolio</option><option value="research">Research</option></select><button id="createWorkspace">Create workspace</button></div><div class="panel" id="workspacesList">No workspaces loaded.</div></section>
+<section class="page" id="page-profile">
+<div class="commandHero"><div class="heroEyebrow">YUI // VERIFIED ACCOUNT</div><h2>Your YSAI profile</h2>
+<p>Manage your display profile separately from owner authentication. These settings are stored only under your verified Core user ID, and cannot change your security roles.</p></div>
+<div class="panel stack">
+<h3>Identity & access (read-only)</h3><div id="myProfileIdentity" class="profileSummary">Connect to YSAI Core to view your verified identity.</div>
+<div class="profileFields">
+<label>Display name<input id="myProfileName" maxlength="100" placeholder="Choose your display name"></label>
+<label>Time zone<select id="myProfileTimezone">
+<option value="America/Chicago">Central (America/Chicago)</option>
+<option value="America/New_York">Eastern (America/New_York)</option>
+<option value="America/Denver">Mountain (America/Denver)</option>
+<option value="America/Los_Angeles">Pacific (America/Los_Angeles)</option>
+<option value="UTC">UTC</option>
+</select></label>
+</div>
+<label>About your role / personal description<textarea id="myProfileAbout" maxlength="600" placeholder="What should this profile describe?"></textarea></label>
+<div class="row"><button id="saveMyProfile">Save profile</button><button id="refreshMyProfile">Reload from Core</button></div>
+<p id="myProfileStatus" class="muted">A profile can't change a verified email, owner status, Google or phone verification.</p>
+</div>
+</section>
 <section class="page" id="page-people"><h2>Users & Access</h2><p class="muted">The verified workspace owner assigns exactly what other accounts can access. No one becomes a platform owner by selecting a role here.</p>
 <div class="panel stack"><label>Existing verified user UUID<input id="memberUuid" placeholder="User UUID from identity provider"></label><label>Workspace role<select id="memberRole"><option value="viewer">Viewer</option><option value="member">Member</option><option value="operator">Operator</option><option value="admin">Workspace admin</option></select></label>
 <div class="row"><label><input id="viewAgents" type="checkbox"> View agents</label><label><input id="allowAgents" type="checkbox"> Manage agents</label><label><input id="viewBrains" type="checkbox"> View brains</label><label><input id="allowBrains" type="checkbox"> Manage brains</label><label><input id="allowKnowledgeWrite" type="checkbox"> Add knowledge</label><label><input id="allowKnowledge" type="checkbox" checked> Read knowledge</label></div><button id="grantAccess">Grant / update workspace access</button></div><div class="panel"><h3>Workspace members</h3><div id="membersList">No members loaded.</div></div></section>

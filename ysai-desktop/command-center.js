@@ -6,6 +6,23 @@
   const state={workspaces:[],workspaceId:'',brains:[],agents:[],knowledge:[],links:[],storeApps:[],storeSaved:[],identity:null};
   let initialized=false;
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  // Predefined templates are editable missions, NOT claims that agents
+  // are running in the background or have unapproved external permissions.
+  const AGENT_TEMPLATES=[
+    {key:'apex-sales',name:'Apex Sales Intelligence',type:'apex',mission:'Review provided customer requests and public demand evidence; qualify opportunities, identify decision makers only where sourced, propose pricing scenarios and draft owner-to-owner call briefs. Never call, message, email or promise a result without explicit owner approval.'},
+    {key:'apex-intake',name:'Apex Customer Intake',type:'apex',mission:'Organize approved customer intake, field assessments, technician scope, materials and follow-up questions. Distinguish confirmed work from estimates. Never finalize a contract, schedule a worker or request a payment autonomously.'},
+    {key:'apex-developer',name:'Yui Software Developer',type:'apex',mission:'Analyze code and specifications, produce test-driven implementation plans and identify risks. Repository changes require separately authorized developer tools and independent tests. Do not claim code has been executed without tool results.'},
+    {key:'apex-marketing',name:'Apex Marketing',type:'apex',mission:'Analyze approved service descriptions and source-grounded marketing opportunities. Draft customer-facing materials for review. No unapproved publishing or outreach.'},
+    {key:'apex-operations',name:'Apex Field Operations',type:'apex',mission:'Review physical technology installation requests, site surveys, material reservations, schedules and crew qualifications from provided records. Highlight missing safety checks. Never dispatch or change real equipment.'},
+    {key:'apex-finance',name:'Apex Revenue Analyst',type:'apex',mission:'Evaluate only verified estimates, invoices, job costs, receivables and proposals. Explain margin assumptions and uncertainty. No transfers, bank actions or changes to customer pricing without approval.'},
+    {key:'asphalt-estimator',name:'Asphalt Estimating Specialist',type:'asphalt',mission:'Review verified project measurements, layer specification, material density, haul time, crew and equipment costs; produce auditable estimate drafts and identify assumptions. A qualified estimator must approve technical quantities and bids.'},
+    {key:'asphalt-dispatch',name:'Asphalt Crew Dispatch Planner',type:'asphalt',mission:'Prepare tentative work assignments from provided crew qualifications, availability, truck capacity, plant delivery and weather. No live dispatch or safety-critical orders without supervisor authorization.'},
+    {key:'asphalt-fleet',name:'Asphalt Fleet Coordinator',type:'asphalt',mission:'Review permitted truck mileage, service intervals, driver assignments, breakdowns, fuel, load tickets and maintenance status. Identify needed inspections, and never clear an unsafe vehicle.'},
+    {key:'asphalt-inventory',name:'Asphalt Material & Inventory Coordinator',type:'asphalt',mission:'Reconcile documented material orders, tickets, consumption and parts inventory; flag shortages and discrepancies. Do not create purchases or treat hot asphalt as long-term stock.'},
+    {key:'asphalt-quality',name:'Asphalt Safety & Quality Analyst',type:'asphalt',mission:'Review site safety checklists, inspections, materials, placement conditions, density/compaction test records and incidents. Do not certify job safety or pavement acceptance; escalate for qualified review.'},
+    {key:'asphalt-cost',name:'Asphalt Job Cost Analyst',type:'asphalt',mission:'Compute variance from verified material, labor, trucking, machinery and subcontractor entries; separate actuals from assumptions. No financial transactions.'}
+  ];
+
   function report(message,isError=false) {
     const node=$('notice');
     if (node){node.textContent=message;node.className=isError?'error':'';}
@@ -80,8 +97,10 @@
       state[field]=results[i].status==='fulfilled'
         ? (results[i].value[field==='knowledge'?'items':field] || []) : [];
     }
+    const failed=results.map((r,i)=>r.status==='rejected'?routes[i]+': '+String(r.reason?.message||r.reason):null).filter(Boolean);
+    if(failed.length)report('Some workspace resources could not be loaded: '+failed.join('; '),true);
     showWorkspaceData();
-    renderAgents();renderBrains();renderKnowledge();renderLinks();renderMembers().catch(()=>{});
+    renderAgents();renderBrains();renderKnowledge();renderLinks();renderMembers().catch(e=>report(e.message,true));
     void refreshStore().catch(()=>{});
   }
   function renderAgents(){
@@ -91,6 +110,27 @@
       for(const agent of state.agents){
         const item=node(agent.name+' · '+agent.status+'\n'+agent.instruction.slice(0,240));
         if(target==='agentsList'){
+          item.appendChild(action('Run single task',async()=>{
+            const objective=window.prompt('What should '+agent.name+' work on right now? (This runs a real model, without external tool execution.)');
+            if(objective===null)return;
+            if(objective.trim().length<3)throw new Error('Enter a task objective with at least 3 characters.');
+            $('agentRunOutput').textContent='Running '+agent.name+' through Yui Core inference…';
+            const result=await req('/ysai/agents/'+agent.id+'/run',{
+              method:'POST',body:{objective:objective.trim().slice(0,2000)}
+            });
+            $('agentRunOutput').textContent=agent.name+' · '+String(result.runtime||'model')+
+              '\n\n'+String(result.reply||'')+'\n\n'+String(result.note||'');
+            report('Real single-task agent result saved in the selected workspace.');
+          }));
+          item.appendChild(action('View run history',async()=>{
+            const result=await req('/ysai/agents/'+agent.id+'/runs');
+            const runs=Array.isArray(result.runs)?result.runs:[];
+            $('agentRunOutput').textContent=runs.length?runs.map(run=>
+              String(run.created_at||'')+' · '+String(run.model_runtime||'')+
+              '\nTASK: '+String(run.objective||'')+
+              '\nRESULT: '+String(run.result||'')).join('\n\n──────────\n\n'):
+              'No completed model runs recorded for this agent.';
+          }));
           item.appendChild(action('Edit',async()=>{
             const name=window.prompt('Agent name',agent.name);if(name===null)return;
             const instruction=window.prompt('Agent instructions',agent.instruction);if(instruction===null)return;
@@ -255,6 +295,67 @@
       }});
       report(result.note||'Draft app registered. No installation or code execution.');
       await refreshStore();
+    });
+    const templates=$('superAgentTemplate');
+    templates.replaceChildren(new Option('Select a real agent mission',''));
+    for(const t of AGENT_TEMPLATES)templates.appendChild(new Option(t.name,t.key));
+    wire('superAgentInstall',async()=>{
+      const name=templates.value;
+      const template=AGENT_TEMPLATES.find(t=>t.key===name);
+      if(!template)throw new Error('Choose an agent template first.');
+      if(state.agents.some(a=>a.name.toLowerCase()===template.name.toLowerCase())){
+        $('superAgentStatus').textContent=template.name+' already exists in this workspace.';
+        return;
+      }
+      const result=await req('/ysai/agents',{method:'POST',body:{
+        workspaceId:selected(),name:template.name,
+        instruction:template.mission,brainId:null}});
+      $('superAgentStatus').textContent=template.name+' saved as a real workspace agent draft; use Run single task to test it.';
+      await refreshResources();
+    });
+    wire('superAgentInstallPack',async()=>{
+      const space=state.workspaces.find(w=>w.id===selected());
+      const isAsphalt=/asphalt|paving|road|construction/i.test(space?.name||'');
+      const chosen=AGENT_TEMPLATES.filter(t=>t.type===(isAsphalt?'asphalt':'apex')).slice(0,6);
+      const existing=new Set(state.agents.map(a=>a.name.toLowerCase()));
+      let added=0;
+      for(const template of chosen){
+        if(existing.has(template.name.toLowerCase()))continue;
+        await req('/ysai/agents',{method:'POST',body:{
+          workspaceId:selected(),name:template.name,
+          instruction:template.mission,brainId:null}});
+        added++;existing.add(template.name.toLowerCase());
+      }
+      await refreshResources();
+      $('superAgentStatus').textContent=added+' new real agent definitions saved to this workspace. Each requires an explicit task to run.';
+      report('Agent team created; ready for supervised manual tasks.');
+    });
+    async function loadMyProfile(){
+      const data=await req('/ysai/profile');
+      const profile=data.profile||{};
+      $('myProfileName').value=profile.display_name||'';
+      $('myProfileAbout').value=profile.about||'';
+      $('myProfileTimezone').value=profile.time_zone||'America/Chicago';
+      const identity=data.identity||{};
+      $('myProfileIdentity').textContent=
+        'Verified email: '+(identity.email||'Not provided')+
+        '\nAccount ID: '+(identity.userId||'Unknown')+
+        '\nAccess: '+(identity.owner?'Owner Vault unlocked':identity.role||'Member')+
+        '\nSign-in source: '+(identity.authSource||'Unknown');
+      $('myProfileStatus').textContent='Profile loaded from YSAI Core.';
+    }
+    wire('refreshMyProfile',loadMyProfile);
+    wire('saveMyProfile',async()=>{
+      const result=await req('/ysai/profile',{method:'POST',body:{
+        displayName:$('myProfileName').value.trim(),
+        about:$('myProfileAbout').value,
+        timeZone:$('myProfileTimezone').value
+      }});
+      $('myProfileStatus').textContent=result.note||'Verified profile saved.';
+      await loadMyProfile();
+    });
+    window.addEventListener('ysai:connected',()=>{
+      void loadMyProfile().catch(e=>{$('myProfileStatus').textContent='Profile unavailable: '+e.message;});
     });
     wire('createAgent',async()=>{
       await req('/ysai/agents',{method:'POST',body:{

@@ -33,7 +33,7 @@ function showPage(page) {
   document.querySelectorAll('[data-page]').forEach(el => el.classList.toggle('active', el.dataset.page === page));
   const labels = {
     command:'Command Center',chat:'Yui Chat',brain:'Neural Brain',memory:'Memory',mail:'Axiom Mail',
-    knowledge:'Knowledge Vault',research:'Research Lab',agents:'Agent Studio',
+    knowledge:'Knowledge Vault',research:'Research Lab',agents:'Super Agent Studio',profile:'My Profile',
     fleet:'Agent Fleet',ysas:'YSAS App Store',development:'Development',tasks:'Tasks',browser:'Website Review',saibrowser:'SAI Browser',
     models:'Models & Compute',devices:'Devices & Hardware',voice:'Voice & Presence',system:'System Health',
     workspaces:'Workspaces',people:'Users & Access',settings:'Settings & Sign-in'

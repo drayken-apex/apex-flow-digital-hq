@@ -1,6 +1,7 @@
 // Shared HTTP helpers: honest statuses, caller identity, safe table reads.
 
 import { timingSafeEqual } from "node:crypto";
+import { BOOTSTRAP_OWNER_ID } from "./auth/owner-constants.js";
 import type { Context } from "hono";
 import { authProvider } from "./providers/index.js";
 import { env } from "./env.js";
@@ -20,7 +21,7 @@ const MIN_BOOTSTRAP_LENGTH = 32;
  * store actors as UUIDs, so the bootstrap identity needs a real UUID rather than
  * a label; this one is reserved and never issued to a human account.
  */
-export const BOOTSTRAP_OWNER_ID = "00000000-0000-4000-8000-000000000001";
+export { BOOTSTRAP_OWNER_ID } from "./auth/owner-constants.js";
 
 function constantTimeMatch(a: string, b: string): boolean {
   const left = Buffer.from(a);

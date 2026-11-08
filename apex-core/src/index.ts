@@ -9,6 +9,8 @@ import { cors } from "hono/cors";
 
 import { env } from "./env.js";
 import { mailIssuer, verifyMailToken } from "./auth/oidc-mail.js";
+import { registerTrustedDevice,redeemTrustedDevice,revokeTrustedDevice,
+  revokeTrustedDeviceById,listTrustedDevices } from "./auth/trusted-devices.js";
 import { enrolled as ownerVaultEnrolled, state as ownerVaultState,
   verifyFactors, enrollmentRecord, factorsMatch, consumeProof, issueSession,
   revokeVaultSession } from "./auth/owner-vault.js";
@@ -571,6 +573,52 @@ app.post("/ysai/owner-vault/lock",async c=>{
   const token=(c.req.header("authorization")??"").slice(7);
   await revokeVaultSession(token);
   return c.json({locked:true});
+});
+
+// Windows trusted owner device. Registration requires a LIVE two-factor
+// Owner Vault session. An expired/revoked device never receives privileges.
+app.post("/ysai/owner-vault/device/register",async c=>{
+  const owner=await requireOwnerIdentity(c,"trust_owner_device");
+  if(owner.auth_source!=="owner_vault")
+    throw new HttpError(403,"two_factor_owner_required");
+  if(!await ownerVaultEnrolled())throw new HttpError(409,"vault_not_enrolled");
+  const body=await c.req.json().catch(()=>null) as {name?:unknown}|null;
+  if(typeof body?.name!=="string"||body.name.length>100)
+    throw new HttpError(400,"invalid_device_label");
+  const device=await registerTrustedDevice(body.name);
+  return c.json({registered:true,device,
+    note:"This one-time device credential must be stored using Windows DPAPI. Expires in seven days; revoke anytime."},201);
+});
+app.post("/ysai/owner-vault/device/unlock",async c=>{
+  if(!await ownerVaultEnrolled())throw new HttpError(409,"vault_not_enrolled");
+  const body=await c.req.json().catch(()=>null) as {deviceSecret?:unknown}|null;
+  if(typeof body?.deviceSecret!=="string"||body.deviceSecret.length>160)
+    throw new HttpError(400,"invalid_device_credential");
+  const verified=await redeemTrustedDevice(body.deviceSecret);
+  if(!verified)throw new HttpError(401,"trusted_device_expired_or_revoked",
+    "Trusted device is expired, revoked, or out of sync. Re-verify Google and SMS.");
+  return c.json({unlocked:true,...verified,
+    note:"Windows trusted-device proof accepted. Short owner session issued and device credential rotated."});
+});
+app.post("/ysai/owner-vault/device/revoke-self",async c=>{
+  const body=await c.req.json().catch(()=>null) as {deviceSecret?:unknown}|null;
+  if(typeof body?.deviceSecret!=="string"||body.deviceSecret.length>160)
+    throw new HttpError(400,"invalid_device_credential");
+  const revoked=await revokeTrustedDevice(body.deviceSecret);
+  return c.json({revoked});
+});
+app.get("/ysai/owner-vault/devices",async c=>{
+  const owner=await requireOwnerIdentity(c,"list_owner_devices");
+  if(owner.auth_source!=="owner_vault")throw new HttpError(403,"two_factor_owner_required");
+  return c.json({devices:await listTrustedDevices()});
+});
+app.post("/ysai/owner-vault/device/revoke",async c=>{
+  const owner=await requireOwnerIdentity(c,"revoke_owner_device");
+  if(owner.auth_source!=="owner_vault")throw new HttpError(403,"two_factor_owner_required");
+  const body=await c.req.json().catch(()=>null) as {id?:unknown}|null;
+  if(typeof body?.id!=="string"||body.id.length>64)
+    throw new HttpError(400,"device_id_required");
+  return c.json({revoked:await revokeTrustedDeviceById(body.id)});
 });
 
 // Optional independent identity provider: mail account and Core identity use

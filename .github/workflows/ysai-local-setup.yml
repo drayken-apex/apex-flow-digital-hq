@@ -1,11 +1,5 @@
 name: YSAI Local Windows Setup Validation
 on:
-  push:
-    branches:
-      - ysai/unified-runtime-integration
-    paths:
-      - 'ysai-local/**'
-      - '.github/workflows/ysai-local-setup.yml'
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

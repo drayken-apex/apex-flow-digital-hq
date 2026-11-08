@@ -8,6 +8,7 @@ import { verifyMailToken } from "./auth/oidc-mail.js";
 import { query } from "./db.js";
 import { CAPABILITIES, type ImplStatus } from "./status.js";
 import { resolveIdentity, type AuthSource, type Identity } from "./auth/identity.js";
+import { enrolled, verifyVaultSession } from "./auth/owner-vault.js";
 
 export type Caller = { id: string; email: string | null; authSource: AuthSource };
 
@@ -56,6 +57,12 @@ export async function caller(c: Context): Promise<Caller | null> {
   const header = c.req.header("authorization") ?? "";
   const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7) : "";
   if (!token) return null;
+  // An opaque Owner Vault bearer represents BOTH verified Google + fresh SMS.
+  // Never treat the ordinary Google/SMS access token as this privileged token.
+  if(token.startsWith("yv1_")) {
+    const valid=await verifyVaultSession(token);
+    return valid?{id:BOOTSTRAP_OWNER_ID,email:env.ownerEmail??null,authSource:"owner_vault"}:null;
+  }
   const bootstrap = bootstrapOwner(token);
   if (bootstrap) return bootstrap;
   // Existing Apex login: the session access token is validated by AuthProvider
@@ -77,7 +84,18 @@ export async function requireCaller(c: Context): Promise<Caller> {
 /** Verified caller plus the authorization Builder actually enforces. */
 export async function requireIdentity(c: Context): Promise<Identity> {
   const user = await requireCaller(c);
-  return resolveIdentity(user.id, user.email, user.authSource);
+  const identity=await resolveIdentity(user.id, user.email, user.authSource);
+  // After explicit enrollment, ordinary Google, SMS, mailbox and emergency
+  // recovery tokens are NOT owner sessions. The vault is a second gate on
+  // every platform endpoint that uses requireIdentity().
+  if(await enrolled() && user.authSource!=="owner_vault"){
+    return {...identity,owner:false,builder_approval:"denied",
+      role:identity.role==="platform_owner"?"member":identity.role,
+      roles:identity.roles.filter(role=>role!=="platform_owner"),
+      permissions:identity.permissions.filter(p=>!["builder.approve","builder.write","repo.register"].includes(p)),
+      detail:"Owner Vault locked. Complete Google and SMS verification to unlock owner controls."};
+  }
+  return identity;
 }
 
 /**

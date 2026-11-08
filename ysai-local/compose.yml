@@ -18,6 +18,7 @@ services:
       - ../apex-core/sql/007_ysas_app_catalog.sql:/docker-entrypoint-initdb.d/007-app-store.sql:ro
       - ../apex-core/sql/008_ysai_conversations.sql:/docker-entrypoint-initdb.d/008-conversations.sql:ro
       - ../apex-core/sql/009_ysai_mail_identity.sql:/docker-entrypoint-initdb.d/009-mail-identity.sql:ro
+      - ../apex-core/sql/010_ysai_owner_vault.sql:/docker-entrypoint-initdb.d/010-owner-vault.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ysai -d ysai_local"]
       interval: 5s

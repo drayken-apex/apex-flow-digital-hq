@@ -9,13 +9,16 @@ import { cors } from "hono/cors";
 
 import { env } from "./env.js";
 import { mailIssuer, verifyMailToken } from "./auth/oidc-mail.js";
+import { enrolled as ownerVaultEnrolled, state as ownerVaultState,
+  verifyFactors, enrollmentRecord, factorsMatch, consumeProof, issueSession,
+  revokeVaultSession } from "./auth/owner-vault.js";
 import { databaseHealth, one } from "./db.js";
 import { providerReport, searchProvider, storageProvider } from "./providers/index.js";
 import { NotConfiguredError } from "./providers/types.js";
 import { independenceReport, serviceHealth } from "./health.js";
 import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
-import { HttpError, listTable, notImplemented, requireCaller , requireIdentity, requireOwnerIdentity } from "./http.js";
+import { HttpError, listTable, notImplemented, requireCaller , requireIdentity, requireOwnerIdentity, requireCaller } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
 import {
@@ -510,6 +513,66 @@ app.get("/ysai/auth/providers", (c) => c.json({
   note: "Google requires OAuth redirect configuration. Phone OTP requires an SMS sender and may incur charges."
 }));
 
+// YSAI Owner Vault: explicit Google + fresh SMS step-up, distinct from a
+// basic mail identity. Provider verification and privileges are server-side.
+// Once enrolled, a bootstrap token is recovery-only; it does not unlock
+// ordinary owner actions (requireIdentity applies the vault gate).
+app.get("/ysai/owner-vault/status",async c=>{
+  const enrolled=await ownerVaultEnrolled();
+  return c.json({enrolled,...ownerVaultState(),
+    note:enrolled?"Owner actions require a live two-factor vault session.":
+    "Initial enrollment requires existing local bootstrap credential plus verified Google and SMS factors."});
+});
+app.post("/ysai/owner-vault/enroll",async c=>{
+  const user=await requireCaller(c);
+  if(user.authSource!=="bootstrap_token")
+    throw new HttpError(403,"bootstrap_enrollment_required",
+      "Enrollment must be authorized by the existing local owner recovery credential.");
+  if(await ownerVaultEnrolled())throw new HttpError(409,"owner_vault_already_enrolled");
+  const body=await c.req.json().catch(()=>null) as {googleToken?:unknown;phoneToken?:unknown}|null;
+  if(typeof body?.googleToken!=="string"||typeof body?.phoneToken!=="string")
+    throw new HttpError(400,"verification_tokens_required");
+  const factors=await verifyFactors({googleToken:body.googleToken,phoneToken:body.phoneToken});
+  if(!factors)throw new HttpError(401,"owner_factors_not_verified",
+    "Google and a recently issued verified SMS session are required.");
+  if(!await consumeProof(factors))throw new HttpError(409,"sms_proof_already_used");
+  const enrolled=await one<{id:number}>(`
+    INSERT INTO public.ysai_owner_vault_enrollment
+      (id,google_user_id,google_email,phone_user_id,phone_e164)
+    VALUES(1,$1::uuid,$2,$3::uuid,$4)
+    ON CONFLICT DO NOTHING RETURNING id`,
+    [factors.googleUserId,factors.googleEmail,factors.phoneUserId,factors.phone]);
+  if(!enrolled)throw new HttpError(409,"owner_vault_already_enrolled");
+  const session=await issueSession(factors);
+  return c.json({enrolled:true,session,googleEmail:factors.googleEmail,
+    phoneLast4:factors.phone.slice(-4),
+    note:"Owner Vault activated: Google and fresh SMS proofs required for future 15-minute owner sessions."});
+});
+app.post("/ysai/owner-vault/unlock",async c=>{
+  const enrolled=await ownerVaultEnrolled();
+  if(!enrolled)throw new HttpError(409,"owner_vault_not_enrolled");
+  const body=await c.req.json().catch(()=>null) as {googleToken?:unknown;phoneToken?:unknown}|null;
+  if(typeof body?.googleToken!=="string"||typeof body?.phoneToken!=="string")
+    throw new HttpError(400,"verification_tokens_required");
+  const factors=await verifyFactors({googleToken:body.googleToken,phoneToken:body.phoneToken});
+  const record=await enrollmentRecord();
+  if(!factors||!record||!factorsMatch(factors,record))
+    throw new HttpError(403,"owner_factors_mismatch",
+      "The verified Google and SMS factors do not match the previously enrolled owner.");
+  if(!await consumeProof(factors))throw new HttpError(409,"sms_proof_already_used",
+    "A new phone code is required for each owner unlock.");
+  const session=await issueSession(factors);
+  return c.json({unlocked:true,session,
+    note:"Owner controls are available temporarily. Other devices must complete Google and SMS sign-in independently."});
+});
+app.post("/ysai/owner-vault/lock",async c=>{
+  const user=await requireCaller(c);
+  if(user.authSource!=="owner_vault")throw new HttpError(403,"owner_vault_session_required");
+  const token=(c.req.header("authorization")??"").slice(7);
+  await revokeVaultSession(token);
+  return c.json({locked:true});
+});
+
 // Optional independent identity provider: mail account and Core identity use
 // the same OIDC issuer, with server-side token verification on every request.
 app.get("/ysai/auth/mail-provider", (c) => {
@@ -522,7 +585,7 @@ app.get("/ysai/auth/mail-provider", (c) => {
 // valid OIDC token are required. Never assign owner role from an address alone.
 app.post("/ysai/auth/link-owner-mail", async(c)=>{
   const owner=await requireOwnerIdentity(c,"link_mail_identity");
-  if(owner.auth_source!=="bootstrap_token")throw new HttpError(403,"bootstrap_owner_required");
+  if(!["bootstrap_token","owner_vault"].includes(owner.auth_source))throw new HttpError(403,"owner_session_required");
   const body=await c.req.json().catch(()=>null) as {mailToken?:unknown}|null;
   if(typeof body?.mailToken!=="string"||body.mailToken.length>16000)
     throw new HttpError(400,"invalid_mail_token");

@@ -308,6 +308,8 @@ $('connect').addEventListener('click', async () => {
     // Verify authentication, not just a 200 status from public /health.
     const who = await request('/yui/system');
     $('connection').textContent = 'Connected · ' + (who.runtime || 'Yui');
+    // Check sign-in methods only after a functioning Core is available.
+    void $('checkAuthProviders').click();
     $('connection').className = 'status ok';
     $('settingsStatus').textContent = 'Connection verified. Token stays in memory until the application closes.';
     window.dispatchEvent(new Event("ysai:connected"));
@@ -337,9 +339,9 @@ $('checkAuthProviders').addEventListener('click', async () => {
     $('googleSignIn').disabled = !available.googleEnabled;
     $('requestOtp').disabled = !available.phoneEnabled;
     $('verifyOtp').disabled = !available.phoneEnabled;
-    $('authStatus').textContent = 'Google: ' + (available.googleEnabled ? 'Available' : 'Not configured') +
-      ' · Phone: ' + (available.phoneEnabled ? 'Available' : 'Not configured') +
-      '. Provider setup and an authorized redirect are required.';
+    $('authStatus').textContent = 'Google: ' + (available.googleEnabled ? 'Ready to sign in' : 'Provider configuration required') +
+      ' · Phone: ' + (available.phoneEnabled ? 'Ready to verify' : 'Not configured') +
+      '. Google requires a trusted GoTrue issuer, Google client credentials and a desktop callback allowlist. Creating a Google account alone does not grant owner privileges.';
   } catch (err) {
     $('authStatus').textContent = 'Authentication discovery failed: ' + err.message;
     notice(err.message, true);

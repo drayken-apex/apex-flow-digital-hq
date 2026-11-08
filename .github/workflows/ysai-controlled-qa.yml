@@ -102,3 +102,5 @@ jobs:
           path: ysai-desktop/dist/*.exe
           if-no-files-found: error
           retention-days: 14
+
+# One-time QA trigger; main development branch stays manual-only.

@@ -46,6 +46,31 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 .item{color:#c2d9ed}.miniAction{float:right;padding:5px 9px;font-size:11px}.muted{color:#94b2cb}
 @media(max-width:1150px){.commandGrid{grid-template-columns:1fr}.headRight{gap:5px}.sidebar{padding:10px 5px}.navgroup{padding-left:7px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+/* YSAI Owner Vault — both rings respond to verified provider state. */
+.ownerVault{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;
+  background:linear-gradient(125deg,#051d32,#091327 65%,#061e2c);
+  border:1px solid #3674a3;border-left:3px solid #e5bd77;box-shadow:0 0 32px #07508024;
+  padding:20px;border-radius:15px;margin:18px 0}
+.vaultVisual{position:relative;min-height:174px;display:grid;place-items:center}
+.vaultRing{position:absolute;border:2px solid #35617c;border-radius:50%;inset:8px;
+  box-shadow:0 0 18px #0d89bf22;transition:border-color .25s,box-shadow .25s}
+.vaultRing.inner{inset:31px;border-style:dashed;animation:vaultSpin 24s linear infinite}
+.vaultRing.google.on{border-color:#73dbff;box-shadow:0 0 22px #009cff55}
+.vaultRing.sms.on{border-color:#f6c989;box-shadow:0 0 22px #d3943766}
+.vaultEmblem{font-size:26px;font-weight:800;letter-spacing:.12em;color:#b8d4e9;
+  text-shadow:0 0 22px #00c8ff80}
+.vaultVisual.unlocked .vaultEmblem{color:#f8d79a;text-shadow:0 0 18px #edac54}
+.vaultKicker{font-size:10px;letter-spacing:.19em;color:#d9bb78;font-weight:700}
+.vaultFactor{display:flex;gap:8px;align-items:center;padding:9px;
+  background:#0d2c44;border:1px solid #234a65;border-radius:9px;margin:7px 0;
+  color:#9fbbd0;font-size:12px}
+.vaultFactor.on{color:#e8f7ff;border-color:#3c99c1}
+.vaultFactor strong{min-width:76px}
+.vaultActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vaultNote{font-size:11px;color:#a9bfcb;margin:8px 0;line-height:1.5}
+@keyframes vaultSpin{to{transform:rotate(360deg)}}
+@media(max-width:850px){.ownerVault{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.vaultRing.inner{animation:none}}
 /* Integrated private mail client. Untrusted message bodies render as text. */
 .mailTop{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
 .mailHeader{border-left:3px solid #e4b35c}
@@ -291,6 +316,29 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <label>SMS verification code<input id="loginCode" placeholder="6-digit code" inputmode="numeric"></label>
 <button id="verifyOtp" disabled>Verify phone and sign in</button>
 </div>
+<section class="ownerVault" aria-label="YSAI Owner Vault two-factor verification">
+  <div id="vaultVisual" class="vaultVisual" aria-hidden="true">
+    <div id="vaultGoogleRing" class="vaultRing google"></div>
+    <div id="vaultSmsRing" class="vaultRing inner sms"></div>
+    <div class="vaultEmblem">YUI<br>VAULT</div>
+  </div>
+  <div>
+    <div class="vaultKicker">YSAI OWNER VAULT // VERIFIED ACCESS</div>
+    <h3>Two keys. One owner.</h3>
+    <p class="vaultNote">Google identity plus a fresh SMS verification must BOTH match your enrolled owner profile. After enrollment, each unlock lasts 15 minutes; emergency recovery alone cannot bypass the Vault.</p>
+    <div id="vaultGoogleStatus" class="vaultFactor"><strong>Google</strong><span>Not verified in this session</span></div>
+    <div id="vaultSmsStatus" class="vaultFactor"><strong>SMS</strong><span>New code required</span></div>
+    <p id="vaultStatus" class="vaultNote">Connect to Core to check whether Owner Vault is enrolled.</p>
+    <p id="vaultExpiry" class="vaultNote"></p>
+    <div class="vaultActions">
+      <button id="vaultRefresh">Check Vault</button>
+      <button id="vaultEnroll" disabled>Enroll both factors</button>
+      <button id="vaultUnlock" disabled>Unlock owner controls</button>
+      <button id="vaultLock" disabled>Lock owner controls</button>
+    </div>
+    <p class="vaultNote">First-time setup requires the existing protected local owner recovery token. Yui never stores your SMS verification code. If you lose either factor, recovery requires a separate, audited procedure.</p>
+  </div>
+</section>
 <div class="row"><button id="checkCore">Check core connectivity</button><span class="muted">Diagnose local service before signing in</span></div>
 <pre id="preflight">No diagnostic run yet.</pre></div>
 <div class="panel"><strong>Safety:</strong> This app does not expose unrestricted shell commands, bypass owner approvals, or access other businesses without backend authorization.</div>

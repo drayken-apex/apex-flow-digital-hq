@@ -47,7 +47,8 @@ if ($SelfTest) {
     (Join-Path $Core "sql/008_ysai_conversations.sql"),
     (Join-Path $Core "sql/009_ysai_mail_identity.sql"),
     (Join-Path $Core "sql/010_ysai_owner_vault.sql"),
-    (Join-Path $Core "sql/011_ysai_owner_trusted_devices.sql")
+    (Join-Path $Core "sql/011_ysai_owner_trusted_devices.sql"),
+    (Join-Path $Core "sql/012_ysai_profiles_agent_runs.sql")
   )) { if (-not (Test-Path $p)) { throw "Missing YSAI local dependency: $p" } }
   Write-Host "YSAI local installer structure verified."
   return
@@ -141,7 +142,7 @@ for($m=0;$m -lt 25;$m++) {
   Start-Sleep -Milliseconds 600
 }
 if(-not $ready){throw "Local database is not ready for identity migrations."}
-foreach($migration in @("009-mail-identity.sql","010-owner-vault.sql","011-owner-trusted-devices.sql")) {
+foreach($migration in @("009-mail-identity.sql","010-owner-vault.sql","011-owner-trusted-devices.sql","012-profiles-agent-runs.sql")) {
   & docker compose -f $Compose exec -T ysai-local-postgres psql -U ysai -d ysai_local -v ON_ERROR_STOP=1 -f "/docker-entrypoint-initdb.d/$migration"
   if($LASTEXITCODE -ne 0){throw "Local identity migration failed: $migration"}
 }

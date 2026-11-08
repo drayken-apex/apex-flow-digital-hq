@@ -28,6 +28,7 @@ const YSAS_LIST_RX = new RegExp("^/ysas/(?:apps|saved)\\?workspaceId=" + ID + "$
 const YSAS_REMOVE_RX = new RegExp("^/ysas/saved/" + ID + "\\?workspaceId=" + ID + "$");
 const YSAI_CONVERSATIONS_LIST_RX = new RegExp("^/ysai/conversations\\?workspaceId=" + ID + "$");
 const YSAI_CONVERSATIONS_DETAIL_RX = new RegExp("^/ysai/conversations/" + ID + "\\?workspaceId=" + ID + "$");
+const AGENT_ACTION_RX = new RegExp("^/ysai/agents/" + ID + "/(?:run|runs)$");
 const PLURAL = new Set(["/ysai/workspaces","/ysai/brains","/ysai/agents","/ysai/knowledge","/ysai/links","/ysai/access"]);
 function permitted(method, endpoint) {
   if (typeof endpoint !== 'string' || !endpoint.startsWith('/') || endpoint.startsWith('//') ||
@@ -35,10 +36,12 @@ function permitted(method, endpoint) {
       endpoint.length > 500) return false;
   if (method === 'GET') {
     if (ALLOWED_GET.has(endpoint) || /^\/yui\/changes\/YUI-[0-9]{1,10}$/.test(endpoint)) return true;
-    return endpoint === "/ysai/workspaces" || YSAI_CONVERSATIONS_LIST_RX.test(endpoint) || YSAI_CONVERSATIONS_DETAIL_RX.test(endpoint) || YSAS_LIST_RX.test(endpoint) || LIST_RX.test(endpoint) ||
+    return endpoint === "/ysai/profile" || AGENT_ACTION_RX.test(endpoint) || endpoint === "/ysai/workspaces" || YSAI_CONVERSATIONS_LIST_RX.test(endpoint) || YSAI_CONVERSATIONS_DETAIL_RX.test(endpoint) || YSAS_LIST_RX.test(endpoint) || LIST_RX.test(endpoint) ||
       ID_RX.test(endpoint);
   }
   if (method === 'POST') {
+    if (AGENT_ACTION_RX.test(endpoint) && endpoint.endsWith("/run")) return true;
+    if(endpoint==="/ysai/profile")return true;
     if (ALLOWED_POST.has(endpoint) || PLURAL.has(endpoint) || endpoint === '/ysai/review-site' || endpoint === '/ysai/chat' || endpoint === '/ysas/apps' || endpoint === '/ysas/save' || endpoint === '/ysai/conversations' || endpoint === '/ysai/chat/session' || endpoint === '/ysai/research') return true;
     if (endpoint.startsWith('/yui/developer/')) {
       return ALLOWED_DEVELOPER_ACTIONS.has(endpoint.slice('/yui/developer/'.length));

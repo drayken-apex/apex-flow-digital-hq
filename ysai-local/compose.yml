@@ -20,6 +20,7 @@ services:
       - ../apex-core/sql/009_ysai_mail_identity.sql:/docker-entrypoint-initdb.d/009-mail-identity.sql:ro
       - ../apex-core/sql/010_ysai_owner_vault.sql:/docker-entrypoint-initdb.d/010-owner-vault.sql:ro
       - ../apex-core/sql/011_ysai_owner_trusted_devices.sql:/docker-entrypoint-initdb.d/011-owner-trusted-devices.sql:ro
+      - ../apex-core/sql/012_ysai_profiles_agent_runs.sql:/docker-entrypoint-initdb.d/012-profiles-agent-runs.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ysai -d ysai_local"]
       interval: 5s

@@ -100,6 +100,38 @@ app.get("/workspaces", async (c) => {
   `,[identity.user_id]);
   return c.json({ workspaces: rows });
 });
+// Owner/user profile is bound to the authenticated subject. No client can
+// supply a user ID or promote itself to platform owner via this route.
+app.get("/profile",async(c)=>{
+  const identity=await requireIdentity(c);
+  const profile=await one<{display_name:string;about:string;time_zone:string;updated_at:string}>(`
+    SELECT display_name,about,time_zone,updated_at
+    FROM public.ysai_user_profiles WHERE user_id=$1::uuid`,[identity.user_id]);
+  return c.json({profile:profile??{display_name:identity.email?.split("@")[0]??"Yui owner",
+    about:"",time_zone:"America/Chicago"},
+    identity:{userId:identity.user_id,email:identity.email,
+      role:identity.role,owner:identity.owner,
+      authSource:identity.auth_source}});
+});
+app.post("/profile",async(c)=>{
+  const identity=await requireIdentity(c);
+  const data=await parsed(c,z.object({
+    displayName:z.string().trim().min(1).max(100),
+    about:z.string().max(600).default(""),
+    timeZone:z.string().trim().min(3).max(80)
+  }));
+  try{new Intl.DateTimeFormat("en",{timeZone:data.timeZone});}
+  catch{throw new HttpError(400,"invalid_timezone");}
+  const profile=await one(`
+    INSERT INTO public.ysai_user_profiles(user_id,display_name,about,time_zone)
+    VALUES($1::uuid,$2,$3,$4)
+    ON CONFLICT(user_id) DO UPDATE SET
+      display_name=EXCLUDED.display_name,about=EXCLUDED.about,
+      time_zone=EXCLUDED.time_zone,updated_at=now()
+    RETURNING display_name,about,time_zone,updated_at`,
+    [identity.user_id,data.displayName,data.about,data.timeZone]);
+  return c.json({profile,note:"This profile belongs only to your verified YSAI account."});
+});
 app.post("/workspaces", async (c) => {
   const identity = await requireIdentity(c);
   const data = await parsed(c, Workspace);
@@ -199,6 +231,49 @@ app.post("/agents", async(c)=>{
     RETURNING id,workspace_id,brain_id,name,instruction,status,created_at
   `,[data.workspaceId,data.brainId??null,data.name,data.instruction,identity.user_id]);
   return c.json({agent,note:"Created in DRAFT. No background work was started."},201);
+});
+// A real, synchronous, one-task agent run. No unapproved tools, browsing,
+// phone calls or persistent background workers; model replies are auditable.
+app.post("/agents/:id/run",async(c)=>{
+  const identity=await requireIdentity(c);
+  const agentId=strId(c.req.param("id"));
+  const data=await parsed(c,z.object({objective:z.string().trim().min(3).max(2000)}));
+  const agent=await one<{workspace_id:string;name:string;instruction:string;status:string}>(`
+    SELECT workspace_id::text,name,instruction,status
+    FROM public.ysai_agents WHERE id=$1::uuid`,[agentId]);
+  if(!agent)throw new HttpError(404,"agent_not_found");
+  assertPermission(await access(agent.workspace_id,identity.user_id),identity.user_id,"agents");
+  if(agent.status==="paused")throw new HttpError(409,"agent_paused");
+  const mission=JSON.stringify({agent:agent.name,mission:agent.instruction.slice(0,8000),
+    workspaceId:agent.workspace_id,requester:identity.user_id,
+    rules:"Manual, read-only model reasoning only. Do not claim to have sent messages, edited files, paid invoices, changed dispatch, or executed tools. Ask for approval before actions."});
+  const answer=await yuiChat({
+    messages:[{role:"user",content:data.objective}],
+    userId:identity.user_id,scoped:true,disableTools:true,worldContext:mission
+  });
+  const reply=String(answer.reply||"");
+  if(!reply)throw new HttpError(502,"empty_agent_response");
+  const run=await one<{id:string;created_at:string}>(`
+    INSERT INTO public.ysai_agent_runs(workspace_id,agent_id,requested_by,objective,result,model_runtime)
+    VALUES($1::uuid,$2::uuid,$3::uuid,$4,$5,$6)
+    RETURNING id::text,created_at::text`,
+    [agent.workspace_id,agentId,identity.user_id,data.objective,reply.slice(0,200000),
+    String(answer.runtime||"inference").slice(0,200)]);
+  return c.json({runId:run?.id,createdAt:run?.created_at,reply,
+    runtime:answer.runtime,agentName:agent.name,
+    note:"Real inference completed; no background tasks or external actions were executed."});
+});
+app.get("/agents/:id/runs",async(c)=>{
+  const identity=await requireIdentity(c);
+  const agentId=strId(c.req.param("id"));
+  const agent=await one<{workspace_id:string}>(`
+    SELECT workspace_id::text FROM public.ysai_agents WHERE id=$1::uuid`,[agentId]);
+  if(!agent)throw new HttpError(404,"agent_not_found");
+  assertPermission(await access(agent.workspace_id,identity.user_id),identity.user_id,"agents_read");
+  const runs=await query(`SELECT id,objective,left(result,4000) AS result,
+    model_runtime,created_at FROM public.ysai_agent_runs
+    WHERE agent_id=$1::uuid ORDER BY created_at DESC LIMIT 20`,[agentId]);
+  return c.json({runs});
 });
 app.patch("/agents/:id", async(c)=>{
   const identity=await requireIdentity(c);

@@ -94,7 +94,7 @@ export async function consumeProof(f:OwnerFactors):Promise<boolean>{
     VALUES($1) ON CONFLICT DO NOTHING RETURNING proof_hash`,[f.phoneProofHash]);
   return Boolean(inserted);
 }
-export async function issueSession():Promise<{token:string;expiresAt:string}>{
+export async function issueSession(_verifiedFactors?:OwnerFactors):Promise<{token:string;expiresAt:string}>{
   // The caller must verify+match enrollment and atomically consume the proof
   // before reaching this function.
   const token="yv1_"+randomBytes(40).toString("base64url");

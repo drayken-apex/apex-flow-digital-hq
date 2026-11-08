@@ -20,7 +20,7 @@ function ok(test:boolean,message:string){
   console.log("ok "+count+" "+message);
 }
 async function main(){
-  for(const file of ["006_ysai_platform.sql","007_ysas_app_catalog.sql","008_ysai_conversations.sql","009_ysai_mail_identity.sql"]){
+  for(const file of ["006_ysai_platform.sql","007_ysas_app_catalog.sql","008_ysai_conversations.sql","009_ysai_mail_identity.sql","010_ysai_owner_vault.sql"]){
     await pool.query(await readFile(resolve(process.cwd(),"sql",file),"utf8"));
   }
   const {default:app}=await import("../src/index.js");

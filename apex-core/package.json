@@ -9,7 +9,7 @@
     "worker": "tsx src/worker.ts",
     "verify-migration": "tsx scripts/verify-migration.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --test --import tsx test/runtime.test.ts test/developer.test.ts test/builder.test.ts test/inference-router.test.ts test/memory-retrieval.test.ts test/web-snapshot.test.ts test/ysai-access.test.ts test/ysai-evaluation.test.ts test/ysai-search.test.ts",
+    "test": "node --test --import tsx test/runtime.test.ts test/developer.test.ts test/builder.test.ts test/inference-router.test.ts test/memory-retrieval.test.ts test/web-snapshot.test.ts test/ysai-access.test.ts test/ysai-evaluation.test.ts test/ysai-search.test.ts test/owner-vault.test.ts",
     "verify-developer-loop": "tsx scripts/verify-developer-loop.ts",
     "seed-ysai-knowledge": "tsx scripts/seed-ysai-knowledge.ts",
     "exam": "tsx scripts/ysai-exam.ts"

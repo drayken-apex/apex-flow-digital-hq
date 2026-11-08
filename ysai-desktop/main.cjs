@@ -23,8 +23,13 @@ const { openSaiBrowser } = require('./sai-browser.cjs');
 const { signIn: signInMail } = require('./mail-auth.cjs');
 const mailJmap = require('./mail-jmap.cjs');
 const { readSelectedFile, hardwareReport } = require('./local-capabilities.cjs');
-let lastSmsRequest = 0;
-let otpCount = 0;
+const { SmsLimiter,maskPhone } = require('./sms-policy.cjs');
+const smsLimiter=new SmsLimiter();
+let googleProof='';
+let phoneProof='';
+let pendingPhone='';
+let ownerRecoveryToken='';
+let vaultExpiry=null;
 function settingsPath() { return path.join(app.getPath('userData'), 'connection.json'); }
 async function loadSettings() {
   try {
@@ -169,7 +174,10 @@ function registerIpc() {
 
   ipcMain.handle('ysai:set-core-url', async (_event, value) => {
     const validated=normalizedBase(value);
-    if(validated!==baseUrl)token='';
+    if(validated!==baseUrl){
+      token='';googleProof='';phoneProof='';pendingPhone='';
+      ownerRecoveryToken='';vaultExpiry=null;
+    }
     baseUrl=validated;
     await saveSettings();
     return {baseUrl,hasToken:Boolean(token)};
@@ -182,10 +190,18 @@ function registerIpc() {
     if (!settings.token.trim() || settings.token.length > 16000) throw new Error('Invalid token.');
     baseUrl = validated;
     token = settings.token.trim();
+    // This recovery credential never reaches renderer or disk. Backend still
+    // validates its actual bootstrap privilege during enrollment.
+    ownerRecoveryToken = token;
+    googleProof='';phoneProof='';pendingPhone='';vaultExpiry=null;
     await saveSettings(); // never writes credentials to disk
     return { baseUrl, hasToken: true };
   });
-  ipcMain.handle('ysai:clear', () => { token = ''; return { hasToken: false }; });
+  ipcMain.handle('ysai:clear', () => {
+    token='';ownerRecoveryToken='';googleProof='';phoneProof='';
+    pendingPhone='';vaultExpiry=null;
+    return {hasToken:false};
+  });
   ipcMain.handle('ysai:auth-providers', async () => {
     const config=await fetchConfig(baseUrl);
     return { googleEnabled: config.googleEnabled === true, phoneEnabled: config.phoneEnabled === true };
@@ -193,6 +209,7 @@ function registerIpc() {
   ipcMain.handle('ysai:google-login', async () => {
     const config=await fetchConfig(baseUrl);
     const session=await loginGoogle(config,baseUrl,url=>shell.openExternal(url));
+    googleProof=session.accessToken;
     token=session.accessToken; // main process only, never return bearer credentials
     return { connected: true, owner: session.identity.isOwner === true };
   });
@@ -200,10 +217,11 @@ function registerIpc() {
     if (!validPhone(phone)) throw new Error('Use an international E.164 phone number, e.g. +15551234567.');
     const config=await fetchConfig(baseUrl);
     if (!config.phoneEnabled) throw new Error('Phone OTP is disabled; configure an SMS provider first.');
-    if (Date.now()-lastSmsRequest<60000 || otpCount>=5) throw new Error('Phone OTP rate limit reached.');
-    lastSmsRequest=Date.now();otpCount++;
-    await authFetch(config,'otp',{ phone, create_user:true });
-    return { requested:true, note:'Identity provider accepted the request. SMS delivery is not guaranteed and may incur charges.' };
+    smsLimiter.consume(phone);
+    phoneProof='';pendingPhone=phone;
+    await authFetch(config,'otp',{phone,create_user:true});
+    return {requested:true,
+      note:'A sign-in code was requested for '+maskPhone(phone)+'. The provider accepted the request; actual SMS delivery is not guaranteed. Codes are never saved in YSAI.'};
   });
   ipcMain.handle('ysai:phone-verify', async (_event, phone, code) => {
     if (!validPhone(phone)||typeof code!=='string'|| !/^[0-9]{4,10}$/.test(code)) {
@@ -211,12 +229,59 @@ function registerIpc() {
     }
     const config=await fetchConfig(baseUrl);
     if (!config.phoneEnabled) throw new Error('Phone OTP is disabled.');
+    if(phone!==pendingPhone)throw new Error('Request a new SMS code for this exact number before verification.');
     const result=await authFetch(config,'verify',{phone,token:code,type:'sms'});
     const session=await verifyWithCore(baseUrl,result.access_token);
+    phoneProof=session.accessToken;
     token=session.accessToken;
     return {connected:true,owner:session.identity.isOwner===true};
   });
 
+  // YSAI Owner Vault: the renderer receives only booleans and session expiry,
+  // never Google tokens, SMS proofs, bootstrap secrets or owner bearer tokens.
+  ipcMain.handle('ysai:owner-vault-status',async event=>{
+    ensureTrustedWindow(event);
+    const res=await fetch(new URL('/ysai/owner-vault/status',baseUrl),{redirect:'error'});
+    if(!res.ok)throw new Error('Owner Vault is unavailable. Check Core and migration 010.');
+    const info=await res.json();
+    return {...info,googleVerified:Boolean(googleProof),smsVerified:Boolean(phoneProof),
+      recoveryCredentialPresent:Boolean(ownerRecoveryToken),
+      sessionExpiresAt:vaultExpiry};
+  });
+  ipcMain.handle('ysai:owner-vault-act',async(event,mode)=>{
+    ensureTrustedWindow(event);
+    if(!['enroll','unlock'].includes(mode))throw new Error('Invalid owner vault operation.');
+    if(!googleProof||!phoneProof)
+      throw new Error('Complete Google sign-in and a NEW verified SMS code first.');
+    if(mode==='enroll'&&!ownerRecoveryToken)
+      throw new Error('First connect with your original secure local owner recovery credential under Settings.');
+    const res=await fetch(new URL('/ysai/owner-vault/'+mode,baseUrl),{
+      method:'POST',redirect:'error',headers:{
+        'Content-Type':'application/json',
+        ...(mode==='enroll'?{Authorization:'Bearer '+ownerRecoveryToken}:{})
+      },body:JSON.stringify({googleToken:googleProof,phoneToken:phoneProof})
+    });
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw new Error(data.detail||data.error||'Owner Vault authorization was rejected.');
+    if(typeof data.session?.token!=='string')throw new Error('Core returned no verified owner session.');
+    token=data.session.token;
+    vaultExpiry=data.session.expiresAt||null;
+    // Fresh SMS session is single-use; never retain it for future unlocks.
+    phoneProof='';pendingPhone='';
+    return {owner:true,expiresAt:vaultExpiry,enrolled:mode==='enroll',
+      note:'Owner Vault unlocked: both verified factors accepted.'};
+  });
+  ipcMain.handle('ysai:owner-vault-lock',async event=>{
+    ensureTrustedWindow(event);
+    if(token.startsWith('yv1_')){
+      await fetch(new URL('/ysai/owner-vault/lock',baseUrl),{
+        method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token}
+      }).catch(()=>{});
+    }
+    token='';vaultExpiry=null;phoneProof='';googleProof='';pendingPhone='';
+    ownerRecoveryToken='';
+    return {locked:true};
+  });
   ipcMain.handle('ysai:request', async (_event, endpoint, opts) => {
     const method = ['GET','POST','PATCH','DELETE'].includes(opts?.method) ? opts.method : 'GET';
     if (!permitted(method, endpoint)) throw new Error('Endpoint is not permitted in this desktop client.');
@@ -276,5 +341,9 @@ app.whenReady().then(async () => {
   });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { token = ''; mailIdentity=null; mailConnection=null; });
+app.on('before-quit', () => {
+   token='';ownerRecoveryToken='';googleProof='';phoneProof='';
+   pendingPhone='';vaultExpiry=null;
+   mailIdentity=null;mailConnection=null;
+ });
 module.exports = { normalizedBase, permitted };

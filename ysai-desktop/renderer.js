@@ -312,6 +312,7 @@ $('connect').addEventListener('click', async () => {
     void $('checkAuthProviders').click();
     $('connection').className = 'status ok';
     $('settingsStatus').textContent = 'Connection verified. Token stays in memory until the application closes.';
+    void refreshOwnerVault();
     window.dispatchEvent(new Event("ysai:connected"));
     showPage('chat');
   } catch (err) {
@@ -353,6 +354,7 @@ $('googleSignIn').addEventListener('click', async () => {
   try {
     const outcome = await window.ysai.googleLogin();
     await markAuthenticated(outcome);
+    await refreshOwnerVault();
   } catch (err) {
     $('authStatus').textContent = 'Google sign-in failed: ' + err.message;
     notice(err.message, true);
@@ -373,14 +375,81 @@ $('verifyOtp').addEventListener('click', async () => {
     const outcome = await window.ysai.phoneVerify($('loginPhone').value.trim(),$('loginCode').value.trim());
     $('loginCode').value = '';
     await markAuthenticated(outcome);
+    await refreshOwnerVault();
   } catch (err) { $('authStatus').textContent = err.message;notice(err.message,true); }
   finally { $('verifyOtp').disabled = false; }
 });
+let ownerVaultEnrolled=false;
+function vaultFactor(id,active,yes,no){
+  const el=$(id);
+  el.classList.toggle('on',Boolean(active));
+  el.querySelector('span').textContent=active?yes:no;
+}
+async function refreshOwnerVault(){
+  $('vaultRefresh').disabled=true;
+  try{
+    const result=await window.ysai.ownerVaultStatus();
+    ownerVaultEnrolled=Boolean(result.enrolled);
+    vaultFactor('vaultGoogleStatus',result.googleVerified,
+      'Provider verified for this session','Google sign-in required');
+    vaultFactor('vaultSmsStatus',result.smsVerified,
+      'Fresh SMS session verified','Request and verify a new SMS code');
+    $('vaultGoogleRing').classList.toggle('on',Boolean(result.googleVerified));
+    $('vaultSmsRing').classList.toggle('on',Boolean(result.smsVerified));
+    const ready=Boolean(result.configured)&&Boolean(result.googleVerified)&&Boolean(result.smsVerified);
+    $('vaultEnroll').disabled=!ready||ownerVaultEnrolled||!result.recoveryCredentialPresent;
+    $('vaultUnlock').disabled=!ready||!ownerVaultEnrolled;
+    $('vaultLock').disabled=!result.sessionExpiresAt;
+    $('vaultVisual').classList.toggle('unlocked',Boolean(result.sessionExpiresAt));
+    $('vaultStatus').textContent=!result.configured
+      ? 'Google OAuth or SMS is not configured on Core. Finish provider setup to activate the Owner Vault.'
+      : ownerVaultEnrolled
+      ? 'Your owner factors are enrolled. Use Google sign-in plus a NEW SMS verification to unlock.'
+      : 'Initial enrollment: connect with your protected owner recovery token, sign in with Google, verify your phone, then enroll.';
+    $('vaultExpiry').textContent=result.sessionExpiresAt
+      ? 'Owner Vault session expires at '+new Date(result.sessionExpiresAt).toLocaleTimeString()
+      : 'Owner Vault locked. No active privileged session on this device.';
+  }catch(err){
+    $('vaultStatus').textContent='Owner Vault unavailable: '+(err.message||String(err));
+    $('vaultEnroll').disabled=true;$('vaultUnlock').disabled=true;
+    $('vaultLock').disabled=true;
+  }finally{$('vaultRefresh').disabled=false;}
+}
+$('vaultRefresh').addEventListener('click',()=>{void refreshOwnerVault();});
+async function actOnVault(mode,button){
+  busy(button,true);
+  try{
+    const result=await window.ysai.ownerVaultAct(mode);
+    $('vaultStatus').textContent=result.note;
+    await markAuthenticated(result);
+    await refreshOwnerVault();
+  }catch(err){
+    $('vaultStatus').textContent='Owner authorization refused: '+(err.message||String(err));
+    notice(err.message||String(err),true);
+    await refreshOwnerVault();
+  }finally{busy(button,false);}
+}
+$('vaultEnroll').addEventListener('click',()=>{void actOnVault('enroll',$('vaultEnroll'));});
+$('vaultUnlock').addEventListener('click',()=>{void actOnVault('unlock',$('vaultUnlock'));});
+$('vaultLock').addEventListener('click',async()=>{
+  busy($('vaultLock'),true);
+  try{
+    const result=await window.ysai.ownerVaultLock();
+    $('settingsStatus').textContent='Owner Vault locked. Google + a new SMS code required for the next unlock.';
+    window.dispatchEvent(new Event('ysai:disconnected'));
+    $('connection').textContent='Owner Vault locked';
+    $('connection').className='status';
+    showPage('settings');
+  }catch(err){notice(err.message||String(err),true);}
+  finally{await refreshOwnerVault();}
+});
+window.addEventListener('ysai:connected',()=>{void refreshOwnerVault();});
 $('disconnect').addEventListener('click', async () => {
   await window.ysai.clearCredentials();
   $('connection').textContent = 'Disconnected';
   $('connection').className = 'status';
   $('settingsStatus').textContent = 'Credentials cleared from application memory.';
+  await refreshOwnerVault();
   window.dispatchEvent(new Event("ysai:disconnected"));
 });
 void window.ysai.settings().then(settings => {

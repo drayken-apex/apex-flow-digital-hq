@@ -1,0 +1,46 @@
+{
+  "name": "axiom-mail-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Axiom Mail — independently installed email client, built for the open JMAP standard",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check mail-auth.cjs && node --check mail-jmap.cjs && node --check smart.cjs && node --check renderer.js && npm test",
+    "test": "node --test test/*.test.cjs",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "org.axiommail.desktop",
+    "productName": "Axiom Mail",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "mail-auth.cjs",
+      "mail-jmap.cjs",
+      "smart.cjs",
+      "renderer.js",
+      "index.html",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

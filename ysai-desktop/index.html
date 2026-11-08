@@ -283,7 +283,7 @@ button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover
 <div class="panel stack">
 <h3>Account sign-in</h3>
 <p class="muted">Google and phone sign-in use the configured identity provider, not a YSAI password database. Phone SMS may cost money. The owner must enable each method on Apex Core.</p>
-<button id="checkAuthProviders">Check available sign-in methods</button>
+<button id="checkAuthProviders">Check available sign-in methods</button><p class="muted" id="googleSetupGuide">Google cannot be enabled only in this screen. It requires the Core's trusted GoTrue provider, an OAuth Client ID/Secret in that provider, and an allowed desktop redirect. See <strong>docs/YSAI_GOOGLE_SIGNIN.md</strong> in your project. An email address by itself never grants owner access.</p>
 <p id="authStatus" class="status">Sign-in methods not checked.</p>
 <div class="row"><button id="googleSignIn" disabled>Continue with Google</button></div>
 <label>Phone number (international E.164)<input id="loginPhone" placeholder="+15551234567" inputmode="tel"></label>

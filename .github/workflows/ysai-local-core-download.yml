@@ -1,17 +1,5 @@
 name: YSAI Local Core Download
 on:
-  push:
-    branches:
-      - ysai/unified-runtime-integration
-    paths:
-      - 'ysai-local/**'
-      - 'apex-core/src/**'
-      - 'apex-core/sql/**'
-      - 'apex-core/scripts/**'
-      - 'apex-core/package.json'
-      - 'apex-core/package-lock.json'
-      - 'apex-core/tsconfig.json'
-      - '.github/workflows/ysai-local-core-download.yml'
   workflow_dispatch:
 permissions:
   contents: read

@@ -1,11 +1,5 @@
 name: Axiom Mail Server and Cloudflare Package
 on:
-  push:
-    branches:
-      - ysai/unified-runtime-integration
-    paths:
-      - 'ysai-mail/**'
-      - '.github/workflows/axiommail-package.yml'
   workflow_dispatch:
 permissions:
   contents: read

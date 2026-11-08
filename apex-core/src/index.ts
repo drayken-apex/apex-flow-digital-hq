@@ -20,7 +20,7 @@ import { NotConfiguredError } from "./providers/types.js";
 import { independenceReport, serviceHealth } from "./health.js";
 import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
-import { HttpError, listTable, notImplemented, requireCaller , requireIdentity, requireOwnerIdentity, requireCaller } from "./http.js";
+import { HttpError, listTable, notImplemented, requireCaller, requireIdentity, requireOwnerIdentity } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
 import {

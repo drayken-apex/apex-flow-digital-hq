@@ -1,11 +1,5 @@
 name: YSAI Desktop Windows Build
 on:
-  push:
-    branches:
-      - ysai/unified-runtime-integration
-    paths:
-      - 'ysai-desktop/**'
-      - '.github/workflows/ysai-desktop-windows.yml'
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

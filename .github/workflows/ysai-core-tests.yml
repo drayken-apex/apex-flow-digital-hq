@@ -1,11 +1,5 @@
 name: YSAI Apex Core Verification
 on:
-  push:
-    branches:
-      - ysai/unified-runtime-integration
-    paths:
-      - 'apex-core/**'
-      - '.github/workflows/ysai-core-tests.yml'
   workflow_dispatch:
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

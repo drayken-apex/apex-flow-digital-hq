@@ -44,7 +44,9 @@ if ($SelfTest) {
     (Join-Path $PSScriptRoot "compose.yml"),
     (Join-Path $Core "sql/006_ysai_platform.sql"),
     (Join-Path $Core "sql/007_ysas_app_catalog.sql"),
-    (Join-Path $Core "sql/008_ysai_conversations.sql")
+    (Join-Path $Core "sql/008_ysai_conversations.sql"),
+    (Join-Path $Core "sql/009_ysai_mail_identity.sql"),
+    (Join-Path $Core "sql/010_ysai_owner_vault.sql")
   )) { if (-not (Test-Path $p)) { throw "Missing YSAI local dependency: $p" } }
   Write-Host "YSAI local installer structure verified."
   return

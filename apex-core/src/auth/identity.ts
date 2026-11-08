@@ -17,8 +17,9 @@
 
 import { query, one } from "../db.js";
 import { env } from "../env.js";
+import { BOOTSTRAP_OWNER_ID } from "../auth/owner-constants.js";
 
-export type AuthSource = "apex_session" | "bootstrap_token" | "ysai_oidc";
+export type AuthSource = "apex_session" | "bootstrap_token" | "ysai_oidc" | "owner_vault";
 
 /** Roles that may take owner-level Builder decisions. */
 const OWNER_ROLES = ["platform_owner"] as const;
@@ -35,7 +36,7 @@ export type Identity = {
   builder_approval: "allowed" | "denied";
   auth_source: AuthSource;
   /** How the role was established, so the console never overstates certainty. */
-  role_source: "user_roles" | "bootstrap_owner" | "owner_email_fallback" | "ysai_owner_link" | "none";
+  role_source: "user_roles" | "bootstrap_owner" | "owner_email_fallback" | "ysai_owner_link" | "vault_two_factor" | "none";
   detail: string;
 };
 
@@ -77,6 +78,15 @@ export async function resolveIdentity(
   email: string | null,
   authSource: AuthSource,
 ): Promise<Identity> {
+  if(authSource==="owner_vault"){
+    if(userId!==BOOTSTRAP_OWNER_ID)throw new Error("Invalid YSAI Owner Vault principal.");
+    return {authenticated:true,user_id:userId,email,organization_id:null,
+      role:"platform_owner",roles:["platform_owner"],
+      permissions:["builder.approve","builder.write","repo.register"],
+      owner:true,builder_approval:"allowed",auth_source:authSource,
+      role_source:"vault_two_factor",
+      detail:"Owner Vault: Google and fresh verified SMS. Session is limited to 15 minutes."};
+  }
   if (authSource === "bootstrap_token") {
     return {
       authenticated: true,

@@ -1,0 +1,47 @@
+name: SAI Browser Standalone Windows Build
+on:
+  push:
+    branches:
+      - sai-browser/standalone-windows-build
+    paths:
+      - 'ysai-desktop/sai-*'
+      - 'ysai-desktop/scripts/prepare-sai-standalone.cjs'
+      - '.github/workflows/sai-browser-standalone-windows.yml'
+  workflow_dispatch:
+jobs:
+  build-sai-browser-windows:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: ysai-desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Electron build dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate original SAI Browser source
+        run: |
+          node --check sai-browser.cjs
+          node --check sai-browser-preload.cjs
+          node --check sai-browser-ui.js
+          node --check sai-url.cjs
+          node --check sai-standalone-main.cjs
+          node --check scripts/prepare-sai-standalone.cjs
+          node --test test/sai-url.test.cjs
+      - name: Prepare standalone build configuration
+        run: node scripts/prepare-sai-standalone.cjs
+      - name: Build Windows installer and portable executable
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Upload standalone EXE downloads
+        uses: actions/upload-artifact@v4
+        with:
+          name: SAI-Browser-Windows-EXE
+          path: ysai-desktop/dist-sai/*.exe
+          if-no-files-found: error
+          retention-days: 14

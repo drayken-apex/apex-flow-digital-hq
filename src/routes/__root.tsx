@@ -14,8 +14,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { AuthAwareBanner } from "@/components/site/AuthAwareBanner";
-import { CosmicSky } from "@/components/site/CosmicSky";
-import { PremiumFX } from "@/components/site/PremiumFX";
 import { PersonalLensLayer } from "@/components/site/PersonalPage";
 import { AskApex } from "@/components/site/AskApex";
 
@@ -191,8 +189,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <CosmicSky />
-      <PremiumFX />
       <div className="relative z-10 flex min-h-dvh flex-col text-foreground">
         <SiteHeader />
         <AuthAwareBanner />

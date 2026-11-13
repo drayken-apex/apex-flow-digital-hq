@@ -1,3 +1,4 @@
+import { ownerAgents } from "@/lib/owner-agents";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import {
@@ -46,6 +47,7 @@ type ChatInput = {
   pageHeading: string | null;
   serviceSlug: string | null;
   allowActions: boolean;
+  agentId: string | null;
 };
 
 function validateChat(input: unknown): ChatInput {
@@ -61,6 +63,7 @@ function validateChat(input: unknown): ChatInput {
     pageHeading: trimText(i["pageHeading"], 240),
     serviceSlug: trimText(i["serviceSlug"], 120),
     allowActions: i["allowActions"] === true,
+    agentId: trimText(i["agentId"], 40),
   };
 }
 
@@ -88,6 +91,15 @@ export const apexAiChat = createServerFn({ method: "POST" })
   .inputValidator(validateChat)
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context as { supabase: any; userId: string };
+
+    const agent = ownerAgents.find(([id]) => id === data.agentId);
+    if (data.agentId) {
+      const { data: isOwner } = await supabase.rpc("am_i_platform_owner");
+      if (!isOwner || !agent) throw new Error("Owner agent unavailable.");
+      data.allowActions = false;
+      data.mode = "assistant";
+      data.conversationId = null;
+    }
 
     // Authorization decides the model, not the client. Unauthorized accounts are
     // quietly served the standard assistant instead of the coding-capable model.
@@ -197,6 +209,10 @@ export const apexAiChat = createServerFn({ method: "POST" })
         }),
       },
       { role: "system", content: system },
+      ...(agent ? [{
+        role: "system" as const,
+        content: `Act as the ${agent[1]} specialist. ${agent[2]} Cite observations and say which tools actually ran. Do not claim access to Codex plugins.`,
+      }] : []),
       { role: "system", content: toolBriefing(tools, canAct) },
 
       ...(facts ? [{ role: "system" as const, content: facts }] : []),

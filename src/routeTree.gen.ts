@@ -69,6 +69,7 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.
 import { Route as Char91DotmcpChar93InvokeToolToolRouteImport } from './routes/[.mcp]/invoke-tool/$tool'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminAccountsRouteImport } from './routes/_authenticated/admin/accounts'
+import { Route as AuthenticatedAdminAgentsRouteImport } from './routes/_authenticated/admin/agents'
 import { Route as AuthenticatedAdminAiAccessRouteImport } from './routes/_authenticated/admin/ai-access'
 import { Route as AuthenticatedAdminAiCoreRouteImport } from './routes/_authenticated/admin/ai-core'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin/audit-logs'
@@ -457,6 +458,12 @@ const AuthenticatedAdminAccountsRoute =
   AuthenticatedAdminAccountsRouteImport.update({
     id: '/accounts',
     path: '/accounts',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAgentsRoute =
+  AuthenticatedAdminAgentsRouteImport.update({
+    id: '/agents',
+    path: '/agents',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
 const AuthenticatedAdminAiAccessRoute =
@@ -1005,6 +1012,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/accounts': typeof AuthenticatedAdminAccountsRoute
+  '/admin/agents': typeof AuthenticatedAdminAgentsRoute
   '/admin/ai-access': typeof AuthenticatedAdminAiAccessRoute
   '/admin/ai-core': typeof AuthenticatedAdminAiCoreRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
@@ -1144,6 +1152,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/admin/accounts': typeof AuthenticatedAdminAccountsRoute
+  '/admin/agents': typeof AuthenticatedAdminAgentsRoute
   '/admin/ai-access': typeof AuthenticatedAdminAiAccessRoute
   '/admin/ai-core': typeof AuthenticatedAdminAiCoreRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
@@ -1289,6 +1298,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/.mcp/invoke-tool/$tool': typeof Char91DotmcpChar93InvokeToolToolRoute
   '/_authenticated/admin/accounts': typeof AuthenticatedAdminAccountsRoute
+  '/_authenticated/admin/agents': typeof AuthenticatedAdminAgentsRoute
   '/_authenticated/admin/ai-access': typeof AuthenticatedAdminAiAccessRoute
   '/_authenticated/admin/ai-core': typeof AuthenticatedAdminAiCoreRoute
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
@@ -1434,6 +1444,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/accounts'
+    | '/admin/agents'
     | '/admin/ai-access'
     | '/admin/ai-core'
     | '/admin/audit-logs'
@@ -1573,6 +1584,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/admin/accounts'
+    | '/admin/agents'
     | '/admin/ai-access'
     | '/admin/ai-core'
     | '/admin/audit-logs'
@@ -1717,6 +1729,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/.mcp/invoke-tool/$tool'
     | '/_authenticated/admin/accounts'
+    | '/_authenticated/admin/agents'
     | '/_authenticated/admin/ai-access'
     | '/_authenticated/admin/ai-core'
     | '/_authenticated/admin/audit-logs'
@@ -2286,6 +2299,13 @@ declare module '@tanstack/react-router' {
       path: '/accounts'
       fullPath: '/admin/accounts'
       preLoaderRoute: typeof AuthenticatedAdminAccountsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/agents': {
+      id: '/_authenticated/admin/agents'
+      path: '/agents'
+      fullPath: '/admin/agents'
+      preLoaderRoute: typeof AuthenticatedAdminAgentsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/ai-access': {
@@ -2881,6 +2901,7 @@ const AuthenticatedAdminBillingIdRouteWithChildren =
 
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAccountsRoute: typeof AuthenticatedAdminAccountsRoute
+  AuthenticatedAdminAgentsRoute: typeof AuthenticatedAdminAgentsRoute
   AuthenticatedAdminAiAccessRoute: typeof AuthenticatedAdminAiAccessRoute
   AuthenticatedAdminAiCoreRoute: typeof AuthenticatedAdminAiCoreRoute
   AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
@@ -2943,6 +2964,7 @@ interface AuthenticatedAdminRouteRouteChildren {
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
     AuthenticatedAdminAccountsRoute: AuthenticatedAdminAccountsRoute,
+    AuthenticatedAdminAgentsRoute: AuthenticatedAdminAgentsRoute,
     AuthenticatedAdminAiAccessRoute: AuthenticatedAdminAiAccessRoute,
     AuthenticatedAdminAiCoreRoute: AuthenticatedAdminAiCoreRoute,
     AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,

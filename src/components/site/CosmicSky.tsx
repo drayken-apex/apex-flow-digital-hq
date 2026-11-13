@@ -1598,7 +1598,6 @@ export function CosmicSky() {
     };
   }, [reduced]);
 
-  const visibleNodes = nodes.filter((n) => n.alpha > 0.18);
 
   return (
     <>
@@ -1641,97 +1640,6 @@ export function CosmicSky() {
         }}
       />
 
-
-      {/* Individually clickable constellation nodes */}
-      <div className={`pointer-events-none fixed inset-0 ${immersive ? "z-50" : "z-30"}`}>
-        {visibleNodes.map((n) =>
-          n.isLabel ? (
-            <button
-              key={n.key}
-              type="button"
-              onClick={() => openConstellation(n.cid)}
-              style={{ left: n.x, top: n.y, opacity: Math.min(1, n.alpha) }}
-              className={`pointer-events-auto group absolute hidden -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-[14px] border px-3.5 py-1.5 text-left backdrop-blur-xl transition-all duration-300 hover:-translate-y-[calc(50%+1px)] sm:block ${
-                activeId === n.cid
-                  ? "border-primary/70 bg-[oklch(0.16_0.03_252/0.78)] shadow-[0_0_34px_-8px_oklch(0.62_0.215_252/0.9),inset_0_1px_0_oklch(0.9_0.02_250/0.25)]"
-                  : "border-white/12 bg-[oklch(0.11_0.012_252/0.62)] shadow-[0_18px_40px_-28px_rgba(0,0,0,0.9),inset_0_1px_0_oklch(0.9_0.02_250/0.14)] hover:border-primary/50"
-              }`}
-            >
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-x-3 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent opacity-70"
-              />
-              <span
-                className={`block text-[10px] font-semibold uppercase leading-none tracking-[0.24em] [margin-right:-0.24em] transition-colors ${
-                  activeId === n.cid ? "text-silver-bright" : "text-silver group-hover:text-silver-bright"
-                }`}
-              >
-                {n.name}
-              </span>
-              <span className="mt-1 block font-mono text-[8px] uppercase leading-none tracking-[0.2em] [margin-right:-0.2em] text-silver-dim">
-                {n.starName}
-              </span>
-            </button>
-          ) : (
-            <button
-              key={n.key}
-              type="button"
-              title={`${n.starName} · ${n.name}`}
-              aria-label={`${n.starName} in ${n.name}`}
-              onClick={() => openConstellation(n.cid, n.starName)}
-              style={{
-                left: n.x,
-                top: n.y,
-                opacity: Math.min(1, n.alpha),
-                width: 14 + n.mag * 12,
-                height: 14 + n.mag * 12,
-              }}
-              className="pointer-events-auto group absolute -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform duration-200 hover:scale-125"
-            >
-              <span className="absolute inset-0 rounded-full ring-1 ring-white/0 transition-all duration-300 group-hover:bg-primary/15 group-hover:ring-primary/50 group-hover:shadow-[0_0_24px_-2px_oklch(0.62_0.215_252/0.9)]" />
-              <span className="pointer-events-none absolute left-1/2 top-full mt-2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/12 bg-[oklch(0.11_0.012_252/0.9)] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-silver-bright opacity-0 shadow-[0_10px_28px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl transition-opacity duration-200 group-hover:opacity-100">
-                {n.starName}
-              </span>
-            </button>
-          ),
-        )}
-      </div>
-
-      {/* Field readout — updates as the sky walks between star systems */}
-      <div
-        className={`pointer-events-none fixed bottom-5 left-4 hidden sm:block ${
-          immersive ? "z-50" : "z-30"
-        }`}
-      >
-
-        <div className="relative overflow-hidden rounded-xl border border-white/12 bg-[oklch(0.11_0.012_252/0.66)] px-4 py-2.5 shadow-[0_26px_70px_-40px_rgba(0,0,0,0.95),inset_0_1px_0_oklch(0.9_0.02_250/0.16)] backdrop-blur-2xl">
-          <span
-            aria-hidden
-            className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-primary/70 to-transparent"
-          />
-          <div className="flex items-baseline gap-2">
-            <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-primary">
-              Field {field.index}
-            </span>
-            <span className="text-[11px] font-medium tracking-tight text-silver-bright">
-              {field.name}
-            </span>
-          </div>
-          <div className="mt-1 text-[9px] uppercase tracking-[0.2em] text-silver-dim">
-            {field.region}
-          </div>
-          <div className="mt-2 flex gap-1">
-            {SECTORS.map((sc, i) => (
-              <span
-                key={sc.id}
-                className={`h-px transition-all duration-500 ${
-                  i === sector ? "w-8 bg-primary shadow-[0_0_10px_oklch(0.62_0.215_252/0.9)]" : "w-5 bg-white/15"
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
 
       {/* Observatory HUD */}
       <div className={`fixed right-4 bottom-4 flex flex-col items-end gap-2 ${immersive ? "z-50" : "z-30"}`}>

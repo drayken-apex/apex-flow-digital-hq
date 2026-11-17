@@ -1,0 +1,104 @@
+name: YSAI Controlled Release Verification
+on:
+  push:
+    branches:
+      - 'ysai/qa-*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-core-and-package:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ysai
+          POSTGRES_PASSWORD: ysai_ci_test_password
+          POSTGRES_DB: ysai_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ysai -d ysai_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        working-directory: apex-core
+        run: npm ci --no-audit --no-fund
+      - name: Compile TypeScript without emitting
+        working-directory: apex-core
+        run: npm run typecheck
+      - name: Run Core and Vault unit tests
+        working-directory: apex-core
+        run: npm test
+      - name: Verify new local database migrations and API flows
+        working-directory: apex-core
+        run: npx tsx scripts/ysai-integration.ts
+        env:
+          APEX_ENV: test
+          APEX_DB_SSL: disable
+          DATABASE_URL: postgresql://ysai:ysai_ci_test_password@127.0.0.1:5432/ysai_test
+          APEX_OWNER_EMAIL: owner@example.test
+          APEX_OWNER_BOOTSTRAP_TOKEN: YSAI_CI_ONLY_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      - name: Verify controlled model pipeline and memory
+        working-directory: apex-core
+        run: npx tsx scripts/ysai-model-pipeline.integration.ts
+        env:
+          APEX_ENV: test
+          APEX_DB_SSL: disable
+          DATABASE_URL: postgresql://ysai:ysai_ci_test_password@127.0.0.1:5432/ysai_test
+          APEX_OWNER_EMAIL: owner@example.test
+          APEX_OWNER_BOOTSTRAP_TOKEN: YSAI_CI_ONLY_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      - name: Package YSAI Core with latest migrations
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          import hashlib
+          files=[]
+          for folder in ['apex-core/src','apex-core/sql','apex-core/scripts','ysai-local']:
+            files+=list(Path(folder).rglob('*'))
+          files+=[Path(x) for x in ['apex-core/package.json','apex-core/package-lock.json','apex-core/tsconfig.json']]
+          files=sorted(x for x in set(files) if x.is_file() and 'node_modules' not in x.parts and x.name not in ['.env','.env.local'])
+          with ZipFile('YSAI-Verified-Local-Core.zip','w',ZIP_DEFLATED) as out:
+            for f in files:out.write(f,str(f).replace('\\','/'))
+          print('Core files',len(files),'SHA256',hashlib.sha256(Path('YSAI-Verified-Local-Core.zip').read_bytes()).hexdigest())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YSAI-Verified-Local-Core
+          path: YSAI-Verified-Local-Core.zip
+          retention-days: 14
+  verify-windows-and-package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install YSAI Desktop build dependencies
+        working-directory: ysai-desktop
+        run: npm install --no-audit --no-fund
+      - name: Syntax checks and complete frontend/security test suite
+        working-directory: ysai-desktop
+        run: npm run check
+      - name: Verify Windows local setup script structure
+        working-directory: ysai-desktop
+        run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File SETUP-YSAI-LOCAL.ps1 -SelfTest
+      - name: Build new Windows NSIS installer
+        working-directory: ysai-desktop
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: YSAI-Verified-Windows-Installer
+          path: ysai-desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14

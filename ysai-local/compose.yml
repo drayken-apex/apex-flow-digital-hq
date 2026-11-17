@@ -1,0 +1,30 @@
+# Local YSAI standalone development database; does NOT replace Apex production.
+# Run from the repository root via:
+# docker compose -f ysai-local/compose.yml up -d
+services:
+  ysai-local-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ysai
+      POSTGRES_DB: ysai_local
+      POSTGRES_PASSWORD: ${YSAI_LOCAL_DB_PASSWORD:?Configure through local setup script}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - ysai-local-data:/var/lib/postgresql/data
+      - ../apex-core/sql/002_yui_memory_portable.sql:/docker-entrypoint-initdb.d/002-memory.sql:ro
+      - ../apex-core/sql/006_ysai_platform.sql:/docker-entrypoint-initdb.d/006-platform.sql:ro
+      - ../apex-core/sql/007_ysas_app_catalog.sql:/docker-entrypoint-initdb.d/007-app-store.sql:ro
+      - ../apex-core/sql/008_ysai_conversations.sql:/docker-entrypoint-initdb.d/008-conversations.sql:ro
+      - ../apex-core/sql/009_ysai_mail_identity.sql:/docker-entrypoint-initdb.d/009-mail-identity.sql:ro
+      - ../apex-core/sql/010_ysai_owner_vault.sql:/docker-entrypoint-initdb.d/010-owner-vault.sql:ro
+      - ../apex-core/sql/011_ysai_owner_trusted_devices.sql:/docker-entrypoint-initdb.d/011-owner-trusted-devices.sql:ro
+      - ../apex-core/sql/012_ysai_profiles_agent_runs.sql:/docker-entrypoint-initdb.d/012-profiles-agent-runs.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ysai -d ysai_local"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  ysai-local-data:

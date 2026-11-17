@@ -1,12 +1,15 @@
 // Shared HTTP helpers: honest statuses, caller identity, safe table reads.
 
 import { timingSafeEqual } from "node:crypto";
+import { BOOTSTRAP_OWNER_ID } from "./auth/owner-constants.js";
 import type { Context } from "hono";
 import { authProvider } from "./providers/index.js";
 import { env } from "./env.js";
+import { verifyMailToken } from "./auth/oidc-mail.js";
 import { query } from "./db.js";
 import { CAPABILITIES, type ImplStatus } from "./status.js";
 import { resolveIdentity, type AuthSource, type Identity } from "./auth/identity.js";
+import { enrolled, verifyVaultSession } from "./auth/owner-vault.js";
 
 export type Caller = { id: string; email: string | null; authSource: AuthSource };
 
@@ -18,7 +21,7 @@ const MIN_BOOTSTRAP_LENGTH = 32;
  * store actors as UUIDs, so the bootstrap identity needs a real UUID rather than
  * a label; this one is reserved and never issued to a human account.
  */
-export const BOOTSTRAP_OWNER_ID = "00000000-0000-4000-8000-000000000001";
+export { BOOTSTRAP_OWNER_ID } from "./auth/owner-constants.js";
 
 function constantTimeMatch(a: string, b: string): boolean {
   const left = Buffer.from(a);
@@ -55,10 +58,25 @@ export async function caller(c: Context): Promise<Caller | null> {
   const header = c.req.header("authorization") ?? "";
   const token = header.toLowerCase().startsWith("bearer ") ? header.slice(7) : "";
   if (!token) return null;
+  // An opaque Owner Vault bearer represents BOTH verified Google + fresh SMS.
+  // Never treat the ordinary Google/SMS access token as this privileged token.
+  if(token.startsWith("yv1_")) {
+    const valid=await verifyVaultSession(token);
+    return valid?{id:BOOTSTRAP_OWNER_ID,email:env.ownerEmail??null,authSource:"owner_vault"}:null;
+  }
   const bootstrap = bootstrapOwner(token);
-  if (bootstrap) return bootstrap;
+  if (bootstrap) {
+    // After MFA enrollment, recovery credentials are NOT owner credentials.
+    // Use a distinct principal so legacy workspace-owner equality checks
+    // cannot accidentally grant access through this path.
+    return await enrolled()
+      ? {...bootstrap,id:"00000000-0000-4000-8000-000000000002"}
+      : bootstrap;
+  }
   // Existing Apex login: the session access token is validated by AuthProvider
   // against the configured issuer. An expired or forged token returns null.
+  const mail = await verifyMailToken(token);
+  if (mail) return {id: mail.id, email: mail.email, authSource: "ysai_oidc"};
   const verified = await authProvider().verify(token);
   return verified ? { ...verified, authSource: "apex_session" } : null;
 }
@@ -74,7 +92,18 @@ export async function requireCaller(c: Context): Promise<Caller> {
 /** Verified caller plus the authorization Builder actually enforces. */
 export async function requireIdentity(c: Context): Promise<Identity> {
   const user = await requireCaller(c);
-  return resolveIdentity(user.id, user.email, user.authSource);
+  const identity=await resolveIdentity(user.id, user.email, user.authSource);
+  // After explicit enrollment, ordinary Google, SMS, mailbox and emergency
+  // recovery tokens are NOT owner sessions. The vault is a second gate on
+  // every platform endpoint that uses requireIdentity().
+  if(await enrolled() && user.authSource!=="owner_vault"){
+    return {...identity,owner:false,builder_approval:"denied",
+      role:identity.role==="platform_owner"?"member":identity.role,
+      roles:identity.roles.filter(role=>role!=="platform_owner"),
+      permissions:identity.permissions.filter(p=>!["builder.approve","builder.write","repo.register"].includes(p)),
+      detail:"Owner Vault locked. Complete Google and SMS verification to unlock owner controls."};
+  }
+  return identity;
 }
 
 /**

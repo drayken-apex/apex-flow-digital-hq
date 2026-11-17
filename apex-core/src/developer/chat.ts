@@ -181,7 +181,7 @@ export async function developerChat(input: {
   for (let step = 0; step < maxSteps; step++) {
     let message: ChatMessage;
     try {
-      message = await provider.chat(conversation, { tools });
+      message = await provider.chat(conversation, { tools, task: "development" });
     } catch (err) {
       // The reasoning provider being down is reported, not disguised. Tool work
       // already performed stays visible in `steps`.

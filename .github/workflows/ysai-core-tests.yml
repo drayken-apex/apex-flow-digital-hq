@@ -1,0 +1,56 @@
+name: YSAI Apex Core Verification
+on:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify-core:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ysai
+          POSTGRES_PASSWORD: ysai_ci_test_password
+          POSTGRES_DB: ysai_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ysai -d ysai_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: apex-core
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Core dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Check Typescript
+        run: npm run typecheck
+      - name: Run runtime and inference tests
+        run: npm test
+      - name: Verify real YSAI database and API flows
+        run: npx tsx scripts/ysai-integration.ts
+        env:
+          APEX_ENV: test
+          APEX_DB_SSL: disable
+          DATABASE_URL: postgresql://ysai:ysai_ci_test_password@127.0.0.1:5432/ysai_test
+          APEX_OWNER_EMAIL: owner@example.test
+          APEX_OWNER_BOOTSTRAP_TOKEN: YSAI_CI_ONLY_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+      - name: Verify workspace-scoped memory, model routing and failure recovery
+        run: npx tsx scripts/ysai-model-pipeline.integration.ts
+        env:
+          APEX_ENV: test
+          APEX_DB_SSL: disable
+          DATABASE_URL: postgresql://ysai:ysai_ci_test_password@127.0.0.1:5432/ysai_test
+          APEX_OWNER_EMAIL: owner@example.test
+          APEX_OWNER_BOOTSTRAP_TOKEN: YSAI_CI_ONLY_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+

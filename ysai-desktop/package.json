@@ -1,0 +1,59 @@
+{
+  "name": "ysai-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "YSAI desktop client for the existing Apex Core/Yui runtime",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "check": "node --check main.cjs && node --check preload.cjs && node --check renderer.js && node --check policy.cjs && node --check auth-flow.cjs && node --check command-center.js && node --check neural-graph.js && node --check sai-url.cjs && node --check sai-browser.cjs && node --check sai-browser-preload.cjs && node --check sai-browser-ui.js && node --check local-capabilities.cjs && node --check mail-auth.cjs && node --check mail-jmap.cjs && node --check mail-ui.js && node --check sms-policy.cjs && node --check trusted-device-store.cjs && npm test",
+    "dist": "electron-builder --win nsis",
+    "test": "node --test test/policy.test.cjs test/auth-flow.test.cjs test/sai-url.test.cjs test/local-capabilities.test.cjs test/ui-contract.test.cjs test/mail-jmap.test.cjs test/sms-policy.test.cjs test/trusted-device-store.test.cjs"
+  },
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "org.ysai.desktop",
+    "productName": "YSAI Desktop",
+    "files": [
+      "main.cjs",
+      "policy.cjs",
+      "preload.cjs",
+      "index.html",
+      "renderer.js",
+      "package.json",
+      "command-center.js",
+      "neural-graph.js",
+      "auth-flow.cjs",
+      "starter-knowledge.json",
+      "sai-browser.cjs",
+      "sai-url.cjs",
+      "sai-browser-preload.cjs",
+      "sai-browser.html",
+      "sai-browser-ui.js",
+      "local-capabilities.cjs",
+      "mail-auth.cjs",
+      "mail-jmap.cjs",
+      "mail-ui.js",
+      "sms-policy.cjs",
+      "trusted-device-store.cjs"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

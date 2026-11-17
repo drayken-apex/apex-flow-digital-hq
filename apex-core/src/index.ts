@@ -8,13 +8,19 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 
 import { env } from "./env.js";
+import { mailIssuer, verifyMailToken } from "./auth/oidc-mail.js";
+import { registerTrustedDevice,redeemTrustedDevice,revokeTrustedDevice,
+  revokeTrustedDeviceById,listTrustedDevices } from "./auth/trusted-devices.js";
+import { enrolled as ownerVaultEnrolled, state as ownerVaultState,
+  verifyFactors, enrollmentRecord, factorsMatch, consumeProof, issueSession,
+  revokeVaultSession } from "./auth/owner-vault.js";
 import { databaseHealth, one } from "./db.js";
 import { providerReport, searchProvider, storageProvider } from "./providers/index.js";
 import { NotConfiguredError } from "./providers/types.js";
 import { independenceReport, serviceHealth } from "./health.js";
 import { JOB_KINDS, postgresQueue } from "./queue.js";
 import { CAPABILITIES } from "./status.js";
-import { HttpError, listTable, notImplemented, requireCaller , requireIdentity, requireOwnerIdentity } from "./http.js";
+import { HttpError, listTable, notImplemented, requireCaller, requireIdentity, requireOwnerIdentity } from "./http.js";
 import { SKILLS, TOOL_REGISTRY, recall, remember, runTool, worldSnapshot, yuiChat } from "./yui/runtime.js";
 import { DEVELOPER_TOOLS, runDeveloperTool } from "./developer/tools.js";
 import {
@@ -26,6 +32,9 @@ import {
 } from "./developer/projects.js";
 import { CHANGE_STATUSES, commandRuns, getChange, listChanges, recentCommandRuns } from "./developer/changes.js";
 import { DEVELOPER_PHASES, developerChat } from "./developer/chat.js";
+import ysaiPlatform from "./ysai/platform.js";
+import ysasStore from "./ysai/app-store.js";
+import ysaiConversations from "./ysai/conversations.js";
 
 const app = new Hono();
 
@@ -44,7 +53,7 @@ app.use(
       return allowed.includes(origin ?? "") ? origin! : null;
     },
     allowHeaders: ["Content-Type", "Authorization"],
-    allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
+    allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     maxAge: 600,
   }),
 );
@@ -494,9 +503,166 @@ app.post("/yui/developer/:tool", async (c) => {
 app.post("/yui/builder", (c) => notImplemented(c, "/yui/builder"));
 app.post("/yui/deploy", (c) => notImplemented(c, "/yui/deploy"));
 
+// Public identity discovery: publishable GoTrue settings only. Owner roles are
+// never inferred by this endpoint. An option enabled here still requires the
+// external Google/SMS provider to be configured and live.
+app.get("/ysai/auth/providers", (c) => c.json({
+  type: "gotrue",
+  issuer: env.authIssuerUrl ?? null,
+  publishableKey: env.authPublishableKey ?? null,
+  googleEnabled: Boolean(env.authIssuerUrl && env.authPublishableKey && env.googleSigninEnabled),
+  phoneEnabled: Boolean(env.authIssuerUrl && env.authPublishableKey && env.phoneSigninEnabled),
+  note: "Google requires OAuth redirect configuration. Phone OTP requires an SMS sender and may incur charges."
+}));
+
+// YSAI Owner Vault: explicit Google + fresh SMS step-up, distinct from a
+// basic mail identity. Provider verification and privileges are server-side.
+// Once enrolled, a bootstrap token is recovery-only; it does not unlock
+// ordinary owner actions (requireIdentity applies the vault gate).
+app.get("/ysai/owner-vault/status",async c=>{
+  const enrolled=await ownerVaultEnrolled();
+  return c.json({enrolled,...ownerVaultState(),
+    note:enrolled?"Owner actions require a live two-factor vault session.":
+    "Initial enrollment requires existing local bootstrap credential plus verified Google and SMS factors."});
+});
+app.post("/ysai/owner-vault/enroll",async c=>{
+  const user=await requireCaller(c);
+  if(user.authSource!=="bootstrap_token")
+    throw new HttpError(403,"bootstrap_enrollment_required",
+      "Enrollment must be authorized by the existing local owner recovery credential.");
+  if(await ownerVaultEnrolled())throw new HttpError(409,"owner_vault_already_enrolled");
+  const body=await c.req.json().catch(()=>null) as {googleToken?:unknown;phoneToken?:unknown}|null;
+  if(typeof body?.googleToken!=="string"||typeof body?.phoneToken!=="string")
+    throw new HttpError(400,"verification_tokens_required");
+  const factors=await verifyFactors({googleToken:body.googleToken,phoneToken:body.phoneToken});
+  if(!factors)throw new HttpError(401,"owner_factors_not_verified",
+    "Google and a recently issued verified SMS session are required.");
+  if(!await consumeProof(factors))throw new HttpError(409,"sms_proof_already_used");
+  const enrolled=await one<{id:number}>(`
+    INSERT INTO public.ysai_owner_vault_enrollment
+      (id,google_user_id,google_email,phone_user_id,phone_e164)
+    VALUES(1,$1::uuid,$2,$3::uuid,$4)
+    ON CONFLICT DO NOTHING RETURNING id`,
+    [factors.googleUserId,factors.googleEmail,factors.phoneUserId,factors.phone]);
+  if(!enrolled)throw new HttpError(409,"owner_vault_already_enrolled");
+  const session=await issueSession(factors);
+  return c.json({enrolled:true,session,googleEmail:factors.googleEmail,
+    phoneLast4:factors.phone.slice(-4),
+    note:"Owner Vault activated: Google and fresh SMS proofs required for future 15-minute owner sessions."});
+});
+app.post("/ysai/owner-vault/unlock",async c=>{
+  const enrolled=await ownerVaultEnrolled();
+  if(!enrolled)throw new HttpError(409,"owner_vault_not_enrolled");
+  const body=await c.req.json().catch(()=>null) as {googleToken?:unknown;phoneToken?:unknown}|null;
+  if(typeof body?.googleToken!=="string"||typeof body?.phoneToken!=="string")
+    throw new HttpError(400,"verification_tokens_required");
+  const factors=await verifyFactors({googleToken:body.googleToken,phoneToken:body.phoneToken});
+  const record=await enrollmentRecord();
+  if(!factors||!record||!factorsMatch(factors,record))
+    throw new HttpError(403,"owner_factors_mismatch",
+      "The verified Google and SMS factors do not match the previously enrolled owner.");
+  if(!await consumeProof(factors))throw new HttpError(409,"sms_proof_already_used",
+    "A new phone code is required for each owner unlock.");
+  const session=await issueSession(factors);
+  return c.json({unlocked:true,session,
+    note:"Owner controls are available temporarily. Other devices must complete Google and SMS sign-in independently."});
+});
+app.post("/ysai/owner-vault/lock",async c=>{
+  const user=await requireCaller(c);
+  if(user.authSource!=="owner_vault")throw new HttpError(403,"owner_vault_session_required");
+  const token=(c.req.header("authorization")??"").slice(7);
+  await revokeVaultSession(token);
+  return c.json({locked:true});
+});
+
+// Windows trusted owner device. Registration requires a LIVE two-factor
+// Owner Vault session. An expired/revoked device never receives privileges.
+app.post("/ysai/owner-vault/device/register",async c=>{
+  const owner=await requireOwnerIdentity(c,"trust_owner_device");
+  if(owner.auth_source!=="owner_vault")
+    throw new HttpError(403,"two_factor_owner_required");
+  if(!await ownerVaultEnrolled())throw new HttpError(409,"vault_not_enrolled");
+  const body=await c.req.json().catch(()=>null) as {name?:unknown}|null;
+  if(typeof body?.name!=="string"||body.name.length>100)
+    throw new HttpError(400,"invalid_device_label");
+  const device=await registerTrustedDevice(body.name);
+  return c.json({registered:true,device,
+    note:"This one-time device credential must be stored using Windows DPAPI. Expires in seven days; revoke anytime."},201);
+});
+app.post("/ysai/owner-vault/device/unlock",async c=>{
+  if(!await ownerVaultEnrolled())throw new HttpError(409,"vault_not_enrolled");
+  const body=await c.req.json().catch(()=>null) as {deviceSecret?:unknown}|null;
+  if(typeof body?.deviceSecret!=="string"||body.deviceSecret.length>160)
+    throw new HttpError(400,"invalid_device_credential");
+  const verified=await redeemTrustedDevice(body.deviceSecret);
+  if(!verified)throw new HttpError(401,"trusted_device_expired_or_revoked",
+    "Trusted device is expired, revoked, or out of sync. Re-verify Google and SMS.");
+  return c.json({unlocked:true,...verified,
+    note:"Windows trusted-device proof accepted. Short owner session issued and device credential rotated."});
+});
+app.post("/ysai/owner-vault/device/revoke-self",async c=>{
+  const body=await c.req.json().catch(()=>null) as {deviceSecret?:unknown}|null;
+  if(typeof body?.deviceSecret!=="string"||body.deviceSecret.length>160)
+    throw new HttpError(400,"invalid_device_credential");
+  const revoked=await revokeTrustedDevice(body.deviceSecret);
+  return c.json({revoked});
+});
+app.get("/ysai/owner-vault/devices",async c=>{
+  const owner=await requireOwnerIdentity(c,"list_owner_devices");
+  if(owner.auth_source!=="owner_vault")throw new HttpError(403,"two_factor_owner_required");
+  return c.json({devices:await listTrustedDevices()});
+});
+app.post("/ysai/owner-vault/device/revoke",async c=>{
+  const owner=await requireOwnerIdentity(c,"revoke_owner_device");
+  if(owner.auth_source!=="owner_vault")throw new HttpError(403,"two_factor_owner_required");
+  const body=await c.req.json().catch(()=>null) as {id?:unknown}|null;
+  if(typeof body?.id!=="string"||body.id.length>64)
+    throw new HttpError(400,"device_id_required");
+  return c.json({revoked:await revokeTrustedDeviceById(body.id)});
+});
+
+// Optional independent identity provider: mail account and Core identity use
+// the same OIDC issuer, with server-side token verification on every request.
+app.get("/ysai/auth/mail-provider", (c) => {
+  const issuer=mailIssuer();
+  return c.json({configured:Boolean(issuer),issuer,
+    status:issuer?"issuer_configured":"not_configured",
+    note:"Mailbox sign-in requires actual mail-server configuration and a reachable HTTPS Core on other devices."});
+});
+// One-time owner enrollment: BOTH the protected bootstrap credential and a
+// valid OIDC token are required. Never assign owner role from an address alone.
+app.post("/ysai/auth/link-owner-mail", async(c)=>{
+  const owner=await requireOwnerIdentity(c,"link_mail_identity");
+  if(!["bootstrap_token","owner_vault"].includes(owner.auth_source))throw new HttpError(403,"owner_session_required");
+  const body=await c.req.json().catch(()=>null) as {mailToken?:unknown}|null;
+  if(typeof body?.mailToken!=="string"||body.mailToken.length>16000)
+    throw new HttpError(400,"invalid_mail_token");
+  const verified=await verifyMailToken(body.mailToken);
+  if(!verified)throw new HttpError(401,"mail_identity_not_verified");
+  const existing=await one<{user_id:string}>(`
+    SELECT user_id::text FROM public.ysai_mail_identity_links LIMIT 1`);
+  if(existing && existing.user_id!==verified.id)
+    throw new HttpError(409,"owner_mail_already_enrolled",
+      "Existing owner mailbox must be revoked explicitly before enrolling another.");
+  await one(`INSERT INTO public.ysai_mail_identity_links(user_id,issuer,subject,email)
+    VALUES($1::uuid,$2,$3,$4)
+    ON CONFLICT (user_id) DO UPDATE SET
+      email=EXCLUDED.email,subject=EXCLUDED.subject,issuer=EXCLUDED.issuer
+    RETURNING user_id`,
+    [verified.id,verified.issuer,verified.subject,verified.email]);
+  return c.json({linked:true,email:verified.email,owner:true,
+    note:"Only the verified OIDC subject has been granted owner access."});
+});
+
+// Standalone YSAI company platform, separate from Apex-branded product routes.
+// Every platform request authenticates and scopes resources server-side.
+app.route("/ysai", ysaiPlatform);
+app.route("/ysas", ysasStore);
+app.route("/ysai", ysaiConversations);
+
 app.notFound((c) => c.json({ error: "not_found", path: new URL(c.req.url).pathname }, 404));
 
-serve({ fetch: app.fetch, port: env.port }, async (info) => {
+serve({ fetch: app.fetch, port: env.port, hostname: env.host }, async (info) => {
   console.log(`apex-core-api listening on :${info.port} (tier=${env.tier})`);
   const bootstrap = await ensureBootstrapProject();
   console.log(JSON.stringify({ at: new Date().toISOString(), message: "project_registry_bootstrap", ...bootstrap }));

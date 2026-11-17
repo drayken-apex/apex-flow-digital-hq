@@ -25,7 +25,7 @@ export type ChatMessage = {
 export interface InferenceProvider extends Provider {
   chat(
     messages: ChatMessage[],
-    options?: { model?: string; tools?: Array<{ type: "function"; function: Record<string, unknown> }> },
+    options?: { model?: string; task?: "general" | "development"; tools?: Array<{ type: "function"; function: Record<string, unknown> }> },
   ): Promise<ChatMessage>;
 }
 

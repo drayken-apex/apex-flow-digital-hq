@@ -1,0 +1,16 @@
+# Axiom Mail isolated local staging. ONLY setup HTTP on loopback.
+# Official Stalwart v1 storage locations; no public mail ports are published.
+services:
+  ysai-mail:
+    image: stalwartlabs/stalwart:v1
+    init: true
+    container_name: axiom-mail-local
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - axiom-mail-local-config:/etc/stalwart
+      - axiom-mail-local-data:/var/lib/stalwart
+volumes:
+  axiom-mail-local-config:
+  axiom-mail-local-data:

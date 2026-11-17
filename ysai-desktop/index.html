@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>YSAI Desktop</title>
+<style>
+:root{font-family:Inter,'Segoe UI',system-ui,sans-serif;color:#edf3ff;background:#090e1b}
+*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{border:1px solid #34466a;background:#16243f;color:#e8f1ff;border-radius:9px;padding:10px 14px;cursor:pointer}button:hover{background:#26395b}button:disabled{opacity:.5;cursor:wait}input,textarea{background:#0f192d;border:1px solid #374662;border-radius:9px;color:#f4f7ff;padding:11px;width:100%}
+textarea{resize:vertical;min-height:85px}h1,h2,h3,p{margin-top:0}h1{font-size:20px}h2{font-size:18px}small,.muted{color:#9aabc9}
+.layout{display:grid;grid-template-columns:228px 1fr;height:100vh}.sidebar{border-right:1px solid #24324c;padding:22px 14px;background:#0c1426;display:flex;flex-direction:column;gap:9px}
+.brand{padding:12px 8px 22px;display:flex;align-items:center;gap:12px;font-size:21px;font-weight:800;color:#69b9ff}
+.brand mark{background:#167bff;color:white;border-radius:12px;padding:8px}nav{display:flex;flex-direction:column;gap:5px}nav button{text-align:left;background:transparent;border:0;padding:13px}nav button.active{background:#193258;border-left:3px solid #339dff}
+main{min-width:0;display:flex;flex-direction:column}.header{padding:21px 28px;border-bottom:1px solid #26354f;display:flex;align-items:center;justify-content:space-between}
+.content{padding:24px 28px;overflow:auto;flex:1}.page{display:none;height:100%;max-width:1150px;margin:0 auto}.page.active{display:block}
+.panel{border:1px solid #2b3a58;background:#111c30;border-radius:14px;padding:20px;margin-bottom:16px}
+.cardgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.stat{font-size:22px;font-weight:700}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grow{flex:1}.stack{display:grid;gap:12px}
+.chatlog{height:calc(100vh - 365px);min-height:240px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:10px}
+.bubble{white-space:pre-wrap;overflow-wrap:anywhere;max-width:88%;padding:14px 16px;border-radius:12px;background:#21314d;line-height:1.5}.bubble.user{align-self:flex-end;background:#1556a0}.bubble.yui{align-self:flex-start}
+.composer{display:flex;gap:12px}.composer textarea{flex:1}.status{font-size:13px;color:#a1b2d2}.error{color:#ff9999}.ok{color:#83ddbb}.item{padding:12px 0;border-bottom:1px solid #2e3c55;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{overflow:auto;max-height:320px;background:#0a1222;padding:15px;border-radius:8px;white-space:pre-wrap}
+label{display:grid;gap:7px;color:#b9c8e3}#notice{padding:8px 26px;color:#a8b9d8;font-size:13px;min-height:33px}#notice.error{color:#ff9999}
+
+/* YSAI standalone brand: dark titanium / electric blue / restrained gold */
+:root{--ysai-blue:#22aaff;--ysai-gold:#ffb647;--ysai-ink:#050c18}
+.sidebar{padding:15px 12px;background:linear-gradient(157deg,#071528,#040913 58%,#091829);overflow-y:auto;scrollbar-width:thin;border-right:1px solid #1a547d}
+.brandY{padding:12px 8px 21px;gap:10px;color:#f0f7ff;letter-spacing:.09em;font-size:24px}.brandY small{display:block;font-size:8px;font-weight:500;letter-spacing:.04em;color:#9ed6ff;margin-top:4px}
+.yglyph{display:grid;place-items:center;width:49px;height:49px;border:1px solid #279bf7;border-radius:50%;color:#fff;font-size:35px;text-shadow:0 0 14px #00adff;box-shadow:0 0 23px #0078e277,inset 0 0 18px #084a8a;border-top-color:var(--ysai-gold)}
+.navgroup{font-size:10px;font-weight:700;letter-spacing:.16em;color:#49b4ff;padding:17px 11px 7px;border-bottom:1px solid #184066}
+nav button{display:flex;align-items:center;gap:11px;border-radius:8px;padding:10px 13px;font-size:13px}
+nav button span{font-size:17px;color:#8abada;min-width:24px}
+nav button.active{background:linear-gradient(100deg,#17497b,#0b284a);border:1px solid #2998ff;box-shadow:0 0 13px #128ef777;color:white}
+.sidebarFooter{font-size:11px;color:#94a9c6;border-top:1px solid #255377;padding:12px;margin-top:18px}.sidebarFooter span{display:block;color:#eac087;padding:7px 0}.sidebarFooter small{font-size:10px}
+.header{background:linear-gradient(90deg,#081220,#0b1a2c);border-bottom:1px solid #265782;min-height:82px;padding:13px 25px;box-shadow:0 1px 16px #008cff1b}
+.headLeft .headLabel{font-size:9px;letter-spacing:.18em;color:#d8a962;margin-bottom:8px}.headLeft h1{font-size:18px;margin:0}
+.headRight{display:flex;align-items:center;gap:11px}.workspacePicker{display:flex;align-items:center;gap:7px;font-size:11px}.workspacePicker select{background:#0c2039;border:1px solid #22608d;color:#d7eaff;border-radius:8px;padding:8px;max-width:210px}
+.statusPill{padding:10px;border:1px solid #38617b;border-radius:40px;background:#09192b}
+.content{background:radial-gradient(ellipse at 64% 4%,#09365d88,transparent 42%),linear-gradient(145deg,#040c17,#061628 65%,#070f1c);padding:18px 25px}
+.panel{border:1px solid #205782;background:linear-gradient(150deg,#091d31e8,#071221e9);box-shadow:inset 0 1px #69c5ff14,0 6px 25px #0008}
+button{transition:background .18s,box-shadow .18s,border-color .18s}button:hover:not(:disabled){border-color:var(--ysai-blue);box-shadow:0 0 14px #008cff40}
+.commandHero{padding:26px 28px;margin-bottom:15px;border-radius:16px;min-height:155px;background:linear-gradient(120deg,#052345ef,#041321a4),radial-gradient(circle at 75% 30%,#1a76af66,transparent 44%);border:1px solid #398dc2;box-shadow:inset 0 0 35px #007fff1a;border-left:3px solid var(--ysai-gold)}
+.commandHero h2{font-size:27px;margin:8px 0}.commandHero p{font-size:13px;color:#abcae4;max-width:740px}.heroEyebrow{color:var(--ysai-gold);font-size:10px;font-weight:700;letter-spacing:.19em}
+.heroActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.heroActions button{background:#0b2c4b;border-color:#27638b}
+.commandGrid{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:14px}.neuralPanel{overflow:hidden}.neuralPanel canvas{width:100%;height:370px;display:block;border-radius:12px;background:radial-gradient(circle at 50% 50%,#092d51,#020a15 68%);border:1px solid #154066}
+#deepBrainCanvas{height:490px}.miniStats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.miniStats>div{display:grid;gap:6px}.miniStats strong{font-size:26px;color:#65c9ff}.miniStats small{font-size:10px;color:#a2b7d7}
+#page-people input[type=checkbox]{width:auto}.panel input,.panel select,.panel textarea{max-width:100%}.panel select{background:#0d2540;color:#d9ecff;border:1px solid #30648c;padding:10px;border-radius:8px}
+.item{color:#c2d9ed}.miniAction{float:right;padding:5px 9px;font-size:11px}.muted{color:#94b2cb}
+@media(max-width:1150px){.commandGrid{grid-template-columns:1fr}.headRight{gap:5px}.sidebar{padding:10px 5px}.navgroup{padding-left:7px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+/* Agent Studio & personal profile: real controls, no simulated activity. */
+.agentStarter{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.agentStarter>.template{background:#0a1d31;border:1px solid #275a80;border-radius:11px;padding:14px}
+.agentStarter small{display:block;color:#a9bfd6;margin-top:5px}
+.agentResults{white-space:pre-wrap;word-break:break-word;max-height:440px;overflow:auto;
+  padding:16px;border:1px solid #275a80;background:#06131f;border-radius:10px}
+.profileSummary{font-size:13px;border-left:2px solid #e7bc78;padding:13px;
+  background:#092038;white-space:pre-wrap}
+.profileFields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:800px){.profileFields{grid-template-columns:1fr}}
+/* YSAI Owner Vault — both rings respond to verified provider state. */
+.ownerVault{display:grid;grid-template-columns:180px minmax(0,1fr);gap:18px;
+  background:linear-gradient(125deg,#051d32,#091327 65%,#061e2c);
+  border:1px solid #3674a3;border-left:3px solid #e5bd77;box-shadow:0 0 32px #07508024;
+  padding:20px;border-radius:15px;margin:18px 0}
+.vaultVisual{position:relative;min-height:174px;display:grid;place-items:center}
+.vaultRing{position:absolute;border:2px solid #35617c;border-radius:50%;inset:8px;
+  box-shadow:0 0 18px #0d89bf22;transition:border-color .25s,box-shadow .25s}
+.vaultRing.inner{inset:31px;border-style:dashed;animation:vaultSpin 24s linear infinite}
+.vaultRing.google.on{border-color:#73dbff;box-shadow:0 0 22px #009cff55}
+.vaultRing.sms.on{border-color:#f6c989;box-shadow:0 0 22px #d3943766}
+.vaultEmblem{font-size:26px;font-weight:800;letter-spacing:.12em;color:#b8d4e9;
+  text-shadow:0 0 22px #00c8ff80}
+.vaultVisual.unlocked .vaultEmblem{color:#f8d79a;text-shadow:0 0 18px #edac54}
+.vaultKicker{font-size:10px;letter-spacing:.19em;color:#d9bb78;font-weight:700}
+.vaultFactor{display:flex;gap:8px;align-items:center;padding:9px;
+  background:#0d2c44;border:1px solid #234a65;border-radius:9px;margin:7px 0;
+  color:#9fbbd0;font-size:12px}
+.vaultFactor.on{color:#e8f7ff;border-color:#3c99c1}
+.vaultFactor strong{min-width:76px}
+.vaultActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vaultNote{font-size:11px;color:#a9bfcb;margin:8px 0;line-height:1.5}
+@keyframes vaultSpin{to{transform:rotate(360deg)}}
+@media(max-width:850px){.ownerVault{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.vaultRing.inner{animation:none}}
+/* Integrated private mail client. Untrusted message bodies render as text. */
+.mailTop{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.mailHeader{border-left:3px solid #e4b35c}
+.mailBody{display:grid;grid-template-columns:190px minmax(0,1fr);gap:14px}
+.mailMenu button{display:block;width:100%;text-align:left;margin-bottom:8px}
+.mailList{max-height:330px;overflow-y:auto}
+.mailItem{display:block;width:100%;padding:12px;border:0;border-bottom:1px solid #23415e;
+  border-radius:0;background:transparent;text-align:left;color:#d9eeff}
+.mailItem strong{display:block;font-size:13px;margin-bottom:4px}
+.mailItem small{display:block;color:#89adc6;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.mailItem.unread{border-left:3px solid #1cb5ff}
+.mailPreview{min-height:150px;max-height:330px;overflow:auto;white-space:pre-wrap;word-break:break-word;
+  background:#071322;padding:15px;border:1px solid #255275;border-radius:8px}
+.mailCompose textarea{height:180px}
+.mailStatus{color:#9cc8e9;font-size:12px}
+@media(max-width:1000px){.mailTop,.mailBody{grid-template-columns:1fr}}
+</style></head>
+<body><div class="layout"><aside class="sidebar">
+<div class="brand brandY"><span class="yglyph">Y</span><span>YSAI<small>Yui Super Artificial Intelligence</small></span></div>
+<nav>
+<span class="navgroup">CORE</span>
+<button data-page="command"><span>◈</span> Command Center</button>
+<button class="active" data-page="chat"><span>◉</span> Yui Chat</button>
+<button data-page="brain"><span>◎</span> Neural Brain</button>
+<button data-page="memory"><span>▤</span> Memory</button>
+<button data-page="knowledge"><span>▥</span> Knowledge Vault</button>
+<button data-page="research"><span>⌕</span> Research Lab</button>
+<button data-page="mail"><span>✉</span> Axiom Mail</button>
+<span class="navgroup">AUTONOMY</span>
+<button data-page="agents"><span>◇</span> Agent Studio</button>
+<button data-page="ysas"><span>◈</span> YSAS App Store</button>
+<button data-page="fleet"><span>▦</span> Agent Fleet</button>
+<button data-page="development"><span>⌘</span> Development</button>
+<button data-page="tasks"><span>☑</span> Tasks</button>
+<span class="navgroup">CONTROL</span>
+<button data-page="saibrowser"><span>◉</span> SAI Browser</button>
+<button data-page="browser"><span>◎</span> Website Review</button>
+<button data-page="models"><span>◉</span> Models & Compute</button>
+<button data-page="devices"><span>▣</span> Devices & Hardware</button>
+<button data-page="voice"><span>◖</span> Voice & Presence</button>
+<button data-page="system"><span>▧</span> System Health</button>
+<span class="navgroup">ADMIN</span>
+<button data-page="workspaces"><span>◫</span> Workspaces</button>
+<button data-page="people"><span>♙</span> Users & Access</button>
+<button data-page="profile"><span>◈</span> My Profile</button>
+<button data-page="settings"><span>⚙</span> Settings & Sign-in</button>
+</nav><div class="sidebarFooter">YSAI <span id="corePill">Core not connected</span><small>Owner-controlled intelligence</small></div>
+</aside>
+<main><div class="header">
+<div class="headLeft"><div class="headLabel">YSAI INTELLIGENCE SYSTEM</div><h1 id="heading">Yui Chat</h1></div>
+<div class="headRight"><label class="workspacePicker">Workspace <select id="workspaceSelect"><option value="">No workspace loaded</option></select></label><span id="connection" class="status statusPill">Not connected</span><button id="accountButton" title="Manage identity">Owner / Access</button></div></div>
+<div class="content">
+<section class="page" id="page-command">
+<div class="commandHero">
+  <div class="heroEyebrow">YUI · NEURAL COMMAND CORE</div>
+  <h2>One intelligence. Every workspace.</h2>
+  <p>Personal life, Apex, Caenavis, future companies and research—kept separate, connected only when authorized.</p>
+  <div class="heroActions">
+    <button data-jump="agents">＋ Create agent</button><button data-jump="brain">◎ View neural brain</button>
+    <button data-jump="knowledge">▥ Add knowledge</button><button data-jump="browser">⌕ Review a website</button>
+  </div>
+</div>
+<div class="commandGrid">
+  <div class="panel neuralPanel"><div class="row"><h2 class="grow">Neural overview</h2><small>Visualizes only loaded workspace data</small></div>
+    <canvas id="brainCanvas" aria-label="Animated knowledge and agent connectivity map" role="img"></canvas>
+    <p id="graphNote" class="muted">Connect to Apex Core to load your knowledge graph.</p>
+  </div>
+  <div class="stack">
+    <div class="panel"><h3>Live system</h3><div id="commandHealth" class="item">Not checked</div><button id="commandRefresh">Refresh live status</button></div>
+    <div class="panel"><h3>Workspace resources</h3><div class="miniStats"><div><strong id="agentCount">—</strong><small>Agents</small></div><div><strong id="brainCount">—</strong><small>Brains</small></div><div><strong id="knowledgeCount">—</strong><small>Sources</small></div></div><p class="muted">Agent definitions are not active workers until execution is configured.</p></div>
+  </div>
+</div></section>
+<section class="page" id="page-brain"><h2>Neural Brain</h2><p class="muted">Animated, interactive visualization of linked YSAI memory, knowledge sources and agent definitions. Visual connections do not imply the model has learned new weights.</p>
+<div class="panel neuralPanel"><canvas id="deepBrainCanvas" aria-label="Interactive neural graph" role="img"></canvas><p id="deepBrainNote">Choose a workspace to populate the graph.</p></div>
+<div class="panel stack"><h3>Create a model route / brain</h3>
+<input id="newBrainName" placeholder="Brain name (e.g. Engineering)" maxlength="100">
+<textarea id="newBrainPurpose" placeholder="Purpose and specialization"></textarea>
+<div class="row"><select id="newBrainRoute"><option value="general">General inference</option><option value="development">Development specialist</option></select><button id="createBrain">Create brain</button></div>
+<div id="brainsList"></div></div>
+<div class="panel stack"><h3>Knowledge connections</h3><p class="muted">Link two sources in the same workspace to create a real, navigable knowledge relationship.</p>
+<div class="row"><select id="linkFrom"><option value="">From source</option></select><select id="linkTo"><option value="">To source</option></select></div>
+<input id="linkRelation" placeholder="Relationship, e.g. depends on" maxlength="80"><button id="createKnowledgeLink">Create knowledge link</button>
+<div id="linksList">No linked sources loaded.</div></div></section>
+<section class="page" id="page-agents"><h2>Super Agent Studio</h2><p class="muted">Create agents for Apex, asphalt operations, software development and your portfolio. Each agent can execute a REAL, human-triggered inference task with tool execution disabled; autonomous background jobs require a separate supervised runner.</p>
+<div class="panel stack">
+<h3>Super Agent starter library</h3>
+<div class="agentStarter"><div class="template"><strong>Apex Sales</strong><small>Qualify demand and draft approved proposals</small></div><div class="template"><strong>Asphalt Estimator</strong><small>Review cost assumptions, quantities and scope</small></div><div class="template"><strong>Fleet Coordinator</strong><small>Organize repairs, inspections and availability</small></div><div class="template"><strong>Yui Developer</strong><small>Reason about code, tests and requirements</small></div></div>
+<div class="row"><label class="grow">Choose a starter<select id="superAgentTemplate"><option value="">Select an agent template</option></select></label>
+<button id="superAgentInstall">Create selected agent</button><button id="superAgentInstallPack">Create 6-agent team</button></div>
+<p id="superAgentStatus" class="muted">Select a workspace first. These actions create real, workspace-scoped drafts in YSAI Core.</p>
+</div>
+<div class="panel stack"><input id="newAgentName" placeholder="Agent name"><textarea id="newAgentInstruction" placeholder="Agent mission, boundaries and expected outputs"></textarea><label>Assigned brain<select id="agentBrain"><option value="">No dedicated brain</option></select></label><button id="createAgent">Create draft agent</button></div><div class="panel"><h3>Manage agents</h3><div id="agentsList">Connect to load agents.</div></div>
+<div class="panel"><h3>Agent task output</h3><pre id="agentRunOutput" class="agentResults">Select a real agent and click Run single task. Responses and runtime are saved against your workspace.</pre></div></section>
+<section class="page" id="page-ysas"><h2>YSAS · Yui Super App Store</h2>
+<p class="muted">Build and organize workspace apps, source repositories, and trusted web apps. Security reviews and compatibility tests are required before any desktop binary can run.</p>
+<div class="panel stack">
+<h3>Register a draft app</h3>
+<div class="row"><input id="storeName" placeholder="App name" maxlength="120"><input id="storeSlug" placeholder="Unique slug (example: my-app)" maxlength="64"></div>
+<textarea id="storeDescription" placeholder="What does this app do?"></textarea>
+<div class="row"><label>App type<select id="storeType"><option value="web">Website / web app</option><option value="source">Source repository</option><option value="desktop">Windows desktop package (catalog only)</option></select></label>
+<label>Platform<select id="storePlatform"><option value="web">Web</option><option value="windows">Windows</option><option value="linux">Linux</option><option value="macos">macOS</option><option value="any">Multiple</option></select></label></div>
+<input id="storeLaunch" placeholder="https://example.com (web app URL)">
+<input id="storeRepo" placeholder="https://github.com/owner/repository (source reference)">
+<input id="storeDigest" placeholder="Optional SHA-256 digest (required for desktop)">
+<div class="row"><button id="createStoreApp">Register draft app</button><button data-jump="development">Build app with Yui Developer</button></div>
+</div>
+<div class="panel"><div class="row"><h3 class="grow">App catalog</h3><button id="refreshStore">Refresh</button></div><div id="storeCatalog">No catalog loaded.</div></div>
+<div class="panel"><h3>Your workspace app shortcuts</h3><div id="storeSaved">No apps saved.</div>
+<p class="muted">Saving adds a shortcut only. The store does not yet download, validate, convert or execute untrusted binaries.</p></div></section>
+<section class="page" id="page-fleet"><h2>Agent Fleet</h2><p class="muted">A real inventory of defined agents. No fake running statuses.</p><div class="panel" id="fleetList">No fleet loaded.</div><button data-jump="agents">Manage agents</button></section>
+<section class="page" id="page-knowledge"><h2>Knowledge Vault</h2><p class="muted">Organize sources in YSAI itself; preserves their origin and workspace. Website bookmarks are not represented as scraped or learned.</p>
+<div class="panel"><div class="row"><div class="grow"><strong>YSAI Foundation Knowledge</strong><p class="muted">10 original, source-linked starter guides are bundled with the installer. Import them into your selected workspace after connecting.</p></div><button id="importStarterKnowledge">Import starter knowledge</button></div><small id="starterStatus">Installed with YSAI Desktop; not imported yet.</small></div>
+<div class="panel stack"><input id="knowledgeTitle" placeholder="Knowledge title"><textarea id="knowledgeText" placeholder="Paste the text or facts you want Yui to retain and verify"></textarea><input id="knowledgeSourceUrl" placeholder="Source URL (optional; source provenance)"><div class="row"><button id="chooseKnowledgeFile">Choose a file from my computer</button><small id="fileImportStatus">File contents are previewed before saving.</small></div><button id="addKnowledge">Store provided text</button></div><div class="panel"><h3>Source library</h3><div id="knowledgeList">No sources loaded.</div></div></section>
+<section class="page" id="page-research"><h2>Research Lab</h2>
+<p class="muted">Search the current web through a self-hosted SearXNG engine. Requires a locally running service, but no OpenAI or paid search API key. Each source is a link/snippet, not a verified full-page study.</p>
+<div class="panel stack"><div class="row"><input id="researchQuery" placeholder="Search live public sources" aria-label="Research query"><button id="researchSearch">Search</button></div>
+<small id="researchStatus">Configure YSAI_SEARXNG_URL on the Core service to enable local search.</small></div>
+<div class="panel"><h3>Grounded search results</h3><div id="researchResults">No results yet.</div></div>
+<button data-jump="knowledge">Open Knowledge Vault</button>
+</section>
+<section class="page" id="page-mail">
+<div class="commandHero mailHeader">
+  <div class="heroEyebrow">AXIOM MAIL · POWERED BY YSAI</div>
+  <h2>Your Axiom account. Your Yui.</h2>
+  <p>Axiom Mail connects a real mailbox using OAuth, reads messages through JMAP, and can draft and submit mail,
+  and securely link its verified identity to YSAI Core. Public email delivery requires
+  a configured mail domain and server.</p>
+</div>
+<div class="mailTop">
+  <div class="panel stack">
+    <h3>Axiom Mail account</h3>
+    <p id="mailStatus" class="mailStatus">Axiom Mail is not connected. Provision a real mailbox on axiommail.org first.</p>
+    <div class="row">
+      <button id="mailConnect">Sign in with mail account</button>
+      <button id="mailSetup">Create mailbox / Mail server setup</button>
+      <button id="mailSignOut" disabled>Sign out</button>
+    </div>
+    <p class="muted">Mail sign-in uses a separate browser window and never reveals your password to YSAI Desktop.</p>
+  </div>
+  <div class="panel stack">
+    <h3>Connect your Axiom identity to Yui Core</h3>
+    <p class="muted">Creating an address alone cannot authorize owner access.
+    Sign into the mailbox, then connect with your existing local owner credential
+    under Settings and link both verified identities once.</p>
+    <button id="mailLinkOwner" disabled>Link verified mailbox to owner</button>
+    <small>After enrollment, sign in from other supported devices using this account and a secure, reachable Core URL.</small>
+  </div>
+</div>
+<div class="mailBody">
+  <div class="panel mailMenu">
+    <h3>Folders</h3>
+    <button id="mailInbox">Inbox</button>
+    <button id="mailSent">Sent</button>
+    <button id="mailDrafts">Drafts</button>
+    <button id="mailRefresh">Refresh</button>
+    <p class="muted">Messages load from the actual mail server. No demo inbox is shown.</p>
+  </div>
+  <div class="stack">
+    <div class="panel">
+      <h3 id="mailFolderTitle">Inbox</h3>
+      <div id="mailMessages" class="mailList">Sign in to load messages.</div>
+    </div>
+    <div class="panel">
+      <h3 id="mailSelectedTitle">Message preview</h3>
+      <div id="mailMessageDetail" class="mailPreview">Choose a message to read safely as plain text.</div>
+    </div>
+    <div class="panel stack mailCompose">
+      <h3>Compose</h3>
+      <label>Recipient email<input id="mailTo" type="email" placeholder="recipient@example.com" autocomplete="off"></label>
+      <label>Subject<input id="mailSubject" maxlength="300" placeholder="Subject"></label>
+      <label>Message<textarea id="mailBodyText" maxlength="100000" placeholder="Write a message..."></textarea></label>
+      <div class="row">
+        <button id="mailSaveDraft" disabled>Save draft</button>
+        <button id="mailSend" disabled>Send email</button>
+      </div>
+      <p id="mailComposeStatus" class="mailStatus">Sending is available only after a real mailbox session and an outbound mail service are configured.</p>
+      <small>No auto-send, no external tracking content, no synthetic success confirmations.</small>
+    </div>
+  </div>
+</div>
+</section>
+<section class="page" id="page-saibrowser"><h2>SAI Browser</h2>
+<p class="muted">A standalone Chromium browser built into YSAI, separate from the assistant's credentials. Search with DuckDuckGo, Google or Bing. Saved websites are imported separately with your permission.</p>
+<div class="panel"><div class="row"><div class="grow"><h3>Open your independent browser</h3><p class="muted">Up to 12 tabs, separate browser storage, no automatic downloads, and no microphone, camera or device access for websites.</p></div><button id="launchSaiBrowser">Launch SAI Browser</button></div></div>
+<div class="panel"><h3>Current stage</h3><p>Live site browsing and searches work through Chromium. Yui-driven browser research, extension compatibility and automatic saved-page analysis need further isolated integration and testing.</p></div></section>
+<section class="page" id="page-browser"><h2>Website Review & Learning</h2><p class="muted">Save the original URL and add verified extracted information. Read a bounded snapshot of public HTTPS page text, or save a URL only. Authenticated browsing, linked-page crawling, JavaScript rendering and private sites still require a sandboxed browser adapter.</p>
+<div class="panel stack"><input id="reviewTitle" placeholder="Source title"><input id="reviewUrl" placeholder="https://example.com"><div class="row"><button id="reviewWebsite">Analyze public page &amp; store snapshot</button><button id="saveUrl">Save URL only</button></div>
+<p id="reviewStatus" class="status">No website analyzed yet. Saving a URL is not automatic ingestion.</p></div></section>
+<section class="page" id="page-models"><h2>Model Routing & Compute</h2><p class="muted">YSAI supports general, developer, and fallback model endpoints. View the providers actually configured on Apex Core.</p><div class="panel"><button id="modelsRefresh">Refresh providers</button><pre id="modelsReport">No provider data loaded.</pre></div></section>
+<section class="page" id="page-devices"><h2>Devices & Hardware</h2>
+<p class="muted">On-demand diagnostics for your Windows computer. No automatic GPU overclocking, CPU voltage changes, driver replacement, or hardware control without a separate verified and reversible permission workflow.</p>
+<div class="panel"><div class="row"><h3 class="grow">System inventory</h3><button id="inspectHardware">Inspect my CPU, GPU and memory</button></div>
+<pre id="hardwareData">Hardware not inspected yet.</pre>
+<button id="hardwareAdvice">Ask Yui for an optimization plan</button>
+</div>
+<div class="panel"><strong>Permission boundary:</strong> Yui must request approval before changing power settings, drivers, hardware clocks, or background services. This version only inspects.</div>
+</section>
+<section class="page" id="page-voice"><h2>Voice & Presence</h2><div class="panel"><p>Speech output is available through the system voice engine in Chat. Wake-word listening, microphone transcription, always-on mini-orb and desktop action control are under development.</p><button data-jump="chat">Open Yui Chat</button></div></section>
+<section class="page" id="page-tasks"><h2>Tasks & Workflows</h2><p class="muted">Engineering changes and their recorded checks are available in Development. A general purpose workflow scheduler is not yet connected.</p><button data-jump="development">Open development tasks</button></section>
+<section class="page" id="page-workspaces"><h2>Workspaces & Worlds</h2><p class="muted">Create private worlds for personal use, businesses, research and portfolio oversight. Data from another world is not silently included.</p>
+<div class="panel stack"><input id="newWorkspaceName" placeholder="Workspace name"><select id="newWorkspaceKind"><option value="personal">Personal</option><option value="business">Business</option><option value="portfolio">Portfolio</option><option value="research">Research</option></select><button id="createWorkspace">Create workspace</button></div><div class="panel" id="workspacesList">No workspaces loaded.</div></section>
+<section class="page" id="page-profile">
+<div class="commandHero"><div class="heroEyebrow">YUI // VERIFIED ACCOUNT</div><h2>Your YSAI profile</h2>
+<p>Manage your display profile separately from owner authentication. These settings are stored only under your verified Core user ID, and cannot change your security roles.</p></div>
+<div class="panel stack">
+<h3>Identity & access (read-only)</h3><div id="myProfileIdentity" class="profileSummary">Connect to YSAI Core to view your verified identity.</div>
+<div class="profileFields">
+<label>Display name<input id="myProfileName" maxlength="100" placeholder="Choose your display name"></label>
+<label>Time zone<select id="myProfileTimezone">
+<option value="America/Chicago">Central (America/Chicago)</option>
+<option value="America/New_York">Eastern (America/New_York)</option>
+<option value="America/Denver">Mountain (America/Denver)</option>
+<option value="America/Los_Angeles">Pacific (America/Los_Angeles)</option>
+<option value="UTC">UTC</option>
+</select></label>
+</div>
+<label>About your role / personal description<textarea id="myProfileAbout" maxlength="600" placeholder="What should this profile describe?"></textarea></label>
+<div class="row"><button id="saveMyProfile">Save profile</button><button id="refreshMyProfile">Reload from Core</button></div>
+<p id="myProfileStatus" class="muted">A profile can't change a verified email, owner status, Google or phone verification.</p>
+</div>
+</section>
+<section class="page" id="page-people"><h2>Users & Access</h2><p class="muted">The verified workspace owner assigns exactly what other accounts can access. No one becomes a platform owner by selecting a role here.</p>
+<div class="panel stack"><label>Existing verified user UUID<input id="memberUuid" placeholder="User UUID from identity provider"></label><label>Workspace role<select id="memberRole"><option value="viewer">Viewer</option><option value="member">Member</option><option value="operator">Operator</option><option value="admin">Workspace admin</option></select></label>
+<div class="row"><label><input id="viewAgents" type="checkbox"> View agents</label><label><input id="allowAgents" type="checkbox"> Manage agents</label><label><input id="viewBrains" type="checkbox"> View brains</label><label><input id="allowBrains" type="checkbox"> Manage brains</label><label><input id="allowKnowledgeWrite" type="checkbox"> Add knowledge</label><label><input id="allowKnowledge" type="checkbox" checked> Read knowledge</label></div><button id="grantAccess">Grant / update workspace access</button></div><div class="panel"><h3>Workspace members</h3><div id="membersList">No members loaded.</div></div></section>
+<section class="page active" id="page-chat">
+<div class="panel"><div class="row"><h2 class="grow">Yui</h2><select id="chatHistory"><option value="">New conversation</option></select><button id="loadHistory">Load history</button><button id="clearChat">New conversation</button><button id="speakToggle">Voice: Off</button></div>
+<div class="chatlog" id="chatlog"><div class="bubble yui">Hello. Connect to your existing Yui runtime under Connection, then we can get to work.</div></div>
+<div class="composer"><textarea id="message" placeholder="Ask Yui anything…"></textarea><button id="send">Send</button></div></div>
+</section>
+<section class="page" id="page-development"><h2>Development workspace</h2>
+<p class="muted">Yui Developer uses the existing Apex Core Builder tools. Changes are isolated and protected by the backend's approval rules.</p>
+<div class="panel stack"><label>Project slug (optional)<input id="project" placeholder="Registered project slug"></label>
+<label>Engineering request<textarea id="devPrompt" placeholder="Inspect the codebase and prepare a tested change..."></textarea></label>
+<div class="row"><button id="devSend">Run developer turn</button><button id="refreshChanges">Refresh change records</button></div>
+<h3>Agent response</h3><pre id="devReply">No task submitted.</pre><h3>Real tool steps</h3><pre id="devSteps">—</pre></div>
+<div class="panel">
+<h3>Change records</h3>
+<p class="muted">Open a change to inspect its actual diff and test history. Approval records permission for a future merge; it does not deploy anything.</p>
+<div id="changes" class="stack">Refresh to view changes.</div>
+</div>
+<div class="panel" id="selectedChangePanel">
+<h3>Selected change</h3>
+<p id="selectedChangeStatus" class="muted">Select a change above to inspect it.</p>
+<pre id="selectedChangeDetails">No change selected.</pre>
+<div class="row">
+<button id="approveChange" disabled>Approve reviewed change</button>
+<button id="rejectChange" disabled>Reject change</button>
+<button id="reviseChange" disabled>Request revision</button>
+</div></div></section>
+<section class="page" id="page-memory"><h2>Persistent memory</h2><p class="muted">Reads memories authorized for the connected identity.</p>
+<div class="panel"><button id="refreshMemory">Load memory</button><div id="memoryList"></div></div>
+</section>
+<section class="page" id="page-system"><h2>System health</h2><div class="cardgrid">
+<div class="panel"><h3>Core runtime</h3><pre id="health">Not checked</pre></div>
+<div class="panel"><h3>Providers</h3><pre id="providers">Not checked</pre></div></div>
+<button id="refreshHealth">Run health checks</button></section>
+<section class="page" id="page-settings"><h2>Connect to existing Yui</h2>
+<div class="panel stack">
+<p>Connect to Apex Core running on this PC, your trusted server, or an authenticated HTTPS endpoint. The token is held only in app memory and must be re-entered after quitting.</p>
+<label>Core URL<input id="coreUrl" placeholder="http://127.0.0.1:8787"></label>
+<label>Owner bearer token<input id="token" type="password" autocomplete="off" placeholder="Existing owner credential"></label>
+<div class="row"><button id="connect">Connect and verify</button><button id="disconnect">Disconnect</button></div>
+<p id="settingsStatus" class="status">No connection configured.</p>
+<div class="panel stack">
+<h3>Account sign-in</h3>
+<p class="muted">Google and phone sign-in use the configured identity provider, not a YSAI password database. Phone SMS may cost money. The owner must enable each method on Apex Core.</p>
+<button id="checkAuthProviders">Check available sign-in methods</button><p class="muted" id="googleSetupGuide">Google cannot be enabled only in this screen. It requires the Core's trusted GoTrue provider, an OAuth Client ID/Secret in that provider, and an allowed desktop redirect. See <strong>docs/YSAI_GOOGLE_SIGNIN.md</strong> in your project. An email address by itself never grants owner access.</p>
+<p id="authStatus" class="status">Sign-in methods not checked.</p>
+<div class="row"><button id="googleSignIn" disabled>Continue with Google</button></div>
+<label>Phone number (international E.164)<input id="loginPhone" placeholder="+15551234567" inputmode="tel"></label>
+<div class="row"><button id="requestOtp" disabled>Send phone code</button></div>
+<label>SMS verification code<input id="loginCode" placeholder="6-digit code" inputmode="numeric"></label>
+<button id="verifyOtp" disabled>Verify phone and sign in</button>
+</div>
+<section class="ownerVault" aria-label="YSAI Owner Vault two-factor verification">
+  <div id="vaultVisual" class="vaultVisual" aria-hidden="true">
+    <div id="vaultGoogleRing" class="vaultRing google"></div>
+    <div id="vaultSmsRing" class="vaultRing inner sms"></div>
+    <div class="vaultEmblem">YUI<br>VAULT</div>
+  </div>
+  <div>
+    <div class="vaultKicker">YSAI OWNER VAULT // VERIFIED ACCESS</div>
+    <h3>Two keys. One owner.</h3>
+    <p class="vaultNote">Google identity plus a fresh SMS verification must BOTH match your enrolled owner profile. After enrollment, each unlock lasts 15 minutes; emergency recovery alone cannot bypass the Vault.</p>
+    <div id="vaultGoogleStatus" class="vaultFactor"><strong>Google</strong><span>Not verified in this session</span></div>
+    <div id="vaultSmsStatus" class="vaultFactor"><strong>SMS</strong><span>New code required</span></div>
+    <p id="vaultStatus" class="vaultNote">Connect to Core to check whether Owner Vault is enrolled.</p>
+    <p id="vaultExpiry" class="vaultNote"></p>
+    <div class="vaultActions">
+      <button id="vaultRefresh">Check Vault</button>
+      <button id="vaultEnroll" disabled>Enroll both factors</button>
+      <button id="vaultUnlock" disabled>Unlock owner controls</button>
+      <button id="vaultLock" disabled>Lock owner controls</button>
+      <button id="vaultTrust" disabled>Trust this Windows PC</button>
+      <button id="vaultUntrust" disabled>Remove device trust</button>
+    </div>
+    <p class="vaultNote">First-time setup requires the existing protected local owner recovery token. Yui never stores your SMS verification code. If you lose either factor, recovery requires a separate, audited procedure.</p>
+  </div>
+</section>
+<div class="row"><button id="checkCore">Check core connectivity</button><span class="muted">Diagnose local service before signing in</span></div>
+<pre id="preflight">No diagnostic run yet.</pre></div>
+<div class="panel"><strong>Safety:</strong> This app does not expose unrestricted shell commands, bypass owner approvals, or access other businesses without backend authorization.</div>
+</section>
+</div><div id="notice"></div></main></div><script src="./neural-graph.js"></script><script src="./command-center.js"></script><script src="./renderer.js"></script><script src="./mail-ui.js"></script></body></html>

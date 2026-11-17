@@ -23,8 +23,7 @@ import {
 } from "./types.js";
 import { s3StorageProvider } from "./storage-s3.js";
 import { smtpMailProvider } from "./mail-smtp.js";
-
-const LOVABLE_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
+import { routeChat, selectRoutes, validateRoute, type InferenceRoute } from "./inference-router.js";
 
 /**
  * OpenAI-compatible inference.
@@ -37,58 +36,49 @@ const LOVABLE_GATEWAY = "https://ai.gateway.lovable.dev/v1/chat/completions";
  * deterministic Developer tool keeps working.
  */
 export function inferenceProvider(): InferenceProvider {
-  const selfHosted = Boolean(env.inferenceBaseUrl);
-  const lovableFallback = !selfHosted && env.allowLovableGateway && Boolean(env.lovableApiKey);
-  const endpoint = selfHosted
-    ? `${env.inferenceBaseUrl!.replace(/\/+$/, "")}${
-        env.inferenceBaseUrl!.endsWith("/chat/completions") ? "" : "/chat/completions"
-      }`
-    : LOVABLE_GATEWAY;
-  const apiKey = selfHosted ? env.inferenceApiKey : env.lovableApiKey;
-
+  const primary: InferenceRoute | null = env.inferenceBaseUrl
+    ? { label: "general", baseUrl: env.inferenceBaseUrl, model: env.inferenceModel, apiKey: env.inferenceApiKey }
+    : env.allowLovableGateway && env.lovableApiKey
+      ? { label: "lovable-transitional", baseUrl: "https://ai.gateway.lovable.dev/v1", model: env.inferenceModel, apiKey: env.lovableApiKey }
+      : null;
+  const development: InferenceRoute | null =
+    env.inferenceDevelopmentUrl && env.inferenceDevelopmentModel
+      ? { label: "development", baseUrl: env.inferenceDevelopmentUrl, model: env.inferenceDevelopmentModel, apiKey: env.inferenceDevelopmentApiKey }
+      : null;
+  const fallback: InferenceRoute | null =
+    env.inferenceFallbackUrl && env.inferenceFallbackModel
+      ? { label: "fallback", baseUrl: env.inferenceFallbackUrl, model: env.inferenceFallbackModel, apiKey: env.inferenceFallbackApiKey }
+      : null;
+  const localUrl = (url: string) => {
+    const hostname = new URL(url).hostname;
+    return ["127.0.0.1", "localhost", "[::1]", "host.docker.internal"].includes(hostname);
+  };
+  const allowedFallback = fallback && (env.inferenceAllowRemoteFallback || localUrl(fallback.baseUrl))
+    ? fallback : null;
+  const taskRoutes = (task: "general" | "development") =>
+    selectRoutes({ general: primary, development, fallback: allowedFallback }, task);
+  const configured = taskRoutes("general").length > 0 || taskRoutes("development").length > 0;
   return {
     name: "InferenceProvider",
-    implementation: selfHosted
-      ? `openai-compatible (${env.inferenceBaseUrl})`
-      : lovableFallback
-        ? "lovable-gateway (transitional, explicitly enabled)"
-        : "none",
-    selfHosted,
+    implementation: configured ? "multi-provider (" + [primary, development, fallback].filter(Boolean).map((r) => r!.label).join(", ") + ")" : "none",
+    // A custom endpoint is not proof of physical self-hosting; this is only a local routing indicator.
+    selfHosted: [primary, development, fallback].filter((r): r is InferenceRoute => r !== null)
+      .some((r) => /^(http:\/\/)(localhost|127\.0\.0\.1|\[::1\]|host\.docker\.internal)(:|\/)/.test(r.baseUrl)),
     async health() {
-      if (selfHosted) return { ok: true, detail: endpoint };
-      if (lovableFallback) return { ok: true, detail: "lovable gateway (transitional)" };
-      return {
-        ok: false,
-        detail:
-          "APEX_INFERENCE_URL is not set. Point it at a local or third-party OpenAI-compatible endpoint; deterministic Developer tools work without it.",
-      };
+      if (!configured) return { ok: false, detail: "No inference route configured. Set APEX_INFERENCE_URL or development model route." };
+      try {
+        for (const route of [...taskRoutes("general"), ...taskRoutes("development")]) validateRoute(route);
+        return { ok: true, detail: "Configuration validated (not a live model health check): " + [primary, development, fallback].filter(Boolean).map((r) => r!.label).join(", ") };
+      } catch (err) { return { ok: false, detail: err instanceof Error ? err.message : String(err) }; }
     },
     async chat(messages, options) {
-      if (!selfHosted && !lovableFallback) {
-        throw new Error(
-          "inference is not configured: set APEX_INFERENCE_URL (recommended) or APEX_ALLOW_LOVABLE_GATEWAY=true with LOVABLE_API_KEY",
-        );
+      const task = options?.task ?? "general";
+      const routes = taskRoutes(task);
+      if (options?.model && routes[0]) {
+        routes[0] = { ...routes[0], model: options.model };
       }
-      const body: Record<string, unknown> = {
-        model: options?.model ?? env.inferenceModel,
-        messages,
-      };
-      if (options?.tools?.length) body["tools"] = options.tools;
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
-        },
-        body: JSON.stringify(body),
-      });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => "");
-        throw new Error(`inference ${res.status}: ${detail.slice(0, 300)}`);
-      }
-      const payload = (await res.json()) as { choices?: Array<{ message?: ChatMessage }> };
-      return payload.choices?.[0]?.message ?? { role: "assistant", content: "" };
+      const output = await routeChat(routes, messages, options?.tools);
+      return output.message;
     },
   };
 }

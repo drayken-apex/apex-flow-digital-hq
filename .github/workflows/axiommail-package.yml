@@ -1,0 +1,65 @@
+name: Axiom Mail Server and Cloudflare Package
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate Axiom Mail DNS checker
+        run: node --test ysai-mail/scripts/*.test.mjs
+      - name: Validate isolated and production Docker Compose files
+        run: |
+          docker compose -f ysai-mail/compose.yml config -q
+          docker compose -f ysai-mail/production/compose.yml config -q
+      - name: Start the real mail server in an isolated local CI test
+        run: |
+          docker compose -f ysai-mail/compose.yml up -d
+          docker inspect -f '{{.State.Running}}' axiom-mail-local | grep -qx true
+          sleep 3
+          docker compose -f ysai-mail/compose.yml ps
+      - name: Stop staging test environment
+        if: always()
+        run: docker compose -f ysai-mail/compose.yml down -v || true
+      - name: Create independently downloadable deployment ZIP
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from hashlib import sha256
+          from zipfile import ZipFile, ZIP_DEFLATED
+          root=Path('ysai-mail')
+          files=sorted(p for p in root.rglob('*') if p.is_file() and
+              '.env' not in p.name and 'secret' not in p.name.lower())
+          output=Path('Axiom-Mail-Server-and-Cloudflare.zip')
+          with ZipFile(output,'w',ZIP_DEFLATED,compresslevel=8) as archive:
+              for p in files: archive.write(p,p.as_posix())
+          with ZipFile(output) as archive:
+              names=set(archive.namelist())
+          for name in [
+              'ysai-mail/production/compose.yml',
+              'ysai-mail/cloudflare/DNS-PLAN.md',
+              'ysai-mail/cloudflare/site/index.html',
+              'ysai-mail/scripts/check-dns.mjs'
+          ]:
+              assert name in names, f'Missing package asset: {name}'
+          digest=sha256(output.read_bytes()).hexdigest()
+          Path('Axiom-Mail-Server-and-Cloudflare.sha256').write_text(
+              f'{digest}  {output.name}\n',encoding='utf-8')
+          print('Axiom Mail ZIP files:',len(files),'SHA-256:',digest)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Axiom-Mail-Server-and-Cloudflare
+          path: |
+            Axiom-Mail-Server-and-Cloudflare.zip
+            Axiom-Mail-Server-and-Cloudflare.sha256
+          if-no-files-found: error
+          retention-days: 21

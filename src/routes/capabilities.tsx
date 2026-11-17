@@ -6,10 +6,10 @@ import { capabilityAreas } from "@/lib/capabilities-catalog";
 export const Route = createFileRoute("/capabilities")({
   head: () => ({
     meta: [
-      { title: "Capabilities — Apex Flow Solutions" },
-      { name: "description", content: "Every product inside the Apex operating platform — Digital Presence, Customer Engagement, Operations, Business Intelligence, Engineering, and Infrastructure." },
-      { property: "og:title", content: "Apex Capabilities — One Connected Platform" },
-      { property: "og:description", content: "Every Apex product is a module inside one connected operating platform." },
+      { title: "Services — Apex Flow Solutions" },
+      { name: "description", content: "Explore Apex website development, AI receptionists, automation, custom software, and connected business systems." },
+      { property: "og:title", content: "Apex Services — Websites, AI & Software" },
+      { property: "og:description", content: "Start with one project or connect your business systems." },
       { property: "og:url", content: "https://www.apexflowsolutions.org/capabilities" },
       { property: "og:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
       { name: "twitter:image", content: "https://www.apexflowsolutions.org/og-image.jpg" },
@@ -23,17 +23,45 @@ function Page() {
   return (
     <>
       <PageHero
-        eyebrow="Capabilities"
-        title={<>Every product inside one connected platform.</>}
-        description="Apex isn't a menu of services — it's an operating system. Every capability below is a module on the same architecture, sharing the same data, identity, and automation layer."
+        eyebrow="Services"
+        title={<>Find the right help for your business.</>}
+        description="Start with a website, AI receptionist, or custom software project. If several tools need to work together, Apex can help you connect them."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/contact">Build Your Platform</CTAButton>
+          <CTAButton to="/contact">Discuss your project</CTAButton>
           <CTAButton to="/platform" variant="ghost">See how they connect</CTAButton>
         </div>
       </PageHero>
 
-      {/* TOC */}
+      <Section>
+        <SectionHeader title="Start with what you need" />
+        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Link to="/services/$slug" params={{ slug: "website-development" }} className="surface-card surface-card-hover rounded-2xl p-6">
+            <h3 className="text-lg font-semibold text-silver-bright">Build or improve my website</h3>
+            <p className="mt-2 text-sm text-silver-dim">A website or landing page customers can use to find and contact you.</p>
+          </Link>
+          <Link to="/services/$slug" params={{ slug: "ai-receptionist" }} className="surface-card surface-card-hover rounded-2xl p-6">
+            <h3 className="text-lg font-semibold text-silver-bright">Handle calls and follow-ups</h3>
+            <p className="mt-2 text-sm text-silver-dim">Capture missed calls, answer common questions, or route requests to your team.</p>
+          </Link>
+          <Link to="/services/$slug" params={{ slug: "custom-software" }} className="surface-card surface-card-hover rounded-2xl p-6">
+            <h3 className="text-lg font-semibold text-silver-bright">Build software for my team</h3>
+            <p className="mt-2 text-sm text-silver-dim">Plan an internal tool, customer portal, dashboard, or integration.</p>
+          </Link>
+        </div>
+        <div id="launchflex" className="mt-8 scroll-mt-24 rounded-2xl surface-card p-6 sm:p-8">
+          <h2 className="text-2xl font-semibold text-silver-bright">LaunchFlex for startups</h2>
+          <p className="mt-3 max-w-xl text-silver-dim">
+            Tell us what you already have and what you still need to open. We can scope your website,
+            business email, branding, or launch technology as individual services.
+          </p>
+          <Link to="/contact" search={{ service: "launchflex", from: "/capabilities#launchflex" }} className="mt-5 inline-flex font-semibold text-primary hover:underline">
+            Discuss my launch <ArrowUpRight aria-hidden className="ml-1 h-4 w-4" />
+          </Link>
+        </div>
+      </Section>
+
+      {/* Full service catalog */}
       <Section className="!pb-0">
         <div className="flex flex-wrap gap-2">
           {capabilityAreas.map((a) => (
@@ -82,10 +110,10 @@ function Page() {
             <div className="relative max-w-3xl">
               <div className="chip-blue mb-5"><Layers className="h-3.5 w-3.5" /> The Apex Platform</div>
               <h2 className="text-balance text-3xl font-semibold tracking-tight text-silver-bright md:text-5xl">
-                Every capability Apex builds becomes part of one connected organization operating system.
+                Connect the systems your team uses every day.
               </h2>
               <p className="mt-5 text-pretty text-silver-dim md:text-lg">
-                The Apex Platform is the long-term vision your investment compounds into. Every module you adopt — presence, engagement, operations, intelligence — shares one identity layer, one data model, one automation engine, and one executive view. The longer you partner with Apex, the more leverage the platform creates.
+                Connect your website, phone, scheduling, and CRM so your team can see incoming requests, who owns them, and what happens next.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <CTAButton to="/platform">See the Ecosystem</CTAButton>
@@ -101,7 +129,7 @@ function Page() {
           <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Not sure where to start?</h2>
           <p className="mx-auto mt-4 max-w-md text-silver-dim">The Discovery Builder maps the right Apex modules to your industry, size, and goals — in under two minutes.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/contact">Build Your Platform</CTAButton>
+            <CTAButton to="/contact">Discuss your project</CTAButton>
             <CTAButton to="/pricing" variant="ghost">View Pricing</CTAButton>
           </div>
         </div>

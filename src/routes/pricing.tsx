@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Check, ArrowUpRight, Sparkles } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Check, ArrowUpRight } from "lucide-react";
 import { CTAButton, PageHero, Section, SectionHeader } from "@/components/site/Section";
 
 export const Route = createFileRoute("/pricing")({
@@ -93,16 +93,27 @@ function PricingPage() {
     <>
       <PageHero
         eyebrow="Pricing"
-        title={<>Priced by maturity, not by feature gates.</>}
-        description="Apex is one platform that grows with your organization. You don't unlock features by paying more — you graduate into deeper architecture as your operations mature."
+        title={<>Pricing for one project or a connected platform.</>}
+        description="We scope projects around what you need. Your written quote explains what’s included and lists any recurring costs separately."
       >
         <div className="flex flex-wrap gap-3">
-          <CTAButton to="/contact">Find your tier</CTAButton>
-          <CTAButton to="/capabilities" variant="ghost">Explore Capabilities</CTAButton>
+          <CTAButton to="/contact">Request a quote</CTAButton>
+          <CTAButton to="/capabilities" variant="ghost">Explore services</CTAButton>
         </div>
       </PageHero>
 
       <Section className="pb-10">
+        <div className="mb-12 surface-card rounded-2xl p-6 sm:p-8">
+          <h2 className="text-2xl font-semibold text-silver-bright">Individual projects</h2>
+          <p className="mt-3 max-w-2xl text-silver-dim">
+            Request a quote for a website, an AI receptionist, an automation, or custom software.
+            We’ll ask what you need built, which tools it should connect to, and whether you want ongoing support.
+          </p>
+          <Link to="/contact" search={{ service: "individual-project", from: "/pricing" }} className="mt-4 inline-flex font-semibold text-primary hover:underline">
+            Get a project quote
+          </Link>
+        </div>
+        <h2 className="mb-8 text-2xl font-semibold text-silver-bright">Connected platform options</h2>
         <div className="grid gap-5 lg:grid-cols-3 xl:grid-cols-5">
           {tiers.map((t) => (
             <div
@@ -113,11 +124,6 @@ function PricingPage() {
                   : "surface-card surface-card-hover"
               }`}
             >
-              {t.featured && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 chip-blue !py-1 text-[10px] tracking-[0.18em]">
-                  <Sparkles className="h-3 w-3" /> Most chosen
-                </div>
-              )}
               <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-primary/70">{t.stage}</div>
               <h3 className="mt-2 font-display text-2xl font-semibold text-silver-bright">{t.name}</h3>
               {t.startingAt ? (

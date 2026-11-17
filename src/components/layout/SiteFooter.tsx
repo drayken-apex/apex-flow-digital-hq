@@ -8,63 +8,31 @@ import { supabase } from "@/integrations/supabase/client";
 const APP_PREFIXES = ["/portal", "/admin", "/employee", "/partner"];
 
 const cols: { title: string; links: { to: string; label: string; hash?: string }[] }[] = [
-  {
-    title: "Capabilities",
-    links: [
-      { to: "/capabilities", hash: "presence", label: "Digital Presence" },
-      { to: "/capabilities", hash: "engagement", label: "Customer Engagement" },
-      { to: "/capabilities", hash: "operations", label: "Operations Platform" },
-      { to: "/capabilities", hash: "intelligence", label: "Business Intelligence" },
-      { to: "/capabilities", hash: "engineering", label: "Engineering" },
-      { to: "/capabilities", hash: "infrastructure", label: "Infrastructure" },
-      { to: "/platform", label: "The Apex Platform" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { to: "/about", label: "About" },
-      { to: "/industries", label: "Industries" },
-      { to: "/pricing", label: "Pricing" },
-      { to: "/careers", label: "Careers" },
-      { to: "/partners", label: "Partner Program" },
-      { to: "/referrals", label: "Referral Program" },
-      { to: "/contact", label: "Contact" },
-    ],
-  },
-  {
-    title: "Experience",
-    links: [
-      { to: "/experience/website-build", label: "Website Build" },
-      { to: "/experience/ai-call", label: "AI Phone Call" },
-      { to: "/experience/automation-flow", label: "Automation Flow" },
-      { to: "/contact", label: "Build Your Platform" },
-      { to: "/roi-calculator", label: "ROI Calculator" },
-      { to: "/transformation", label: "Transformation" },
-      { to: "/compare", label: "Apex vs Traditional" },
-      { to: "/why-apex", label: "Why Apex" },
-    ],
-  },
-  {
-    title: "Resources",
-    links: [
-      { to: "/knowledge", label: "Knowledge Center" },
-      { to: "/proof", label: "Proof" },
-      { to: "/tools", label: "Tools" },
-      { to: "/faq", label: "FAQ" },
-      { to: "/contact", label: "Start Discovery" },
-      { to: "/auth", label: "Portal Login" },
-    ],
-  },
-  {
-    title: "Legal",
-    links: [
-      { to: "/privacy", label: "Privacy Policy" },
-      { to: "/terms", label: "Terms of Service" },
-      { to: "/cookies", label: "Cookie Policy" },
-      { to: "/accessibility", label: "Accessibility" },
-    ],
-  },
+  { title: "Work with Apex", links: [
+    { to: "/capabilities", label: "Services" },
+    { to: "/platform", label: "Connected platform" },
+    { to: "/capabilities", hash: "launchflex", label: "LaunchFlex for startups" },
+    { to: "/pricing", label: "Pricing" },
+    { to: "/contact", label: "Contact" },
+  ] },
+  { title: "Explore", links: [
+    { to: "/experiences", label: "Our Work" },
+    { to: "/about", label: "About Apex" },
+    { to: "/how-it-works", label: "How it works" },
+    { to: "/knowledge", label: "Knowledge Center" },
+    { to: "/faq", label: "FAQ" },
+  ] },
+  { title: "Customer resources", links: [
+    { to: "/auth", label: "Portal Login" },
+    { to: "/tools", label: "Tools" },
+    { to: "/proof", label: "Trust and proof" },
+  ] },
+  { title: "Legal", links: [
+    { to: "/privacy", label: "Privacy Policy" },
+    { to: "/terms", label: "Terms of Service" },
+    { to: "/cookies", label: "Cookie Policy" },
+    { to: "/accessibility", label: "Accessibility" },
+  ] },
 ];
 
 const APP_VERSION = "v1.1";

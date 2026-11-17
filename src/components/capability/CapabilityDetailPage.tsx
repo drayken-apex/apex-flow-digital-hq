@@ -63,6 +63,13 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
                   <p className="mt-4 max-w-2xl text-pretty text-lg leading-relaxed text-silver-dim">
                     {item.body}
                   </p>
+                  <Link
+                    to="/contact"
+                    search={{ service: item.slug, from: `/services/${item.slug}` }}
+                    className="mt-5 inline-flex rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground hover:opacity-90"
+                  >
+                    Request a quote
+                  </Link>
                 </div>
               </div>
             </div>
@@ -71,7 +78,7 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
               <div className="text-xs uppercase tracking-[0.16em] text-primary/80">At a glance</div>
               <dl className="mt-4 space-y-3 text-sm">
                 <Fact icon={Calendar} label="Timeline" value={item.timeline} />
-                <Fact icon={Layers} label="Pricing tier" value={item.tier} />
+                <Fact icon={Layers} label="Pricing" value="Quoted for your project" />
                 <Fact icon={Compass} label="Inside" value={`${area.name}`} />
               </dl>
             </div>
@@ -347,8 +354,8 @@ export function CapabilityDetailPage({ item, area, basePath, indexPath, indexLab
               </p>
             </div>
             <div className="flex flex-wrap gap-3 md:justify-end">
-              <CTAButton to="/pricing" variant="ghost">See platform tiers</CTAButton>
-              <CTAButton to="/contact">Model my tier</CTAButton>
+              <CTAButton to="/pricing" variant="ghost">See how pricing works</CTAButton>
+              <CTAButton to="/contact">Discuss your project</CTAButton>
             </div>
           </div>
         </div>

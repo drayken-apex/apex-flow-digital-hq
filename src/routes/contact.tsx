@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Mail, MapPin, Phone, Clock, Send } from "lucide-react";
 import { useState } from "react";
 import { saveVisitorDetails } from "@/lib/visitor-context";
@@ -6,10 +6,24 @@ import { z } from "zod";
 import { PageHero, Section } from "@/components/site/Section";
 import { ConfirmationCard } from "@/components/site/ConfirmationCard";
 import { submitLead } from "@/lib/leads";
+import { getCapabilityBySlug } from "@/lib/capabilities-catalog";
 import { useFormStartTracking } from "@/lib/funnel";
 
 
+const inquiries: Record<string, string> = {
+  "individual-project": "Individual project",
+  launchflex: "LaunchFlex startup support",
+};
+
 export const Route = createFileRoute("/contact")({
+  validateSearch: (search: Record<string, unknown>) => {
+    const service = typeof search.service === "string" ? search.service : "";
+    const validService = Object.prototype.hasOwnProperty.call(inquiries, service) || getCapabilityBySlug(service);
+    const from = typeof search.from === "string" && /^\/[a-z0-9/#-]{1,100}$/i.test(search.from)
+      ? search.from
+      : undefined;
+    return { service: validService ? service : undefined, from };
+  },
   head: () => ({
     meta: [
       { title: "Contact Apex Flow Solutions — Talk to the Team Building Your Platform" },
@@ -37,11 +51,13 @@ const schema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(100),
   business: z.string().trim().max(120).optional(),
   email: z.string().trim().email("Enter a valid email").max(255),
-  phone: z.string().trim().min(7, "Enter a valid phone").max(30),
+  phone: z.union([z.literal(""), z.string().trim().min(7, "Enter a valid phone").max(30)]),
   message: z.string().trim().min(10, "Tell us a bit more").max(2000),
 });
 
 function ContactPage() {
+  const { service, from } = Route.useSearch();
+  const inquiry = service ? (Object.prototype.hasOwnProperty.call(inquiries, service) ? inquiries[service] : getCapabilityBySlug(service)?.item.title) : undefined;
   const onFormFocus = useFormStartTracking("contact");
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -70,6 +86,7 @@ function ContactPage() {
         phone: parsed.data.phone,
         business_name: parsed.data.business ?? null,
         message: parsed.data.message,
+        metadata: { service, source_route: from },
       });
       saveVisitorDetails({
         name: parsed.data.name,
@@ -91,8 +108,8 @@ function ContactPage() {
     <>
       <PageHero
         eyebrow="Contact"
-        title={<>Say hello. We'll take it from there.</>}
-        description="Tell us who you are and what's on your mind. We reply personally, usually within a few hours. For anything urgent, call us directly."
+        title={<>Tell us what you need.</>}
+        description="Tell us what you want to build, improve, or connect. You can also call or email Apex directly."
       />
 
       <Section>
@@ -137,14 +154,15 @@ function ContactPage() {
                 Send us a message
               </h2>
               <p className="mt-2 text-sm text-silver-dim">
-                A real person replies within one business day — usually much sooner. We don't share your details with anyone, and we won't add you to a marketing list unless you ask. Want to know exactly what happens next? <Link to="/how-it-works" className="text-primary hover:underline">Walk through the six stages</Link>.
+                Share a few details so we can follow up about scope and next steps.
               </p>
 
+              {inquiry && <p className="mt-4 text-sm font-semibold text-silver-bright">{inquiry}</p>}
               <div className="mt-8 grid gap-5 sm:grid-cols-2">
                 <Field label="Your name" name="name" required error={errors.name} />
                 <Field label="Organization (optional)" name="business" error={errors.business} />
                 <Field label="Email" name="email" type="email" required error={errors.email} />
-                <Field label="Phone" name="phone" type="tel" required error={errors.phone} />
+                <Field label="Phone (optional)" name="phone" type="tel" error={errors.phone} />
               </div>
               <div className="mt-5">
                 <label className="mb-2 block text-xs font-medium uppercase tracking-[0.14em] text-silver-dim">

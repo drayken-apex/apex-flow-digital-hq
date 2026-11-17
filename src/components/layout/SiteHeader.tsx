@@ -7,12 +7,11 @@ import { useRoles, getLastWorkspacePath } from "@/hooks/use-role";
 import { supabase } from "@/integrations/supabase/client";
 
 const primary = [
-  { to: "/capabilities", label: "Capabilities" },
+  { to: "/capabilities", label: "Services" },
   { to: "/platform", label: "Platform" },
-  { to: "/how-it-works", label: "How It Works" },
+  { to: "/experiences", label: "Our Work" },
   { to: "/pricing", label: "Pricing" },
-  { to: "/knowledge", label: "Knowledge" },
-  { to: "/about", label: "Company" },
+  { to: "/about", label: "About" },
 ] as const;
 
 export function SiteHeader() {
@@ -195,7 +194,7 @@ export function SiteHeader() {
               style={{ background: "linear-gradient(100deg, transparent, oklch(1 0 0 / 0.4) 50%, transparent)" }}
             />
             <span className="relative z-10 inline-flex items-center gap-2">
-              {isConsole ? (isPlatformOwner ? "Owner Controls" : "Work the Pipeline") : "Build Your Platform"}
+              {isConsole ? (isPlatformOwner ? "Owner Controls" : "Work the Pipeline") : "Contact"}
               <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </span>
           </Link>
@@ -286,7 +285,7 @@ export function SiteHeader() {
                   onClick={() => setOpen(false)}
                   className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-base font-semibold text-primary-foreground"
                 >
-                  Build Your Platform
+                  Contact
                   <ArrowUpRight className="h-4 w-4" />
                 </Link>
               )}

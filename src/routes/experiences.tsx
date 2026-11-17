@@ -49,9 +49,9 @@ function Page() {
   return (
     <>
       <PageHero
-        eyebrow="Experiences"
-        title={<>See Apex work — before you talk to us.</>}
-        description="Three interactive walkthroughs of the systems we deploy. Press play, or step through manually. No demo call required."
+        eyebrow="Our Work"
+        title={<>See what Apex can build.</>}
+        description="Explore interactive demos of website development, AI call handling, and workflow automation."
       />
 
       <Section>
@@ -79,10 +79,10 @@ function Page() {
 
       <Section className="border-t border-white/[0.06] pb-32">
         <div className="mx-auto max-w-2xl rounded-3xl border border-primary/20 bg-gradient-to-br from-[oklch(0.14_0.04_252)] to-[oklch(0.08_0.02_252)] p-10 text-center md:p-14">
-          <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Ready for the real thing?</h2>
+          <h2 className="text-3xl font-semibold text-silver-bright md:text-4xl">Have a similar project in mind?</h2>
           <p className="mx-auto mt-4 max-w-md text-silver-dim">Discovery is how we apply these systems to your organization specifically.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <CTAButton to="/consultation">Start Discovery</CTAButton>
+            <CTAButton to="/contact">Discuss your project</CTAButton>
             <CTAButton to="/tools" variant="ghost">Try the tools</CTAButton>
           </div>
         </div>
